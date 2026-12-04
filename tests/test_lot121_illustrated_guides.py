@@ -61,8 +61,12 @@ class ApplicationGuideCoverage(unittest.TestCase):
                 self.assertTrue(step["description"]["ar"])
                 self.assertTrue(step["description"]["en"])
         print_component=(ROOT/"src/components/FenekPrintApplicationPage.astro").read_text(encoding="utf-8")
-        self.assertIn("step.description.fr.startsWith('Schéma indicatif.')",print_component)
-        self.assertIn("step.description.fr.startsWith('Schéma indicatif.')",self.component)
+        guide_data=(ROOT/"src/data/fenek-v3-reviewed.ts").read_text(encoding="utf-8")
+        self.assertIn("step.description.fr.startsWith('Schéma')",guide_data)
+        self.assertIn("step.description.fr.includes('FDS FENEK')",guide_data)
+        self.assertIn("step.description[lang] && <p>",print_component)
+        self.assertIn("step.description && <p>",self.component)
+        self.assertNotIn("Schéma indicatif",self.component)
         self.assertNotIn("présentation provisoire",self.component)
 
     def test_localized_timeline_and_publication_guard(self):

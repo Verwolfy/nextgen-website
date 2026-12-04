@@ -97,7 +97,13 @@ const reviewed:Readonly<Record<string,ReviewedV3Guide>>=Object.freeze((()=>{
     all[entry.code]={
       code:entry.code,slug:entry.slug,sprite:entry.sprite,sha256:entry.sha256,
       status:'BROUILLON',
-      steps:entry.steps.map((step)=>({image:step.image,icon:'check',title:step.title,description:step.description}))
+      steps:entry.steps.map((step)=>({
+        image:step.image,icon:'check',title:step.title,
+        // Retain source captions in the immutable archive, not in public output.
+        description:step.description.fr.startsWith('Schéma') && step.description.fr.includes('FDS FENEK')
+          ? {fr:'',ar:'',en:''}
+          : step.description
+      }))
     };
   }
   if(seen.size!==50 || Object.keys(all).length!==50)
