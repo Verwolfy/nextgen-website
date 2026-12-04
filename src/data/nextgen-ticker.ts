@@ -13,9 +13,19 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
+    id:'tunisia-infrastructure-talks',category:'btph',published:'2026-12-03',expires:'2026-12-24',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx7n1gm8-djellaoui-examine-la-cooperation-bilaterale-avec-le-ministre-tunisien-de-l-equipement-et-de-l-habitat',
+    text:{fr:"Algérie–Tunisie : coopération en travaux publics et infrastructures examinée",ar:"الجزائر وتونس تبحثان التعاون في الأشغال العمومية والمنشآت القاعدية",en:"Algeria and Tunisia discuss public works and infrastructure cooperation"},
+  },
+  {
     id:'alger-urban-resilience',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
     sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx6b8jcp-lancement-d-un-projet-d-elaboration-d-une-strategie-de-renforcement-de-la-resilience-urbaine-de-la-wilaya-d-alger',
     text:{fr:"Alger : lancement d'un projet de stratégie de résilience urbaine",ar:"الجزائر العاصمة: إطلاق مشروع لإعداد استراتيجية تعزيز الصمود الحضري",en:"Algiers launches a project to develop an urban resilience strategy"},
+  },
+  {
+    id:'aps-mx6at8ke',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx6at8ke-ouverture-de-la-3e-edition-du-salon-national-de-l-habitat-de-l-urbanisme-et-de-la-promotion-immobiliere',
+    text:{fr:"Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",en:"APS headline in French: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière"},
   },
   {
     id:'annaba-port-update',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
@@ -23,19 +33,9 @@ const entries: RecordEntry[] = [
     text:{fr:"Port phosphatier d'Annaba : point d'étape sur l'extension et le quai minéralier",ar:"ميناء عنابة الفوسفاتي: متابعة تقدم مشروع التوسعة والرصيف المعدني",en:"Annaba phosphate port: extension and mineral quay progress reviewed"},
   },
   {
-    id:'tunisia-infrastructure-talks',category:'btph',published:'2026-12-03',expires:'2026-12-24',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx7n1gm8-djellaoui-examine-la-cooperation-bilaterale-avec-le-ministre-tunisien-de-l-equipement-et-de-l-habitat',
-    text:{fr:"Algérie–Tunisie : coopération en travaux publics et infrastructures examinée",ar:"الجزائر وتونس تبحثان التعاون في الأشغال العمومية والمنشآت القاعدية",en:"Algeria and Tunisia discuss public works and infrastructure cooperation"},
-  },
-  {
-    id:'alger-development-projects',category:'btph',published:'2026-12-03',expires:'2026-12-24',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mx7bw763-la-mise-en-%C5%93uvre-des-programmes-de-developpement-au-centre-d-une-reunion-du-conseil-executif',
-    text:{fr:"Wilaya d'Alger : suivi de l'avancement des programmes de développement",ar:"ولاية الجزائر: متابعة تقدم تنفيذ برامج التنمية",en:"Algiers province reviews progress on development programmes"},
-  },
-  {
-    id:'roads-airports-review',category:'btph',published:'2026-11-29',expires:'2026-12-20',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx2a7gm9-djellaoui-preside-une-reunion-d-evaluation',
-    text:{fr:"Réseau routier et aéroports : évaluation des programmes d'entretien et de développement",ar:"الطرق والمطارات: تقييم برامج الصيانة والتطوير",en:"Road and airport maintenance and development programmes reviewed"},
+    id:'aps-mx3cwi9l',category:'btph',published:'2026-11-30',expires:'2026-12-21',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx3cwi9l-djellaoui-recoit-une-delegation-de-la-baii',
+    text:{fr:"Djellaoui reçoit une délégation de la BAII",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Djellaoui reçoit une délégation de la BAII",en:"APS headline in French: Djellaoui reçoit une délégation de la BAII"},
   },
   {
     id:'eur-dzd',category:'economy',published:'2026-12-03',expires:'2026-12-10',source:'Banque d’Algérie',
