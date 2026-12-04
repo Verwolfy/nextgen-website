@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safely refresh NextGen's five BTPH ticker headlines from official APS articles.
+"""Collect up to 15 verified APS BTPH articles and refresh five visible headlines.
 
 GitHub Actions executes this server-side; visitor browsers never contact APS.
 Freshness, genuine article pages, publication dates and fixed quotas are checked
@@ -23,9 +23,13 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 TICKER = ROOT / "src/data/nextgen-ticker.ts"
 CATEGORY_URL = "https://www.aps.dz/fr/economie/habitat-et-infrastructure"
-ARTICLE_PREFIX = CATEGORY_URL + "/"
+CATEGORY_URLS = (
+    CATEGORY_URL,
+    "https://www.aps.dz/fr/algerie/developpement",
+)
+ARTICLE_PREFIXES = tuple(url + "/" for url in CATEGORY_URLS)
 ARTICLES = re.compile(
-    r"(?:https://www\.aps\.dz)?(/fr/economie/habitat-et-infrastructure/[a-z0-9]{6,16}-[a-z0-9%-]+)",
+    r"(?:https://www\.aps\.dz)?(/fr/(?:economie/habitat-et-infrastructure|algerie/developpement)/[a-z0-9]{6,16}-[a-z0-9%-]+)",
     re.I,
 )
 BT_PH_RECORD = re.compile(
@@ -43,8 +47,9 @@ FR_DATE = re.compile(
 )
 MAX_AGE_DAYS = 16
 EXPIRES_AFTER_DAYS = 21
-MIN_VERIFIED = 5
-MAX_FETCH = 14
+MIN_VERIFIED = 5  # Safety threshold for the five visible headlines.
+TARGET_VERIFIED = 15  # Try to verify and audit fifteen genuine APS articles.
+MAX_FETCH = 36  # Two official categories, bounded to avoid excessive scraping.
 
 
 class APSArticle(HTMLParser):
@@ -96,8 +101,9 @@ def clean(text: str) -> str:
 
 
 def parse_aps_article(html: str, url: str, today: date) -> dict[str, str]:
-    if not url.startswith(ARTICLE_PREFIX) or not re.fullmatch(
-        r"[a-z0-9]{6,16}-[a-z0-9%-]+", url[len(ARTICLE_PREFIX):], re.I
+    prefix = next((p for p in ARTICLE_PREFIXES if url.startswith(p)), None)
+    if prefix is None or not re.fullmatch(
+        r"[a-z0-9]{6,16}-[a-z0-9%-]+", url[len(prefix):], re.I
     ):
         raise ValueError("Unexpected APS article URL")
     parser = APSArticle()
@@ -118,7 +124,7 @@ def parse_aps_article(html: str, url: str, today: date) -> dict[str, str]:
     words = title.split()
     if len(words) > 22:
         title = " ".join(words[:22]) + "…"
-    key = url[len(ARTICLE_PREFIX):].split("-", 1)[0].lower()
+    key = url[len(prefix):].split("-", 1)[0].lower()
     return {
         "id": "aps-" + key,
         "sourceUrl": url,
@@ -139,26 +145,40 @@ def extract_urls(html: str) -> list[str]:
 
 def fetch_verified_articles(today: date, get=requests.get) -> list[dict[str, str]]:
     head = {"User-Agent": "NextGenEditorialCheck/1.0 (+github.com/Verwolfy/nextgen-website)"}
-    response = get(CATEGORY_URL, timeout=20, headers=head)
-    response.raise_for_status()
-    if response.url.rstrip("/") != CATEGORY_URL:
-        raise ValueError("Unexpected APS category redirect")
-    urls = extract_urls(response.text)
+    # Retrieve two APS category listings: the first typically offers 12 stories;
+    # the second supplies additional public-works/water/development reporting.
+    urls: list[str] = []
+    for category in CATEGORY_URLS:
+        try:
+            response = get(category, timeout=20, headers=head)
+            response.raise_for_status()
+            if response.url.rstrip("/") != category:
+                raise ValueError("Unexpected APS category redirect")
+            for url in extract_urls(response.text):
+                if url not in urls:
+                    urls.append(url)
+        except (requests.RequestException, ValueError) as exc:
+            print(f"::warning::APS category unavailable: {category}: {type(exc).__name__}")
     if not urls:
-        raise ValueError("APS listing has no source article links")
+        raise ValueError("APS categories have no verifiable article links")
     verified: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
     for url in urls[:MAX_FETCH]:
         try:
             page = get(url, timeout=20, headers=head)
             page.raise_for_status()
             if page.url != url:
                 raise ValueError("Unexpected APS article redirect")
-            verified.append(parse_aps_article(page.text, url, today))
-            if len(verified) >= MIN_VERIFIED:
+            item = parse_aps_article(page.text, url, today)
+            if item["id"] in seen_ids:
+                continue
+            verified.append(item)
+            seen_ids.add(item["id"])
+            if len(verified) >= TARGET_VERIFIED:
                 break
         except (requests.RequestException, ValueError) as exc:
             print(f"::warning::APS article skipped: {url}: {type(exc).__name__}")
-    return verified
+    return sorted(verified, key=lambda x: (x["published"], x["id"]), reverse=True)
 
 
 def parse_current_records(content: str) -> list[dict[str, str]]:
@@ -205,6 +225,10 @@ def rewrite_btph(content: str, verified: list[dict[str, str]], today: date) -> t
     old = parse_current_records(content)
     if len(verified) < MIN_VERIFIED:
         raise ValueError("Insufficient verified recent APS items")
+    if len({x["id"] for x in verified}) != len(verified) or len(
+        {x["sourceUrl"] for x in verified}
+    ) != len(verified):
+        raise ValueError("Duplicate APS article identifiers")
     old_by_url = {r["sourceUrl"]: r for r in old}
     records: list[str] = []
     for item in sorted(verified, key=lambda x: (x["published"], x["id"]), reverse=True)[:5]:
@@ -230,7 +254,8 @@ def rewrite_btph(content: str, verified: list[dict[str, str]], today: date) -> t
 
 def run(args: argparse.Namespace) -> int:
     today = date.fromisoformat(args.today) if args.today else datetime.now(timezone.utc).date()
-    report: dict = {"checked_at_utc": today.isoformat(), "source": CATEGORY_URL,
+    report: dict = {"checked_at_utc": today.isoformat(), "sources": list(CATEGORY_URLS),
+                    "target_verified": TARGET_VERIFIED, "display_slots": 5,
                     "status": "no_update", "verified": 0, "replaced": 0}
     try:
         current = TICKER.read_text(encoding="utf-8")
@@ -244,14 +269,15 @@ def run(args: argparse.Namespace) -> int:
         else:
             verified = fetch_verified_articles(today)
         report["verified"] = len(verified)
+        report["verified_urls"] = [x["sourceUrl"] for x in verified]
         if len(verified) < MIN_VERIFIED:
             report.update(status="insufficient_sources",
-                          reason="Less than five fresh articles with a validated APS page and date")
+                          reason="Fewer than five recent articles with a validated APS source and date")
         else:
             updated, n = rewrite_btph(current, verified, today)
             report.update(status="updated" if updated != current else "unchanged",
                           replaced=n, publication_dates=[x["published"] for x in verified[:5]],
-                          source_urls=[x["sourceUrl"] for x in verified[:5]])
+                          selected_urls=[x["sourceUrl"] for x in verified[:5]])
             if updated != current and not args.dry_run:
                 TICKER.write_text(updated, encoding="utf-8")
     except (requests.RequestException, ValueError, KeyError) as exc:

@@ -12,8 +12,8 @@ btph = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(btph)
 
 
-def sample(index: int, when: str = "vendredi 04 décembre 2026") -> dict[str, str]:
-    url = f"https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxabc{index:03d}-projet-routier-regional"
+def sample(index: int, when: str = "vendredi 04 décembre 2026", category: str = "economie/habitat-et-infrastructure") -> dict[str, str]:
+    url = f"https://www.aps.dz/fr/{category}/mxabc{index:03d}-projet-routier-regional"
     html = f"<html><main><article><h1>Travaux de modernisation du réseau routier régional numéro {index}</h1><p>{when}</p><p>ALGER - Les travaux sont suivis.</p></article></main></html>"
     return {"url": url, "html": html}
 
@@ -23,6 +23,54 @@ class SafeBTPhAutomation(unittest.TestCase):
         a, b = sample(1), sample(2)
         listing = f'<a href="{a["url"][len("https://www.aps.dz"):]}">A</a><a href="{a["url"]}">A</a><a href="{b["url"]}">B</a>'
         self.assertEqual(btph.extract_urls(listing), [a["url"], b["url"]])
+
+    def test_collects_up_to_15_articles_across_two_official_categories(self):
+        from datetime import date
+        class Response:
+            def __init__(self, url, text):
+                self.url, self.text = url, text
+            def raise_for_status(self):
+                pass
+        categories = btph.CATEGORY_URLS
+        articles = [sample(i, category=("economie/habitat-et-infrastructure" if i <= 12 else "algerie/developpement")) for i in range(1, 25)]
+        mapping = {v["url"]: v["html"] for v in articles}
+        for category in categories:
+            links = [item for item in articles if item["url"].startswith(category + "/")]
+            mapping[category] = "<main>" + "".join(
+                f'<a href="{v["url"]}">Voir plus</a>' for v in links
+            ) + "</main>"
+        calls = []
+        def get(url, **kwargs):
+            calls.append(url)
+            return Response(url, mapping[url])
+        found = btph.fetch_verified_articles(date(2026, 12, 4), get=get)
+        self.assertEqual(len(found), 15)
+        self.assertEqual(len({x["id"] for x in found}), 15)
+        self.assertEqual(calls[:2], list(categories))
+        self.assertTrue(any("/algerie/developpement/" in x["sourceUrl"] for x in found))
+        self.assertTrue(all(x["published"] == "2026-12-04" for x in found))
+
+    def test_15_verified_sources_keep_five_visible_and_audit_all(self):
+        from argparse import Namespace
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "ticker.ts"
+            initial = (ROOT / "src/data/nextgen-ticker.ts").read_text(encoding="utf-8")
+            db.write_text(initial, encoding="utf-8")
+            fixture = Path(folder) / "fifteen.json"
+            fixture.write_text(json.dumps({"articles": [sample(i, category=("economie/habitat-et-infrastructure" if i <= 12 else "algerie/developpement")) for i in range(1, 16)]}), encoding="utf-8")
+            report = Path(folder) / "report.json"
+            args = Namespace(today="2026-12-04", fixture=str(fixture), dry_run=False, report=str(report))
+            with patch.object(btph, "TICKER", db):
+                self.assertEqual(btph.run(args), 0)
+            audit = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(audit["target_verified"], 15)
+            self.assertEqual(audit["verified"], 15)
+            self.assertEqual(len(audit["verified_urls"]), 15)
+            self.assertEqual(len(audit["selected_urls"]), 5)
+            new = db.read_text(encoding="utf-8")
+            self.assertEqual(new.count("category:'btph'"), 5)
+            self.assertEqual(new.count("category:'economy'"), 2)
+            self.assertEqual(new.count("category:'innovation'"), 1)
 
     def test_article_date_and_source_validation(self):
         from datetime import date
