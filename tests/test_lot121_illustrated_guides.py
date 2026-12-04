@@ -51,17 +51,19 @@ class ApplicationGuideCoverage(unittest.TestCase):
         self.assertIn("background-size:300% 200%",self.component)
         self.assertIn("background-position:var(--sprite-position)",self.component)
 
-    def test_no_repeated_temporary_notice_in_any_illustrated_step(self):
+    def test_generic_source_notes_are_kept_for_audit_but_hidden_in_ui(self):
         manuals=json.loads((ROOT/"src/data/fenek-v3-manuals.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manuals),50)
         self.assertEqual(sum(len(m["steps"]) for m in manuals),300)
         for product in manuals:
             for step in product["steps"]:
-                for lang in ("fr","ar","en"):
-                    self.assertEqual(step["description"][lang],"",(product["code"],lang))
+                self.assertIn("Schéma indicatif.",step["description"]["fr"])
+                self.assertTrue(step["description"]["ar"])
+                self.assertTrue(step["description"]["en"])
         print_component=(ROOT/"src/components/FenekPrintApplicationPage.astro").read_text(encoding="utf-8")
-        self.assertIn("step.description[lang] && <p>",print_component)
-        self.assertIn("step.description && <p>",self.component)
+        self.assertIn("step.description.fr.startsWith('Schéma indicatif.')",print_component)
+        self.assertIn("step.description.fr.startsWith('Schéma indicatif.')",self.component)
+        self.assertNotIn("présentation provisoire",self.component)
 
     def test_localized_timeline_and_publication_guard(self):
         self.assertIn("reviewedV3GuideFor(product.code,product.slug)",self.component)

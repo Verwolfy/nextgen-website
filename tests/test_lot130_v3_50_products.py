@@ -45,7 +45,7 @@ class AllV3Manuals(unittest.TestCase):
                     self.assertEqual(set(step["title"]),{"fr","ar","en"})
                     self.assertEqual(set(step["description"]),{"fr","ar","en"})
                     self.assertTrue(all(v.strip() for v in step["title"].values()))
-                    self.assertTrue(all(v == "" for v in step["description"].values()))
+                    self.assertTrue(all(v.strip() for v in step["description"].values()))
                     # Source legends must not pretend laboratory-approved numeric values.
                     self.assertNotRegex(step["title"]["fr"],r"\b\d+(?:[,.]\d+)?\s*(?:min|h|kg|l|mm|%)\b")
 

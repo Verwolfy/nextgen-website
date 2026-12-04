@@ -15,7 +15,9 @@ const enhancedV3=enhancedArtwork.find(item=>item.code===product.code && item.slu
 // Fail the static build rather than publishing another product's illustration.
 if(!reviewedV3 || !enhancedV3 || enhancedV3.sprite!==reviewedV3.sprite || enhancedV3.sha256!==reviewedV3.sha256)
   throw Error('FENEK illustration missing or mismatched: '+product.code);
-const steps=reviewedV3.steps.map(step=>({title:step.title[lang],description:step.description[lang],icon:step.icon,image:step.image}));
+// The immutable source manifest keeps editorial source notes for audit.
+// Generic captions are intentionally not repeated in the public visual guide.
+const steps=reviewedV3.steps.map(step=>({title:step.title[lang],description:step.description.fr.startsWith('Schéma indicatif.')?'':step.description[lang],icon:step.icon,image:step.image}));
 // Only the exact current six-step illustration is rendered per reference.
 
 const copy={
