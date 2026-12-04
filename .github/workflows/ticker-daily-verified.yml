@@ -46,9 +46,12 @@ jobs:
           PY
           echo "REQUESTS_CA_BUNDLE=$PWD/.ci-artifacts/nextgen-bank-ca-bundle.pem" >> "$GITHUB_ENV"
           echo "DigiCert chain validated; TLS verification remains enabled"
-      - name: Verify source and refresh local trilingual register
+      - name: Verify official FX quotations (fail closed independently)
+        continue-on-error: true
         run: python scripts/refresh_ticker_daily.py --report .ci-artifacts/ticker-daily.json
-      - name: Determine whether currency copy changed
+      - name: Refresh verified construction news from APS
+        run: python scripts/refresh_btph_daily.py --report .ci-artifacts/ticker-btph.json
+      - name: Determine whether verified ticker content changed
         id: changes
         shell: bash
         run: |
@@ -92,7 +95,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- src/data/nextgen-ticker.ts
-          git commit -m "chore(ticker): refresh verified FX quotations FR AR EN"
+          git commit -m "chore(ticker): refresh verified APS BTPH news and official FX"
           git push origin HEAD:main
       - name: Keep editorial renewal issue up to date
         if: always()
@@ -105,15 +108,23 @@ jobs:
           test -f .ci-artifacts/ticker-daily.json || exit 0
           python - <<'PY'
           import json
+          from datetime import datetime, timezone
           from pathlib import Path
-          report=json.loads(Path(".ci-artifacts/ticker-daily.json").read_text(encoding="utf-8"))
-          items=report.get("editorial_expiring",[])
-          if items:
-              lines=["# Renouvellement APS nécessaire", "",
-                     "Ces sujets expirent. Vérifier de nouvelles sources et préparer FR/AR/EN, sans redater une ancienne dépêche.", "",
-                     "| ID | Catégorie | Publié | Expire | Jours restants |",
-                     "|---|---|---|---|---|"]
-              lines += [f"| {x['id']} | {x['category']} | {x['published']} | {x['expires']} | {x['remaining_days']} |" for x in items]
+          from scripts.refresh_ticker_daily import expiring_editorial_items
+          bank=json.loads(Path(".ci-artifacts/ticker-daily.json").read_text(encoding="utf-8"))
+          aps_path=Path(".ci-artifacts/ticker-btph.json")
+          aps=json.loads(aps_path.read_text(encoding="utf-8")) if aps_path.exists() else {"status":"not_run"}
+          live=Path("src/data/nextgen-ticker.ts").read_text(encoding="utf-8")
+          items=expiring_editorial_items(live, datetime.now(timezone.utc).date())
+          if items or aps.get("status") not in ("updated", "unchanged"):
+              lines=["# Suivi des actualités BTPH NextGen", "",
+                     "Contrôle APS automatique quotidien: **"+aps.get("status","unknown")+"**.",
+                     "Sources APS vérifiées : "+str(aps.get("verified",0))+".",
+                     "En cas d'indisponibilité : aucun titre non vérifié n'est publié.", ""]
+              if items:
+                  lines += ["| ID | Catégorie | Publié | Expire | Jours restants |",
+                            "|---|---|---|---|---|"]
+                  lines += [f"| {x['id']} | {x['category']} | {x['published']} | {x['expires']} | {x['remaining_days']} |" for x in items]
               Path(".ci-artifacts/ticker-editorial-alert.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
           PY
           if test -f .ci-artifacts/ticker-editorial-alert.md; then
@@ -131,6 +142,7 @@ jobs:
           name: nextgen-ticker-official-source-daily
           path: |
             .ci-artifacts/ticker-daily.json
+            .ci-artifacts/ticker-btph.json
             .ci-artifacts/ticker-editorial-alert.md
           retention-days: 14
           if-no-files-found: warn

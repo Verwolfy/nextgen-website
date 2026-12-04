@@ -17,8 +17,10 @@ class TickerFacts(unittest.TestCase):
         self.assertEqual(len(dates),8)
         for start,end in dates:
             self.assertLess(date.fromisoformat(start),date.fromisoformat(end))
-        for fact in ("résilience urbaine","Port phosphatier","Algérie–Tunisie","programmes de développement","Réseau routier","EUR/DZD","USD/DZD","SINAA"):
+        # BTPH headlines are automatically rotated; never pin a historical headline.
+        for fact in ("EUR/DZD","USD/DZD","SINAA"):
             self.assertIn(fact,content)
+        self.assertEqual(content.count("source:'APS'"), 6)
     def test_no_links_and_stale_visibility_control(self):
         component=(ROOT/"src/components/HeroWelcomeVideo.astro").read_text(encoding="utf-8")
         self.assertIn("freshItems = ticker.items.filter",component)
