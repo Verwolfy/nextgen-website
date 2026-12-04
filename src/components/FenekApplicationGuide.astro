@@ -21,9 +21,9 @@ const steps=reviewedV3.steps.map(step=>({title:step.title[lang],description:step
 // Only the exact current six-step illustration is rendered per reference.
 
 const copy={
-  fr:{intro:'Parcours illustré de mise en œuvre',step:'Étape',check:'Conseils de mise en œuvre'},
-  en:{intro:'Illustrated application journey',step:'Step',check:'Application guidance'},
-  ar:{intro:'مراحل التطبيق المصورة',step:'المرحلة',check:'إرشادات التطبيق'}
+  fr:{intro:'Parcours illustré de mise en œuvre',step:'Étape',count:'étapes',check:'Conseils de mise en œuvre'},
+  en:{intro:'Illustrated application journey',step:'Step',count:'steps',check:'Application guidance'},
+  ar:{intro:'مراحل التطبيق المصورة',step:'المرحلة',count:'مراحل',check:'إرشادات التطبيق'}
 }[lang];
 
 ---
@@ -31,7 +31,7 @@ const copy={
   <div class="fenek-application-visual-heading">
     <span class="fenek-application-visual-eyebrow">{product.nom}</span>
     <h3>{copy.intro}</h3>
-    <span class="fenek-application-visual-tag">{steps.length} {copy.step.toLowerCase()}</span>
+    <span class="fenek-application-visual-tag">{steps.length} {copy.count}</span>
   </div>
   <ol class="fenek-application-visual-grid has-drawings v3-reviewed">
     {steps.map((step,i)=><li class="fenek-application-visual-card" data-application-step={i+1}>
