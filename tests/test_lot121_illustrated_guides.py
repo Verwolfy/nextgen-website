@@ -51,11 +51,25 @@ class ApplicationGuideCoverage(unittest.TestCase):
         self.assertIn("background-size:300% 200%",self.component)
         self.assertIn("background-position:var(--sprite-position)",self.component)
 
+    def test_no_repeated_temporary_notice_in_any_illustrated_step(self):
+        manuals=json.loads((ROOT/"src/data/fenek-v3-manuals.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(manuals),50)
+        self.assertEqual(sum(len(m["steps"]) for m in manuals),300)
+        for product in manuals:
+            for step in product["steps"]:
+                for lang in ("fr","ar","en"):
+                    self.assertEqual(step["description"][lang],"",(product["code"],lang))
+        print_component=(ROOT/"src/components/FenekPrintApplicationPage.astro").read_text(encoding="utf-8")
+        self.assertIn("step.description[lang] && <p>",print_component)
+        self.assertIn("step.description && <p>",self.component)
+
     def test_localized_timeline_and_publication_guard(self):
         self.assertIn("reviewedV3GuideFor(product.code,product.slug)",self.component)
         self.assertIn("applicationContextFor(product.code,lang)",self.component)
         self.assertIn("product.nom",self.component)
-        self.assertIn("présentation provisoire",self.component)
+        self.assertNotIn("présentation provisoire",self.component)
+        self.assertNotIn("fenek-application-visual-warning",self.component)
+        self.assertIn("step.description && <p>",self.component)
         self.assertIn("data-application-visual",self.component)
         self.assertIn("max-width:550px",self.component)
         self.assertIn("html[data-theme='dark']",self.component)
