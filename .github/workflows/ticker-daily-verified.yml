@@ -58,17 +58,17 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Run all unit and publication security tests before writing
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           python scripts/check_no_unapproved_deployment.py
           python -m unittest discover -s tests -v
           python scripts/check_public_content.py
       - uses: actions/setup-node@v4
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         with:
           node-version-file: '.node-version'
       - name: Build and audit all three languages before writing
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           npm ci --no-audit --no-fund
           npm run build
@@ -77,12 +77,12 @@ jobs:
           python scripts/check_cloudflare_release.py
           python scripts/check_v3_static_payload.py
       - name: Install isolated Chromium
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
       - name: Test visible ticker FR AR EN before writing
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: python scripts/check_browser_pages.py
       - name: Commit only vetted ticker values
         if: steps.changes.outputs.changed == 'true'
