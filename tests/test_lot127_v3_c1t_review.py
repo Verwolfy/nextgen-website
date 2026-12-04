@@ -69,7 +69,8 @@ class V3_C1T_Quality(unittest.TestCase):
         self.assertIn("role=\"img\" aria-label={product.nom",comp)
         self.assertIn("fenek-v3-reviewed-photo",comp)
         self.assertIn("background-size:300% 200%",comp)
-        self.assertIn("fenek-application-visual-warning",comp)
+        self.assertNotIn("fenek-application-visual-warning",comp)
+        self.assertIn("step.description && <p>",comp)
 
 if __name__=="__main__":
     unittest.main()

@@ -24,6 +24,7 @@ class C1TRetiredZoom(unittest.TestCase):
         self.assertFalse((ROOT/"public/images/illustrations/application/v3/fenek-bond-c1t").exists())
         self.assertIn('data-v3-step={i+1}',source)
         self.assertIn("applicationContextFor(product.code,lang)",source)
-        self.assertIn("ne remplacent pas une FT/FDS FENEK approuvée",source)
+        self.assertNotIn("ne remplacent pas une FT/FDS FENEK approuvée",source)
+        self.assertIn("applicationContextFor(product.code,lang)",source)
 
 if __name__=="__main__":unittest.main()
