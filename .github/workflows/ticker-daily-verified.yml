@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/ticker-daily-verified.yml'
+      - 'scripts/refresh_btph_daily.py'
+      - 'tests/test_lot128_btph_auto_refresh.py'
+      - 'tests/test_lot115_cert_tls.py'
   workflow_dispatch:
 permissions:
   contents: write
