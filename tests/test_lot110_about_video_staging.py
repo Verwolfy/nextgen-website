@@ -17,7 +17,7 @@ class AboutV1Video(unittest.TestCase):
                       'const webm=\'/videos/nextgen-about-v4.webm\'',
                       'const poster=\'/videos/nextgen-about-v4-poster.webp\'',
                       "fr:","ar:","en:","data-about-video",'preload="none"',
-                      "muted playsinline loop controls","IntersectionObserver",
+                      "muted playsinline loop disablepictureinpicture","IntersectionObserver",
                       "reduce.matches","connection?.saveData","video.pause()","video.play()"):
             self.assertIn(token,video,token)
         self.assertIn("aboutVideoReady=section==='a-propos' && existsSync",page)

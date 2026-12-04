@@ -94,7 +94,7 @@ jobs:
           git add -- src/data/nextgen-ticker.ts
           git commit -m "chore(ticker): refresh verified FX quotations FR AR EN"
           git push origin HEAD:main
-      - name: Alert once for expiring APS editorial entries
+      - name: Keep editorial renewal issue up to date
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -117,8 +117,10 @@ jobs:
               Path(".ci-artifacts/ticker-editorial-alert.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
           PY
           if test -f .ci-artifacts/ticker-editorial-alert.md; then
-            count=$(gh issue list --state open --limit 100 --json title --jq '[.[] | select(.title=="NextGen : renouveler les actualites BTPH du fil")] | length' 2>/dev/null || echo 0)
-            if [ "$count" = "0" ]; then
+            issue=$(gh issue list --state open --limit 100 --json title,number --jq '.[] | select(.title=="NextGen : renouveler les actualites BTPH du fil") | .number' 2>/dev/null | head -n 1 || true)
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file .ci-artifacts/ticker-editorial-alert.md || echo "::warning::Editorial issue update unavailable"
+            else
               gh issue create --title 'NextGen : renouveler les actualites BTPH du fil' --body-file .ci-artifacts/ticker-editorial-alert.md || echo "::warning::Editorial issue unavailable"
             fi
           fi

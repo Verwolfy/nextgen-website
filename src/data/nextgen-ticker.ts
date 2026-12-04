@@ -1,6 +1,6 @@
 import type { Lang } from './site';
 
-/** Lot 106: manually verified, dated editorial facts. No live feed or external calls. */
+/** Verified and dated APS editorial facts reviewed 2026-12-04. Bank quotes refreshed by CI. No visitor network requests. */
 export type TickerCategory = 'btph' | 'economy' | 'innovation';
 type RecordEntry = {
   id: string;
@@ -13,44 +13,44 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
-    id:'roads-95',category:'btph',published:'2026-10-31',expires:'2026-11-21',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mvwf185y-lancement-et-mise-en-service-de-95-projets-de-developpement-du-reseau-routier-a-travers-24-wilayas',
-    text:{fr:'95 projets routiers annoncés dans 24 wilayas',ar:'الإعلان عن 95 مشروعًا للطرق عبر 24 ولاية',en:'95 road projects announced across 24 provinces'},
+    id:'alger-urban-resilience',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx6b8jcp-lancement-d-un-projet-d-elaboration-d-une-strategie-de-renforcement-de-la-resilience-urbaine-de-la-wilaya-d-alger',
+    text:{fr:"Alger : lancement d'un projet de stratégie de résilience urbaine",ar:"الجزائر العاصمة: إطلاق مشروع لإعداد استراتيجية تعزيز الصمود الحضري",en:"Algiers launches a project to develop an urban resilience strategy"},
   },
   {
-    id:'roads-853',category:'btph',published:'2026-10-31',expires:'2026-11-21',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mvwf185y-lancement-et-mise-en-service-de-95-projets-de-developpement-du-reseau-routier-a-travers-24-wilayas',
-    text:{fr:'853,5 km concernés par le programme routier annoncé',ar:'853.5 كلم ضمن برنامج الطرق المعلن عنه',en:'853.5 km covered by the announced road programme'},
+    id:'annaba-port-update',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx5zadi4-djellaoui-preside-une-reunion-de-suivi-de-la-realisation-des-projets-d-infrastructures-portuaires',
+    text:{fr:"Port phosphatier d'Annaba : point d'étape sur l'extension et le quai minéralier",ar:"ميناء عنابة الفوسفاتي: متابعة تقدم مشروع التوسعة والرصيف المعدني",en:"Annaba phosphate port: extension and mineral quay progress reviewed"},
   },
   {
-    id:'housing-starts',category:'btph',published:'2026-10-22',expires:'2026-11-13',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mvju9svb-plus-de-896-milliards-de-da-de-credits-de-paiement-proposes-au-secteur-de-l-habitat',
-    text:{fr:'253 326 logements mis en chantier à fin septembre 2026',ar:'انطلاق أشغال 253326 سكنًا حتى نهاية سبتمبر 2026',en:'253,326 homes started by end-September 2026'},
+    id:'tunisia-infrastructure-talks',category:'btph',published:'2026-12-03',expires:'2026-12-24',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx7n1gm8-djellaoui-examine-la-cooperation-bilaterale-avec-le-ministre-tunisien-de-l-equipement-et-de-l-habitat',
+    text:{fr:"Algérie–Tunisie : coopération en travaux publics et infrastructures examinée",ar:"الجزائر وتونس تبحثان التعاون في الأشغال العمومية والمنشآت القاعدية",en:"Algeria and Tunisia discuss public works and infrastructure cooperation"},
   },
   {
-    id:'housing-distribution',category:'btph',published:'2026-10-31',expires:'2026-11-21',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mvw8zwu1-distribution-de-133-780-logements-a-travers-le-pays-a-partir-de-dimanche',
-    text:{fr:'133 780 logements et aides : distribution annoncée',ar:'الإعلان عن توزيع 133780 سكنًا وإعانة',en:'133,780 homes and housing grants announced for distribution'},
+    id:'alger-development-projects',category:'btph',published:'2026-12-03',expires:'2026-12-24',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mx7bw763-la-mise-en-%C5%93uvre-des-programmes-de-developpement-au-centre-d-une-reunion-du-conseil-executif',
+    text:{fr:"Wilaya d'Alger : suivi de l'avancement des programmes de développement",ar:"ولاية الجزائر: متابعة تقدم تنفيذ برامج التنمية",en:"Algiers province reviews progress on development programmes"},
   },
   {
-    id:'setif-water',category:'btph',published:'2026-11-03',expires:'2026-11-24',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mw0tqlwj-bouzegza-donne-le-coup-d-envoi-du-projet-d-aep-d-el-eulma-et-de-15-autres-communes',
-    text:{fr:'Sétif : lancement du projet d’eau potable pour El Eulma et 15 communes',ar:'سطيف: انطلاق مشروع المياه الصالحة للشرب للعلمة و15 بلدية',en:'Sétif: drinking-water project launched for El Eulma and 15 municipalities'},
+    id:'roads-airports-review',category:'btph',published:'2026-11-29',expires:'2026-12-20',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx2a7gm9-djellaoui-preside-une-reunion-d-evaluation',
+    text:{fr:"Réseau routier et aéroports : évaluation des programmes d'entretien et de développement",ar:"الطرق والمطارات: تقييم برامج الصيانة والتطوير",en:"Road and airport maintenance and development programmes reviewed"},
   },
   {
-    id:'eur-dzd',category:'economy',published:'2026-11-06',expires:'2026-11-13',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-02',expires:'2026-12-09',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 152,0801 DA, cotation officielle du 06/11',ar:'يورو/دينار: 152.0801 دج، السعر الرسمي 06/11',en:'EUR/DZD: 152.0801 DZD, official quotation 06 Nov'},
+    text:{fr:'EUR/DZD : 150,1317 DA, cotation officielle du 02/12',ar:'يورو/دينار: 150.1317 دج، السعر الرسمي 02/12',en:'EUR/DZD: 150.1317 DZD, official quotation 02 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-11-06',expires:'2026-11-13',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-02',expires:'2026-12-09',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 136,1078 DA, cotation officielle du 06/11',ar:'دولار/دينار: 136.1078 دج، السعر الرسمي 06/11',en:'USD/DZD: 136.1078 DZD, official quotation 06 Nov'},
+    text:{fr:'USD/DZD : 137,5966 DA, cotation officielle du 02/12',ar:'دولار/دينار: 137.5966 دج، السعر الرسمي 02/12',en:'USD/DZD: 137.5966 DZD, official quotation 02 Dec'},
   },
   {
-    id:'green-cement',category:'innovation',published:'2026-11-05',expires:'2026-11-26',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/industrieenergie-et-mines/mw3m83lp-kourtel-preside-une-seance-de-travail-avec-les-representants-des-entreprises-publiques-et-privees-de-production-de-ciment',
-    text:{fr:'Industrie cimentière : qualité et développement du ciment vert examinés',ar:'صناعة الإسمنت: بحث تحسين الجودة وتطوير الإسمنت الأخضر',en:'Cement industry: quality improvements and green cement development discussed'},
+    id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/industrieenergie-et-mines/mx4rfmvo-l-innovation-industrielle-au-c%C5%93ur-du-salon-sinaa-expo-industries-2026-d-alger',
+    text:{fr:"SINAA Expo Industries 2026 : plus de 220 exposants et des innovations industrielles",ar:"معرض الصناعة SINAA 2026: أكثر من 220 عارضا وابتكارات صناعية",en:"SINAA Expo Industries 2026: over 220 exhibitors and industrial innovations"},
   },
 ];
 const categories: Record<Lang,Record<TickerCategory,string>> = {

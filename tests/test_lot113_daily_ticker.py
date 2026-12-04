@@ -62,6 +62,9 @@ class DailyTicker(unittest.TestCase):
 
     def test_idempotent_offline_update_and_audit(self):
         original = (ROOT / "src/data/nextgen-ticker.ts").read_text(encoding="utf-8")
+        # Reproduce historical data in isolation: do not assume the live register date.
+        original = self.module.rewrite_rate_record(original, "EUR", Decimal("152.7402"), date(2026, 11, 5))
+        original = self.module.rewrite_rate_record(original, "USD", Decimal("135.9382"), date(2026, 11, 5))
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             db = tmp / "ticker.ts"
