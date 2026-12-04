@@ -25,6 +25,17 @@ class IllustratedApplicationPolish(unittest.TestCase):
         self.assertIn("Parcours illustré de mise en œuvre", component)
         self.assertIn("applicationContextFor(product.code,lang)", component)
 
+    def test_no_repeated_draft_captions_in_50_source_manuals(self):
+        source = ROOT / "src/data/fenek-v3-manuals.json"
+        manuals = json.loads(source.read_text(encoding="utf-8"))
+        self.assertEqual(len(manuals), 50)
+        for product in manuals:
+            self.assertEqual(len(product["steps"]), 6, product["code"])
+            for scene in product["steps"]:
+                for lang in ("fr", "ar", "en"):
+                    self.assertEqual(scene["description"][lang], "",
+                                     (product["code"], scene["image"], lang))
+
     def test_no_draft_caption_in_storyboard_data(self):
         path = ROOT / "docs/LOT195_198_39_PRODUITS_234_SCENES_STORYBOARDS_20261113.json"
         records = json.loads(path.read_text(encoding="utf-8"))
