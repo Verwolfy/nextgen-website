@@ -38,14 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Réseau routier et aéroports : évaluation des programmes d'entretien et de développement",ar:"الطرق والمطارات: تقييم برامج الصيانة والتطوير",en:"Road and airport maintenance and development programmes reviewed"},
   },
   {
-    id:'eur-dzd',category:'economy',published:'2026-12-02',expires:'2026-12-09',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-03',expires:'2026-12-10',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,1317 DA, cotation officielle du 02/12',ar:'يورو/دينار: 150.1317 دج، السعر الرسمي 02/12',en:'EUR/DZD: 150.1317 DZD, official quotation 02 Dec'},
+    text:{fr:'EUR/DZD : 150,0683 DA, cotation officielle du 03/12',ar:'يورو/دينار: 150.0683 دج، السعر الرسمي 03/12',en:'EUR/DZD: 150.0683 DZD, official quotation 03 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-02',expires:'2026-12-09',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-03',expires:'2026-12-10',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 137,5966 DA, cotation officielle du 02/12',ar:'دولار/دينار: 137.5966 دج، السعر الرسمي 02/12',en:'USD/DZD: 137.5966 DZD, official quotation 02 Dec'},
+    text:{fr:'USD/DZD : 138,0255 DA, cotation officielle du 03/12',ar:'دولار/دينار: 138.0255 دج، السعر الرسمي 03/12',en:'USD/DZD: 138.0255 DZD, official quotation 03 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
