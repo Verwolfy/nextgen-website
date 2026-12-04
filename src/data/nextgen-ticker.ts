@@ -38,14 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Djellaoui reçoit une délégation de la BAII",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Djellaoui reçoit une délégation de la BAII",en:"APS headline in French: Djellaoui reçoit une délégation de la BAII"},
   },
   {
-    id:'eur-dzd',category:'economy',published:'2026-12-03',expires:'2026-12-10',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-04',expires:'2026-12-11',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,0683 DA, cotation officielle du 03/12',ar:'يورو/دينار: 150.0683 دج، السعر الرسمي 03/12',en:'EUR/DZD: 150.0683 DZD, official quotation 03 Dec'},
+    text:{fr:'EUR/DZD : 150,0407 DA, cotation officielle du 04/12',ar:'يورو/دينار: 150.0407 دج، السعر الرسمي 04/12',en:'EUR/DZD: 150.0407 DZD, official quotation 04 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-03',expires:'2026-12-10',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-04',expires:'2026-12-11',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 138,0255 DA, cotation officielle du 03/12',ar:'دولار/دينار: 138.0255 دج، السعر الرسمي 03/12',en:'USD/DZD: 138.0255 DZD, official quotation 03 Dec'},
+    text:{fr:'USD/DZD : 138,6313 DA, cotation officielle du 04/12',ar:'دولار/دينار: 138.6313 دج، السعر الرسمي 04/12',en:'USD/DZD: 138.6313 DZD, official quotation 04 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
