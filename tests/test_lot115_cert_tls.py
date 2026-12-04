@@ -11,12 +11,12 @@ class CertChainContract(unittest.TestCase):
                      "c8025f9fc65fdfc95b3ca8cc7867b9a587b5277973957917463fc813d0b625a9",
                      "openssl x509","certifi.where()",
                      "REQUESTS_CA_BUNDLE=","curl --fail",
-                     "Verify source and refresh local trilingual register"):
+                     "Verify official FX quotations (fail closed independently)"):
             self.assertIn(text,workflow)
         self.assertNotIn("verify=False",workflow)
         self.assertNotIn("-k ",workflow)
         self.assertLess(workflow.index("Restore DigiCert missing intermediary"),
-                        workflow.index("Verify source and refresh local trilingual register"))
+                        workflow.index("Verify official FX quotations (fail closed independently)"))
         updater=(ROOT/"scripts/refresh_ticker_daily.py").read_text(encoding="utf-8")
         self.assertIn("requests.get(",updater)
         self.assertNotIn("verify=False",updater)
