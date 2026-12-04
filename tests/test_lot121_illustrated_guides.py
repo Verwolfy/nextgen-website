@@ -57,9 +57,8 @@ class ApplicationGuideCoverage(unittest.TestCase):
         self.assertEqual(sum(len(m["steps"]) for m in manuals),300)
         for product in manuals:
             for step in product["steps"]:
-                self.assertIn("Schéma indicatif.",step["description"]["fr"])
-                self.assertTrue(step["description"]["ar"])
-                self.assertTrue(step["description"]["en"])
+                for lang in ("fr","ar","en"):
+                    self.assertEqual(step["description"][lang],"",(product["code"],lang))
         print_component=(ROOT/"src/components/FenekPrintApplicationPage.astro").read_text(encoding="utf-8")
         guide_data=(ROOT/"src/data/fenek-v3-reviewed.ts").read_text(encoding="utf-8")
         self.assertIn("step.description.fr.startsWith('Schéma')",guide_data)
