@@ -1,5 +1,6 @@
 """Guard the published illustrated application journeys against obsolete draft notices."""
 from pathlib import Path
+import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +24,16 @@ class IllustratedApplicationPolish(unittest.TestCase):
         component = APPROVED_COMPONENT.read_text(encoding="utf-8")
         self.assertIn("Parcours illustré de mise en œuvre", component)
         self.assertIn("applicationContextFor(product.code,lang)", component)
+
+    def test_no_draft_caption_in_storyboard_data(self):
+        path = ROOT / "docs/LOT195_198_39_PRODUITS_234_SCENES_STORYBOARDS_20261113.json"
+        records = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(records["products"]), 39)
+        for product in records["products"]:
+            for scene in product["scenes"]:
+                for lang in ("fr", "ar", "en"):
+                    self.assertEqual(scene["sourceDescriptions"][lang], "",
+                                     (product["code"], scene["scene"], lang))
 
     def test_no_obsolete_notice_in_generated_pages(self):
         dist = ROOT / "dist"
