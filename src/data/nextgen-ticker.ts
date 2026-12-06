@@ -13,6 +13,16 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
+    id:'aps-mxbmss3k',category:'btph',published:'2026-12-06',expires:'2026-12-27',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxbmss3k-ouverture-d-un-guichet-unique-dedie-a-l-accueil-des-touristes-etrangers-a-l-entree-nord-de-la-wilaya',
+    text:{fr:"Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya",en:"APS headline in French: Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya"},
+  },
+  {
+    id:'aps-mxaqq2pd',category:'btph',published:'2026-12-05',expires:'2026-12-26',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxaqq2pd-bouzegza-insiste-sur-la-necessite-de-faire-le-point-sur-les-projets-dans-le-cadre-d-une-vision-globale-des-differents-programmes',
+    text:{fr:"Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes",en:"APS headline in French: Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes"},
+  },
+  {
     id:'tunisia-infrastructure-talks',category:'btph',published:'2026-12-03',expires:'2026-12-24',source:'APS',
     sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx7n1gm8-djellaoui-examine-la-cooperation-bilaterale-avec-le-ministre-tunisien-de-l-equipement-et-de-l-habitat',
     text:{fr:"Algérie–Tunisie : coopération en travaux publics et infrastructures examinée",ar:"الجزائر وتونس تبحثان التعاون في الأشغال العمومية والمنشآت القاعدية",en:"Algeria and Tunisia discuss public works and infrastructure cooperation"},
@@ -26,16 +36,6 @@ const entries: RecordEntry[] = [
     id:'aps-mx6at8ke',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
     sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx6at8ke-ouverture-de-la-3e-edition-du-salon-national-de-l-habitat-de-l-urbanisme-et-de-la-promotion-immobiliere',
     text:{fr:"Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",en:"APS headline in French: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière"},
-  },
-  {
-    id:'annaba-port-update',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx5zadi4-djellaoui-preside-une-reunion-de-suivi-de-la-realisation-des-projets-d-infrastructures-portuaires',
-    text:{fr:"Port phosphatier d'Annaba : point d'étape sur l'extension et le quai minéralier",ar:"ميناء عنابة الفوسفاتي: متابعة تقدم مشروع التوسعة والرصيف المعدني",en:"Annaba phosphate port: extension and mineral quay progress reviewed"},
-  },
-  {
-    id:'aps-mx3cwi9l',category:'btph',published:'2026-11-30',expires:'2026-12-21',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx3cwi9l-djellaoui-recoit-une-delegation-de-la-baii',
-    text:{fr:"Djellaoui reçoit une délégation de la BAII",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Djellaoui reçoit une délégation de la BAII",en:"APS headline in French: Djellaoui reçoit une délégation de la BAII"},
   },
   {
     id:'eur-dzd',category:'economy',published:'2026-12-04',expires:'2026-12-11',source:'Banque d’Algérie',
