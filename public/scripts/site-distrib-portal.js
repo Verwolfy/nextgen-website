@@ -11,19 +11,19 @@
       failed:'Connexion impossible. Vérifiez vos identifiants ou contactez NextGen.',
       security:'Veuillez terminer la vérification de sécurité.',
       loading:'Chargement sécurisé…', ready:'Espace chargé.', noAccess:'Votre compte ne dispose pas d’une entreprise approuvée.',
-      session:'Session expirée. Veuillez vous reconnecter.', onRequest:'Sur demande', noOrderRole:'Les commandes ne sont pas accessibles avec ce rôle.', unknown:'Non précisé' },
+      session:'Session expirée. Veuillez vous reconnecter.', onRequest:'Sur demande', noOrderRole:'Les commandes ne sont pas accessibles avec ce rôle.', unknown:'Non précisé',viewDetails:'Voir détails',quantity:'Quantité',total:'Total',reference:'Référence' },
     ar: { unavailable:'الوصول المهني مخصص للشركاء المعتمدين.',
       failed:'تعذر تسجيل الدخول. تحقق من بيانات الدخول أو اتصل بـ NextGen.',
       security:'يرجى إكمال التحقق الأمني.', loading:'جار التحميل بشكل آمن…',
       ready:'تم تحميل الحساب.', noAccess:'ليس لهذا الحساب شركة موزعة معتمدة.',
       session:'انتهت الجلسة. يرجى تسجيل الدخول مجددًا.', onRequest:'عند الطلب',
-      noOrderRole:'الطلبات غير متاحة لهذا الدور.', unknown:'غير محدد' },
+      noOrderRole:'الطلبات غير متاحة لهذا الدور.', unknown:'غير محدد',viewDetails:'عرض التفاصيل',quantity:'الكمية',total:'المجموع',reference:'المرجع' },
     en: { unavailable:'Professional access is restricted to authorized partners.',
       failed:'Sign-in failed. Check your credentials or contact NextGen.',
       security:'Please complete the security check.', loading:'Loading your workspace…',
       ready:'Workspace loaded.', noAccess:'This account has no approved partner company.',
       session:'Session expired. Please sign in again.', onRequest:'On request',
-      noOrderRole:'This role cannot view orders.', unknown:'Not specified' },
+      noOrderRole:'This role cannot view orders.', unknown:'Not specified',viewDetails:'View details',quantity:'Quantity',total:'Total',reference:'Reference' },
   }[lang];
   const login = el('distrib-login-form');
   const dashboard = el('distrib-dashboard');
@@ -48,6 +48,8 @@
       el('distrib-offer-rows').replaceChildren();
       el('distrib-order-rows').replaceChildren();
       companySelect.replaceChildren();
+      el('distrib-order-detail').hidden = true;
+      el('distrib-order-detail-content').replaceChildren();
     }
   }
   function clear() {
@@ -102,11 +104,51 @@
         { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num)
       : labels.unknown;
   }
+  async function showOrderDetail(distributorId, orderId) {
+    const panel=el('distrib-order-detail');
+    const content=el('distrib-order-detail-content');
+    panel.hidden=false;
+    content.replaceChildren();
+    status(labels.loading);
+    try {
+      const result=await call('order-detail?distributor_id='+encodeURIComponent(distributorId)
+        +'&order_id='+encodeURIComponent(orderId),{auth:true});
+      if(companySelect.value!==distributorId)return;
+      const heading=document.createElement('p');
+      heading.textContent=String(result.order.order_number||labels.unknown)
+        +' · '+String(result.order.status||labels.unknown);
+      content.append(heading);
+      const table=document.createElement('table');
+      const tbody=document.createElement('tbody');
+      for(const line of result.lines) {
+        const tr=document.createElement('tr');
+        cell(tr,line.item_reference_snapshot||labels.unknown);
+        cell(tr,line.item_name_snapshot||labels.unknown);
+        cell(tr,line.quantity);
+        cell(tr,line.price_on_request_snapshot?labels.onRequest:line.line_total_dzd_snapshot??labels.onRequest);
+        tbody.append(tr);
+      }
+      const header=document.createElement('tr');
+      for(const field of [labels.reference,lang==='ar'?'المنتج':lang==='en'?'Product':'Produit',
+        labels.quantity,labels.total]) {
+        const th=document.createElement('th');th.textContent=field;header.append(th);
+      }
+      table.append(header,tbody);
+      content.append(table);
+      status(labels.ready);
+    }catch{
+      panel.hidden=true;
+      content.replaceChildren();
+      status(labels.unavailable,true);
+    }
+  }
   async function loadCompany() {
     const id = companySelect.value;
     const company = companies.find(x => x.id === id);
     if (!company) return;
     status(labels.loading);
+    el('distrib-order-detail').hidden=true;
+    el('distrib-order-detail-content').replaceChildren();
     const offers = await call('offers?distributor_id=' + encodeURIComponent(id), { auth: true });
     renderRows(offers.offers, 'distrib-offer-rows', [
       x => x.fenek_sku_id || x.custom_product_id || labels.unknown,
@@ -114,9 +156,20 @@
     ], 'distrib-no-offers');
     if (['owner','manager','sales','viewer'].includes(company.role)) {
       const orders = await call('orders?distributor_id=' + encodeURIComponent(id), { auth: true });
-      renderRows(orders.orders, 'distrib-order-rows', [
+      const list=Array.isArray(orders.orders)?orders.orders:[];
+      renderRows(list, 'distrib-order-rows', [
         x => x.order_number, x => x.status, x => x.placed_at ? new Date(x.placed_at).toLocaleDateString(lang) : '—',
       ], 'distrib-no-orders');
+      for(const [index,order] of list.entries()) {
+        const row=el('distrib-order-rows').children[index];
+        if(!row || !order.id)continue;
+        const td=document.createElement('td');
+        const button=document.createElement('button');
+        button.type='button';button.className='btn btn-outline';
+        button.textContent=labels.viewDetails;
+        button.addEventListener('click',()=>showOrderDetail(id,order.id));
+        td.append(button);row.append(td);
+      }
     } else {
       renderRows([], 'distrib-order-rows', [], 'distrib-no-orders');
       el('distrib-no-orders').textContent = labels.noOrderRole;
