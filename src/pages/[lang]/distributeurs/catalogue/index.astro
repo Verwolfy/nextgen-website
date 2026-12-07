@@ -1,0 +1,56 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import { languages, type Lang } from '../../../../data/site';
+
+// Deliberately not generated until the private buyer-pilot build is approved.
+// The API enforces a separate runtime flag and all publication checks.
+export function getStaticPaths() {
+  if(process.env.NEXTGEN_DISTRIB_BUYER_CATALOGUE_BUILD!=='true')return [];
+  return languages.map(lang=>({params:{lang}}));
+}
+const lang=Astro.params.lang as Lang;
+const t={
+  fr:{title:'Catalogue des distributeurs',lead:'Consultez les offres proposées directement par les distributeurs partenaires.',seller:'Vendeur',product:'Produit',price:'Prix (DZD)',stock:'Disponibilité',quantity:'Quantité',add:'Ajouter au panier',basket:'Panier de simulation',empty:'Aucune offre commerciale disponible pour le moment.',cartEmpty:'Sélectionnez une offre pour préparer votre demande.',total:'Total indicatif (DZD)',disclaimer:'Simulation uniquement : aucune commande, réservation, facture ou livraison n’est créée. Le distributeur confirme les conditions commerciales.',loadError:'Le catalogue distributeurs n’est pas encore disponible.',onRequest:'Prix sur demande',orderUnavailable:'La commande en ligne sera activée après validation des distributeurs.'},
+  ar:{title:'كتالوج الموزعين',lead:'اطلع على العروض المقدمة مباشرة من الموزعين الشركاء.',seller:'البائع',product:'المنتج',price:'السعر (دج)',stock:'التوفر',quantity:'الكمية',add:'أضف إلى السلة',basket:'سلة تجريبية',empty:'لا تتوفر عروض تجارية حالياً.',cartEmpty:'اختر عرضاً لتحضير طلبك.',total:'الإجمالي التقديري (دج)',disclaimer:'محاكاة فقط: لا يتم إنشاء طلب أو حجز أو فاتورة أو توصيل. الموزع هو من يؤكد الشروط التجارية.',loadError:'كتالوج الموزعين غير متاح بعد.',onRequest:'السعر عند الطلب',orderUnavailable:'سيتم تفعيل الطلب عبر الإنترنت بعد اعتماد الموزعين.'},
+  en:{title:'Distributor catalogue',lead:'Browse offers sold directly by authorized partner distributors.',seller:'Seller',product:'Product',price:'Price (DZD)',stock:'Availability',quantity:'Quantity',add:'Add to basket',basket:'Preview basket',empty:'No commercial offers are available yet.',cartEmpty:'Select an offer to prepare a request.',total:'Indicative total (DZD)',disclaimer:'Preview only: no order, stock reservation, invoice or delivery is created. The seller confirms all commercial terms.',loadError:'The distributor catalogue is not available yet.',onRequest:'Price on request',orderUnavailable:'Online ordering will be activated after distributor validation.'},
+}[lang];
+---
+<Layout lang={lang} title={t.title} description={t.lead}>
+  <section class="buyer-hero"><div class="container"><span class="eyebrow">NextGen · FENEK</span><h1>{t.title}</h1><p>{t.lead}</p></div></section>
+  <section class="section" id="ng-buyer-catalogue" data-lang={lang}>
+    <div class="container buyer-grid">
+      <section aria-labelledby="ng-buyer-products-heading">
+        <h2 id="ng-buyer-products-heading">{t.title}</h2>
+        <div id="ng-buyer-products" class="buyer-products"></div>
+        <p id="ng-buyer-empty" hidden>{t.empty}</p>
+        <p id="ng-buyer-status" role="status" aria-live="polite"></p>
+      </section>
+      <aside class="buyer-basket" aria-labelledby="ng-buyer-basket-heading">
+        <h2 id="ng-buyer-basket-heading">{t.basket}</h2>
+        <div id="ng-buyer-items"></div>
+        <p id="ng-buyer-basket-empty">{t.cartEmpty}</p>
+        <p><strong>{t.total} :</strong> <output id="ng-buyer-total">0</output></p>
+        <p class="buyer-disclaimer">{t.disclaimer}</p>
+        <p class="buyer-note">{t.orderUnavailable}</p>
+      </aside>
+    </div>
+  </section>
+  <script id="ng-buyer-copy" type="application/json" set:html={JSON.stringify(t).replace(/</g,'\\u003c')}/>
+  <script is:inline src="/scripts/site-distrib-buyer.js" defer></script>
+</Layout>
+<style>
+  .buyer-hero{background:linear-gradient(115deg,#0a2446,#123a51 70%,#087655);color:#fff;padding:40px 0}
+  .buyer-hero h1{font-size:clamp(2rem,4vw,3rem)}
+  .buyer-hero p{color:#e8f2f5}
+  .buyer-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px}
+  .buyer-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .buyer-card,.buyer-basket{border:1px solid #dce5e9;border-radius:16px;padding:22px;background:#fff}
+  .buyer-card h3,.buyer-basket h2{margin-top:0}
+  .buyer-card label{display:block;font-weight:600;margin:12px 0 5px}
+  .buyer-card input{width:100%;max-width:125px;padding:8px;border:1px solid #a6b8c5;border-radius:7px}
+  .buyer-card button{display:block;margin-top:12px}
+  .buyer-card button:disabled{opacity:.5}
+  .buyer-disclaimer,.buyer-note{font-size:.88rem;color:#4a5b70}
+  .buyer-entry{padding:8px 0;border-bottom:1px solid #dce5e9}
+  @media(max-width:800px){.buyer-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
