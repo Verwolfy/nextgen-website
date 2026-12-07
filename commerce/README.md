@@ -1,11 +1,15 @@
-# Commerce NextGen — Lot 1 préparatoire
+# NextGen — Réseau de distribution dans le Supabase ERP existant
 
-Aucun compte, aucune commande et aucun endpoint public activé.
+Lot 1 exécuté le **7 décembre 2026** : 15 tables nouvelles préfixées **`site_distrib_`** créées exclusivement dans `public`, au sein du projet Supabase ERP `erp-mortier`.
 
-- Cahier des charges : docs/commerce/CAHIER_DES_CHARGES_V1.md
-- Modèle SQL à vérifier : commerce/spec/commerce_v1_draft.sql
-- Contrat de sécurité statique : tests/test_commerce_v1_contract.py
+- [Cahier des charges V1](../docs/commerce/CAHIER_DES_CHARGES_V1.md)
+- [SQL appliqué](spec/site_distrib_v1_applied.sql)
+- [Contrats de sécurité statiques](../tests/test_commerce_v1_contract.py)
 
-Le futur espace distributeurs nécessitera un **projet Supabase Commerce distinct du projet ERP**, une API Cloudflare Worker sécurisée, des tests PostgreSQL/RLS avec de vraies sessions et une revue légale avant l'ouverture des commandes.
+Liaison **directe** par clés étrangères à `public.site_produits(pf_id)` et `public.sku_conditionnement(sku_id)`. Le catalogue FENEK de référence n'est pas dupliqué. Les offres, prix, stocks et commandes appartiennent aux distributeurs et ne modifient pas les transactions ERP.
 
-Le fichier SQL n'est pas une migration officielle et **ne doit pas être appliqué à l'ERP**.
+Sécurité vérifiée : 15/15 tables avec RLS activé, aucune permission de lecture ou d'insertion pour `anon`, aucune insertion de distributeur ni commande. La publication commerciale FENEK reste bloquée tant que les références et les SKU ne sont pas explicitement approuvés.
+
+**Aucune route de commande ni authentification client n'est active sur le site.** La prochaine étape est la recette multi-utilisateurs des politiques RLS, les API sécurisées et la validation du cadre légal. Toute API `service_role` devra revalider les droits, car cette clé contourne RLS.
+
+Migration Supabase déjà appliquée : `site_distrib_v1_structures_securisees_20261207`. Ne pas exécuter manuellement le SQL sur la base déjà migrée.

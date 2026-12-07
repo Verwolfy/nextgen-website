@@ -1,6 +1,6 @@
 # NextGen Réseau Distributeurs — Cahier des charges technique V1
 
-**Lot 1, 7 décembre 2026 : spécification préparatoire NON ACTIVÉE.** La base ERP, le site public, les comptes et les commandes de production restent inchangés.
+**Lot 1, 7 décembre 2026 : les 15 tables `site_distrib_*` sont créées dans la base Supabase ERP existante.** Aucune route publique, aucun compte distributeur et aucune commande ne sont activés. Les tables ERP existantes et leurs données ne sont pas modifiées.
 
 ## Modèle commercial
 Chaque distributeur vend, facture, encaisse et livre directement. NextGen fournit le catalogue central FENEK, valide les entreprises et supervise la conformité de publication. Chaque commande concerne un seul vendeur. Les prix et stocks appartiennent au vendeur. Les produits tiers exigent une modération préalable.
@@ -8,10 +8,10 @@ Chaque distributeur vend, facture, encaisse et livre directement. NextGen fourni
 ## Architecture
 - Vitrine : site Astro 6 statique existant, FR / AR RTL / EN, Cloudflare Pages.
 - API transactionnelle : Cloudflare Worker distinct, contrôles d'identité Supabase Auth, autorisations par vendeur et vérification Turnstile / limitation de débit.
-- Base de données : **nouveau projet Supabase Commerce**, séparé du projet ERP existant, schéma privé commerce et isolation multi-distributeur avec RLS.
-- Synchronisation en lecture du référentiel ERP : identités produits (pf_id) et conditionnements (sku_id), documents techniques uniquement validés. **Aucune écriture inverse** des commandes des vendeurs dans la comptabilité de NextGen.
+- Base de données : **projet Supabase ERP existant `erp-mortier`**, schéma `public`, 15 tables exclusivement dédiées au commerce dont les noms commencent par `site_distrib_`. Isolation multi-distributeur par RLS et contrôles API. Aucun nouveau projet Supabase.
+- Liaison directe : `site_distrib_autorisations_fenek.source_pf_id` référence `site_produits.pf_id` et `site_distrib_autorisations_sku.source_sku_id` référence `sku_conditionnement.sku_id`. Les descriptions FENEK, les fiches techniques et les conditionnements restent dans leurs tables maîtresses. **Aucune écriture inverse** des commandes des vendeurs dans la comptabilité de NextGen.
 - Publication FENEK : statut commercial + validation technique + confirmation produit réel + conditionnement autorisé ; il faut lever explicitement les blocages des 50 produits actuellement en brouillon.
-- La Data API publique ne doit pas exposer le schéma commerce. Les produits et offres rendus publics passent par une API serveur à champs filtrés.
+- Les 15 tables `site_distrib_*` sont dans `public` mais **RLS est actif sur les 15 et le rôle `anon` n'a aucun droit SELECT/INSERT**. Le Worker doit filtrer les informations publiques. Le rôle `service_role` ne doit jamais être exposé au navigateur.
 
 ## Écrans à réaliser
 | Écran | Accès | Exigence essentielle |
@@ -32,7 +32,23 @@ Chaque distributeur vend, facture, encaisse et livre directement. NextGen fourni
 | Audit de publication | NextGen | Suivi des autorisations et modifications |
 
 ## Modèle de données
-Le fichier commerce/spec/commerce_v1_draft.sql propose 15 tables : distributors, distributor_memberships, fenek_products, fenek_skus, custom_products, seller_offers, seller_delivery_zones, orders, order_items, order_contacts, order_events, order_proposals, seller_documents, notification_outbox, catalogue_sync_runs.
+Le fichier `commerce/spec/site_distrib_v1_applied.sql` correspond à la migration Supabase `site_distrib_v1_structures_securisees_20261207` appliquée sur **le projet ERP existant**. Les **15 tables dédiées** sont :
+
+- `public.site_distrib_distributeurs`
+- `public.site_distrib_membres`
+- `public.site_distrib_autorisations_fenek`
+- `public.site_distrib_autorisations_sku`
+- `public.site_distrib_produits_tiers`
+- `public.site_distrib_offres`
+- `public.site_distrib_zones_livraison`
+- `public.site_distrib_commandes`
+- `public.site_distrib_lignes_commande`
+- `public.site_distrib_contacts_commande`
+- `public.site_distrib_evenements_commande`
+- `public.site_distrib_propositions`
+- `public.site_distrib_documents`
+- `public.site_distrib_notifications`
+- `public.site_distrib_synchros_catalogue`
 
 Les clés composées (order_id, distributor_id) et (offer_id, distributor_id) empêchent de rattacher à une commande les offres d'une autre entreprise. Un produit d'offre est soit un SKU FENEK soit un produit privé, jamais les deux. Les instantanés de commande et les événements sont immuables. Les propositions commerciales révisées demandent une nouvelle acceptation par le client. Tous les prix de la V1 sont en DZD (nombre décimal exact).
 
@@ -74,9 +90,9 @@ Une API utilisant service_role doit contrôler elle-même autorisations, statuts
 ## Conditions avant activation
 1. Revue des obligations juridiques de commerce électronique et protection des données en Algérie, domaine et hébergement transactionnel.
 2. Accord sur conservation, notifications et identité/facturation de chaque vendeur.
-3. Créer un projet Supabase Commerce **distinct**, avec accès minimal.
-4. Générer une migration officielle par la CLI Supabase et exécuter le SQL en base de test uniquement.
-5. Vérifier de vraies politiques RLS avec deux utilisateurs de vendeurs différents, contrôles de privilèges et audits.
-6. Développer le Worker sécurisé et les interfaces ; recette pilote fermé avant commandes publiques.
+3. Confirmer l'audit des **tables `site_distrib_*` existantes**, sans octroyer de droits globaux sur l'ERP.
+4. Réaliser des tests PostgreSQL/RLS avec deux identités distributeurs distinctes et vérifier l'absence de fuite inter-entreprises.
+5. Développer le Worker sécurisé avec vérification des rôles (même si `service_role` est utilisé côté serveur) et les interfaces FR/AR/EN.
+6. Recette pilote fermé et validation légale avant toute ouverture de commandes publiques.
 
-**NE PAS EXÉCUTER le SQL sur l'ERP existant.** Le fichier est une proposition contrôlable dans Git, pas une migration appliquée ni une preuve de validité SQL ou d'isolation réelle.
+**État réel :** la migration de création a été appliquée au projet `erp-mortier` le 7 décembre 2026. Les 15 tables et leurs droits ont été vérifiés dans PostgreSQL ; elles sont vides à la création et aucun flux commercial n'est activé. **Ne pas rejouer manuellement ce SQL**. Les essais réels multi-utilisateurs RLS et la sécurité de l'API sont encore à compléter.
