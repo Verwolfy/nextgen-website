@@ -16,7 +16,7 @@ const copy = {
     submit:'Accéder à mon espace', security:'Accès réservé aux distributeurs autorisés par NextGen.',
     dashboard:'Tableau de bord', partner:'Entreprise', refresh:'Actualiser', logout:'Se déconnecter',
     products:'Mon catalogue', reference:'Référence', price:'Prix (DZD)', available:'Disponibilité',
-    state:'Statut', orders:'Mes commandes', order:'Numéro de commande', date:'Date', details:'Suivi des commandes',
+    state:'Statut', orders:'Mes commandes', order:'Numéro de commande', date:'Date', details:'Détail de la commande',
     emptyProducts:'Aucune offre pour ce distributeur.',emptyOrders:'Aucune commande pour ce distributeur.',
     help:'Besoin d’un accès ? Contactez NextGen pour faire vérifier votre entreprise.',
     challenge:'Vérification de sécurité',notConfigured:'Accès partenaire réservé aux comptes activés.',
@@ -27,7 +27,7 @@ const copy = {
     submit:'الدخول إلى حسابي',security:'الدخول مخصص للموزعين المعتمدين لدى NextGen.',
     dashboard:'لوحة التحكم',partner:'الشركة',refresh:'تحديث',logout:'تسجيل الخروج',
     products:'كتالوجي',reference:'المرجع',price:'السعر (دج)',available:'التوفر',
-    state:'الحالة',orders:'طلباتي',order:'رقم الطلب',date:'التاريخ',details:'متابعة الطلبات',
+    state:'الحالة',orders:'طلباتي',order:'رقم الطلب',date:'التاريخ',details:'تفاصيل الطلب',
     emptyProducts:'لا توجد عروض لهذا الموزع.',emptyOrders:'لا توجد طلبات لهذا الموزع.',
     help:'تحتاج إلى حساب؟ تواصل مع NextGen للتحقق من بيانات مؤسستك.',
     challenge:'التحقق الأمني',notConfigured:'الوصول مخصص للحسابات المعتمدة.',
@@ -38,7 +38,7 @@ const copy = {
     submit:'Open my workspace',security:'Access is restricted to distributors authorized by NextGen.',
     dashboard:'Dashboard',partner:'Company',refresh:'Refresh',logout:'Sign out',
     products:'My catalogue',reference:'Reference',price:'Price (DZD)',available:'Availability',
-    state:'Status',orders:'My orders',order:'Order number',date:'Date',details:'Order tracking',
+    state:'Status',orders:'My orders',order:'Order number',date:'Date',details:'Order details',
     emptyProducts:'No offers for this distributor.',emptyOrders:'No orders for this distributor.',
     help:'Need access? Contact NextGen to verify your business.',
     challenge:'Security verification',notConfigured:'Partner access is reserved for activated accounts.',
@@ -89,6 +89,10 @@ const copy = {
               <th>{copy.order}</th><th>{copy.state}</th><th>{copy.date}</th>
             </tr></thead><tbody id="distrib-order-rows"></tbody></table></div>
             <p id="distrib-no-orders" hidden>{copy.emptyOrders}</p>
+            <div id="distrib-order-detail" class="partner-order-detail" hidden aria-live="polite">
+              <h4>{copy.details}</h4>
+              <div id="distrib-order-detail-content"></div>
+            </div>
           </section>
         </div>
         <p id="distrib-status" class="partner-status" role="status" aria-live="polite"></p>
@@ -125,6 +129,10 @@ const copy = {
   .partner-scroll table{border-collapse:collapse;width:100%;min-width:460px}
   .partner-scroll th,.partner-scroll td{padding:12px 10px;text-align:start;border-bottom:1px solid #dce5e9}
   .partner-scroll th{font-size:.85rem;color:#5c6876}
+  .partner-order-detail{margin-top:18px;border-top:1px solid #dce5e9;padding-top:18px}
+  .partner-order-detail h4{margin:0 0 10px;font-size:1rem}
+  .partner-order-detail table{width:100%;border-collapse:collapse}
+  .partner-order-detail th,.partner-order-detail td{text-align:start;padding:8px;border-bottom:1px solid #e4ebee}
   .partner-status{font-weight:600;min-height:24px}
   .partner-status[data-error="true"]{color:#9e2131}
   .partner-portal [hidden]{display:none!important}
