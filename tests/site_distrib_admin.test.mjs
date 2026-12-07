@@ -46,7 +46,7 @@ function upstream(role='network_admin'){
   const calls=[];
   const mock=async (url,opts={})=>{
     const path=new URL(url).pathname;
-    calls.push({path,apiKey:opts.headers?.apikey,body:opts.body?JSON.parse(opts.body):null});
+    calls.push({path,apiKey:opts.headers?.apikey,authorization:opts.headers?.authorization,body:opts.body?JSON.parse(opts.body):null});
     if(path==='/auth/v1/user')return response({id:actor});
     if(path==='/rest/v1/site_distrib_admins')return response([{user_id:actor,role,active:true}]);
     if(path==='/rest/v1/site_distrib_distributeurs')return response([
@@ -102,6 +102,7 @@ test('admin read authenticates with publishable key, then uses server secret',as
     const out=await network({request:request('network'),env});
     assert.equal(out.status,200);
     assert.deepEqual(u.calls.map(x=>x.apiKey),[key,key,secret]);
+    assert.equal(u.calls[2].authorization,undefined);
   });
 });
 test('create inserts pending distributor using privileged atomic RPC',async()=>{

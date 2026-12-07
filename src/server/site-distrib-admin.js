@@ -59,7 +59,7 @@ export async function adminFetch(ctx, path, options = {}) {
   const response = await fetch(ctx.settings.dbUrl + '/rest/v1/' + path, {
     method: options.method || 'GET',
     headers: {
-      apikey:ctx.secret, authorization:'Bearer ' + ctx.secret,
+      apikey:ctx.secret, // Supabase sb_secret_* is an API key, NOT a bearer JWT.
       accept:'application/json',
       ...(options.body !== undefined ? { 'content-type':'application/json' } : {}),
     },
