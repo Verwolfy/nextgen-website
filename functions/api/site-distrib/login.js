@@ -36,6 +36,11 @@ export async function onRequestPost({ request, env }) {
     return reply(400, { ok: false, code: 'INVALID_CREDENTIALS_FORMAT' });
   }
 
+  // Avoid contacting Auth for an admin login while the admin feature is closed.
+  if (data.mode === 'network_admin' && env.NEXTGEN_DISTRIB_ADMIN_ENABLED !== 'true') {
+    return reply(503, { ok:false, code:'NETWORK_ADMIN_NOT_ENABLED' });
+  }
+
   try {
     const key = await digestEmail(data.email.trim(), env.NEXTGEN_DISTRIB_RATE_SALT);
     const limited = await limitDistributorAction(env, 'login', key);
@@ -85,6 +90,10 @@ export async function onRequestPost({ request, env }) {
         !/^[A-Za-z0-9_.-]+$/.test(token) || !Number.isFinite(session?.expires_in) ||
         session.expires_in < 60) return reply(401, { ok: false, code: 'LOGIN_DENIED' });
     const user = await identity(settings, token);
+    if (data.mode === 'network_admin' && (!user.email_confirmed_at ||
+        String(user.email || '').trim().toLowerCase() !== data.email.trim().toLowerCase())) {
+      return reply(403, { ok:false, code:'ADMIN_IDENTITY_UNVERIFIED' });
+    }
     if (data.mode === 'network_admin') {
       if (env.NEXTGEN_DISTRIB_ADMIN_ENABLED !== 'true') {
         return reply(403, { ok: false, code: 'NETWORK_ADMIN_NOT_ENABLED' });
