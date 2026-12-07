@@ -10,7 +10,7 @@ declare
   v_user_id uuid;
   v_count integer;
 begin
-  select count(*), min(id)
+  select count(*), (array_agg(id))[1]
     into v_count, v_user_id
     from auth.users
    where lower(email) = 'nextgen.build.solutions@gmail.com'
