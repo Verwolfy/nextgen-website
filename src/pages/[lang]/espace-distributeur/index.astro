@@ -1,0 +1,132 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { languages, type Lang } from '../../../data/site';
+
+// No production route is generated until an explicit build-time pilot activation.
+// API security has an independent runtime gate, required even when a page exists.
+export function getStaticPaths() {
+  if (process.env.NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true') return [];
+  return languages.map(lang => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const copy = {
+  fr: {
+    title:'Espace distributeur', lead:'Gérez les offres et suivez les commandes de votre entreprise dans un espace confidentiel.',
+    login:'Connexion partenaire', email:'Adresse e-mail professionnelle', password:'Mot de passe',
+    submit:'Accéder à mon espace', security:'Accès réservé aux distributeurs autorisés par NextGen.',
+    dashboard:'Tableau de bord', partner:'Entreprise', refresh:'Actualiser', logout:'Se déconnecter',
+    products:'Mon catalogue', reference:'Référence', price:'Prix (DZD)', available:'Disponibilité',
+    state:'Statut', orders:'Mes commandes', order:'Numéro de commande', date:'Date', details:'Suivi des commandes',
+    emptyProducts:'Aucune offre pour ce distributeur.',emptyOrders:'Aucune commande pour ce distributeur.',
+    help:'Besoin d’un accès ? Contactez NextGen pour faire vérifier votre entreprise.',
+    challenge:'Vérification de sécurité',notConfigured:'Accès partenaire réservé aux comptes activés.',
+  },
+  ar: {
+    title:'مساحة الموزع', lead:'إدارة عروض شركتك ومتابعة الطلبات من خلال مساحة آمنة وخاصة.',
+    login:'تسجيل دخول الموزع',email:'البريد الإلكتروني المهني',password:'كلمة المرور',
+    submit:'الدخول إلى حسابي',security:'الدخول مخصص للموزعين المعتمدين لدى NextGen.',
+    dashboard:'لوحة التحكم',partner:'الشركة',refresh:'تحديث',logout:'تسجيل الخروج',
+    products:'كتالوجي',reference:'المرجع',price:'السعر (دج)',available:'التوفر',
+    state:'الحالة',orders:'طلباتي',order:'رقم الطلب',date:'التاريخ',details:'متابعة الطلبات',
+    emptyProducts:'لا توجد عروض لهذا الموزع.',emptyOrders:'لا توجد طلبات لهذا الموزع.',
+    help:'تحتاج إلى حساب؟ تواصل مع NextGen للتحقق من بيانات مؤسستك.',
+    challenge:'التحقق الأمني',notConfigured:'الوصول مخصص للحسابات المعتمدة.',
+  },
+  en: {
+    title:'Distributor workspace',lead:'Manage your company’s offers and follow its orders in a private workspace.',
+    login:'Partner sign-in',email:'Business email address',password:'Password',
+    submit:'Open my workspace',security:'Access is restricted to distributors authorized by NextGen.',
+    dashboard:'Dashboard',partner:'Company',refresh:'Refresh',logout:'Sign out',
+    products:'My catalogue',reference:'Reference',price:'Price (DZD)',available:'Availability',
+    state:'Status',orders:'My orders',order:'Order number',date:'Date',details:'Order tracking',
+    emptyProducts:'No offers for this distributor.',emptyOrders:'No orders for this distributor.',
+    help:'Need access? Contact NextGen to verify your business.',
+    challenge:'Security verification',notConfigured:'Partner access is reserved for activated accounts.',
+  },
+}[lang];
+---
+<Layout lang={lang} title={copy.title} description={copy.lead}>
+  <section class="partner-hero">
+    <div class="container">
+      <span class="eyebrow">NextGen · FENEK</span>
+      <h1>{copy.title}</h1>
+      <p>{copy.lead}</p>
+    </div>
+  </section>
+  <section class="section partner-portal" id="distrib-portal" data-lang={lang}>
+    <div class="container partner-layout">
+      <div class="partner-main">
+        <form id="distrib-login-form" class="partner-surface" autocomplete="on">
+          <h2>{copy.login}</h2>
+          <p>{copy.security}</p>
+          <label for="distrib-email">{copy.email}</label>
+          <input id="distrib-email" name="email" type="email" autocomplete="username" required maxlength="254" />
+          <label for="distrib-password">{copy.password}</label>
+          <input id="distrib-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="300" />
+          <label>{copy.challenge}</label>
+          <div id="distrib-turnstile" aria-label={copy.challenge}></div>
+          <button class="btn" id="distrib-submit" type="submit" disabled>{copy.submit}</button>
+        </form>
+        <div id="distrib-dashboard" hidden>
+          <div class="partner-surface partner-dash-head">
+            <div><h2>{copy.dashboard}</h2><label for="distrib-company">{copy.partner}</label>
+              <select id="distrib-company" aria-label={copy.partner}></select></div>
+            <div class="partner-actions">
+              <button id="distrib-refresh" class="btn" type="button">{copy.refresh}</button>
+              <button id="distrib-logout" class="btn btn-outline" type="button">{copy.logout}</button>
+            </div>
+          </div>
+          <section class="partner-surface" aria-labelledby="distrib-products-title">
+            <h3 id="distrib-products-title">{copy.products}</h3>
+            <div class="partner-scroll"><table><thead><tr>
+              <th>{copy.reference}</th><th>{copy.price}</th><th>{copy.available}</th><th>{copy.state}</th>
+            </tr></thead><tbody id="distrib-offer-rows"></tbody></table></div>
+            <p id="distrib-no-offers" hidden>{copy.emptyProducts}</p>
+          </section>
+          <section class="partner-surface" aria-labelledby="distrib-orders-title">
+            <h3 id="distrib-orders-title">{copy.orders}</h3>
+            <div class="partner-scroll"><table><thead><tr>
+              <th>{copy.order}</th><th>{copy.state}</th><th>{copy.date}</th>
+            </tr></thead><tbody id="distrib-order-rows"></tbody></table></div>
+            <p id="distrib-no-orders" hidden>{copy.emptyOrders}</p>
+          </section>
+        </div>
+        <p id="distrib-status" class="partner-status" role="status" aria-live="polite"></p>
+      </div>
+      <aside class="partner-aside">
+        <div class="partner-surface">
+          <h2>NextGen Building Solutions</h2>
+          <p>{copy.help}</p>
+          <a class="btn btn-outline" href={'/'+lang+'/contact/'}>{lang==='ar'?'اتصل بنا':lang==='en'?'Contact NextGen':'Contacter NextGen'}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <script is:inline src="/scripts/site-distrib-portal.js" defer></script>
+</Layout>
+<style>
+  .partner-hero{background:linear-gradient(115deg,#0a2446,#123a51 70%,#087655);color:#fff;padding:48px 0 42px}
+  .partner-hero h1{font-size:clamp(2rem,4vw,3.5rem);margin:.3em 0}
+  .partner-hero p{color:#e8f2f5}
+  .partner-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:22px}
+  .partner-main,.partner-aside{min-width:0}
+  .partner-surface{padding:clamp(20px,3vw,32px);border:1px solid #dce5e9;background:#fff;border-radius:17px;box-shadow:0 8px 28px #0d294912;margin-bottom:20px}
+  .partner-surface h2{font-size:1.5rem;margin:0 0 12px}
+  .partner-surface h3{font-size:1.23rem;margin:0 0 14px}
+  #distrib-login-form{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+  #distrib-login-form label{font-weight:700}
+  #distrib-login-form input,#distrib-company{display:block;padding:12px;border:1px solid #a6b8c5;border-radius:8px;font:inherit;max-width:100%;width:min(100%,420px);background:#fff;color:#102648}
+  #distrib-login-form .btn{margin-top:8px;cursor:pointer}
+  #distrib-login-form .btn:disabled{opacity:.55;cursor:not-allowed}
+  .partner-dash-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+  .partner-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .partner-actions button{cursor:pointer}
+  .partner-scroll{max-width:100%;overflow-x:auto}
+  .partner-scroll table{border-collapse:collapse;width:100%;min-width:460px}
+  .partner-scroll th,.partner-scroll td{padding:12px 10px;text-align:start;border-bottom:1px solid #dce5e9}
+  .partner-scroll th{font-size:.85rem;color:#5c6876}
+  .partner-status{font-weight:600;min-height:24px}
+  .partner-status[data-error="true"]{color:#9e2131}
+  .partner-portal [hidden]{display:none!important}
+  @media(max-width:800px){.partner-layout{grid-template-columns:minmax(0,1fr)}.partner-hero{padding:30px 0}}
+</style>

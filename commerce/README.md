@@ -13,3 +13,5 @@ Sécurité vérifiée : 15/15 tables avec RLS activé, aucune permission de lect
 **Aucune route de commande ni authentification client n'est active sur le site.** La prochaine étape est la recette multi-utilisateurs des politiques RLS, les API sécurisées et la validation du cadre légal. Toute API `service_role` devra revalider les droits, car cette clé contourne RLS.
 
 Migration Supabase déjà appliquée : `site_distrib_v1_structures_securisees_20261207`. Ne pas exécuter manuellement le SQL sur la base déjà migrée.
+
+- Portail préparé et double verrouillage d'accès : [docs/commerce/PORTAIL_DISTRIBUTEUR_PILOTE.md](../docs/commerce/PORTAIL_DISTRIBUTEUR_PILOTE.md)
