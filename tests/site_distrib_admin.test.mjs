@@ -47,7 +47,7 @@ function upstream(role='network_admin'){
   const mock=async (url,opts={})=>{
     const path=new URL(url).pathname;
     calls.push({path,apiKey:opts.headers?.apikey,authorization:opts.headers?.authorization,body:opts.body?JSON.parse(opts.body):null});
-    if(path==='/auth/v1/user')return response({id:actor});
+    if(path==='/auth/v1/user')return response({id:actor,email:'admin@example.invalid',email_confirmed_at:'2026-12-07T10:00:00Z'});
     if(path==='/rest/v1/site_distrib_admins')return response([{user_id:actor,role,active:true}]);
     if(path==='/rest/v1/site_distrib_distributeurs')return response([
       {id:seller,slug:'pilot-seller',business_name:'Pilot Seller',status:'pending',visible:false}
@@ -77,6 +77,24 @@ test('admin APIs require separate enabled flag', async()=>{
       assert.equal(out.status,503);
     }
   });
+});
+test('unverified Auth identity cannot access admin data or mutations',async()=>{
+  const calls=[];
+  await withMock(async(url)=>{
+    const path=new URL(url).pathname;
+    calls.push(path);
+    if(path==='/auth/v1/user')return response({id:actor,email:'admin@example.invalid',email_confirmed_at:null});
+    throw Error('Privileged access must not occur');
+  },async()=>{
+    const denied=await network({request:request('network'),env});
+    assert.equal(denied.status,403);
+    assert.equal((await denied.json()).code,'ADMIN_IDENTITY_UNVERIFIED');
+    const write=await create({request:request('create','POST',{
+      slug:'test-company',businessName:'Test Company',legalName:'Test Company',wilaya:'Alger'
+    }),env});
+    assert.equal(write.status,403);
+  });
+  assert.deepEqual(calls,['/auth/v1/user','/auth/v1/user']);
 });
 test('admin APIs require Auth token',async()=>{
   const r=new Request(HOST+'/api/site-distrib/admin/me');
