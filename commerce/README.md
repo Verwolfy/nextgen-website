@@ -28,3 +28,9 @@ Migration Supabase déjà appliquée : `site_distrib_v1_structures_securisees_20
 ## Protection Cloudflare du pilote (Lot 3)
 
 Le Worker de limitation des tentatives `nextgen-distrib-login-limit` a été déployé sur Cloudflare avec son binding natif `NEXTGEN_DISTRIB_RATE_BINDING` ; son secret partagé et le Service Binding Pages ont été configurés. Un widget Turnstile pour `nextgen-buildingsolutions.com` et les variables de connexion Supabase non privilégiées sont provisionnés. **Aucun drapeau d'activation n'a été défini.** Voir [runbook de validation et premier administrateur](../docs/commerce/ACTIVATION_PILOTE_V3.md).
+
+## Administrateur principal — préparation de votre compte (Lot 5)
+
+Une route privée de définition initiale du mot de passe a été ajoutée en FR/AR/EN : /fr|ar|en/admin/reseau/activation/. Elle ne génère **aucun droit administrateur**. Le rôle network_admin n'est accordé que via le script SQL manuel et sécurisé [site_distrib_admin_bootstrap_manual.sql](spec/site_distrib_admin_bootstrap_manual.sql) une fois l'adresse e-mail du propriétaire **confirmée par Supabase Auth**.
+
+[Procédure de création du premier administrateur](../docs/commerce/ADMIN_PRINCIPAL_BOOTSTRAP.md). La recette GitHub privée compile désormais **12 pages**. Aucun drapeau n'est activé en production et aucun compte réel n'est créé.

@@ -5,6 +5,7 @@
   const root = document.getElementById('site-distrib-activation');
   if (!root) return;
   const lang=['fr','ar','en'].includes(root.dataset.lang)?root.dataset.lang:'fr';
+  const mode=root.dataset.mode==='admin' ? 'admin' : 'distributor';
   const copy={
     fr:{invalid:'Le lien est absent ou a expiré. Contactez NextGen pour une nouvelle invitation.',
       mismatch:'Les mots de passe ne correspondent pas.',
@@ -58,7 +59,8 @@
     submitting=true;$('activation-submit').disabled=true;
     message(copy.loading);
     try{
-      const response=await fetch('/api/site-distrib/activate',{
+      const response=await fetch(mode==='admin'
+        ? '/api/site-distrib/admin/activate' : '/api/site-distrib/activate',{
         method:'POST',
         headers:{authorization:'Bearer '+token,'content-type':'application/json'},
         body:JSON.stringify({password}),cache:'no-store',

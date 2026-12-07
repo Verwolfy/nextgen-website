@@ -17,8 +17,12 @@ export function reply(status, payload = { ok: false, code: 'UNAVAILABLE' }) {
   });
 }
 
-export function config(request, env) {
-  if (env?.NEXTGEN_DISTRIB_ENABLED !== 'true') return null;
+export function config(request, env, adminBootstrapOnly = false) {
+  // The initial owner can set a password without opening the distributor
+  // portal or any other partner APIs. Only the dedicated bootstrap handler
+  // may request this narrow exception, with its own feature flag.
+  if (env?.NEXTGEN_DISTRIB_ENABLED !== 'true' &&
+      !(adminBootstrapOnly && env?.NEXTGEN_DISTRIB_ADMIN_BOOTSTRAP_ENABLED === 'true')) return null;
   const url = new URL(request.url);
   if (url.protocol !== 'https:' ||
       typeof env.NEXTGEN_DISTRIB_EXPECTED_HOSTNAME !== 'string' ||
@@ -31,8 +35,8 @@ export function config(request, env) {
   return { dbUrl, key, turnstileSiteKey: env.NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY };
 }
 
-export function requireConfig(request, env) {
-  const settings = config(request, env);
+export function requireConfig(request, env, adminBootstrapOnly = false) {
+  const settings = config(request, env, adminBootstrapOnly);
   if (!settings) return { response: reply(503, { ok: false, code: 'PARTNER_ACCESS_NOT_ENABLED' }) };
   return { settings };
 }

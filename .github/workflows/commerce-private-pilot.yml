@@ -1,4 +1,4 @@
-name: "NextGen Distributeurs - recette privée des 9 écrans"
+name: "NextGen Distributeurs - recette privée des 12 écrans"
 
 on:
   workflow_dispatch:
@@ -43,14 +43,16 @@ jobs:
           NEXTGEN_DISTRIB_PORTAL_BUILD: "true"
           NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD: "true"
           NEXTGEN_DISTRIB_INVITE_BUILD: "true"
+          NEXTGEN_DISTRIB_ADMIN_BOOTSTRAP_BUILD: "true"
         run: npx --no-install astro build
-      - name: Verify all nine pilot pages are generated privately
+      - name: Verify all twelve pilot pages are generated privately
         run: |
           set -eu
           for lang in fr ar en; do
             test -s "dist/$lang/espace-distributeur/index.html"
             test -s "dist/$lang/espace-distributeur/activation/index.html"
             test -s "dist/$lang/admin/reseau/index.html"
+            test -s "dist/$lang/admin/reseau/activation/index.html"
           done
           test -s dist/scripts/site-distrib-portal.js
           test -s dist/scripts/site-distrib-admin.js
@@ -60,4 +62,4 @@ jobs:
             echo "::error::Sensitive API secret found in pilot page output"
             exit 1
           fi
-          echo "Nine localized pilot pages compiled without publishing any routes."
+          echo "Twelve localized pilot pages compiled without publishing any routes."

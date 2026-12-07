@@ -84,11 +84,36 @@ class DistributorAdminContract(unittest.TestCase):
         worker=(BASE/'commerce/workers/site-distrib-limit-worker.js').read_text(encoding='utf-8')
         self.assertIn('NEXTGEN_DISTRIB_RATE_BINDING',worker)
 
+    def test_verified_owner_bootstrap_is_separate_from_granting_role(self):
+        page = (BASE / 'src/pages/[lang]/admin/reseau/activation/index.astro').read_text(encoding='utf-8')
+        api = (BASE / 'functions/api/site-distrib/admin/activate.js').read_text(encoding='utf-8')
+        browser = (BASE / 'public/scripts/site-distrib-activation.js').read_text(encoding='utf-8')
+        self.assertIn("NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD !== 'true'", page)
+        self.assertIn("NEXTGEN_DISTRIB_ADMIN_BOOTSTRAP_BUILD !== 'true'", page)
+        self.assertIn('return []', page)
+        self.assertIn('data-mode="admin"', page)
+        self.assertIn("NEXTGEN_DISTRIB_ADMIN_BOOTSTRAP_ENABLED !== 'true'", api)
+        helper = (BASE / 'src/server/site-distrib-shared.js').read_text(encoding='utf-8')
+        self.assertIn('adminBootstrapOnly', helper)
+        self.assertIn('NEXTGEN_DISTRIB_ADMIN_BOOTSTRAP_ENABLED', helper)
+        self.assertIn('requireConfig(request, env, true)', api)
+        self.assertIn('email_confirmed_at', api)
+        self.assertIn('sameOriginPost(request)', api)
+        self.assertIn("limitDistributorAction(env, 'login'", api)
+        self.assertIn("'/auth/v1/user'", api)
+        self.assertNotIn('site_distrib_admins', api)
+        self.assertNotIn('role =', api)
+        self.assertIn("root.dataset.mode==='admin'", browser)
+        self.assertIn("'/api/site-distrib/admin/activate'", browser)
+        for bad in ('localStorage','sessionStorage','innerHTML'):
+            self.assertNotIn(bad,browser)
+
     def test_no_admin_pages_generated_in_default_build(self):
         dist=BASE/'dist'
         if dist.is_dir():
             for lang in ('fr','ar','en'):
                 self.assertFalse((dist/lang/'admin'/'reseau'/'index.html').exists())
+                self.assertFalse((dist/lang/'admin'/'reseau'/'activation'/'index.html').exists())
 
 if __name__=='__main__':
     unittest.main()
