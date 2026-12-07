@@ -80,6 +80,6 @@ Parcours : administrateur NextGen vérifié → société approuvée → e-mail 
 6. Ne pas activer les drapeaux de production avant désignation du véritable administrateur NextGen et revue de conformité.
 
 ### Clés Supabase modernes
-Les clés les nouvelles clés secrètes Supabase sont des **API keys**, pas des JWT. Elles sont envoyées exclusivement via l'en-tête apikey du serveur. Les véritables access tokens des utilisateurs passent comme JWT Bearer dans les requêtes RLS. Un en-tête Authorization: Bearer sb_secret_* peut provoquer une erreur Invalid JWT.
+Les clés les nouvelles clés secrètes Supabase sont des **API keys**, pas des JWT. Elles sont envoyées exclusivement via l'en-tête apikey du serveur. Les véritables access tokens des utilisateurs passent comme JWT Bearer dans les requêtes RLS. Un en-tête Authorization: Bearer [clé secrète]* peut provoquer une erreur Invalid JWT.
 
 Le lot n'a envoyé aucun e-mail ni créé d'utilisateur dans Supabase. Tests simulés : tests/site_distrib_invitation.test.mjs.
