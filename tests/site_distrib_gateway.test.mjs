@@ -174,7 +174,7 @@ test('login verifies Turnstile, Supabase identity and active membership', async 
     assert.equal(result.accessToken,accessToken);
     assert.equal(result.refreshToken,undefined);
     assert.equal(result.expiresIn,3600);
-    assert.ok(paths.includes('/siteverify'));
+    assert.ok(paths.some(p => p.endsWith('/siteverify')));
   });
 });
 test('logout requires matching origin and an access token', async () => {
