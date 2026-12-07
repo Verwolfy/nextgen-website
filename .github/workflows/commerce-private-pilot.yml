@@ -1,0 +1,63 @@
+name: "NextGen Distributeurs - recette privée des 9 écrans"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "commerce/**"
+      - "functions/api/site-distrib/**"
+      - "src/server/site-distrib-*.js"
+      - "src/pages/**/admin/reseau/**"
+      - "src/pages/**/espace-distributeur/**"
+      - "public/scripts/site-distrib-*.js"
+      - "tests/site_distrib_*.test.mjs"
+      - "tests/test_site_distrib_*.py"
+      - ".github/workflows/commerce-private-pilot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commerce-private-pilot
+  cancel-in-progress: true
+
+jobs:
+  private-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact repository commit
+        uses: actions/checkout@v4
+      - name: Install locked Node.js 22 dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Test distributor gateway, admin and activation contracts
+        run: npm run test:distributors
+      - name: Compile hidden pilot routes in temporary CI workspace only
+        env:
+          NEXTGEN_DISTRIB_PORTAL_BUILD: "true"
+          NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD: "true"
+          NEXTGEN_DISTRIB_INVITE_BUILD: "true"
+        run: npx --no-install astro build
+      - name: Verify all nine pilot pages are generated privately
+        run: |
+          set -eu
+          for lang in fr ar en; do
+            test -s "dist/$lang/espace-distributeur/index.html"
+            test -s "dist/$lang/espace-distributeur/activation/index.html"
+            test -s "dist/$lang/admin/reseau/index.html"
+          done
+          test -s dist/scripts/site-distrib-portal.js
+          test -s dist/scripts/site-distrib-admin.js
+          test -s dist/scripts/site-distrib-activation.js
+          if grep -R -E '(sb_secret_|SUPABASE_SERVICE_ROLE_KEY=|NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET=)' \
+              dist/fr/espace-distributeur/ dist/fr/admin/reseau/; then
+            echo "::error::Sensitive API secret found in pilot page output"
+            exit 1
+          fi
+          echo "Nine localized pilot pages compiled without publishing any routes."
