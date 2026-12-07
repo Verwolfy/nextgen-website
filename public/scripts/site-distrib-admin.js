@@ -74,6 +74,25 @@
     return container;
   }
   function selected() {return $('ng-admin-selected-company').value;}
+  async function loadCatalogueReadiness() {
+    const target=$('ng-admin-catalogue-readiness');
+    if(!target)return;
+    target.textContent=translations.loading;
+    try {
+      const data=await request('admin/catalogue-readiness',{auth:true});
+      const r=data.readiness;
+      const labels={
+        fr:['Produits FENEK','Produits commercialisables après vérification','Autorisations de vente produits','Autorisations de vente SKU'],
+        ar:['منتجات FENEK','المنتجات المؤهلة بعد التحقق','تصاريح بيع المنتجات','تصاريح بيع وحدات SKU'],
+        en:['FENEK products','Product records meeting publication prerequisites','Authorized products','Authorized SKUs'],
+      }[lang];
+      const values=[r.totalProducts,r.eligibleProductRecords,r.authorizedProducts,r.authorizedSkus];
+      const rows=labels.map((label,i)=>label+': '+String(Number(values[i])||0));
+      target.textContent=rows.join(' · ');
+    }catch{
+      target.textContent=translations.error;
+    }
+  }
   async function loadNetwork() {
     const data=await request('admin/network',{auth:true});
     companies=Array.isArray(data.distributors)?data.distributors:[];
@@ -134,7 +153,7 @@
     adminButtonsEnabled(adminRole==='network_admin');
     $('ng-admin-login').hidden=true;
     $('ng-admin-panel').hidden=false;
-    await loadNetwork();
+    await Promise.all([loadNetwork(),loadCatalogueReadiness()]);
   }
   async function act(path,body) {
     if(pending)return;
