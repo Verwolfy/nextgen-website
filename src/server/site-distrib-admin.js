@@ -31,6 +31,10 @@ export async function adminContext(request, env, writable = false) {
   if (!token) return { response: reply(401, { ok:false, code:'AUTH_REQUIRED' }) };
   try {
     const user = await identity(settings, token);
+    // Revalidate the verified Auth identity on every privileged API request.
+    if (!user.email_confirmed_at || typeof user.email !== 'string') {
+      return { response: reply(403, { ok:false, code:'ADMIN_IDENTITY_UNVERIFIED' }) };
+    }
     const result = await requestSupabase(
       '/rest/v1/site_distrib_admins?select=user_id,role,active&user_id=eq.'
       + encodeURIComponent(user.id) + '&active=eq.true&limit=1',
