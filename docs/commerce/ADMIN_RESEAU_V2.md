@@ -50,3 +50,7 @@ La connexion réseau utilise l'API existante /api/site-distrib/login avec le mod
 - NEXTGEN_DISTRIB_SUPABASE_URL, NEXTGEN_DISTRIB_EXPECTED_HOSTNAME doivent correspondre à la configuration contrôlée dans le code.
 
 **Cette livraison ne crée aucun compte réel, n'envoie aucun e-mail, n'autorise aucun achat et ne modifie aucune table ERP hors préfixe site_distrib_.** Les tests unitaires avec faux utilisateurs ne remplacent pas la recette manuelle avec deux véritables comptes partenaires et un administrateur.
+
+## Statut d'activation actuel
+
+Protection Cloudflare désormais provisionnée (Worker, rate binding natif, service binding, secret partagé, Turnstile). Les 18 tables restent dans l'ERP. Supabase Auth ne comporte aucun utilisateur au contrôle du 7 décembre 2026 : l'administrateur doit être **désigné et invité** après validation humaine. Ne pas activer le portail avant le scénario d'invitation, la recette RLS réelle et la validation juridique. Voir `docs/commerce/ACTIVATION_PILOTE_V3.md`.

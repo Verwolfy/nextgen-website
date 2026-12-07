@@ -20,7 +20,11 @@ Migration Supabase déjà appliquée : `site_distrib_v1_structures_securisees_20
 
 - Migration SQL appliquée : [commerce/spec/site_distrib_v2_admin.sql](spec/site_distrib_v2_admin.sql).
 - [Cahier des charges opérationnel admin](../docs/commerce/ADMIN_RESEAU_V2.md).
-- [Worker de limitation interne à préparer](workers/README.md).
+- [Worker de limitation interne déployé et désactivé côté portail](workers/README.md).
 - Trois nouvelles tables site_distrib_* : administrateurs, invitations, audit. **Aucun administrateur encore nommé.**
 - Routes /fr/admin/reseau/, /ar/admin/reseau/, /en/admin/reseau/ non générées en production sans activation explicite.
 - Les invitations par e-mail sont déclenchées depuis Supabase Auth Dashboard : la plateforme associe ensuite une identité déjà invitée. Aucune invitation e-mail automatique à ce stade.
+
+## Protection Cloudflare du pilote (Lot 3)
+
+Le Worker de limitation des tentatives `nextgen-distrib-login-limit` a été déployé sur Cloudflare avec son binding natif `NEXTGEN_DISTRIB_RATE_BINDING` ; son secret partagé et le Service Binding Pages ont été configurés. Un widget Turnstile pour `nextgen-buildingsolutions.com` et les variables de connexion Supabase non privilégiées sont provisionnés. **Aucun drapeau d'activation n'a été défini.** Voir [runbook de validation et premier administrateur](../docs/commerce/ACTIVATION_PILOTE_V3.md).

@@ -40,3 +40,7 @@ Le script public ne reçoit jamais de clé Supabase. Le mot de passe est envoyé
 - Mettre en œuvre les invitations, MFA éventuel, revue juridique du commerce électronique et hébergement applicable, anti-abus IP/WAF, audit de connexion et conditions de confidentialité avant le pilote public.
 
 **Aucune modification des tables ERP autres que site_distrib_* n’est requise.**
+
+## Infrastructure Cloudflare déjà provisionnée
+
+Le 7 décembre 2026, le Worker de limitation `nextgen-distrib-login-limit`, le Service Binding Pages, le widget Turnstile et les variables d'environnement pour la clé Supabase **publishable** ont été configurés. Les 18 tables restent dans le projet ERP existant. L'état réel, les contrôles nécessaires et la procédure d'activation figurent dans `docs/commerce/ACTIVATION_PILOTE_V3.md`. Les drapeaux `NEXTGEN_DISTRIB_ENABLED` et `NEXTGEN_DISTRIB_ADMIN_ENABLED` restent absents, donc aucune route authentifiée n'est ouverte.
