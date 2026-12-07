@@ -11,7 +11,7 @@ class TestAstroScaffold(unittest.TestCase):
         p=json.loads((BASE/'package.json').read_text())
         self.assertEqual(p['dependencies']['astro'],'6.4.6')
         build = p['scripts']['build']
-        self.assertTrue(build.startswith('npm run test:artwork-cleanup && npm run check:illustrations &&'))
+        self.assertTrue(build.startswith('npm run test:artwork-cleanup && npm run test:distributors && npm run check:illustrations &&'))
         self.assertIn('node scripts/copy_public_assets.mjs', build)
         self.assertLess(build.index('npm run check:illustrations'), build.index('node scripts/copy_public_assets.mjs'))
     def test_i18n_paths_exist(self):
@@ -28,7 +28,12 @@ class TestAstroScaffold(unittest.TestCase):
                 self.assertNotIn('SUPABASE_SERVICE_ROLE_KEY',s)
     def test_no_automated_forms(self):
         for p in (BASE/'src/pages').rglob('*.astro'):
-            self.assertNotIn('<form',p.read_text())
+            content = p.read_text()
+            if p.relative_to(BASE).as_posix() == 'src/pages/[lang]/espace-distributeur/index.astro':
+                self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", content)
+                self.assertIn('id="distrib-login-form"', content)
+                continue
+            self.assertNotIn('<form', content, str(p))
     def test_non_indexing_until_public_go(self):
         self.assertIn('Disallow: /',(BASE/'public/robots.txt').read_text())
         self.assertIn('noindex,nofollow',(BASE/'src/layouts/Layout.astro').read_text())

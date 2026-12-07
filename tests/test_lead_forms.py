@@ -21,5 +21,10 @@ class DirectContactOnlyTests(unittest.TestCase):
             self.assertNotIn(forbidden, contact)
 
     def test_no_active_page_collects_leads(self):
-        for path in (ROOT / "src/pages").rglob("*.astro"):
-            self.assertNotIn("<form", path.read_text(encoding="utf-8"), str(path))
+        for path in (ROOT / 'src/pages').rglob('*.astro'):
+            content = path.read_text(encoding='utf-8')
+            if path.relative_to(ROOT).as_posix() == 'src/pages/[lang]/espace-distributeur/index.astro':
+                self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", content)
+                self.assertIn('id="distrib-login-form"', content)
+                continue
+            self.assertNotIn('<form', content, str(path))

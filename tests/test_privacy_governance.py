@@ -19,7 +19,12 @@ class PrivacyGovernanceTests(unittest.TestCase):
         self.assertFalse((ROOT / 'src/components/LeadForm.astro').exists())
         self.assertFalse((ROOT / 'src/data/lead-forms.ts').exists())
         for path in (ROOT / 'src/pages').rglob('*.astro'):
-            self.assertNotIn('<form', path.read_text(encoding='utf-8'), str(path))
+            content = path.read_text(encoding='utf-8')
+            if path.relative_to(ROOT).as_posix() == 'src/pages/[lang]/espace-distributeur/index.astro':
+                self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", content)
+                self.assertIn('id="distrib-login-form"', content)
+                continue
+            self.assertNotIn('<form', content, str(path))
 
     def test_backend_requires_explicit_activation(self):
         backend = (ROOT / 'functions/api/lead.js').read_text()
