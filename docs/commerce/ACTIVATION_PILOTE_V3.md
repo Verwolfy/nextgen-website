@@ -12,7 +12,7 @@
 | Service Binding Pages `NEXTGEN_DISTRIB_LIMIT_SERVICE` | **Configuré** | Pointe vers `nextgen-distrib-login-limit` |
 | Secret partagé `NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET` | **Configuré** | Secrets Worker et Pages, valeur non inscrite dans Git |
 | Widget Turnstile | **Créé** | Mode managed, domaine `nextgen-buildingsolutions.com` |
-| `NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY` et `_SECRET_KEY` | **Configurés** | Clé publique et secret côté Cloudflare Pages |
+| `NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY` et `NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY` | **Configurés** | Clé publique et secret côté Cloudflare Pages |
 | `NEXTGEN_DISTRIB_RATE_SALT` | **Configuré** | Secret HMAC aléatoire, jamais en dépôt |
 | `NEXTGEN_DISTRIB_SUPABASE_URL` | **Configuré** | `https://wenydirqtmkywbxbxfal.supabase.co` |
 | `NEXTGEN_DISTRIB_SUPABASE_PUBLISHABLE_KEY` | **Configurée** | Clé moderne publishable, enregistrée côté serveur |
