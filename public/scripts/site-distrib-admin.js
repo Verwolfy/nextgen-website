@@ -1,0 +1,231 @@
+/* NextGen admin: no service key, refresh token, or persistence in browser.
+   Only emitted in explicitly enabled admin pilot builds. */
+(() => {
+  'use strict';
+  const root = document.getElementById('ng-network-admin');
+  if (!root) return;
+  const lang = ['fr','ar','en'].includes(root.dataset.lang) ? root.dataset.lang : 'fr';
+  const $ = id => document.getElementById(id);
+  const translations = {
+    fr: { closed:'Administration réservée aux responsables autorisés.',
+      loading:'Chargement sécurisé…', denied:'Connexion impossible ou droits insuffisants.',
+      ready:'Données du réseau chargées.', success:'Opération enregistrée.', error:'Opération refusée. Vérifiez les données ou contactez NextGen.',
+      mandatory:'Veuillez renseigner tous les champs obligatoires.',legal:'Vérification des documents légaux obligatoire.',
+      revoked:'Révoquer ce collaborateur ?',notActive:'Session expirée. Veuillez vous reconnecter.' },
+    ar: { closed:'الإدارة مخصصة للمسؤولين المعتمدين فقط.',
+      loading:'جار التحميل بشكل آمن…', denied:'تعذر الدخول أو الصلاحيات غير كافية.',
+      ready:'تم تحميل بيانات الشبكة.',success:'تم تسجيل العملية.',error:'تم رفض العملية. تحقق من البيانات أو اتصل بـ NextGen.',
+      mandatory:'يرجى ملء الحقول المطلوبة.',legal:'يجب التحقق من الوثائق القانونية.',
+      revoked:'هل تريد إلغاء صلاحية هذا الموظف؟',notActive:'انتهت الجلسة. يرجى تسجيل الدخول مجددًا.' },
+    en: { closed:'Administration is restricted to authorized staff.',
+      loading:'Loading securely…',denied:'Sign-in failed or you lack administrator privileges.',
+      ready:'Network data loaded.',success:'Change recorded.',error:'Action rejected. Check the data or contact NextGen.',
+      mandatory:'Please complete the required fields.',legal:'Legal documents must be checked before approval.',
+      revoked:'Revoke this collaborator?',notActive:'Session expired. Please sign in again.' },
+  }[lang];
+  let token = null,expiresAt=0,adminRole=null,companies=[],captcha='',widgetId=null,pending=false;
+  function status(message, failed=false) {
+    $('ng-admin-feedback').textContent=message;
+    $('ng-admin-feedback').dataset.error=String(failed);
+  }
+  function clear() {
+    token=null;expiresAt=0;adminRole=null;companies=[];
+    $('ng-admin-password').value='';
+    $('ng-admin-login').hidden=false;
+    $('ng-admin-panel').hidden=true;
+    for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
+  }
+  function resetCaptcha() {
+    captcha='';
+    if(widgetId!==null && window.turnstile?.reset) window.turnstile.reset(widgetId);
+    $('ng-admin-connect').disabled=true;
+  }
+  async function request(path, options={}) {
+    if(options.auth && (!token || Date.now()>=expiresAt)) {
+      clear();throw Error('SESSION_EXPIRED');
+    }
+    const response=await fetch('/api/site-distrib/'+path,{
+      method:options.method||'GET',
+      headers:{
+        ...(options.auth ? {authorization:'Bearer '+token} : {}),
+        ...(options.body ? {'content-type':'application/json'} : {}),
+      },
+      body:options.body ? JSON.stringify(options.body) : undefined,
+      credentials:'omit',cache:'no-store',redirect:'error',
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok || !data?.ok) {
+      if(options.auth && response.status===401) clear();
+      throw Error(data?.code||'REQUEST_FAILED');
+    }
+    return data;
+  }
+  function entry(parent, title, note) {
+    const container=document.createElement('div');
+    container.className='admin-entry';
+    const info=document.createElement('div');
+    const strong=document.createElement('strong');
+    strong.textContent=title||'—';
+    const small=document.createElement('small');
+    small.textContent=note||'';
+    info.append(strong,small);
+    container.append(info);
+    parent.append(container);
+    return container;
+  }
+  function selected() {return $('ng-admin-selected-company').value;}
+  async function loadNetwork() {
+    const data=await request('admin/network',{auth:true});
+    companies=Array.isArray(data.distributors)?data.distributors:[];
+    const select=$('ng-admin-selected-company');
+    const current=select.value;
+    select.replaceChildren();
+    const list=$('ng-admin-company-list');
+    list.replaceChildren();
+    for(const company of companies) {
+      const option=document.createElement('option');
+      option.value=company.id;
+      option.textContent=(company.business_name||'—')+' · '+company.status;
+      select.append(option);
+      entry(list,company.business_name,
+        (company.wilaya||'—')+' · '+(company.rc||'—')+' · '+company.status);
+    }
+    if(current && companies.some(x=>x.id===current))select.value=current;
+    $('ng-admin-empty').hidden=companies.length!==0;
+    await loadDetails();
+    status(translations.ready);
+  }
+  async function loadDetails() {
+    const id=selected();
+    const members=$('ng-admin-members'),journal=$('ng-admin-audit');
+    members.replaceChildren();journal.replaceChildren();
+    if(!id)return;
+    const [membersData,audit]=await Promise.all([
+      request('admin/members?distributor_id='+encodeURIComponent(id),{auth:true}),
+      request('admin/audit?distributor_id='+encodeURIComponent(id),{auth:true}),
+    ]);
+    for(const member of membersData.members||[]) {
+      const row=entry(members,member.user_id,member.role+' · '+(member.active?'active':'inactive'));
+      if(member.active && adminRole==='network_admin') {
+        const button=document.createElement('button');
+        button.className='btn btn-outline';
+        button.type='button';
+        button.textContent=lang==='ar'?'إلغاء':lang==='en'?'Revoke':'Révoquer';
+        button.addEventListener('click', async()=>{
+          if(!window.confirm(translations.revoked))return;
+          await act('admin/revoke',{distributorId:id,userId:member.user_id});
+        });
+        row.append(button);
+      }
+    }
+    for(const event of audit.events||[]) {
+      const date=event.created_at?new Date(event.created_at).toLocaleDateString(lang):'—';
+      entry(journal,event.action,date);
+    }
+  }
+  function adminButtonsEnabled(value) {
+    for(const id of ['ng-create-company','ng-status-approve','ng-status-suspend','ng-status-reject','ng-admin-invite-link'])
+      $(id).disabled=!value;
+  }
+  async function openDashboard() {
+    const data=await request('admin/me',{auth:true});
+    adminRole=data.role;
+    adminButtonsEnabled(adminRole==='network_admin');
+    $('ng-admin-login').hidden=true;
+    $('ng-admin-panel').hidden=false;
+    await loadNetwork();
+  }
+  async function act(path,body) {
+    if(pending)return;
+    pending=true;status(translations.loading);
+    try {
+      await request(path,{method:'POST',body,auth:true});
+      status(translations.success);
+      await loadNetwork();
+    } catch(e) {
+      status(e.message==='SESSION_EXPIRED'?translations.notActive:translations.error,true);
+    } finally {pending=false;}
+  }
+  async function init() {
+    clear();
+    try {
+      const cfg=await request('config');
+      if(!cfg.turnstileSiteKey)throw Error('CAPTCHA_DISABLED');
+      const js=document.createElement('script');
+      js.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      js.async=true;
+      js.addEventListener('load',()=>{
+        if(!window.turnstile?.render)return status(translations.closed,true);
+        widgetId=window.turnstile.render('#ng-admin-turnstile',{
+          sitekey:cfg.turnstileSiteKey,action:'site-distrib-login',
+          callback(value){captcha=value;$('ng-admin-connect').disabled=false;},
+          'expired-callback'(){resetCaptcha();},
+          'error-callback'(){resetCaptcha();},
+        });
+      },{once:true});
+      js.addEventListener('error',()=>status(translations.closed,true),{once:true});
+      document.head.append(js);
+    }catch{
+      $('ng-admin-login').hidden=true;
+      status(translations.closed,true);
+    }
+  }
+  $('ng-admin-connect').addEventListener('click',async()=>{
+    if(pending||!captcha)return;
+    pending=true;$('ng-admin-connect').disabled=true;
+    status(translations.loading);
+    try{
+      const response=await request('login',{method:'POST',body:{
+        email:$('ng-admin-email').value,
+        password:$('ng-admin-password').value,
+        challenge:captcha,mode:'network_admin',
+      }});
+      token=response.accessToken;
+      expiresAt=Date.now()+Math.max(0,(Number(response.expiresIn)-30)*1000);
+      $('ng-admin-password').value='';
+      resetCaptcha();
+      await openDashboard();
+    }catch{
+      clear();status(translations.denied,true);resetCaptcha();
+    }finally{pending=false;}
+  });
+  $('ng-admin-password').addEventListener('keydown',e=>{
+    if(e.key==='Enter'){$('ng-admin-connect').click();}
+  });
+  $('ng-admin-refresh').addEventListener('click',()=>loadNetwork().catch(()=>status(translations.error,true)));
+  $('ng-admin-selected-company').addEventListener('change',()=>loadDetails().catch(()=>status(translations.error,true)));
+  $('ng-create-company').addEventListener('click',()=>{
+    const body={
+      slug:$('ng-company-slug').value.trim(),businessName:$('ng-company-business').value.trim(),
+      legalName:$('ng-company-legal').value.trim(),wilaya:$('ng-company-wilaya').value.trim(),
+      rc:$('ng-company-rc').value.trim(),nif:$('ng-company-nif').value.trim(),
+    };
+    if(!body.slug||!body.businessName||!body.legalName||!body.wilaya)
+      return status(translations.mandatory,true);
+    act('admin/create',body);
+  });
+  for(const [id,decision] of [
+    ['ng-status-approve','approved'],['ng-status-suspend','suspended'],['ng-status-reject','rejected']
+  ])$(id).addEventListener('click',()=>{
+    if(!selected())return status(translations.mandatory,true);
+    if(decision==='approved'&&!$('ng-admin-legal-check').checked)
+      return status(translations.legal,true);
+    act('admin/status',{distributorId:selected(),status:decision,
+      legalCheck:decision==='approved'&&$('ng-admin-legal-check').checked});
+  });
+  $('ng-admin-invite-link').addEventListener('click',()=>{
+    if(!selected())return status(translations.mandatory,true);
+    act('admin/assign',{
+      distributorId:selected(),email:$('ng-admin-invite-email').value.trim().toLowerCase(),
+      userId:$('ng-admin-invite-user').value.trim(),role:$('ng-admin-invite-role').value,
+    });
+  });
+  $('ng-admin-logout').addEventListener('click',async()=>{
+    try{
+      if(token)await request('logout',{method:'POST',auth:true});
+    }catch{/* JWT is short-lived; clear locally regardless. */}
+    clear();resetCaptcha();status('');
+  });
+  window.addEventListener('pagehide',clear);
+  init();
+})();

@@ -1,5 +1,5 @@
 import {
-  reply, requireConfig, sameOriginPost, readJsonLimited, identity, membership, requestSupabase,
+  reply, requireConfig, sameOriginPost, readJsonLimited, identity, membership, requestSupabase, limitDistributorAction,
 } from '../../../src/server/site-distrib-shared.js';
 
 // No public registration: credentials must already exist in Supabase Auth, and
@@ -19,9 +19,7 @@ export async function onRequestPost({ request, env }) {
   const { settings, response } = requireConfig(request, env);
   if (response) return response;
   if (!sameOriginPost(request)) return reply(403, { ok: false, code: 'ORIGIN_REJECTED' });
-  if (!env.NEXTGEN_DISTRIB_RATE_LIMITER ||
-      typeof env.NEXTGEN_DISTRIB_RATE_LIMITER.limit !== 'function' ||
-      typeof env.NEXTGEN_DISTRIB_RATE_SALT !== 'string' ||
+  if (typeof env.NEXTGEN_DISTRIB_RATE_SALT !== 'string' ||
       env.NEXTGEN_DISTRIB_RATE_SALT.length < 32 ||
       typeof env.NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY !== 'string' ||
       env.NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY.length < 20) {
@@ -29,7 +27,8 @@ export async function onRequestPost({ request, env }) {
   }
   const data = await readJsonLimited(request, 4096);
   if (!data || typeof data !== 'object' || Array.isArray(data) ||
-      Object.keys(data).some(k => !['email', 'password', 'challenge'].includes(k)) ||
+      Object.keys(data).some(k => !['email', 'password', 'challenge', 'mode'].includes(k)) ||
+      (data.mode !== undefined && data.mode !== 'network_admin') ||
       typeof data.email !== 'string' || !EMAIL.test(data.email) ||
       typeof data.password !== 'string' || data.password.length < 8 ||
       data.password.length > 300 || typeof data.challenge !== 'string' ||
@@ -39,8 +38,11 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const key = await digestEmail(data.email.trim(), env.NEXTGEN_DISTRIB_RATE_SALT);
-    const limited = await env.NEXTGEN_DISTRIB_RATE_LIMITER.limit({ key });
-    if (limited?.success !== true) return reply(429, { ok: false, code: 'LOGIN_RATE_LIMITED' });
+    const limited = await limitDistributorAction(env, 'login', key);
+    if (!limited.ok) {
+      return reply(limited.code === 'RATE_LIMIT_EXCEEDED' ? 429 : 503,
+        { ok:false, code:limited.code });
+    }
   } catch {
     return reply(503, { ok: false, code: 'RATE_LIMIT_UNAVAILABLE' });
   }
@@ -83,17 +85,33 @@ export async function onRequestPost({ request, env }) {
         !/^[A-Za-z0-9_.-]+$/.test(token) || !Number.isFinite(session?.expires_in) ||
         session.expires_in < 60) return reply(401, { ok: false, code: 'LOGIN_DENIED' });
     const user = await identity(settings, token);
-    const memberships = await membership(settings, token, user.id);
-    if (!memberships.length) return reply(403, { ok: false, code: 'PARTNER_MEMBERSHIP_REQUIRED' });
-    const approvedIds = memberships.map(m => m.distributor_id);
-    const approved = await requestSupabase(
-      '/rest/v1/site_distrib_distributeurs?select=id'
-        + '&status=eq.approved&visible=eq.true'
-        + '&id=' + encodeURIComponent('in.(' + approvedIds.join(',') + ')') + '&limit=1',
-      settings, token,
-    );
-    if (!Array.isArray(approved) || !approved.length) {
-      return reply(403, { ok: false, code: 'NO_APPROVED_PARTNER_ACCOUNT' });
+    if (data.mode === 'network_admin') {
+      if (env.NEXTGEN_DISTRIB_ADMIN_ENABLED !== 'true') {
+        return reply(403, { ok: false, code: 'NETWORK_ADMIN_NOT_ENABLED' });
+      }
+      const adminRows = await requestSupabase(
+        '/rest/v1/site_distrib_admins?select=user_id,role,active&user_id=eq.'
+        + encodeURIComponent(user.id) + '&active=eq.true&limit=1',
+        settings, token,
+      );
+      if (!Array.isArray(adminRows) || adminRows.length !== 1 ||
+          adminRows[0]?.user_id !== user.id ||
+          !['network_admin','network_viewer'].includes(adminRows[0]?.role)) {
+        return reply(403, { ok: false, code: 'ADMIN_NOT_AUTHORIZED' });
+      }
+    } else {
+      const memberships = await membership(settings, token, user.id);
+      if (!memberships.length) return reply(403, { ok: false, code: 'PARTNER_MEMBERSHIP_REQUIRED' });
+      const approvedIds = memberships.map(m => m.distributor_id);
+      const approved = await requestSupabase(
+        '/rest/v1/site_distrib_distributeurs?select=id'
+          + '&status=eq.approved&visible=eq.true'
+          + '&id=' + encodeURIComponent('in.(' + approvedIds.join(',') + ')') + '&limit=1',
+        settings, token,
+      );
+      if (!Array.isArray(approved) || !approved.length) {
+        return reply(403, { ok: false, code: 'NO_APPROVED_PARTNER_ACCOUNT' });
+      }
     }
     // Only a short-lived access token goes to the JS memory; never refresh token,
     // never cookies/localStorage, never password or token in an URL.

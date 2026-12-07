@@ -43,7 +43,7 @@ class DistributorPortalStaticContract(unittest.TestCase):
             self.assertIn('requireConfig(', text)
             self.assertNotIn('onRequestPost(', text)
         login = (API/'login.js').read_text(encoding='utf-8')
-        for name in ('NEXTGEN_DISTRIB_RATE_LIMITER', 'NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY',
+        for name in ('limitDistributorAction(', 'NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY',
                      'sameOriginPost(', '/auth/v1/token?grant_type=password',
                      'PARTNER_MEMBERSHIP_REQUIRED'):
             self.assertIn(name, login)

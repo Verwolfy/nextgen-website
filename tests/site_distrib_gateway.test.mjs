@@ -143,7 +143,17 @@ test('login fails closed without anti-bot/rate limits and rejects wrong origins'
   assert.equal((await login({request,env:ENV})).status,503);
   const guarded={...ENV,NEXTGEN_DISTRIB_RATE_SALT:'s'.repeat(40),
     NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY:'k'.repeat(40),
-    NEXTGEN_DISTRIB_RATE_LIMITER:{limit:async()=>({success:true})}};
+    NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET:'s'.repeat(45),
+    NEXTGEN_DISTRIB_LIMIT_SERVICE:{
+      fetch:async(_url, options)=>{
+        assert.equal(options.method,'POST');
+        assert.equal(options.headers.authorization,'Bearer '+'s'.repeat(45));
+        const parsed=JSON.parse(options.body);
+        assert.equal(parsed.scope,'login');
+        assert.match(parsed.key,/^[0-9a-f]{64}$/);
+        return jsonResponse({allow:true});
+      },
+    }};
   const wrongOrigin=makeRequest('/api/site-distrib/login',{method:'POST',body,origin:'https://attacker.invalid'});
   assert.equal((await login({request:wrongOrigin,env:guarded})).status,403);
 });
@@ -151,7 +161,17 @@ test('login verifies Turnstile, Supabase identity and active membership', async 
   const body={email:'owner@example.com',password:'strong_password_123',challenge:'c'.repeat(40)};
   const env={...ENV,NEXTGEN_DISTRIB_RATE_SALT:'s'.repeat(40),
     NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY:'k'.repeat(40),
-    NEXTGEN_DISTRIB_RATE_LIMITER:{limit:async()=>({success:true})}};
+    NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET:'s'.repeat(45),
+    NEXTGEN_DISTRIB_LIMIT_SERVICE:{
+      fetch:async(_url, options)=>{
+        assert.equal(options.method,'POST');
+        assert.equal(options.headers.authorization,'Bearer '+'s'.repeat(45));
+        const parsed=JSON.parse(options.body);
+        assert.equal(parsed.scope,'login');
+        assert.match(parsed.key,/^[0-9a-f]{64}$/);
+        return jsonResponse({allow:true});
+      },
+    }};
   const fake=mockedAuthorized();
   const paths=[];
   await withFetch(async (url,options) => {

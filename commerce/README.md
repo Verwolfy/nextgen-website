@@ -15,3 +15,12 @@ Sécurité vérifiée : 15/15 tables avec RLS activé, aucune permission de lect
 Migration Supabase déjà appliquée : `site_distrib_v1_structures_securisees_20261207`. Ne pas exécuter manuellement le SQL sur la base déjà migrée.
 
 - Portail préparé et double verrouillage d'accès : [docs/commerce/PORTAIL_DISTRIBUTEUR_PILOTE.md](../docs/commerce/PORTAIL_DISTRIBUTEUR_PILOTE.md)
+
+## Administration du réseau (Lot 2)
+
+- Migration SQL appliquée : [commerce/spec/site_distrib_v2_admin.sql](spec/site_distrib_v2_admin.sql).
+- [Cahier des charges opérationnel admin](../docs/commerce/ADMIN_RESEAU_V2.md).
+- [Worker de limitation interne à préparer](workers/README.md).
+- Trois nouvelles tables site_distrib_* : administrateurs, invitations, audit. **Aucun administrateur encore nommé.**
+- Routes /fr/admin/reseau/, /ar/admin/reseau/, /en/admin/reseau/ non générées en production sans activation explicite.
+- Les invitations par e-mail sont déclenchées depuis Supabase Auth Dashboard : la plateforme associe ensuite une identité déjà invitée. Aucune invitation e-mail automatique à ce stade.

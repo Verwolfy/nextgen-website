@@ -1,7 +1,7 @@
 # NextGen Distributeurs — Portail sécurisé V1
 
 7 décembre 2026. **Les écrans et l’API sont préparés, mais l’accès n’est PAS activé.**
-Les 15 tables dédiées site_distrib_* sont déjà dans le projet Supabase ERP existant. Aucune nouvelle table, entreprise, offre, commande ni compte créé ici.
+Les 18 tables dédiées site_distrib_* sont désormais dans le projet Supabase ERP existant. Aucune nouvelle table, entreprise, offre, commande ni compte créé ici.
 
 ## Livré
 - Interface du portail FR / AR RTL / EN reprenant le design NextGen : connexion, entreprise, catalogue, commandes.
@@ -23,7 +23,9 @@ Les 15 tables dédiées site_distrib_* sont déjà dans le projet Supabase ERP e
 - NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY = clé publique du widget
 - NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY = secret serveur Turnstile
 - NEXTGEN_DISTRIB_RATE_SALT = valeur secrète d’au moins 32 caractères
-- NEXTGEN_DISTRIB_RATE_LIMITER = Cloudflare rate-limiting binding avec limit({key})
+- NEXTGEN_DISTRIB_LIMIT_SERVICE = **Service Binding Pages** vers le Worker dédié de limitation de débit
+- NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET = secret partagé entre Pages et Worker
+- Le Worker doit disposer de NEXTGEN_DISTRIB_RATE_BINDING (binding natif **Workers**, non pris en charge directement par Pages). Voir commerce/workers/README.md.
 
 Le script public ne reçoit jamais de clé Supabase. Le mot de passe est envoyé exclusivement au endpoint same-origin de login, qui ne journalise pas les identifiants. Turnstile valide le hostname et l’action site-distrib-login. Le contrôle de débit rate-limit est requis avant toute tentative Auth.
 
@@ -34,6 +36,7 @@ Le script public ne reçoit jamais de clé Supabase. Le mot de passe est envoyé
 - npm run build : exécute les tests de passerelle avant le build Astro standard.
 - Les tests unitaires sont des simulations. L’isolation RLS doit ensuite être validée avec deux vraies sessions de vendeurs différents avant tout accès réel.
 - Le jeton JWT peut rester utilisable jusqu’à son expiration après déconnexion ; une politique de session et révocation sera nécessaire.
+- L'administration a désormais un registre distinct et des fonctions d'invitation : voir docs/commerce/ADMIN_RESEAU_V2.md. La liaison d'un utilisateur n'envoie pas d'e-mail ; invitation préalable via Supabase Auth Dashboard.
 - Mettre en œuvre les invitations, MFA éventuel, revue juridique du commerce électronique et hébergement applicable, anti-abus IP/WAF, audit de connexion et conditions de confidentialité avant le pilote public.
 
 **Aucune modification des tables ERP autres que site_distrib_* n’est requise.**

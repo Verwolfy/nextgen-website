@@ -137,3 +137,33 @@ export async function readJsonLimited(request, maxBytes = 4096) {
   try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
   catch { return null; }
 }
+
+/** Cloudflare Pages Functions call a dedicated Worker via a Service Binding.
+ * Pages does not directly support the Workers native Rate Limiting binding.
+ * Fail closed if that service, its shared secret or a valid permit is absent.
+ */
+export async function limitDistributorAction(env, scope, key) {
+  const service = env?.NEXTGEN_DISTRIB_LIMIT_SERVICE;
+  const secret = env?.NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET;
+  if (!service || typeof service.fetch !== 'function' ||
+      typeof secret !== 'string' || secret.length < 32) {
+    return { code:'RATE_LIMIT_NOT_CONFIGURED' };
+  }
+  try {
+    const response = await service.fetch('https://nextgen-internal.invalid/limit', {
+      method:'POST',
+      headers: {
+        authorization:'Bearer ' + secret,
+        'content-type':'application/json',
+      },
+      body:JSON.stringify({ scope, key }),
+    });
+    if (response.status === 429) return { code:'RATE_LIMIT_EXCEEDED' };
+    if (!response.ok) return { code:'RATE_LIMIT_UNAVAILABLE' };
+    const data = await response.json();
+    return data?.allow === true
+      ? { ok:true } : { code:'RATE_LIMIT_UNAVAILABLE' };
+  } catch {
+    return { code:'RATE_LIMIT_UNAVAILABLE' };
+  }
+}
