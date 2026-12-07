@@ -38,14 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",en:"APS headline in French: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière"},
   },
   {
-    id:'eur-dzd',category:'economy',published:'2026-12-04',expires:'2026-12-11',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-07',expires:'2026-12-14',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,0407 DA, cotation officielle du 04/12',ar:'يورو/دينار: 150.0407 دج، السعر الرسمي 04/12',en:'EUR/DZD: 150.0407 DZD, official quotation 04 Dec'},
+    text:{fr:'EUR/DZD : 150,0504 DA, cotation officielle du 07/12',ar:'يورو/دينار: 150.0504 دج، السعر الرسمي 07/12',en:'EUR/DZD: 150.0504 DZD, official quotation 07 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-04',expires:'2026-12-11',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-07',expires:'2026-12-14',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 138,6313 DA, cotation officielle du 04/12',ar:'دولار/دينار: 138.6313 دج، السعر الرسمي 04/12',en:'USD/DZD: 138.6313 DZD, official quotation 04 Dec'},
+    text:{fr:'USD/DZD : 138,7044 DA, cotation officielle du 07/12',ar:'دولار/دينار: 138.7044 دج، السعر الرسمي 07/12',en:'USD/DZD: 138.7044 DZD, official quotation 07 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
