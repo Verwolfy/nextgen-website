@@ -8,12 +8,14 @@ import {
 const INVITE_REDIRECT_BASE = 'https://nextgen-buildingsolutions.com/';
 
 export async function onRequestPost({ request, env }) {
-  const ctx = await adminContext(request, env, true);
-  if (ctx.response) return ctx.response;
-  if (env.NEXTGEN_DISTRIB_AUTO_INVITES_ENABLED !== 'true' ||
-      env.NEXTGEN_DISTRIB_INVITE_ACTIVATION_ENABLED !== 'true') {
+  // Fail closed before any Auth/API request when the pilot has not enabled
+  // BOTH invitation sending and the activation callback.
+  if (env?.NEXTGEN_DISTRIB_AUTO_INVITES_ENABLED !== 'true' ||
+      env?.NEXTGEN_DISTRIB_INVITE_ACTIVATION_ENABLED !== 'true') {
     return reply(503, { ok:false, code:'INVITATIONS_NOT_ENABLED' });
   }
+  const ctx = await adminContext(request, env, true);
+  if (ctx.response) return ctx.response;
   const gated = await adminWriteGate(ctx, env);
   if (gated) return gated;
   const body = await readJsonLimited(request, 1300);
