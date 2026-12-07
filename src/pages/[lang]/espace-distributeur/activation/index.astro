@@ -1,0 +1,68 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import { languages, type Lang } from '../../../../data/site';
+
+// Pilot-only account activation; not emitted until both build gates are explicit.
+export function getStaticPaths() {
+  if (process.env.NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true' ||
+      process.env.NEXTGEN_DISTRIB_INVITE_BUILD !== 'true') return [];
+  return languages.map(lang => ({params:{lang}}));
+}
+const lang = Astro.params.lang as Lang;
+const copy = {
+  fr:{title:'Activation de votre compte distributeur',
+    subtitle:'Définissez votre mot de passe personnel pour accéder à votre espace professionnel.',
+    password:'Nouveau mot de passe (12 caractères minimum)',
+    confirm:'Confirmer le mot de passe',
+    submit:'Activer mon compte',back:'Se connecter',
+    safety:'Ce lien est personnel et temporaire. Ne le partagez pas.'},
+  ar:{title:'تفعيل حساب الموزع',
+    subtitle:'أنشئ كلمة مرور شخصية للوصول إلى حسابك المهني.',
+    password:'كلمة مرور جديدة (12 حرفًا على الأقل)',
+    confirm:'تأكيد كلمة المرور',submit:'تفعيل حسابي',back:'تسجيل الدخول',
+    safety:'هذا الرابط شخصي ومؤقت، فلا تشاركه مع أي شخص.'},
+  en:{title:'Activate your distributor account',
+    subtitle:'Choose your personal password to access your professional workspace.',
+    password:'New password (at least 12 characters)',
+    confirm:'Confirm password',submit:'Activate my account',back:'Sign in',
+    safety:'This invitation link is personal and temporary. Do not share it.'},
+}[lang];
+---
+<Layout lang={lang} title={copy.title} description={copy.subtitle}>
+  <section class="activation-shell">
+    <div class="container">
+      <div id="site-distrib-activation" class="activation-box" data-lang={lang}>
+        <span class="eyebrow">NextGen · FENEK</span>
+        <h1>{copy.title}</h1>
+        <p>{copy.subtitle}</p>
+        <div class="activation-fields" id="activation-fields" hidden>
+          <label for="activation-password">{copy.password}</label>
+          <input id="activation-password" type="password" autocomplete="new-password"
+                 minlength="12" maxlength="128" required />
+          <label for="activation-confirm">{copy.confirm}</label>
+          <input id="activation-confirm" type="password" autocomplete="new-password"
+                 minlength="12" maxlength="128" required />
+          <button class="btn" type="button" id="activation-submit">{copy.submit}</button>
+        </div>
+        <p id="activation-message" role="status" aria-live="polite"></p>
+        <p class="activation-note">{copy.safety}</p>
+        <a class="btn btn-outline" href={'/'+lang+'/espace-distributeur/'}>{copy.back}</a>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/scripts/site-distrib-activation.js" defer></script>
+</Layout>
+<style>
+.activation-shell{min-height:65vh;background:#f5f8fa;padding:clamp(38px,6vw,75px) 0}
+.activation-box{max-width:600px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;
+  padding:clamp(24px,4vw,45px);box-shadow:0 14px 35px #15345112}
+.activation-box h1{font-size:clamp(1.6rem,3vw,2.4rem);margin:14px 0}
+.activation-fields{display:grid;gap:12px;margin:25px 0}
+.activation-fields label{font-weight:700}
+.activation-fields input{font:inherit;padding:12px;border-radius:9px;border:1px solid #94aab9;background:#fff;color:#142b3b}
+.activation-fields button{justify-self:start;margin-top:12px;cursor:pointer}
+.activation-fields button:disabled{opacity:.55;cursor:not-allowed}
+.activation-note{font-size:.9rem;color:#5e7080;margin-top:22px}
+#activation-message[data-error=true]{color:#aa2736}
+.activation-box [hidden]{display:none!important}
+</style>

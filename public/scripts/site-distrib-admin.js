@@ -124,12 +124,13 @@
     }
   }
   function adminButtonsEnabled(value) {
-    for(const id of ['ng-create-company','ng-status-approve','ng-status-suspend','ng-status-reject','ng-admin-invite-link'])
+    for(const id of ['ng-create-company','ng-status-approve','ng-status-suspend','ng-status-reject','ng-admin-invite-link','ng-admin-send-invite'])
       $(id).disabled=!value;
   }
   async function openDashboard() {
     const data=await request('admin/me',{auth:true});
     adminRole=data.role;
+    $('ng-admin-send-invite').hidden=data.autoInviteAvailable!==true;
     adminButtonsEnabled(adminRole==='network_admin');
     $('ng-admin-login').hidden=true;
     $('ng-admin-panel').hidden=false;
@@ -212,6 +213,14 @@
       return status(translations.legal,true);
     act('admin/status',{distributorId:selected(),status:decision,
       legalCheck:decision==='approved'&&$('ng-admin-legal-check').checked});
+  });
+  $('ng-admin-send-invite').addEventListener('click',()=>{
+    if(!selected())return status(translations.mandatory,true);
+    const email=$('ng-admin-invite-email').value.trim().toLowerCase();
+    if(!email)return status(translations.mandatory,true);
+    act('admin/invite',{
+      distributorId:selected(),email,role:$('ng-admin-invite-role').value,lang,
+    });
   });
   $('ng-admin-invite-link').addEventListener('click',()=>{
     if(!selected())return status(translations.mandatory,true);

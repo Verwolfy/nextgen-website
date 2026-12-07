@@ -20,7 +20,7 @@ const t = {
     legalCheck:'J’ai vérifié les informations légales du distributeur.',
     member:'Associer un collaborateur déjà invité dans Supabase Auth',emailMember:'Adresse e-mail de l’invité',
     userId:'Identifiant utilisateur Supabase (UUID)',role:'Rôle du collaborateur',
-    link:'Associer au distributeur',revoke:'Révoquer un collaborateur',
+    link:'Associer au distributeur',inviteEmail:'Envoyer une invitation',revoke:'Révoquer un collaborateur',
     team:'Collaborateurs',audit:'Journal d’audit',refresh:'Actualiser', choose:'Choisir un distributeur',
     adminDisabled:'Administration non activée.', empty:'Aucun distributeur enregistré.',
   },
@@ -34,7 +34,7 @@ const t = {
     register:'تسجيل كطلب قيد المراجعة',status:'القرار',approve:'الموافقة',suspend:'تعليق',reject:'رفض',
     legalCheck:'تحققت من المعلومات القانونية للموزع.',
     member:'ربط موظف تمت دعوته مسبقًا عبر Supabase Auth',emailMember:'بريد المدعو',
-    userId:'معرف مستخدم Supabase',role:'دور الموظف',link:'ربط بالموزع',revoke:'إلغاء عضوية الموظف',
+    userId:'معرف مستخدم Supabase',role:'دور الموظف',link:'ربط بالموزع',inviteEmail:'إرسال الدعوة',revoke:'إلغاء عضوية الموظف',
     team:'الفريق',audit:'سجل التدقيق',refresh:'تحديث',choose:'اختر موزعًا',
     adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون.',
   },
@@ -48,7 +48,7 @@ const t = {
     register:'Create as pending',status:'Decision',approve:'Approve',suspend:'Suspend',reject:'Reject',
     legalCheck:'I have checked the distributor’s legal information.',
     member:'Link a collaborator already invited through Supabase Auth',emailMember:'Invitee email',
-    userId:'Supabase user ID (UUID)',role:'Collaborator role',link:'Link to distributor',
+    userId:'Supabase user ID (UUID)',role:'Collaborator role',link:'Link to distributor',inviteEmail:'Send invitation',
     revoke:'Revoke collaborator',team:'Team members',audit:'Audit log',refresh:'Refresh',
     choose:'Select a distributor',adminDisabled:'Network administration is not enabled.',
     empty:'No distributors registered.',
@@ -118,6 +118,7 @@ const t = {
               <option value="viewer">viewer</option>
             </select>
             <button class="btn" id="ng-admin-invite-link" type="button">{t.link}</button>
+            <button class="btn btn-outline" id="ng-admin-send-invite" type="button" hidden>{t.inviteEmail}</button>
             <h3>{t.team}</h3><div id="ng-admin-members" class="admin-list"></div>
           </section>
           <section class="admin-card">

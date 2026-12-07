@@ -59,3 +59,27 @@ Aucune ouverture publique, aucun paiement, aucune émission de facture NextGen.
 - `commerce/spec/site_distrib_v2_admin.sql` : migration de schéma déjà appliquée.
 - `docs/commerce/ADMIN_RESEAU_V2.md` : fonction et API administrateur.
 - `tests/site_distrib_gateway.test.mjs`, `tests/site_distrib_admin.test.mjs`, `tests/site_distrib_limit_worker.test.mjs` : garanties hors connexion.
+
+
+## Lot 4 — Invitations et activation des comptes (code préparé, non activé)
+
+Le module functions/api/site-distrib/admin/invite.js permet à un administrateur network_admin d'inviter un collaborateur d'un distributeur approuvé via Supabase Auth. L'envoi est bloqué à moins que les deux paramètres de déploiement **NEXTGEN_DISTRIB_AUTO_INVITES_ENABLED=true** et **NEXTGEN_DISTRIB_INVITE_ACTIVATION_ENABLED=true** soient explicitement présents.
+
+Le module de confirmation est généré uniquement si **NEXTGEN_DISTRIB_PORTAL_BUILD=true** et **NEXTGEN_DISTRIB_INVITE_BUILD=true**. Trois liens autorisés : /fr/espace-distributeur/activation/, /ar/espace-distributeur/activation/, /en/espace-distributeur/activation/.
+
+Parcours : administrateur NextGen vérifié → société approuvée → e-mail Supabase Auth (apikey secrète côté serveur) → user_id réel → RPC de liaison avec contrôle de l'e-mail et journal → clic sur lien → définition du mot de passe avec JWT confirmé et appartenance active à la société → suppression du jeton navigateur.
+
+**Attention :** l'envoi de l'e-mail Supabase Auth et la création du rattachement PostgreSQL ne forment pas une transaction unique. Si la liaison échoue, l'identité Auth ne reçoit aucun accès commercial ; l'API admin/assign permet un rapprochement vérifié et journalisé.
+
+### Recette obligatoire avant premier e-mail
+1. Ajouter et vérifier dans Supabase Auth > URL Configuration les trois URL de redirection exactes du domaine NextGen ; ne jamais accepter une destination arbitraire.
+2. Tester le format réel du lien d'invitation : le code actuel ne traite que les fragments access_token des liens invite/recovery. Si Supabase renvoie un code PKCE ou un token_hash, le compléter et le tester **avant activation**.
+3. Vérifier SMTP, template d'invitation, expiration, politique de mots de passe et configuration des domaines.
+4. Tester avec deux comptes de démonstration sous deux distributeurs approuvés, puis un compte révoqué. Confirmer qu'aucun compte n'accède aux données d'autrui.
+5. Vérifier les limites de débit, l'anti-brute-force IP et la fonctionnalité de révocation des sessions en préproduction.
+6. Ne pas activer les drapeaux de production avant désignation du véritable administrateur NextGen et revue de conformité.
+
+### Clés Supabase modernes
+Les clés sb_secret_* sont des **API keys**, pas des JWT. Elles sont envoyées exclusivement via l'en-tête apikey du serveur. Les véritables access tokens des utilisateurs passent comme JWT Bearer dans les requêtes RLS. Un en-tête Authorization: Bearer sb_secret_* peut provoquer une erreur Invalid JWT.
+
+Le lot n'a envoyé aucun e-mail ni créé d'utilisateur dans Supabase. Tests simulés : tests/site_distrib_invitation.test.mjs.

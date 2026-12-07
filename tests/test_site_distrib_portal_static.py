@@ -50,11 +50,27 @@ class DistributorPortalStaticContract(unittest.TestCase):
         self.assertNotIn('signUp', login)
         self.assertFalse((API/'_shared.js').exists())
 
+    def test_activation_is_double_gated_and_does_not_persist_tokens(self):
+        page = (ROOT / 'src/pages/[lang]/espace-distributeur/activation/index.astro').read_text(encoding='utf-8')
+        script = (ROOT / 'public/scripts/site-distrib-activation.js').read_text(encoding='utf-8')
+        api = (API / 'activate.js').read_text(encoding='utf-8')
+        self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", page)
+        self.assertIn("NEXTGEN_DISTRIB_INVITE_BUILD !== 'true'", page)
+        self.assertIn('return []', page)
+        self.assertIn('window.history.replaceState', script)
+        self.assertIn('window.location.hash', script)
+        for marker in ('localStorage','sessionStorage','innerHTML','sb_secret_'):
+            self.assertNotIn(marker, script)
+        self.assertIn("NEXTGEN_DISTRIB_INVITE_ACTIVATION_ENABLED !== 'true'",api)
+        self.assertIn('sameOriginPost(request)',api)
+        self.assertIn('limitDistributorAction(',api)
+
     def test_default_build_has_no_portal_routes(self):
         dist = ROOT / 'dist'
         if dist.exists():
             for lang in ('fr', 'ar', 'en'):
                 self.assertFalse((dist/lang/'espace-distributeur'/'index.html').exists())
+                self.assertFalse((dist/lang/'espace-distributeur'/'activation'/'index.html').exists())
 
 if __name__ == '__main__':
     unittest.main()
