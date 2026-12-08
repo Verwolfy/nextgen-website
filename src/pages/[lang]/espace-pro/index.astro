@@ -20,13 +20,23 @@ const t={
  </div>
  <section class="pro-section">
   <div class="container pro-grid">
-   <article class="pro-card">
+   <article class="pro-card pro-card-admin">
+    <div class="pro-photo">
+      <img class="pro-photo-logo" src="/images/nextgen-header-logo-poster-v1.webp" width="400" height="226" alt="NextGen Building Solutions" />
+      <span class="pro-photo-label">{t.factory}</span>
+      <img class="pro-photo-product" src="/images/illustrations/produits/fenek-bond-c2te.webp" width="145" height="170" alt="" loading="lazy" />
+    </div>
     <span class="pro-icon" aria-hidden="true">◇</span>
     <h2>{t.admin}</h2>
     <p>{t.adminLead}</p>
     <a class="btn pro-action" href={`/${lang}/apercu/administration-reseau/`}>{t.adminButton}</a>
    </article>
-   <article class="pro-card">
+   <article class="pro-card pro-card-distributor">
+    <div class="pro-photo">
+      <img class="pro-photo-logo" src="/images/nextgen-header-logo-poster-v1.webp" width="400" height="226" alt="NextGen Building Solutions" />
+      <span class="pro-photo-label">{t.depot}</span>
+      <img class="pro-photo-product" src="/images/illustrations/produits/fenek-proof-cm-o2p-sac-20kg-v2.webp" width="145" height="170" alt="" loading="lazy" />
+    </div>
     <span class="pro-icon" aria-hidden="true">▤</span>
     <h2>{t.partner}</h2>
     <p>{t.partnerLead}</p>
@@ -45,7 +55,15 @@ const t={
  .pro-industry span{padding:10px 16px;background:#09253bc5;border-inline-start:4px solid #61ce7d;border-radius:5px;font-weight:700}
  .pro-section{padding:clamp(30px,5vw,65px) 0;background:#f3f7fa;color:#132b4b}
  .pro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
- .pro-card{border:1px solid #d6e1e8;border-radius:18px;background:white;padding:clamp(22px,3.4vw,42px);box-shadow:0 12px 30px #0b2b4310}
+ .pro-card{overflow:hidden;border:1px solid #d6e1e8;border-radius:18px;background:white;padding:0 clamp(22px,3.2vw,35px) clamp(22px,3.2vw,35px);box-shadow:0 12px 30px #0b2b4310}
+ .pro-photo{position:relative;height:255px;margin-inline:calc(-1*clamp(22px,3.2vw,35px));margin-bottom:26px;overflow:hidden;
+  background-position:center;background-size:cover;background-color:#678a99;border-bottom:5px solid #148b52}
+ .pro-card-admin .pro-photo{background-image:linear-gradient(0deg,#092c4b5c,transparent 72%),url('https://images.unsplash.com/photo-1769497165127-a6400eb3edf0?auto=format&fit=crop&w=1100&q=82')}
+ .pro-card-distributor .pro-photo{background-image:linear-gradient(0deg,#092c4b5c,transparent 72%),url('https://images.unsplash.com/photo-1780367261654-45395777b560?auto=format&fit=crop&w=1100&q=82')}
+ .pro-photo-logo{position:absolute;inset-block-start:15px;inset-inline-start:16px;width:125px;background:#fff;border-radius:6px;padding:3px;box-shadow:0 2px 12px #061d324a}
+ .pro-photo-label{position:absolute;inset-block-start:88px;inset-inline-start:16px;background:#092e50e8;border-inline-start:4px solid #72d34b;border-radius:3px;color:#fff;font-weight:820;font-size:.83rem;padding:8px 14px}
+ .pro-photo-product{position:absolute;inset-inline-end:15px;bottom:7px;height:128px;width:auto;max-width:100px;object-fit:contain;filter:drop-shadow(0 8px 7px #0b273b91)}
+ 
  .pro-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;background:#e3f5e9;color:#087b43;font-size:2rem}
  .pro-card h2{margin:20px 0 10px;font-size:clamp(1.4rem,2vw,1.9rem)}
  .pro-card p{max-width:490px;min-height:3.8em;color:#526780;line-height:1.6}
