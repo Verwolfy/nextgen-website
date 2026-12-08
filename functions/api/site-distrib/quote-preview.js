@@ -84,6 +84,21 @@ export async function onRequestPost({request,env}){
       encodeURIComponent(sellerSlug)+'&limit=2');
     if(sellers.length!==1||sellers[0].status!=='approved'||sellers[0].visible!==true)
       return reply(409,{ok:false,code:'SELLER_UNAVAILABLE'});
+    const currentOffers=await readPrivate(settings,secret,
+      'site_distrib_offres?select=id,distributor_id,stock_quantity,stock_status,publication_status'
+      +'&id='+encodeURIComponent('in.('+body.items.map(x=>x.offerId).join(',')+')')
+      +'&distributor_id=eq.'+encodeURIComponent(sellers[0].id)+'&limit=13');
+    if(currentOffers.length!==body.items.length)
+      return reply(409,{ok:false,code:'OFFER_UNAVAILABLE'});
+    const stocks=new Map(currentOffers.map(x=>[x.id,x]));
+    for(const item of body.items){
+      const row=stocks.get(item.offerId);
+      if(!row||row.publication_status!=='published'||row.stock_status==='out_of_stock')
+        return reply(409,{ok:false,code:'OFFER_UNAVAILABLE'});
+      if(row.stock_quantity!==null&&row.stock_quantity!==undefined
+         &&(Number(row.stock_quantity)<item.quantity||!Number.isFinite(Number(row.stock_quantity))))
+        return reply(409,{ok:false,code:'INSUFFICIENT_STOCK'});
+    }
     const zones=await readPrivate(settings,secret,
       'site_distrib_zones_livraison?select=wilaya,commune,delivery_method,visible'+
       '&distributor_id=eq.'+encodeURIComponent(sellers[0].id)+'&visible=eq.true&limit=501');
