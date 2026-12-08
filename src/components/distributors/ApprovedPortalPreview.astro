@@ -1,0 +1,48 @@
+---
+import type {Lang} from '../../data/site';
+interface Props {lang:Lang;mode:'admin'|'distributor'}
+const {lang,mode}=Astro.props;
+const isAdmin=mode==='admin';
+const copy={
+  fr:{title:'Maquette approuvée',description:'Reproduction fidèle du visuel validé pour le portail NextGen. Il s’agit d’un aperçu graphique : les champs de connexion figurant sur l’image ne sont pas interactifs.',open:'Voir la maquette complète en haute définition',admin:'Administration réseau',distributor:'Espace distributeurs'},
+  ar:{title:'التصميم المعتمد',description:'معاينة مطابقة للتصميم المعتمد لبوابة NextGen. حقول تسجيل الدخول المرسومة داخل الصورة غير تفاعلية.',open:'عرض التصميم الكامل بدقة عالية',admin:'إدارة الشبكة',distributor:'فضاء الموزعين'},
+  en:{title:'Approved design',description:'Exact visual reference for the NextGen portal. This is an image preview; the sign-in fields shown inside the artwork are not interactive.',open:'View the full approved artwork',admin:'Network administration',distributor:'Distributor workspace'},
+}[lang];
+const src='/images/portals/nextgen-approved-admin-distributor.png';
+---
+<section class="ng-ap" aria-labelledby="ng-ap-title">
+  <div class="ng-ap-top container">
+    <div>
+      <h1 id="ng-ap-title">{copy.title} · {isAdmin?copy.admin:copy.distributor}</h1>
+      <p>{copy.description}</p>
+    </div>
+    <a href={src} target="_blank" rel="noopener noreferrer" class="ng-ap-source">{copy.open}</a>
+  </div>
+  <div class="ng-ap-frame">
+    <div class:list={['ng-ap-crop',isAdmin?'ng-ap-crop--admin':'ng-ap-crop--distributor']}>
+      <img src={src} width="1774" height="887" alt={isAdmin?copy.admin:copy.distributor}
+        loading="eager" fetchpriority="high" decoding="async"/>
+    </div>
+  </div>
+</section>
+<style>
+  .ng-ap{background:#edf3f7;color:#112f4f;padding:18px 0 36px}
+  .ng-ap-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:15px}
+  .ng-ap-top h1{font-size:clamp(1.25rem,1.9vw,1.7rem);line-height:1.25;margin:0 0 8px;color:#112f4f}
+  .ng-ap-top p{color:#50677a;line-height:1.5;margin:0;max-width:780px;font-size:.9rem}
+  .ng-ap-source{background:#0a8949;color:#fff!important;text-decoration:none;border-radius:9px;padding:12px 17px;
+    font-size:.87rem;font-weight:760;display:inline-flex;align-items:center;min-height:44px}
+  .ng-ap-source:hover{background:#086a3c;text-decoration:none}
+  .ng-ap-source:focus-visible{outline:3px solid #70c993;outline-offset:4px}
+  .ng-ap-frame{max-width:1000px;margin:0 auto;overflow:hidden;border-radius:14px;box-shadow:0 18px 50px #0c263a2c;
+    border:2px solid #fff;background:#0a2a4b}
+  .ng-ap-crop{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden}
+  .ng-ap-crop img{display:block;position:absolute;top:0;left:0;width:200%;max-width:none;height:auto;
+    aspect-ratio:2/1;user-select:none}
+  .ng-ap-crop--distributor img{left:-100%}
+  @media(max-width:680px){
+    .ng-ap{padding:13px 0 25px}
+    .ng-ap-frame{border-radius:3px;border-inline:0}
+    .ng-ap-top{padding-inline:14px}
+  }
+</style>
