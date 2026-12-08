@@ -30,15 +30,15 @@ const t={
         <div id="ng-buyer-items"></div>
         <p id="ng-buyer-basket-empty">{t.cartEmpty}</p>
         <p><strong>{t.total} :</strong> <output id="ng-buyer-total">0</output></p>
-        <form id="ng-buyer-preview-form">
+        <div id="ng-buyer-preview-form">
           <label for="ng-buyer-wilaya">{t.wilaya}</label>
           <input id="ng-buyer-wilaya" type="text" required maxlength="120" autocomplete="address-level1" />
           <label for="ng-buyer-commune">{t.commune}</label>
           <input id="ng-buyer-commune" type="text" maxlength="120" autocomplete="address-level2" />
           <label for="ng-buyer-delivery-method">{t.method}</label>
           <select id="ng-buyer-delivery-method"><option value="delivery">{t.delivery}</option><option value="pickup">{t.pickup}</option></select>
-          <button class="btn" type="submit">{t.verify}</button>
-        </form>
+          <button class="btn" type="button" id="ng-buyer-verify">{t.verify}</button>
+        </div>
         <p id="ng-buyer-preview-status" role="status" aria-live="polite"></p>
         <p class="buyer-disclaimer">{t.disclaimer}</p>
         <p class="buyer-note">{t.orderUnavailable}</p>
