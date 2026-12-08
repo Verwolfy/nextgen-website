@@ -84,14 +84,45 @@
     try {
       const data=await request('admin/catalogue-readiness',{auth:true});
       const r=data.readiness;
-      const labels={
-        fr:['Produits FENEK','Produits commercialisables après vérification','Autorisations de vente produits','Autorisations de vente SKU'],
-        ar:['منتجات FENEK','المنتجات المؤهلة بعد التحقق','تصاريح بيع المنتجات','تصاريح بيع وحدات SKU'],
-        en:['FENEK products','Product records meeting publication prerequisites','Authorized products','Authorized SKUs'],
+      const copy={
+        fr:{
+          summary:['Références FENEK','Éligibles après vérifications','Autorisations produits','Autorisations SKU'],
+          checks:['Produits réels confirmés','Validation technique','Validation commerciale','Fiches techniques validées','FDS validées','Produits publiés'],
+          note:'La commercialisation nécessite les validations documentaires et des autorisations explicites. Aucun produit ne devient vendable automatiquement.'
+        },
+        ar:{
+          summary:['مراجع FENEK','مؤهلة بعد التحقق','تراخيص بيع المنتجات','تراخيص SKU'],
+          checks:['منتجات مؤكدة','اعتماد تقني','اعتماد تجاري','الملفات التقنية المعتمدة','نشرات السلامة المعتمدة','منتجات منشورة'],
+          note:'تتطلب المبيعات تحققاً من الملفات وتراخيص صريحة. لا يتم تفعيل أي منتج للبيع تلقائياً.'
+        },
+        en:{
+          summary:['FENEK references','Eligible after verification','Product authorizations','SKU authorizations'],
+          checks:['Confirmed real products','Technical validation','Commercial validation','Validated technical sheets','Validated safety sheets','Published products'],
+          note:'Sale eligibility requires completed document checks and explicit authorizations. Products are never enabled for sale automatically.'
+        }
       }[lang];
-      const values=[r.totalProducts,r.eligibleProductRecords,r.authorizedProducts,r.authorizedSkus];
-      const rows=labels.map((label,i)=>label+': '+String(Number(values[i])||0));
-      target.textContent=rows.join(' · ');
+      const head=document.createElement('div');
+      head.className='ng-readiness-head';
+      const counts=[r.totalProducts,r.eligibleProductRecords,r.authorizedProducts,r.authorizedSkus];
+      head.textContent=copy.summary.map((label,i)=>label+': '+String(Number(counts[i])||0)).join(' · ');
+      const grid=document.createElement('div');
+      grid.className='ng-readiness-grid';
+      const checks=[r.realConfirmed,r.technicallyValidated,r.commerciallyValidated,
+        r.validatedTechnicalSheets,r.validatedSafetySheets,r.publishedProducts];
+      for(let i=0;i<copy.checks.length;i++){
+        const card=document.createElement('div');
+        card.className='ng-readiness-stat';
+        const number=document.createElement('strong');
+        number.textContent=String(Number(checks[i])||0)+' / '+String(Number(r.totalProducts)||0);
+        const label=document.createElement('span');
+        label.textContent=copy.checks[i];
+        card.append(number,label);
+        grid.append(card);
+      }
+      const note=document.createElement('p');
+      note.className='ng-readiness-note';
+      note.textContent=copy.note;
+      target.replaceChildren(head,grid,note);
     }catch{
       target.textContent=translations.error;
     }
