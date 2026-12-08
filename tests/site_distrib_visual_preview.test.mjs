@@ -16,17 +16,13 @@ test('both private entry points retain explicit build-time gates',()=>{
   assert.match(admin,/mode="admin"/);
   assert.match(seller,/mode="distributor"/);
 });
-test('both public previews show the exact approved asset without live sign-in logic',()=>{
-  for(const page of [adminPreview,sellerPreview]){
-    assert.match(page,/ApprovedPortalPreview/);
-    assert.doesNotMatch(page,/PortalLogin|site-distrib-admin\\.js|site-distrib-portal\\.js/);
-    assert.doesNotMatch(page,/<form/);
-  }
-  const preview=read('src/components/distributors/ApprovedPortalPreview.astro');
-  assert.ok(preview.includes('nextgen-approved-original.webp'));
-  assert.match(preview,/ng-ap-crop--distributor/);
-  assert.match(preview,/not interactive|non interactifs|غير تفاعلية/);
-  assert.ok(existsSync(new URL('../public/images/portals/nextgen-approved-original.webp',import.meta.url)));
+test('legacy preview URLs redirect to the live portals',()=>{
+  assert.match(adminPreview,/Astro\.redirect/);
+  assert.match(sellerPreview,/Astro\.redirect/);
+  assert.match(adminPreview,/admin\/reseau/);
+  assert.match(sellerPreview,/espace-distributeur/);
+  assert.doesNotMatch(adminPreview,/ApprovedPortalPreview|maquette/i);
+  assert.doesNotMatch(sellerPreview,/ApprovedPortalPreview|maquette/i);
 });
 test('original NG brand is reused without redrawing or invented addresses',()=>{
   assert.match(component,/nextgen-header-logo-poster-v1.webp/);
