@@ -96,6 +96,18 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
   .brand-search{display:flex;align-items:center;gap:9px;flex-shrink:0;min-width:0}
   :global(.header .nav .nav-professional){font-weight:800;color:#0e8050;border-bottom:2px solid #168d50}
   :global(.mobile-links .mobile-professional){font-weight:800;color:#14844c}
+  /* Bridge breakpoint: avoid cropping the new Espace pro link on laptops.
+     Reuse native disclosure navigation without touching the wider site layout. */
+  @media(min-width:981px) and (max-width:1199px){
+    :global(.header .header-row .nav){display:none}
+    :global(.header .mobile-nav){display:block;order:3;position:relative;flex-shrink:0}
+    :global(.header .mobile-trigger){display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #bfced7;border-radius:9px;background:#f4f8f9;cursor:pointer;font-size:.88rem;font-weight:750;list-style:none}
+    :global(.header .mobile-trigger::-webkit-details-marker){display:none}
+    :global(.header .mobile-links){position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:30;width:min(315px,calc(100vw - 36px));padding:8px;border-radius:12px;border:1px solid #cedbe0;background:#fff;box-shadow:0 18px 40px #091b3525}
+    :global(.header .mobile-links a){display:block;padding:12px 14px;border-radius:7px;color:#102648;font-weight:670;line-height:1.4}
+    :global(.header .mobile-links a:hover){background:#ecf4f1;text-decoration:none}
+    :global(.header .mobile-links a[aria-current=page]){background:#e1f3eb;color:#067346}
+  }
   @media(max-width:580px){
     .brand-search{gap:4px}
     :global(.header-row){gap:4px}
