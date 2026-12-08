@@ -45,7 +45,13 @@ function upstream({zones=[{wilaya:'Alger',commune:null,delivery_method:'both',vi
   calls.push({method:options.method||'GET',table,headers:options.headers});
   assert.equal(options.headers.apikey,env.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY);
   if(!Object.hasOwn(data,table))throw Error('Unexpected table '+table);
-  if(table==='site_distrib_offres')return json(data[table]);
+  if(table==='site_distrib_offres'){
+   if(u.searchParams.has('id'))return json(data[table].filter(o=>o.distributor_id===SELLER).map(o=>({
+     id:o.id,distributor_id:o.distributor_id,stock_quantity:o.stock_quantity??null,
+     stock_status:o.stock_status,publication_status:o.publication_status,
+   })));
+   return json(data[table]);
+  }
   if(table==='site_distrib_distributeurs'){
    const slug=u.searchParams.get('slug');
    return json(slug?data[table].filter(s=>s.slug==='seller-one'):data[table]);
@@ -115,4 +121,22 @@ test('rejects seller mixing and invalid catalog price',async()=>{
   assert.equal(r.status,503);
   assert.equal((await r.json()).code,'INVALID_CATALOGUE_PRICE');
  });
+});
+
+test('rejects seller-scoped insufficient stock without writing orders',async()=>{
+ const s=upstream({extraOffer:null});
+ const original=s.fetch;
+ s.fetch=async(url,options)=>{
+   const u=new URL(url);
+   if(u.pathname.endsWith('/site_distrib_offres')&&u.searchParams.has('id'))
+     return json([{id:OFFER,distributor_id:SELLER,stock_quantity:2,
+       stock_status:'in_stock',publication_status:'published'}]);
+   return original(url,options);
+ };
+ await mock(s.fetch,async()=>{
+   const r=await preview({request:req(),env});
+   assert.equal(r.status,409);
+   assert.equal((await r.json()).code,'INSUFFICIENT_STOCK');
+ });
+ assert.ok(s.calls.every(x=>x.method==='GET'));
 });
