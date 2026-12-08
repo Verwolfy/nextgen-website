@@ -39,3 +39,18 @@ test('Cloudflare Pages routes production distributor APIs to secure Functions',(
   assert.ok(routes.include.includes('/api/site-distrib/*'));
   assert.ok(routes.include.includes('/api/lead'));
 });
+
+test('password recovery uses the verified Supabase session, not an admin bootstrap bypass',()=>{
+  const script=read('public/scripts/site-distrib-activation.js');
+  const landing=read('src/pages/[lang]/index.astro');
+  const activation=read('src/pages/[lang]/admin/reseau/activation/index.astro');
+  assert.match(landing,/type.*recovery/);
+  assert.match(landing,/admin\\/reseau\\/activation/);
+  assert.match(script,/isRecovery.*mode==='admin'.*recovery/);
+  assert.match(script,/auth\\/v1\\/user/);
+  assert.match(script,/method:isRecovery\\?'PUT':'POST'/);
+  assert.match(script,/authorization:'Bearer '\\+token/);
+  assert.match(script,/sb_publishable_/);
+  assert.doesNotMatch(script,/sb_secret_|service_role/);
+  assert.match(activation,/site-distrib-activation/);
+});
