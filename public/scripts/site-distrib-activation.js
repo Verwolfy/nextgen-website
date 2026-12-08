@@ -59,18 +59,24 @@
     submitting=true;$('activation-submit').disabled=true;
     message(copy.loading);
     try{
-      const endpoint=mode==='admin'
-        ? (recovery ? '/api/site-distrib/admin/recover' : '/api/site-distrib/admin/activate')
-        : '/api/site-distrib/activate';
+      // Recovery links authorize Supabase Auth to update only the token owner's password.
+      // The API key below is public/publishable, not a server secret.
+      const isRecovery=mode==='admin' && recovery;
+      const endpoint=isRecovery
+        ? 'https://wenydirqtmkywbxbxfal.supabase.co/auth/v1/user'
+        : (mode==='admin' ? '/api/site-distrib/admin/activate' : '/api/site-distrib/activate');
       const response=await fetch(endpoint,{
-        method:'POST',
-        headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+        method:isRecovery?'PUT':'POST',
+        headers:{
+          authorization:'Bearer '+token,'content-type':'application/json',
+          ...(isRecovery?{apikey:'sb_publishable_0XU4jGiknVn6hTV_AantTg_KzmpW7hb'}:{}),
+        },
         body:JSON.stringify({password}),cache:'no-store',
         credentials:'omit',redirect:'error',
       });
       if(!response.ok)throw Error('Activation rejected');
       const data=await response.json();
-      if(!data?.ok)throw Error('Activation rejected');
+      if(isRecovery ? !data?.id : !data?.ok)throw Error('Activation rejected');
       // Logout invalidates the one-time session refresh token where supported;
       // the access JWT is discarded locally immediately afterwards.
       try{
