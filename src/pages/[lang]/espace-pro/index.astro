@@ -1,0 +1,55 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import {languages,type Lang} from '../../../data/site';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang}}));}
+const lang=Astro.params.lang as Lang;
+const t={
+ fr:{title:'Espace professionnel',intro:'Le réseau de distribution NextGen Building Solutions : deux espaces dédiés à la gestion des partenaires et de leur activité.',admin:'Administration du réseau',adminLead:'Supervision des distributeurs, des autorisations et du catalogue FENEK.',partner:'Espace distributeurs',partnerLead:'Catalogue, offres commerciales, commandes et suivi de votre activité.',adminButton:'Voir le portail administrateur',partnerButton:'Voir le portail distributeur',note:'Aperçus graphiques disponibles. Les connexions réelles restent désactivées pendant la recette de sécurité.',factory:'Unité de fabrication',depot:'Centre de distribution',section:'Portails professionnels'},
+ ar:{title:'الفضاء المهني',intro:'شبكة توزيع NextGen Building Solutions: واجهتان لإدارة الشركاء وأنشطتهم.',admin:'إدارة شبكة التوزيع',adminLead:'متابعة الموزعين والصلاحيات وكتالوج FENEK.',partner:'فضاء الموزعين',partnerLead:'الكتالوج والعروض والطلبات ومتابعة النشاط.',adminButton:'معاينة بوابة الإدارة',partnerButton:'معاينة بوابة الموزع',note:'المعاينات المرئية متاحة، أما تسجيل الدخول الفعلي فما زال معطلاً إلى حين انتهاء اختبارات الأمان.',factory:'وحدة التصنيع',depot:'مركز التوزيع',section:'البوابات المهنية'},
+ en:{title:'Professional workspace',intro:'The NextGen Building Solutions distribution network: dedicated spaces for managing partners and their business.',admin:'Network administration',adminLead:'Distributor oversight, authorizations and the FENEK catalogue.',partner:'Distributor workspace',partnerLead:'Catalogue, commercial offers, orders and business activity.',adminButton:'Preview administrator portal',partnerButton:'Preview distributor portal',note:'Design previews are available. Actual sign-in remains disabled pending security validation.',factory:'Manufacturing unit',depot:'Distribution centre',section:'Professional portals'}
+}[lang];
+---
+<Layout lang={lang} title={t.title} description={t.intro}>
+ <div class="pro-head">
+  <div class="container pro-heading">
+   <span class="pro-kicker">NextGen Building Solutions · {t.section}</span>
+   <h1>{t.title}</h1>
+   <p>{t.intro}</p>
+   <div class="pro-industry" aria-label={t.section}><span>{t.factory}</span><span>{t.depot}</span></div>
+  </div>
+ </div>
+ <section class="pro-section">
+  <div class="container pro-grid">
+   <article class="pro-card">
+    <span class="pro-icon" aria-hidden="true">◇</span>
+    <h2>{t.admin}</h2>
+    <p>{t.adminLead}</p>
+    <a class="btn pro-action" href={`/${lang}/apercu/administration-reseau/`}>{t.adminButton}</a>
+   </article>
+   <article class="pro-card">
+    <span class="pro-icon" aria-hidden="true">▤</span>
+    <h2>{t.partner}</h2>
+    <p>{t.partnerLead}</p>
+    <a class="btn pro-action" href={`/${lang}/apercu/espace-distributeur/`}>{t.partnerButton}</a>
+   </article>
+  </div>
+  <div class="container"><p class="pro-note" role="note">{t.note}</p></div>
+ </section>
+</Layout>
+<style>
+ .pro-head{background:linear-gradient(90deg,#092843e8,#0928438f),url('/images/portals/djurdjura-nextgen.svg') center 46%/cover no-repeat,#3d6375;color:#fff;padding:clamp(36px,6vw,85px) 0}
+ .pro-heading{max-width:1300px}.pro-kicker{text-transform:uppercase;letter-spacing:.12em;color:#b2f5c9;font-weight:800;font-size:.83rem}
+ .pro-heading h1{margin:16px 0;font-size:clamp(2.2rem,4.5vw,4rem);line-height:1.08;color:#fff}
+ .pro-heading p{max-width:690px;font-size:clamp(1rem,1.5vw,1.2rem);color:#eef6fa;line-height:1.6}
+ .pro-industry{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+ .pro-industry span{padding:10px 16px;background:#09253bc5;border-inline-start:4px solid #61ce7d;border-radius:5px;font-weight:700}
+ .pro-section{padding:clamp(30px,5vw,65px) 0;background:#f3f7fa;color:#132b4b}
+ .pro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+ .pro-card{border:1px solid #d6e1e8;border-radius:18px;background:white;padding:clamp(22px,3.4vw,42px);box-shadow:0 12px 30px #0b2b4310}
+ .pro-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;background:#e3f5e9;color:#087b43;font-size:2rem}
+ .pro-card h2{margin:20px 0 10px;font-size:clamp(1.4rem,2vw,1.9rem)}
+ .pro-card p{max-width:490px;min-height:3.8em;color:#526780;line-height:1.6}
+ .pro-action{display:inline-flex;text-decoration:none;background:#098b49;color:white;font-weight:750;margin-top:15px}
+ .pro-note{border-inline-start:4px solid #168b52;padding:16px 20px;background:#e8f2ee;color:#33536a;border-radius:7px;margin-top:22px;font-size:.92rem}
+ @media(max-width:720px){.pro-grid{grid-template-columns:1fr}.pro-card p{min-height:auto}}
+</style>
