@@ -33,3 +33,9 @@ test('secure endpoints retain their build flags and production builds enable the
   const pkg=JSON.parse(read('package.json'));
   assert.match(pkg.scripts.build,/NEXTGEN_DISTRIB_PORTAL_BUILD=true NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD=true astro build/);
 });
+
+test('Cloudflare Pages routes production distributor APIs to secure Functions',()=>{
+  const routes=JSON.parse(read('public/_routes.json'));
+  assert.ok(routes.include.includes('/api/site-distrib/*'));
+  assert.ok(routes.include.includes('/api/lead'));
+});
