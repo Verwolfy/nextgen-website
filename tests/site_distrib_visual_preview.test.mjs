@@ -16,15 +16,17 @@ test('both private entry points retain explicit build-time gates',()=>{
   assert.match(admin,/mode="admin"/);
   assert.match(seller,/mode="distributor"/);
 });
-test('visual previews render a shared disabled experience without importing live login scripts',()=>{
-  assert.match(adminPreview,/preview={true}/);
-  assert.match(sellerPreview,/preview={true}/);
-  assert.match(component,/disabled={preview}/);
-  assert.match(component,/disabled>{t.connect}/);
-  assert.doesNotMatch(adminPreview,/site-distrib-admin\.js|site-distrib-portal\.js/);
-  assert.doesNotMatch(sellerPreview,/site-distrib-admin\.js|site-distrib-portal\.js/);
-  assert.doesNotMatch(adminPreview,/<form/);
-  assert.doesNotMatch(sellerPreview,/<form/);
+test('both public previews show the exact approved asset without live sign-in logic',()=>{
+  for(const page of [adminPreview,sellerPreview]){
+    assert.match(page,/ApprovedPortalPreview/);
+    assert.doesNotMatch(page,/PortalLogin|site-distrib-admin\\.js|site-distrib-portal\\.js/);
+    assert.doesNotMatch(page,/<form/);
+  }
+  const preview=read('src/components/distributors/ApprovedPortalPreview.astro');
+  assert.match(preview,/nextgen-approved-admin-distributor\\.png/);
+  assert.match(preview,/ng-ap-crop--distributor/);
+  assert.match(preview,/not interactive|non interactifs|غير تفاعلية/);
+  assert.ok(existsSync(new URL('../public/images/portals/nextgen-approved-admin-distributor.png',import.meta.url)));
 });
 test('original NG brand is reused without redrawing or invented addresses',()=>{
   assert.match(component,/nextgen-header-logo-poster-v1.webp/);
@@ -42,8 +44,8 @@ test('approved photographic industrial direction replaces abstract CSS buildings
 });
 test('French, Arabic and English variants share the same page structure',()=>{
   for(const code of ['fr:','ar:','en:'])assert.ok(component.includes(code));
-  assert.match(adminPreview,/languages\.map/);
-  assert.match(sellerPreview,/languages\.map/);
+  assert.match(adminPreview,/languages\\.map/);
+  assert.match(sellerPreview,/languages\\.map/);
 });
 test('component preserves the DOM ids required by the existing secure scripts',()=>{
   for(const id of ['ng-admin-email','ng-admin-password','ng-admin-connect','ng-admin-turnstile',
