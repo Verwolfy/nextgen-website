@@ -13,6 +13,21 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
+    id:'aps-mxetj8ff',category:'btph',published:'2026-12-08',expires:'2026-12-29',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxetj8ff-mme-naama-preside-une-reunion-du-groupe-charge-du-suivi-de-l-operation-de-recensement-du-foncier-economique',
+    text:{fr:"Mme Naama préside une réunion du groupe chargé du suivi de l'opération de recensement du foncier économique",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Mme Naama préside une réunion du groupe chargé du suivi de l'opération de recensement du foncier économique",en:"APS headline in French: Mme Naama préside une réunion du groupe chargé du suivi de l'opération de recensement du foncier économique"},
+  },
+  {
+    id:'aps-mxen93qx',category:'btph',published:'2026-12-08',expires:'2026-12-29',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxen93qx-examen-de-la-cooperation-dans-la-modernisation-des-systemes-ferroviaires-avec-siemens-mobility',
+    text:{fr:"Examen de la coopération dans la modernisation des systèmes ferroviaires avec \"Siemens Mobility\"",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Examen de la coopération dans la modernisation des systèmes ferroviaires avec \"Siemens Mobility\"",en:"APS headline in French: Examen de la coopération dans la modernisation des systèmes ferroviaires avec \"Siemens Mobility\""},
+  },
+  {
+    id:'aps-mxem5vgz',category:'btph',published:'2026-12-08',expires:'2026-12-29',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxem5vgz-rabehi-s-enquiert-de-l-etat-d-avancement-des-travaux-de-realisation-des-infrastructures-du-parc-les-grands-vents-dounia-parc',
+    text:{fr:"Rabehi s'enquiert de l'état d'avancement des travaux de réalisation des infrastructures du parc \"Les Grands Vents - Dounia Parc\"",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Rabehi s'enquiert de l'état d'avancement des travaux de réalisation des infrastructures du parc \"Les Grands Vents - Dounia Parc\"",en:"APS headline in French: Rabehi s'enquiert de l'état d'avancement des travaux de réalisation des infrastructures du parc \"Les Grands Vents - Dounia Parc\""},
+  },
+  {
     id:'aps-mxbmss3k',category:'btph',published:'2026-12-06',expires:'2026-12-27',source:'APS',
     sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxbmss3k-ouverture-d-un-guichet-unique-dedie-a-l-accueil-des-touristes-etrangers-a-l-entree-nord-de-la-wilaya',
     text:{fr:"Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya",en:"APS headline in French: Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya"},
@@ -23,29 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes",en:"APS headline in French: Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes"},
   },
   {
-    id:'tunisia-infrastructure-talks',category:'btph',published:'2026-12-03',expires:'2026-12-24',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx7n1gm8-djellaoui-examine-la-cooperation-bilaterale-avec-le-ministre-tunisien-de-l-equipement-et-de-l-habitat',
-    text:{fr:"Algérie–Tunisie : coopération en travaux publics et infrastructures examinée",ar:"الجزائر وتونس تبحثان التعاون في الأشغال العمومية والمنشآت القاعدية",en:"Algeria and Tunisia discuss public works and infrastructure cooperation"},
-  },
-  {
-    id:'alger-urban-resilience',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx6b8jcp-lancement-d-un-projet-d-elaboration-d-une-strategie-de-renforcement-de-la-resilience-urbaine-de-la-wilaya-d-alger',
-    text:{fr:"Alger : lancement d'un projet de stratégie de résilience urbaine",ar:"الجزائر العاصمة: إطلاق مشروع لإعداد استراتيجية تعزيز الصمود الحضري",en:"Algiers launches a project to develop an urban resilience strategy"},
-  },
-  {
-    id:'aps-mx6at8ke',category:'btph',published:'2026-12-02',expires:'2026-12-23',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mx6at8ke-ouverture-de-la-3e-edition-du-salon-national-de-l-habitat-de-l-urbanisme-et-de-la-promotion-immobiliere',
-    text:{fr:"Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière",en:"APS headline in French: Ouverture de la 3e édition du Salon national de l'habitat, de l'urbanisme et de la promotion immobilière"},
-  },
-  {
-    id:'eur-dzd',category:'economy',published:'2026-12-07',expires:'2026-12-14',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-08',expires:'2026-12-15',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,0504 DA, cotation officielle du 07/12',ar:'يورو/دينار: 150.0504 دج، السعر الرسمي 07/12',en:'EUR/DZD: 150.0504 DZD, official quotation 07 Dec'},
+    text:{fr:'EUR/DZD : 150,4936 DA, cotation officielle du 08/12',ar:'يورو/دينار: 150.4936 دج، السعر الرسمي 08/12',en:'EUR/DZD: 150.4936 DZD, official quotation 08 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-07',expires:'2026-12-14',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-08',expires:'2026-12-15',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 138,7044 DA, cotation officielle du 07/12',ar:'دولار/دينار: 138.7044 دج، السعر الرسمي 07/12',en:'USD/DZD: 138.7044 DZD, official quotation 07 Dec'},
+    text:{fr:'USD/DZD : 138,4103 DA, cotation officielle du 08/12',ar:'دولار/دينار: 138.4103 دج، السعر الرسمي 08/12',en:'USD/DZD: 138.4103 DZD, official quotation 08 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
