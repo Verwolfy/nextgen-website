@@ -8,7 +8,7 @@ const copy={
   ar:{title:'التصميم المعتمد',description:'معاينة مطابقة للتصميم المعتمد لبوابة NextGen. حقول تسجيل الدخول المرسومة داخل الصورة غير تفاعلية.',open:'عرض التصميم الكامل بدقة عالية',admin:'إدارة الشبكة',distributor:'فضاء الموزعين'},
   en:{title:'Approved design',description:'Exact visual reference for the NextGen portal. This is an image preview; the sign-in fields shown inside the artwork are not interactive.',open:'View the full approved artwork',admin:'Network administration',distributor:'Distributor workspace'},
 }[lang];
-const src='/images/portals/nextgen-approved-admin-distributor.png';
+const src='/images/portals/nextgen-approved-original.webp';
 ---
 <section class="ng-ap" aria-labelledby="ng-ap-title">
   <div class="ng-ap-top container">
@@ -20,7 +20,7 @@ const src='/images/portals/nextgen-approved-admin-distributor.png';
   </div>
   <div class="ng-ap-frame">
     <div class:list={['ng-ap-crop',isAdmin?'ng-ap-crop--admin':'ng-ap-crop--distributor']}>
-      <img src={src} width="1774" height="887" alt={isAdmin?copy.admin:copy.distributor}
+      <img src={src} width="1672" height="941" alt={isAdmin?copy.admin:copy.distributor}
         loading="eager" fetchpriority="high" decoding="async"/>
     </div>
   </div>
@@ -36,9 +36,9 @@ const src='/images/portals/nextgen-approved-admin-distributor.png';
   .ng-ap-source:focus-visible{outline:3px solid #70c993;outline-offset:4px}
   .ng-ap-frame{max-width:1000px;margin:0 auto;overflow:hidden;border-radius:14px;box-shadow:0 18px 50px #0c263a2c;
     border:2px solid #fff;background:#0a2a4b}
-  .ng-ap-crop{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden}
+  .ng-ap-crop{position:relative;width:100%;aspect-ratio:836/941;overflow:hidden}
   .ng-ap-crop img{display:block;position:absolute;top:0;left:0;width:200%;max-width:none;height:auto;
-    aspect-ratio:2/1;user-select:none}
+    aspect-ratio:1672/941;user-select:none}
   .ng-ap-crop--distributor img{left:-100%}
   @media(max-width:680px){
     .ng-ap{padding:13px 0 25px}
