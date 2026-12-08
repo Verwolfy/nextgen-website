@@ -190,7 +190,6 @@
       js.addEventListener('error',()=>status(translations.closed,true),{once:true});
       document.head.append(js);
     }catch{
-      $('ng-admin-login').hidden=true;
       status(translations.closed,true);
     }
   }
