@@ -343,7 +343,20 @@
   });
   $('ng-admin-product-filter').addEventListener('change',renderCatalogueProducts);
   $('ng-admin-product-search').addEventListener('input',renderCatalogueProducts);
-  $('ng-admin-refresh').addEventListener('click',()=>loadNetwork().catch(()=>status(translations.error,true)));
+  $('ng-admin-refresh').addEventListener('click',()=>Promise.all([
+    loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),
+  ]).catch(()=>status(translations.error,true)));
+  // The legal business name remains editable; only the URL identifier gets
+  // a suggested slug, and manual changes are never overwritten.
+  let slugEdited=false;
+  const slugInput=$('ng-company-slug');
+  slugInput.addEventListener('input',()=>{slugEdited=slugInput.value.trim().length>0;});
+  $('ng-company-business').addEventListener('input',()=>{
+    if(slugEdited)return;
+    slugInput.value=$('ng-company-business').value.toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')
+      .replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'');
+  });
   $('ng-admin-selected-company').addEventListener('change',()=>loadDetails().catch(()=>status(translations.error,true)));
   $('ng-create-company').addEventListener('click',()=>{
     const body={
