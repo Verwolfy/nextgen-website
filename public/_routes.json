@@ -1,7 +1,8 @@
 {
   "version": 1,
   "include": [
-    "/api/lead"
+    "/api/lead",
+    "/api/site-distrib/*"
   ],
   "exclude": []
 }
