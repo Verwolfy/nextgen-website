@@ -1411,7 +1411,7 @@ def check() -> None:
                 tiny.goto(base + "/" + lang + "/", wait_until="domcontentloaded")
                 assert tiny.locator(".mobile-trigger").is_visible()
                 tiny.locator(".mobile-trigger").click()
-                assert tiny.locator(".mobile-links a").count() == 6
+                assert tiny.locator(".mobile-links a").count() == 7
                 assert tiny.locator(".mobile-links").is_visible()
                 tiny_width = tiny.evaluate("Math.ceil(document.documentElement.scrollWidth - innerWidth)")
                 assert tiny_width <= 4, f"320px navigation overflow ({lang}): {tiny_width}"
