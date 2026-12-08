@@ -1,0 +1,222 @@
+---
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang; mode: 'admin'|'distributor'; preview?: boolean; }
+const {lang,mode,preview=false}=Astro.props;
+const admin=mode==='admin';
+const copy={
+  fr:{
+    adminTitle:'Gestion du réseau de distribution', adminLead:'Coordonnez les distributeurs, les références et les opérations commerciales de votre réseau.',
+    partnerTitle:'Votre espace distributeur et collaborateur', partnerLead:'Retrouvez votre catalogue, vos offres et le suivi de vos commandes dans un espace professionnel.',
+    adminLogin:'Connexion administrateur réseau',partnerLogin:'Connexion distributeur',
+    adminDescription:'Administration réservée aux responsables autorisés.',
+    partnerDescription:'Accès professionnel réservé aux distributeurs approuvés.',
+    email:'Adresse e-mail professionnelle',password:'Mot de passe',captcha:'Vérification de sécurité',
+    connect:'Se connecter',preview:'Aperçu visuel : connexion inactive sur cette page.',
+    factory:'Unité de fabrication',warehouse:'Centre de distribution',
+    f1:'Distributeurs et accès',f2:'Produits et stocks',f3:'Suivi et performance',
+    p1:'Catalogue et tarifs',p2:'Commandes et devis',p3:'Suivi des livraisons',
+    tagline:'THE ART OF BUILDING | فن البناء',caption:'Décor d’illustration · Djurdjura',
+  },
+  ar:{
+    adminTitle:'إدارة شبكة التوزيع',adminLead:'تنسيق الموزعين والمنتجات والعمليات التجارية لشبكتكم.',
+    partnerTitle:'فضاء الموزع والمتعاون',partnerLead:'تصفح الكتالوج والعروض وتابع الطلبات عبر فضائك المهني.',
+    adminLogin:'تسجيل دخول مسؤول الشبكة',partnerLogin:'دخول الموزع',
+    adminDescription:'الإدارة مخصصة للمسؤولين المعتمدين.',
+    partnerDescription:'الوصول المهني مخصص للموزعين المعتمدين.',
+    email:'البريد الإلكتروني المهني',password:'كلمة المرور',captcha:'التحقق الأمني',
+    connect:'تسجيل الدخول',preview:'معاينة التصميم فقط: تسجيل الدخول غير مفعل في هذه الصفحة.',
+    factory:'وحدة التصنيع',warehouse:'مركز التوزيع',
+    f1:'الموزعون والصلاحيات',f2:'المنتجات والمخزون',f3:'المتابعة والأداء',
+    p1:'الكتالوج والأسعار',p2:'الطلبات والعروض',p3:'متابعة التسليم',
+    tagline:'THE ART OF BUILDING | فن البناء',caption:'مشهد توضيحي · جرجرة',
+  },
+  en:{
+    adminTitle:'Distribution network management',adminLead:'Coordinate distributors, product references and commercial operations across your network.',
+    partnerTitle:'Your distributor and team workspace',partnerLead:'Access your catalogue, offers and order tracking in a professional workspace.',
+    adminLogin:'Network administrator sign-in',partnerLogin:'Distributor sign-in',
+    adminDescription:'Administration is restricted to authorized managers.',
+    partnerDescription:'Professional access is restricted to approved distributors.',
+    email:'Business email',password:'Password',captcha:'Security verification',
+    connect:'Sign in',preview:'Design preview only: sign-in is disabled on this page.',
+    factory:'Manufacturing unit',warehouse:'Distribution centre',
+    f1:'Distributors and access',f2:'Products and stock',f3:'Tracking and performance',
+    p1:'Catalogue and pricing',p2:'Orders and quotations',p3:'Delivery tracking',
+    tagline:'THE ART OF BUILDING | فن البناء',caption:'Illustrative setting · Djurdjura',
+  },
+}[lang];
+const features=admin?[copy.f1,copy.f2,copy.f3]:[copy.p1,copy.p2,copy.p3];
+const symbols=admin?['◎','▱','▥']:['▤','▣','⇥'];
+const prefix=admin?'ng-admin':'distrib';
+const loginId=admin?'ng-admin-login':'distrib-login-form';
+const emailId=admin?'ng-admin-email':'distrib-email';
+const passwordId=admin?'ng-admin-password':'distrib-password';
+const captchaId=admin?'ng-admin-turnstile':'distrib-turnstile';
+const buttonId=admin?'ng-admin-connect':'distrib-submit';
+---
+<section class:list={['ngp-stage',admin?'ngp-admin':'ngp-distributor']} id="ng-portal-landing" aria-label={admin?copy.adminTitle:copy.partnerTitle}>
+  <div class="ngp-backdrop" aria-hidden="true"></div>
+  <div class="ngp-inner">
+    <div class="ngp-story">
+      <div class="ngp-intro">
+        <div class="ngp-brand">
+          <img src="/images/nextgen-header-logo-poster-v1.webp" width="400" height="226"
+            alt="NextGen Building Solutions" loading="eager" decoding="async" />
+          <span>{copy.tagline}</span>
+        </div>
+        <div class="ngp-section-mark"><span aria-hidden="true"></span>{admin?copy.factory:copy.warehouse}</div>
+        <h1>{admin?copy.adminTitle:copy.partnerTitle}</h1>
+        <p class="ngp-lead">{admin?copy.adminLead:copy.partnerLead}</p>
+        <div class="ngp-features" aria-label={admin?copy.adminTitle:copy.partnerTitle}>
+          {features.map((name,i)=><div class="ngp-feature"><span aria-hidden="true">{symbols[i]}</span><strong>{name}</strong></div>)}
+        </div>
+      </div>
+      <div class="ngp-industry" aria-hidden="true">
+        <div class="ngp-silos"><span></span><span></span><span></span></div>
+        <div class="ngp-manufacture"><div class="ngp-roof"></div><div class="ngp-sign">{copy.factory}</div><div class="ngp-factory-windows"><i></i><i></i><i></i><i></i></div></div>
+        <div class="ngp-depot"><div class="ngp-roof"></div><div class="ngp-sign">{copy.warehouse}</div><div class="ngp-loading-bays"><i></i><i></i><i></i></div></div>
+        <div class="ngp-products">
+          <img src="/images/illustrations/produits/fenek-bond-c1t.webp" alt="" width="150" height="150" loading="lazy" />
+          <img src="/images/illustrations/produits/fenek-proof-cm-o2p-sac-20kg-v2.webp" alt="" width="150" height="150" loading="lazy" />
+          <img src="/images/illustrations/produits/fenek-flow-sp-hr-card.webp" alt="" width="150" height="150" loading="lazy" />
+        </div>
+        <div class="ngp-transport"><i></i><span></span></div>
+      </div>
+      <p class="ngp-photo-caption">{copy.caption}</p>
+    </div>
+    <section class="ngp-login" id={loginId} aria-labelledby="ngp-login-title">
+      <span class="ngp-login-icon" aria-hidden="true">{admin?'♙':'▤'}</span>
+      <h2 id="ngp-login-title">{admin?copy.adminLogin:copy.partnerLogin}</h2>
+      <p class="ngp-login-lead">{admin?copy.adminDescription:copy.partnerDescription}</p>
+      <label for={emailId}>{copy.email}</label>
+      <input id={emailId} name="email" type="email" autocomplete={preview?'off':'username'} maxlength="254" disabled={preview} />
+      <label for={passwordId}>{copy.password}</label>
+      <input id={passwordId} name="password" type="password" autocomplete={preview?'off':'current-password'}
+        minlength="8" maxlength="300" disabled={preview} />
+      <label>{copy.captcha}</label>
+      <div id={captchaId} class="ngp-captcha" aria-label={copy.captcha}>
+        {preview && <span class="ngp-captcha-preview" aria-hidden="true"><span>□</span>{copy.captcha}</span>}
+      </div>
+      <button class="btn ngp-submit" id={buttonId} type="button" disabled>{copy.connect}</button>
+      {preview && <p class="ngp-preview-notice" role="note">{copy.preview}</p>}
+      <p class="ngp-security"><span aria-hidden="true">◇</span>{admin?copy.adminDescription:copy.partnerDescription}</p>
+    </section>
+  </div>
+  <div class="ngp-value-strip">
+    <span><b aria-hidden="true">⌂</b>{copy.factory}</span>
+    <span><b aria-hidden="true">▱</b>{copy.warehouse}</span>
+    <span><b aria-hidden="true">◈</b>{copy.tagline}</span>
+  </div>
+</section>
+<style>
+  .ngp-stage{--ng-navy:#142f53;--ng-deep:#09243f;--ng-green:#128b4e;--ng-bright:#70c846;
+    position:relative;overflow:hidden;isolation:isolate;background:#c3d3df;color:#0b2742}
+  .ngp-backdrop{position:absolute;inset:0;z-index:-2;background:
+    linear-gradient(90deg,rgba(8,35,62,.74) 0%,rgba(14,45,72,.28) 54%,rgba(14,42,70,.1) 100%),
+    url('/images/portals/djurdjura-nextgen.svg') center 40%/cover no-repeat,
+    linear-gradient(120deg,#bccddd,#52788b)}
+  .ngp-stage:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,transparent 50%,rgba(5,30,51,.25) 88%,rgba(8,31,53,.7))}
+  .ngp-inner{max-width:1480px;margin:auto;min-height:640px;display:grid;
+    grid-template-columns:minmax(0,1.55fr) minmax(340px,.9fr);gap:clamp(20px,3vw,54px);
+    align-items:center;padding:clamp(25px,3.6vw,54px) clamp(20px,4.5vw,76px) 30px}
+  .ngp-story{position:relative;min-height:560px;display:flex;flex-direction:column;justify-content:space-between}
+  .ngp-intro{position:relative;z-index:2;max-width:700px;text-shadow:0 2px 15px rgba(0,22,42,.25)}
+  .ngp-brand{display:flex;align-items:center;gap:14px;max-width:480px;margin-bottom:18px}
+  .ngp-brand img{display:block;width:190px;height:auto;aspect-ratio:400/226;object-fit:contain;
+    background:white;border-radius:7px;box-shadow:0 5px 24px #0b25381c}
+  .ngp-brand>span{background:var(--ng-navy);color:#fff;border-inline-start:4px solid var(--ng-bright);
+    padding:10px;font-size:clamp(.72rem,1.1vw,.9rem);font-weight:750;line-height:1.5}
+  .ngp-section-mark{display:flex;align-items:center;gap:11px;text-transform:uppercase;font-size:.82rem;
+    font-weight:820;letter-spacing:.07em;color:#efffed}
+  .ngp-section-mark>span{display:inline-block;width:7px;height:26px;transform:skew(-24deg);background:var(--ng-bright)}
+  .ngp-intro h1{font-size:clamp(2rem,3.35vw,3.6rem);line-height:1.09;letter-spacing:-.03em;
+    margin:16px 0;color:white;max-width:650px;font-weight:820}
+  .ngp-lead{color:#f1f7fc;font-size:clamp(.98rem,1.4vw,1.15rem);max-width:580px;line-height:1.55}
+  .ngp-features{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;max-width:600px;margin:21px 0;
+    background:rgba(6,29,51,.54);border:1px solid rgba(255,255,255,.2);border-radius:15px;backdrop-filter:blur(5px)}
+  .ngp-feature{flex:1 1 155px;min-height:74px;padding:10px 13px;display:flex;gap:10px;
+    align-items:center;color:#fff;line-height:1.35}
+  .ngp-feature+.ngp-feature{border-inline-start:1px solid rgba(255,255,255,.3)}
+  .ngp-feature>span{font-size:1.5rem;color:#9bea7d;line-height:1}
+  .ngp-feature strong{font-size:.84rem}
+  .ngp-industry{position:relative;z-index:1;height:240px;max-width:710px;filter:drop-shadow(0 15px 20px #061d34a1)}
+  .ngp-silos{position:absolute;inset-inline-start:2%;bottom:26px;display:flex;gap:5px;align-items:flex-end}
+  .ngp-silos span{display:block;width:40px;height:156px;background:linear-gradient(90deg,#b3c6d0,#fafafa 55%,#7a929e);
+    border-radius:22px 22px 4px 4px;border:2px solid #8ca2ae;box-shadow:inset 0 6px 0 #a0b5c3}
+  .ngp-silos span:nth-child(2){height:192px}.ngp-silos span:nth-child(3){height:132px}
+  .ngp-manufacture,.ngp-depot{position:absolute;bottom:25px;background:linear-gradient(125deg,#e7eff2,#afc3ce 70%,#7897a5);
+    border:1px solid #5e7c8d;box-shadow:0 12px 30px #09223b63;overflow:hidden}
+  .ngp-manufacture{height:158px;inset-inline-start:22%;width:49%}
+  .ngp-depot{height:124px;inset-inline-start:52%;width:41%}
+  .ngp-roof{height:17px;background:linear-gradient(90deg,#162f4d,#2f5b70);border-bottom:4px solid #159459}
+  .ngp-sign{display:inline-block;background:rgba(255,255,255,.82);padding:5px 9px;margin:12px;
+    font-size:.68rem;font-weight:800;color:#142f53;max-width:90%}
+  .ngp-factory-windows,.ngp-loading-bays{position:absolute;bottom:0;inset-inline:10%;display:flex;gap:9px}
+  .ngp-factory-windows i{height:56px;flex:1;background:linear-gradient(140deg,#203c58,#63869d);
+    border:3px solid #d0e1e8}
+  .ngp-loading-bays i{height:48px;flex:1;background:#29425a;border:4px solid #e0ebee;border-bottom:0}
+  .ngp-products{position:absolute;bottom:12px;inset-inline-start:2%;display:flex;align-items:flex-end;gap:1px;
+    background:rgba(246,248,247,.14);border-radius:6px}
+  .ngp-products img{width:clamp(54px,6vw,82px);height:clamp(78px,9vw,118px);object-fit:contain;
+    filter:drop-shadow(0 4px 6px #102a438a)}
+  .ngp-transport{position:absolute;bottom:21px;inset-inline-end:0;width:108px;height:58px;
+    background:#f1f5f5;border:4px solid #d4e4ed;border-bottom:8px solid #193a5a;border-radius:3px}
+  .ngp-transport:before{content:'';position:absolute;width:26px;height:40px;inset-inline-end:-28px;bottom:-7px;
+    background:#dee8ea;border:4px solid #172f4c;border-radius:8px 14px 2px 2px}
+  .ngp-transport:after{content:'';position:absolute;width:15px;height:15px;bottom:-17px;inset-inline-start:11px;
+    border-radius:100%;background:#10283f;box-shadow:84px 0 #10283f}
+  .ngp-photo-caption{color:#f7faff;font-size:.67rem;opacity:.83;margin:0}
+  .ngp-distributor .ngp-silos{opacity:.5;transform:scale(.8);transform-origin:bottom left}
+  .ngp-distributor .ngp-depot{height:175px;width:55%;inset-inline-start:33%}
+  .ngp-distributor .ngp-manufacture{height:106px;width:26%;inset-inline-start:16%;opacity:.8}
+  .ngp-distributor .ngp-products{inset-inline-start:4%}
+  .ngp-login{background:rgba(255,255,255,.97);box-shadow:0 18px 55px #041a3191;z-index:3;
+    border:1px solid rgba(255,255,255,.78);border-radius:23px;padding:clamp(22px,3vw,42px);
+    max-width:520px;width:100%;justify-self:end;display:flex;flex-direction:column;gap:6px;color:#122d4c}
+  .ngp-login-icon{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    background:#e4f6eb;color:#087e42;font-size:2rem;box-shadow:0 2px 8px #17603f1d}
+  .ngp-login h2{font-size:clamp(1.45rem,2vw,2rem);line-height:1.18;letter-spacing:-.025em;margin:7px 0 0}
+  .ngp-login-lead{margin:2px 0 12px;color:#526578;font-size:.93rem;line-height:1.45}
+  .ngp-login label{font-size:.88rem;font-weight:760;margin:8px 0 2px}
+  .ngp-login input{min-width:0;width:100%;padding:13px 14px;font-size:1rem;color:#15304f;
+    border:1.5px solid #b9c9d5;border-radius:9px;background:#fff;line-height:1.3}
+  .ngp-login input:focus{outline:3px solid #98dabc;border-color:#118c51}
+  .ngp-login input:disabled{background:#f5f8fa}
+  .ngp-captcha{min-height:68px;display:flex;align-items:center}
+  .ngp-captcha-preview{display:flex;align-items:center;gap:12px;padding:13px;
+    background:#f5f8fa;border:1px solid #c7d2de;border-radius:8px;width:100%;font-size:.85rem}
+  .ngp-captcha-preview span{font-size:1.6rem;color:#7890a0}
+  .ngp-submit{width:100%;min-height:49px;margin-top:8px!important;background:#078b48!important;
+    color:white!important;font-weight:800;font-size:1rem;text-align:center}
+  .ngp-submit:disabled{opacity:.78;cursor:not-allowed}
+  .ngp-preview-notice{font-size:.81rem;color:#6b532c;background:#fff7e9;border-radius:8px;padding:9px}
+  .ngp-security{font-size:.75rem;color:#53677e;margin:8px 0 0;text-align:center}
+  .ngp-security>span{color:#078b48;margin-inline-end:5px}
+  .ngp-value-strip{background:#0d2d4e;color:#fff;display:flex;align-items:center;justify-content:center;
+    gap:clamp(10px,3vw,48px);padding:13px 26px;flex-wrap:wrap;font-weight:670;font-size:.8rem}
+  .ngp-value-strip>span{display:flex;align-items:center;gap:10px}
+  .ngp-value-strip b{font-size:1.5rem;font-weight:500;color:#88e77b}
+  .ngp-value-strip>span+span{border-inline-start:1px solid #ffffff4d;padding-inline-start:clamp(8px,2vw,36px)}
+  .ngp-stage[hidden],.ngp-login[hidden]{display:none!important}
+  @media(max-width:980px){
+    .ngp-inner{grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);padding:24px;gap:20px}
+    .ngp-industry{height:180px}.ngp-story{min-height:550px}
+    .ngp-brand img{width:125px}.ngp-brand>span{font-size:.68rem}
+    .ngp-manufacture{height:130px}.ngp-depot{height:110px}
+  }
+  @media(max-width:740px){
+    .ngp-inner{grid-template-columns:1fr;padding:22px 14px 27px}
+    .ngp-story{min-height:auto}.ngp-brand{margin-bottom:10px}
+    .ngp-intro h1{font-size:clamp(1.8rem,6vw,2.7rem)}
+    .ngp-features{margin:15px 0}.ngp-feature{flex-basis:30%;padding:9px 7px}
+    .ngp-feature strong{font-size:.71rem}.ngp-feature>span{font-size:1.15rem}
+    .ngp-industry{height:130px;opacity:.75}.ngp-silos{display:none}
+    .ngp-manufacture{inset-inline-start:4%;width:53%;height:90px}
+    .ngp-depot{height:80px}.ngp-distributor .ngp-depot{height:110px}
+    .ngp-products img{width:50px;height:66px}.ngp-transport{transform:scale(.65);transform-origin:bottom right}
+    .ngp-login{max-width:100%;justify-self:stretch}
+    .ngp-value-strip{padding:12px 10px;gap:10px}
+    .ngp-value-strip>span{font-size:.69rem}
+  }
+  @media(prefers-reduced-motion:reduce){.ngp-stage *{scroll-behavior:auto}}
+</style>
