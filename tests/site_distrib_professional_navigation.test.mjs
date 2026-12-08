@@ -18,8 +18,8 @@ test('the professional area is discoverable from desktop and mobile navigation',
 test('the professional area is localized and routes to the live portals',()=>{
   assert.match(page,/languages\.map/);
   for(const code of ['fr:','ar:','en:'])assert.ok(page.includes(code));
-  assert.match(page,/apercu\/administration-reseau/);
-  assert.match(page,/apercu\/espace-distributeur/);
+  assert.match(page,/admin\/reseau/);
+  assert.match(page,/espace-distributeur/);
   assert.doesNotMatch(page,/<form|site-distrib-login|site-distrib-admin\.js|site-distrib-portal\.js/);
 });
 test('existing distributors section also links to new professional area',()=>{
