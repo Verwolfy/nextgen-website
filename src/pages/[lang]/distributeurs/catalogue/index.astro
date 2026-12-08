@@ -10,9 +10,9 @@ export function getStaticPaths() {
 }
 const lang=Astro.params.lang as Lang;
 const t={
-  fr:{title:'Catalogue des distributeurs',lead:'Consultez les offres proposées directement par les distributeurs partenaires.',seller:'Vendeur',product:'Produit',price:'Prix (DZD)',stock:'Disponibilité',quantity:'Quantité',add:'Ajouter au panier',basket:'Panier de simulation',empty:'Aucune offre commerciale disponible pour le moment.',cartEmpty:'Sélectionnez une offre pour préparer votre demande.',total:'Total indicatif (DZD)',disclaimer:'Simulation uniquement : aucune commande, réservation, facture ou livraison n’est créée. Le distributeur confirme les conditions commerciales.',loadError:'Le catalogue distributeurs n’est pas encore disponible.',onRequest:'Prix sur demande',orderUnavailable:'La commande en ligne sera activée après validation des distributeurs.'},
-  ar:{title:'كتالوج الموزعين',lead:'اطلع على العروض المقدمة مباشرة من الموزعين الشركاء.',seller:'البائع',product:'المنتج',price:'السعر (دج)',stock:'التوفر',quantity:'الكمية',add:'أضف إلى السلة',basket:'سلة تجريبية',empty:'لا تتوفر عروض تجارية حالياً.',cartEmpty:'اختر عرضاً لتحضير طلبك.',total:'الإجمالي التقديري (دج)',disclaimer:'محاكاة فقط: لا يتم إنشاء طلب أو حجز أو فاتورة أو توصيل. الموزع هو من يؤكد الشروط التجارية.',loadError:'كتالوج الموزعين غير متاح بعد.',onRequest:'السعر عند الطلب',orderUnavailable:'سيتم تفعيل الطلب عبر الإنترنت بعد اعتماد الموزعين.'},
-  en:{title:'Distributor catalogue',lead:'Browse offers sold directly by authorized partner distributors.',seller:'Seller',product:'Product',price:'Price (DZD)',stock:'Availability',quantity:'Quantity',add:'Add to basket',basket:'Preview basket',empty:'No commercial offers are available yet.',cartEmpty:'Select an offer to prepare a request.',total:'Indicative total (DZD)',disclaimer:'Preview only: no order, stock reservation, invoice or delivery is created. The seller confirms all commercial terms.',loadError:'The distributor catalogue is not available yet.',onRequest:'Price on request',orderUnavailable:'Online ordering will be activated after distributor validation.'},
+  fr:{title:'Catalogue des distributeurs',lead:'Consultez les offres proposées directement par les distributeurs partenaires.',seller:'Vendeur',product:'Produit',price:'Prix (DZD)',stock:'Disponibilité',quantity:'Quantité',add:'Ajouter au panier',basket:'Panier de simulation',empty:'Aucune offre commerciale disponible pour le moment.',cartEmpty:'Sélectionnez une offre pour préparer votre demande.',total:'Total indicatif (DZD)',disclaimer:'Simulation uniquement : aucune commande, réservation, facture ou livraison n’est créée. Le distributeur confirme les conditions commerciales.',loadError:'Le catalogue distributeurs n’est pas encore disponible.',onRequest:'Prix sur demande',orderUnavailable:'La commande en ligne sera activée après validation des distributeurs.',wilaya:'Wilaya de livraison',commune:'Commune (facultative)',method:'Mode de réception',delivery:'Livraison',pickup:'Retrait',verify:'Vérifier ce panier',verified:'Panier vérifié côté serveur',rejected:'Validation indisponible ou zone non desservie. Aucune commande créée.'},
+  ar:{title:'كتالوج الموزعين',lead:'اطلع على العروض المقدمة مباشرة من الموزعين الشركاء.',seller:'البائع',product:'المنتج',price:'السعر (دج)',stock:'التوفر',quantity:'الكمية',add:'أضف إلى السلة',basket:'سلة تجريبية',empty:'لا تتوفر عروض تجارية حالياً.',cartEmpty:'اختر عرضاً لتحضير طلبك.',total:'الإجمالي التقديري (دج)',disclaimer:'محاكاة فقط: لا يتم إنشاء طلب أو حجز أو فاتورة أو توصيل. الموزع هو من يؤكد الشروط التجارية.',loadError:'كتالوج الموزعين غير متاح بعد.',onRequest:'السعر عند الطلب',orderUnavailable:'سيتم تفعيل الطلب عبر الإنترنت بعد اعتماد الموزعين.',wilaya:'ولاية التسليم',commune:'البلدية (اختياري)',method:'طريقة الاستلام',delivery:'التوصيل',pickup:'الاستلام',verify:'تحقق من السلة',verified:'تم التحقق من السلة على الخادم',rejected:'التحقق غير متاح أو المنطقة غير مغطاة. لم يتم إنشاء أي طلب.'},
+  en:{title:'Distributor catalogue',lead:'Browse offers sold directly by authorized partner distributors.',seller:'Seller',product:'Product',price:'Price (DZD)',stock:'Availability',quantity:'Quantity',add:'Add to basket',basket:'Preview basket',empty:'No commercial offers are available yet.',cartEmpty:'Select an offer to prepare a request.',total:'Indicative total (DZD)',disclaimer:'Preview only: no order, stock reservation, invoice or delivery is created. The seller confirms all commercial terms.',loadError:'The distributor catalogue is not available yet.',onRequest:'Price on request',orderUnavailable:'Online ordering will be activated after distributor validation.',wilaya:'Delivery wilaya',commune:'Commune (optional)',method:'Fulfillment method',delivery:'Delivery',pickup:'Pickup',verify:'Verify basket',verified:'Server-verified basket',rejected:'Validation unavailable or area not serviced. No order was created.'},
 }[lang];
 ---
 <Layout lang={lang} title={t.title} description={t.lead}>
@@ -30,6 +30,16 @@ const t={
         <div id="ng-buyer-items"></div>
         <p id="ng-buyer-basket-empty">{t.cartEmpty}</p>
         <p><strong>{t.total} :</strong> <output id="ng-buyer-total">0</output></p>
+        <form id="ng-buyer-preview-form">
+          <label for="ng-buyer-wilaya">{t.wilaya}</label>
+          <input id="ng-buyer-wilaya" type="text" required maxlength="120" autocomplete="address-level1" />
+          <label for="ng-buyer-commune">{t.commune}</label>
+          <input id="ng-buyer-commune" type="text" maxlength="120" autocomplete="address-level2" />
+          <label for="ng-buyer-delivery-method">{t.method}</label>
+          <select id="ng-buyer-delivery-method"><option value="delivery">{t.delivery}</option><option value="pickup">{t.pickup}</option></select>
+          <button class="btn" type="submit">{t.verify}</button>
+        </form>
+        <p id="ng-buyer-preview-status" role="status" aria-live="polite"></p>
         <p class="buyer-disclaimer">{t.disclaimer}</p>
         <p class="buyer-note">{t.orderUnavailable}</p>
       </aside>
@@ -48,6 +58,9 @@ const t={
   .buyer-card h3,.buyer-basket h2{margin-top:0}
   .buyer-card label{display:block;font-weight:600;margin:12px 0 5px}
   .buyer-card input{width:100%;max-width:125px;padding:8px;border:1px solid #a6b8c5;border-radius:7px}
+  #ng-buyer-preview-form{display:grid;gap:8px;margin:16px 0}
+  #ng-buyer-preview-form input,#ng-buyer-preview-form select{width:100%;padding:9px;border:1px solid #a6b8c5;border-radius:7px}
+  #ng-buyer-preview-form label{font-weight:600}
   .buyer-card button{display:block;margin-top:12px}
   .buyer-card button:disabled{opacity:.5}
   .buyer-disclaimer,.buyer-note{font-size:.88rem;color:#4a5b70}
