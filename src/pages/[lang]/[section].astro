@@ -21,6 +21,11 @@ const heading=section==='catalogue'?catalogueCopy[lang].title:section==='contact
 const description=section==='catalogue'?catalogueCopy[lang].lead:section==='distributeurs'?t.distributorsInfo:section==='ressources'?t.resourcesInfo:section==='a-propos'?t.aboutInfo:section==='mentions-legales'?t.legalInfo:section==='confidentialite'?t.privacyInfo:section==='contact'?contactCopy[lang].intro:t.intro;
 const aboutVideoReady=section==='a-propos' && existsSync(join(process.cwd(),'public/videos/nextgen-about-v4.mp4'));
 const aboutVideoLabel:Record<Lang,string>={fr:'Présentation vidéo de NextGen',ar:'فيديو تعريفي عن NextGen',en:'NextGen video introduction'};
+const portalLinks={
+  fr:{title:'Accéder à l’espace professionnel',lead:'Découvrez les deux portails NextGen : administration du réseau et espace distributeur. Aperçus accessibles pendant la phase de recette.',open:'Ouvrir l’espace professionnel',admin:'Aperçu administrateur',partner:'Aperçu distributeur'},
+  ar:{title:'الدخول إلى الفضاء المهني',lead:'اكتشف بوابتي NextGen: إدارة شبكة التوزيع وفضاء الموزعين. معاينة متاحة خلال الاختبارات.',open:'فتح الفضاء المهني',admin:'معاينة الإدارة',partner:'معاينة الموزع'},
+  en:{title:'Open the professional workspace',lead:'Explore both NextGen portals: network administration and distributor access. Visual previews are available during testing.',open:'Open professional area',admin:'Administrator preview',partner:'Distributor preview'}
+}[lang];
 ---
 <Layout lang={lang} title={title} description={description}>
 {section==='a-propos' && (
@@ -39,7 +44,18 @@ const aboutVideoLabel:Record<Lang,string>={fr:'Présentation vidéo de NextGen',
 <div class="section"><div class="container">
 {section==='gammes'&&<RangeOverview lang={lang} />}
 {section==='catalogue'&&<ConceptCatalogue lang={lang} />}
-{section==='distributeurs'&&<><div class="notice"><p>{t.distributorsInfo}</p><div class="actions"><a class="btn" href="#contact-direct">{contactCopy[lang].heading}</a></div></div><ContactChannels lang={lang} /></>}
+{section==='distributeurs'&&<>
+  <section class="pro-entry" aria-labelledby="pro-entry-heading">
+    <h2 id="pro-entry-heading">{portalLinks.title}</h2>
+    <p>{portalLinks.lead}</p>
+    <div class="pro-entry-links">
+      <a class="btn" href={`/${lang}/espace-pro/`}>{portalLinks.open}</a>
+      <a href={`/${lang}/apercu/administration-reseau/`}>{portalLinks.admin}</a>
+      <a href={`/${lang}/apercu/espace-distributeur/`}>{portalLinks.partner}</a>
+    </div>
+  </section>
+  <div class="notice"><p>{t.distributorsInfo}</p><div class="actions"><a class="btn" href="#contact-direct">{contactCopy[lang].heading}</a></div></div><ContactChannels lang={lang} />
+</>}
 {section==='ressources'&&<ResourcesHub lang={lang} />}
 {section==='a-propos'&&<AboutStory lang={lang} />}
 {section==='contact'&&<><ContactChannels lang={lang} /></>}
@@ -47,6 +63,11 @@ const aboutVideoLabel:Record<Lang,string>={fr:'Présentation vidéo de NextGen',
 {section==='confidentialite'&&<div class="notice"><p>{t.privacyInfo}</p><p><a href={`mailto:${brand.email}`}>{brand.email}</a></p></div>}
 </div></div>
 <style>
+  .pro-entry{border:1px solid #b7d6cc;background:linear-gradient(120deg,#f8fcfb,#e7f4ec);border-radius:16px;padding:clamp(20px,3vw,34px);margin-bottom:24px}
+  .pro-entry h2{color:#0d3154;font-size:clamp(1.4rem,2.5vw,2rem);margin:0 0 8px}
+  .pro-entry p{max-width:780px;color:#486376}
+  .pro-entry-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px}
+  .pro-entry-links>a:not(.btn){font-weight:700;color:#087b43;text-underline-offset:4px}
   .about-video-intro{padding:clamp(20px,3.2vw,42px) 0 clamp(28px,4vw,48px);background:radial-gradient(circle at 80% 0%,#176e70 0,transparent 52%),linear-gradient(120deg,#0b2741,#0a3c47 65%,#0b2741);overflow:hidden}
   .about-video-intro-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(15px,2.3vw,26px)}
   .about-video-title{margin:0;text-align:center;color:#fff;font-size:clamp(1.9rem,4.2vw,3.65rem);line-height:1.25}
