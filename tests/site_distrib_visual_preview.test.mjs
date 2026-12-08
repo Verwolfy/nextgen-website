@@ -20,7 +20,7 @@ test('visual previews render a shared disabled experience without importing live
   assert.match(adminPreview,/preview={true}/);
   assert.match(sellerPreview,/preview={true}/);
   assert.match(component,/disabled={preview}/);
-  assert.match(component,/disabled>{copy.connect}/);
+  assert.match(component,/disabled>{t.connect}/);
   assert.doesNotMatch(adminPreview,/site-distrib-admin\.js|site-distrib-portal\.js/);
   assert.doesNotMatch(sellerPreview,/site-distrib-admin\.js|site-distrib-portal\.js/);
   assert.doesNotMatch(adminPreview,/<form/);
@@ -33,6 +33,12 @@ test('original NG brand is reused without redrawing or invented addresses',()=>{
   assert.ok(existsSync(new URL('../public/images/portals/djurdjura-nextgen.svg',import.meta.url)));
   assert.match(component,/Djurdjura|جرجرة/);
   assert.doesNotMatch(component,/Casablanca|Maroc|Morocco/);
+});
+test('approved photographic industrial direction replaces abstract CSS buildings',()=>{
+  assert.match(component,/ngp-photo-base/);
+  assert.match(component,/images\.unsplash\.com/);
+  assert.match(component,/ngp-packs/);
+  assert.doesNotMatch(component,/ngp-silos|ngp-manufacture|ngp-depot|ngp-roof/);
 });
 test('French, Arabic and English variants share the same page structure',()=>{
   for(const code of ['fr:','ar:','en:'])assert.ok(component.includes(code));
