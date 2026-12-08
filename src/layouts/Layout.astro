@@ -90,7 +90,9 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
   :global(.header .container.header-row){
     max-width:1440px;padding-inline:clamp(14px,2.2vw,30px);gap:clamp(10px,1.1vw,18px)
   }
-  :global(.header .header-row .nav){gap:clamp(8px,1vw,14px)}
+  /* Seven desktop destinations must stay on a single line at 1280 and 1440px. */
+  :global(.header .header-row .nav){flex-wrap:nowrap;white-space:nowrap;min-width:0;gap:clamp(4px,.62vw,9px);font-size:clamp(.72rem,.84vw,.82rem)}
+  :global(.header .header-row .nav a){flex:0 0 auto}
   .brand-search{display:flex;align-items:center;gap:9px;flex-shrink:0;min-width:0}
   :global(.header .nav .nav-professional){font-weight:800;color:#0e8050;border-bottom:2px solid #168d50}
   :global(.mobile-links .mobile-professional){font-weight:800;color:#14844c}
