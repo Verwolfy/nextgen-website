@@ -1,6 +1,6 @@
 ---
 import Layout from '../../../../layouts/Layout.astro';
-import PortalLogin from '../../../../components/distributors/PortalLogin.astro';
+import ApprovedPortalPreview from '../../../../components/distributors/ApprovedPortalPreview.astro';
 import {languages, type Lang} from '../../../../data/site';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang}}));}
 const lang=Astro.params.lang as Lang;
@@ -22,7 +22,7 @@ const text={
      </nav>
    </div>
  </div>
- <PortalLogin lang={lang} mode={admin?'admin':'distributor'} preview={true}/>
+ <ApprovedPortalPreview lang={lang} mode={admin?'admin':'distributor'} />
 </Layout>
 <style>
  .ngp-preview-bar{padding:12px 0;background:#f3f6f9;border-block:1px solid #d9e4ed;color:#132f4f}
