@@ -222,7 +222,6 @@
       enableTurnstile(cfg.turnstileSiteKey);
     } catch {
       status(labels.unavailable, true);
-      login.hidden = true;
     }
   }
   submit.addEventListener('click', async () => {
