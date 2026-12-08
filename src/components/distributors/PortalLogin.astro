@@ -97,6 +97,7 @@ const buttonId=admin?'ng-admin-connect':'distrib-submit';
         {preview && <span class="ngp-captcha-preview" aria-hidden="true"><span>□</span>{copy.captcha}</span>}
       </div>
       <button class="btn ngp-submit" id={buttonId} type="button" disabled>{copy.connect}</button>
+      {!preview && <p id={admin?'ng-admin-feedback':'distrib-status'} class="ngp-feedback" role="status" aria-live="polite"></p>}
       {preview && <p class="ngp-preview-notice" role="note">{copy.preview}</p>}
       <p class="ngp-security"><span aria-hidden="true">◇</span>{admin?copy.adminDescription:copy.partnerDescription}</p>
     </section>
@@ -189,6 +190,8 @@ const buttonId=admin?'ng-admin-connect':'distrib-submit';
   .ngp-submit{width:100%;min-height:49px;margin-top:8px!important;background:#078b48!important;
     color:white!important;font-weight:800;font-size:1rem;text-align:center}
   .ngp-submit:disabled{opacity:.78;cursor:not-allowed}
+  .ngp-feedback{font-size:.8rem;font-weight:690;min-height:12px;margin:3px 0;color:#147b49}
+  .ngp-feedback[data-error=true]{color:#a12632}
   .ngp-preview-notice{font-size:.81rem;color:#6b532c;background:#fff7e9;border-radius:8px;padding:9px}
   .ngp-security{font-size:.75rem;color:#53677e;margin:8px 0 0;text-align:center}
   .ngp-security>span{color:#078b48;margin-inline-end:5px}
