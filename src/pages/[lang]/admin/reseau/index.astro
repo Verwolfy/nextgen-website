@@ -15,7 +15,7 @@ const t = {
     login:'Connexion administrateur', email:'E-mail professionnel',password:'Mot de passe',
     connect:'Se connecter',logout:'Déconnexion',security:'Vérification de sécurité',
     reserved:'Accès réservé aux administrateurs du réseau NextGen.',
-    company:'Distributeurs',create:'Créer une fiche distributeur',slug:'Identifiant URL',
+    company:'Distributeurs',auditProducts:'Contrôle qualité du catalogue FENEK',auditLead:'Statut des références et des conditionnements. Lecture seule : aucune commercialisation n’est activée.',auditFilter:'Afficher',auditAll:'Toutes les références',auditBlocked:'Vérifications incomplètes',auditEligible:'Vérifications complètes',auditSearch:'Rechercher une référence',auditRef:'Référence',auditRange:'Gamme',auditChecks:'Vérifications manquantes',auditSku:'SKU actifs / total',auditAuthorization:'Autorisation',auditStatus:'État',auditNoData:'Aucune référence correspondante.',create:'Créer une fiche distributeur',slug:'Identifiant URL',
     business:'Nom commercial',legal:'Raison sociale',wilaya:'Wilaya',rc:'Registre de commerce',nif:'NIF',
     register:'Enregistrer en attente',status:'Décision',approve:'Approuver',suspend:'Suspendre',reject:'Refuser',
     legalCheck:'J’ai vérifié les informations légales du distributeur.',
@@ -30,7 +30,7 @@ const t = {
     login:'دخول المسؤول',email:'البريد الإلكتروني المهني',password:'كلمة المرور',
     connect:'تسجيل الدخول',logout:'تسجيل الخروج',security:'التحقق الأمني',
     reserved:'الدخول مخصص لمسؤولي شبكة NextGen.',
-    company:'الموزعون',create:'إضافة موزع جديد',slug:'معرف الرابط',business:'الاسم التجاري',
+    company:'الموزعون',auditProducts:'مراجعة جودة كتالوج FENEK',auditLead:'حالة المراجع والعبوات. للعرض فقط، دون تفعيل البيع.',auditFilter:'عرض',auditAll:'كل المراجع',auditBlocked:'تدقيق غير مكتمل',auditEligible:'تدقيق مكتمل',auditSearch:'بحث عن مرجع',auditRef:'المرجع',auditRange:'الفئة',auditChecks:'التحققات الناقصة',auditSku:'وحدات SKU النشطة / الكل',auditAuthorization:'الترخيص',auditStatus:'الحالة',auditNoData:'لا توجد مراجع مطابقة.',create:'إضافة موزع جديد',slug:'معرف الرابط',business:'الاسم التجاري',
     legal:'الاسم القانوني',wilaya:'الولاية',rc:'السجل التجاري',nif:'الرقم الجبائي',
     register:'تسجيل كطلب قيد المراجعة',status:'القرار',approve:'الموافقة',suspend:'تعليق',reject:'رفض',
     legalCheck:'تحققت من المعلومات القانونية للموزع.',
@@ -44,7 +44,7 @@ const t = {
     login:'Administrator sign-in',email:'Business email',password:'Password',
     connect:'Sign in',logout:'Sign out',security:'Security verification',
     reserved:'Access is restricted to NextGen network administrators.',
-    company:'Distributors',create:'Create distributor profile',slug:'URL identifier',
+    company:'Distributors',auditProducts:'FENEK catalogue compliance review',auditLead:'Product and packaging readiness. Read-only: no products are enabled for sale.',auditFilter:'Show',auditAll:'All references',auditBlocked:'Incomplete checks',auditEligible:'Checks complete',auditSearch:'Search reference',auditRef:'Reference',auditRange:'Range',auditChecks:'Missing checks',auditSku:'Active / total SKUs',auditAuthorization:'Authorized',auditStatus:'Status',auditNoData:'No matching references.',create:'Create distributor profile',slug:'URL identifier',
     business:'Trading name',legal:'Legal company name',wilaya:'Wilaya',rc:'Trade register',nif:'Tax identifier',
     register:'Create as pending',status:'Decision',approve:'Approve',suspend:'Suspend',reject:'Reject',
     legalCheck:'I have checked the distributor’s legal information.',
@@ -64,6 +64,24 @@ const t = {
         <section class="admin-card" aria-labelledby="ng-admin-catalogue-title">
           <h2 id="ng-admin-catalogue-title">{t.catalogue}</h2>
           <div id="ng-admin-catalogue-readiness" role="status" aria-live="polite"></div>
+        </section>
+        <section class="admin-card" aria-labelledby="ng-admin-products-title">
+          <h2 id="ng-admin-products-title">{t.auditProducts}</h2>
+          <p class="admin-audit-intro">{t.auditLead}</p>
+          <div class="admin-audit-toolbar">
+            <label for="ng-admin-product-filter">{t.auditFilter}
+              <select id="ng-admin-product-filter">
+                <option value="all">{t.auditAll}</option>
+                <option value="blocked">{t.auditBlocked}</option>
+                <option value="eligible">{t.auditEligible}</option>
+              </select>
+            </label>
+            <label for="ng-admin-product-search">{t.auditSearch}
+              <input id="ng-admin-product-search" type="search" autocomplete="off" maxlength="80" />
+            </label>
+          </div>
+          <div id="ng-admin-product-audit" class="admin-audit-table-shell" aria-live="polite"></div>
+          <p id="ng-admin-product-note" class="admin-audit-note" role="status">{t.auditNoData}</p>
         </section>
         <div class="admin-card">
           <div class="admin-toolbar"><h2>{t.company}</h2>
@@ -130,6 +148,21 @@ const t = {
   .admin-hero{background:linear-gradient(115deg,#0b2442,#133954 75%,#075b4d);color:#fff;padding:38px 0}
   .admin-hero h1{font-size:clamp(2rem,4.2vw,3.3rem);margin:10px 0}
   .admin-hero p{color:#e6f0f5}
+  .admin-audit-intro{color:#546979;max-width:none;margin:0 0 14px;font-size:.94rem}
+  .admin-audit-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin-bottom:16px}
+  .admin-audit-toolbar label{flex:1 1 210px;max-width:370px}
+  .admin-audit-toolbar :is(select,input){margin-top:5px;max-width:none!important}
+  .admin-audit-table-shell{overflow-x:auto;max-height:580px;overflow-y:auto;border:1px solid #dce8e8;border-radius:10px}
+  :global(.ng-admin-products-table){width:100%;min-width:740px;border-collapse:collapse;font-size:.85rem;line-height:1.4}
+  :global(.ng-admin-products-table th){position:sticky;top:0;background:#eaf3f1;color:#173a49;font-size:.8rem;text-align:start;z-index:1}
+  :global(.ng-admin-products-table :is(th,td)){padding:11px 12px;border-bottom:1px solid #e0e9eb;vertical-align:top}
+  :global(.ng-admin-products-table tbody tr:nth-child(even)){background:#f8fbfb}
+  :global(.ng-admin-products-table tbody tr:last-child td){border-bottom:0}
+  :global(.ng-admin-products-table .ng-audit-ref){font-weight:760;color:#113d56}
+  :global(.ng-audit-tag){display:inline-block;border-radius:30px;padding:4px 9px;background:#fcefe5;color:#87430c;font-size:.76rem;font-weight:760}
+  :global(.ng-audit-tag[data-ready=true]){background:#e5f5ed;color:#0c6a40}
+  :global(.ng-admin-products-table td.ng-audit-missing){max-width:310px;color:#42576a}
+  .admin-audit-note{font-size:.86rem;color:#526b79;margin-top:12px;max-width:none}
   .admin-wrap{max-width:1200px}
   .admin-card{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:clamp(18px,2.8vw,32px);box-shadow:0 12px 26px #08213a0d;margin-bottom:20px}
   .admin-card h2{font-size:1.5rem;margin:0 0 12px}
