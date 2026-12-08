@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import PortalLogin from '../../../components/distributors/PortalLogin.astro';
 import { languages, type Lang } from '../../../data/site';
 
 // No production route is generated until an explicit build-time pilot activation.
@@ -46,27 +47,10 @@ const copy = {
 }[lang];
 ---
 <Layout lang={lang} title={copy.title} description={copy.lead}>
-  <section class="partner-hero">
-    <div class="container">
-      <span class="eyebrow">NextGen · FENEK</span>
-      <h1>{copy.title}</h1>
-      <p>{copy.lead}</p>
-    </div>
-  </section>
-  <section class="section partner-portal" id="distrib-portal" data-lang={lang}>
-    <div class="container partner-layout">
+  <section id="distrib-portal" data-lang={lang}>
+    <PortalLogin lang={lang} mode="distributor" />
+    <div class="section partner-portal"><div class="container partner-layout" id="distrib-private-workspace" hidden>
       <div class="partner-main">
-        <form id="distrib-login-form" class="partner-surface" autocomplete="on">
-          <h2>{copy.login}</h2>
-          <p>{copy.security}</p>
-          <label for="distrib-email">{copy.email}</label>
-          <input id="distrib-email" name="email" type="email" autocomplete="username" required maxlength="254" />
-          <label for="distrib-password">{copy.password}</label>
-          <input id="distrib-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="300" />
-          <label>{copy.challenge}</label>
-          <div id="distrib-turnstile" aria-label={copy.challenge}></div>
-          <button class="btn" id="distrib-submit" type="submit" disabled>{copy.submit}</button>
-        </form>
         <div id="distrib-dashboard" hidden>
           <div class="partner-surface partner-dash-head">
             <div><h2>{copy.dashboard}</h2><label for="distrib-company">{copy.partner}</label>
@@ -95,7 +79,7 @@ const copy = {
             </div>
           </section>
         </div>
-        <p id="distrib-status" class="partner-status" role="status" aria-live="polite"></p>
+        <p id="distrib-dashboard-status" class="partner-status" role="status" aria-live="polite"></p>
       </div>
       <aside class="partner-aside">
         <div class="partner-surface">
@@ -104,7 +88,7 @@ const copy = {
           <a class="btn btn-outline" href={'/'+lang+'/contact/'}>{lang==='ar'?'اتصل بنا':lang==='en'?'Contact NextGen':'Contacter NextGen'}</a>
         </div>
       </aside>
-    </div>
+    </div></div>
   </section>
   <script is:inline src="/scripts/site-distrib-portal.js" defer></script>
 </Layout>
