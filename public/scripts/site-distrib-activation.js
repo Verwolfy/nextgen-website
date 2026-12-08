@@ -24,7 +24,7 @@
       denied:'Activation failed. Check the link or contact NextGen.'}
   }[lang];
   const $=id=>document.getElementById(id);
-  let token=null,submitting=false;
+  let token=null,submitting=false,recovery=false;
   const raw=window.location.hash;
   // URL fragment is never sent to the origin; remove it before any API calls.
   window.history.replaceState(null,'',window.location.pathname);
@@ -34,7 +34,7 @@
     const type=params.get('type');
     if ((type==='invite'||type==='recovery') &&
         candidate&&candidate.length>=32&&candidate.length<=4096&&
-        /^[A-Za-z0-9_.-]+$/.test(candidate)) token=candidate;
+        /^[A-Za-z0-9_.-]+$/.test(candidate)) { token=candidate; recovery=type==='recovery'; }
   }catch{/* malformed invitation link */}
   function message(value,error=false){
     const target=$('activation-message');
@@ -59,8 +59,10 @@
     submitting=true;$('activation-submit').disabled=true;
     message(copy.loading);
     try{
-      const response=await fetch(mode==='admin'
-        ? '/api/site-distrib/admin/activate' : '/api/site-distrib/activate',{
+      const endpoint=mode==='admin'
+        ? (recovery ? '/api/site-distrib/admin/recover' : '/api/site-distrib/admin/activate')
+        : '/api/site-distrib/activate';
+      const response=await fetch(endpoint,{
         method:'POST',
         headers:{authorization:'Bearer '+token,'content-type':'application/json'},
         body:JSON.stringify({password}),cache:'no-store',
