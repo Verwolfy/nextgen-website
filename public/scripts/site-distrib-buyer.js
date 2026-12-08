@@ -91,12 +91,12 @@
       $('ng-buyer-status').textContent=t.loadError;
     }
   }
-  $('ng-buyer-preview-form').addEventListener('submit',async event=>{
-    event.preventDefault();
+  $('ng-buyer-verify').addEventListener('click',async()=>{
     const status=$('ng-buyer-preview-status');
     status.textContent='';
     if(chosen.size===0)return status.textContent=t.cartEmpty;
-    const button=event.currentTarget.querySelector('button[type="submit"]');
+    if($('ng-buyer-wilaya').value.trim().length<2)return status.textContent=t.rejected;
+    const button=$('ng-buyer-verify');
     button.disabled=true;
     try{
       const body={
