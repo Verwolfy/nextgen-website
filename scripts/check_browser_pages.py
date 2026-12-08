@@ -1385,12 +1385,12 @@ def check() -> None:
                     assert page.url.endswith("/en/contact/")
                     # Native responsive navigation: desktop stays visible, mobile is keyboard operable.
                     page.goto(base + "/" + lang + "/", wait_until="domcontentloaded")
-                    assert page.locator(".nav a").count() == 6
+                    assert page.locator(".nav a").count() == 7
                     if size == "mobile":
                         assert not page.locator(".nav").is_visible(), lang
                         toggle = page.locator(".mobile-trigger")
                         assert toggle.is_visible(), lang
-                        assert page.locator(".mobile-links a").count() == 6
+                        assert page.locator(".mobile-links a").count() == 7
                         assert not page.locator(".mobile-links").is_visible()
                         if lang == "ar":
                             assert "القائمة" in toggle.inner_text()
