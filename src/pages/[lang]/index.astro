@@ -44,6 +44,20 @@ const audiences = {
 }[lang];
 ---
 <Layout lang={lang} title={t.welcome} description={t.intro}>
+  {lang==='fr' && <script is:inline>
+    // Supabase recovery tokens are URL fragments and must never reach the server.
+    (() => {
+      try {
+        const h=window.location.hash;
+        const params=new URLSearchParams(h.startsWith('#')?h.slice(1):'');
+        const jwt=params.get('access_token');
+        if(params.get('type')==='recovery' && jwt &&
+           jwt.length>=32 && jwt.length<=4096 && /^[A-Za-z0-9_.-]+$/.test(jwt)) {
+          window.location.replace('/fr/admin/reseau/activation/'+h);
+        }
+      } catch { /* Ignore unrelated fragments. */ }
+    })();
+  </script>}
   <section class="hero v3-motion-hero" aria-labelledby="v3-home-title">
     <div class="container hero-wrap v3-hero-grid">
       <div class="v3-hero-heading">
