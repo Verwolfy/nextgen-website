@@ -23,7 +23,7 @@
       mandatory:'Please complete the required fields.',legal:'Legal documents must be checked before approval.',
       revoked:'Revoke this collaborator?',notActive:'Session expired. Please sign in again.' },
   }[lang];
-  let token = null,expiresAt=0,adminRole=null,companies=[],captcha='',widgetId=null,pending=false;
+  let token = null,expiresAt=0,adminRole=null,companies=[],catalogueProducts=[],captcha='',widgetId=null,pending=false;
   function status(message, failed=false) {
     for(const id of ['ng-admin-feedback','ng-admin-dashboard-feedback']) {
       const element=$(id);
@@ -31,7 +31,7 @@
     }
   }
   function clear() {
-    token=null;expiresAt=0;adminRole=null;companies=[];
+    token=null;expiresAt=0;adminRole=null;companies=[];catalogueProducts=[];
     $('ng-admin-password').value='';
     $('ng-admin-login').hidden=false;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=false;
@@ -127,6 +127,101 @@
       target.textContent=translations.error;
     }
   }
+  const auditCopy={
+    fr:{
+      headings:['Référence','Gamme','Statut','Vérifications manquantes','SKU actifs / total','Autorisations'],
+      flags:['Produit réel','Publication','Validation technique','Validation commerciale','Fiche technique','FDS'],
+      blocked:'À vérifier',ready:'Vérifications complètes',sellable:'Commercialisable',
+      none:'Aucune',authorized:'Oui',unauthorized:'Non',skuAuth:'SKU autorisés',
+      empty:'Aucune référence correspondante.',unavailable:'Contrôle du catalogue indisponible.',
+      count:n=>n+' référence(s) affichée(s).'
+    },
+    ar:{
+      headings:['المرجع','الفئة','الحالة','التحققات الناقصة','SKU النشطة / الكل','التراخيص'],
+      flags:['المنتج الفعلي','النشر','المراجعة التقنية','المراجعة التجارية','الملف التقني','ورقة السلامة'],
+      blocked:'بانتظار التحقق',ready:'التحققات مكتملة',sellable:'قابل للبيع',
+      none:'لا شيء',authorized:'نعم',unauthorized:'لا',skuAuth:'SKU مرخصة',
+      empty:'لا توجد مراجع مطابقة.',unavailable:'التحقق من الكتالوج غير متاح.',
+      count:n=>'المراجع المعروضة: '+n
+    },
+    en:{
+      headings:['Reference','Range','Status','Missing checks','Active / total SKUs','Authorizations'],
+      flags:['Confirmed product','Publication','Technical approval','Commercial approval','Technical sheet','Safety sheet'],
+      blocked:'Review needed',ready:'Checks complete',sellable:'Sellable',
+      none:'None',authorized:'Yes',unauthorized:'No',skuAuth:'Authorized SKUs',
+      empty:'No matching references.',unavailable:'Catalogue review is unavailable.',
+      count:n=>n+' reference(s) displayed.'
+    },
+  }[lang];
+  function renderCatalogueProducts(){
+    const root=$('ng-admin-product-audit');
+    const note=$('ng-admin-product-note');
+    if(!root||!note)return;
+    root.replaceChildren();
+    const filter=$('ng-admin-product-filter').value;
+    const needle=$('ng-admin-product-search').value.trim().toLowerCase();
+    const items=catalogueProducts.filter(p=>{
+      if(filter==='blocked'&&p.eligible===true)return false;
+      if(filter==='eligible'&&p.eligible!==true)return false;
+      return !needle||String(p.id||'').toLowerCase().includes(needle)
+        ||String(p.slug||'').toLowerCase().includes(needle)
+        ||String(p.range||'').toLowerCase().includes(needle);
+    });
+    if(!items.length){note.textContent=auditCopy.empty;return;}
+    const table=document.createElement('table');
+    table.className='ng-admin-products-table';
+    const head=document.createElement('thead');
+    const headings=document.createElement('tr');
+    for(const label of auditCopy.headings){
+      const th=document.createElement('th');
+      th.scope='col';th.textContent=label;headings.append(th);
+    }
+    head.append(headings);table.append(head);
+    const body=document.createElement('tbody');
+    const flagKeys=['real','published','technical','commercial','technicalSheet','safetySheet'];
+    for(const product of items){
+      const tr=document.createElement('tr');
+      const cell=(value,css='')=>{
+        const td=document.createElement('td');
+        if(css)td.className=css;
+        td.textContent=String(value);
+        tr.append(td);
+        return td;
+      };
+      cell(product.id||'—','ng-audit-ref');
+      cell(product.range||'—');
+      const td=document.createElement('td');
+      const badge=document.createElement('span');
+      badge.className='ng-audit-tag';
+      badge.dataset.ready=String(product.eligible===true);
+      badge.textContent=product.sellable===true?auditCopy.sellable
+        :product.eligible===true?auditCopy.ready:auditCopy.blocked;
+      td.append(badge);tr.append(td);
+      const missing=flagKeys.flatMap((key,i)=>product.checks?.[key]===true?[]:[auditCopy.flags[i]]);
+      cell(missing.join(' · ')||auditCopy.none,'ng-audit-missing');
+      cell(String(Number(product.sku?.active)||0)+' / '+String(Number(product.sku?.total)||0));
+      cell((product.productAuthorized===true?auditCopy.authorized:auditCopy.unauthorized)
+        +' · '+auditCopy.skuAuth+': '+String(Number(product.sku?.authorized)||0));
+      body.append(tr);
+    }
+    table.append(body);root.append(table);
+    note.textContent=auditCopy.count(items.length);
+  }
+  async function loadCatalogueProducts(){
+    const root=$('ng-admin-product-audit'),note=$('ng-admin-product-note');
+    if(!root||!note)return;
+    note.textContent=translations.loading;
+    try{
+      const data=await request('admin/catalogue-products',{auth:true});
+      if(!Array.isArray(data.products))throw Error('INVALID_AUDIT');
+      catalogueProducts=data.products;
+      renderCatalogueProducts();
+    }catch{
+      catalogueProducts=[];
+      root.replaceChildren();
+      note.textContent=auditCopy.unavailable;
+    }
+  }
   async function loadNetwork() {
     const data=await request('admin/network',{auth:true});
     companies=Array.isArray(data.distributors)?data.distributors:[];
@@ -188,7 +283,7 @@
     $('ng-admin-login').hidden=true;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=true;
     $('ng-admin-panel').hidden=false;
-    await Promise.all([loadNetwork(),loadCatalogueReadiness()]);
+    await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts()]);
   }
   async function act(path,body) {
     if(pending)return;
@@ -246,6 +341,8 @@
   $('ng-admin-password').addEventListener('keydown',e=>{
     if(e.key==='Enter'){$('ng-admin-connect').click();}
   });
+  $('ng-admin-product-filter').addEventListener('change',renderCatalogueProducts);
+  $('ng-admin-product-search').addEventListener('input',renderCatalogueProducts);
   $('ng-admin-refresh').addEventListener('click',()=>loadNetwork().catch(()=>status(translations.error,true)));
   $('ng-admin-selected-company').addEventListener('change',()=>loadDetails().catch(()=>status(translations.error,true)));
   $('ng-create-company').addEventListener('click',()=>{
