@@ -13,7 +13,7 @@ SPEC.loader.exec_module(MOD)
 
 class ReleaseGuardTests(unittest.TestCase):
     def test_pages_function_only_route(self):
-        self.assertEqual(MOD.ROUTES, {"version":1,"include":["/api/lead"],"exclude":[]})
+        self.assertEqual(MOD.ROUTES, {"version":1,"include":["/api/lead","/api/site-distrib/*"],"exclude":[]})
         self.assertEqual(json.loads((ROOT/"public/_routes.json").read_text()), MOD.ROUTES)
 
     def test_node_pin_is_consistent(self):
