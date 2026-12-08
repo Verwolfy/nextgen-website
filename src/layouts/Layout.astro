@@ -37,6 +37,21 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
  <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
   <ThemeInit />
+  {Astro.url.pathname==='/fr/' && <script is:inline>
+    // Supabase password recovery arrives as a URL fragment; never send it to the server.
+    (() => {
+      try {
+        const fragment=window.location.hash;
+        const params=new URLSearchParams(fragment.startsWith('#')?fragment.slice(1):'');
+        const jwt=params.get('access_token');
+        if (params.get('type')==='recovery' && jwt &&
+            jwt.length>=32 && jwt.length<=4096 && /^[A-Za-z0-9_.-]+$/.test(jwt)) {
+          window.location.replace('/fr/admin/reseau/activation/'+fragment);
+        }
+      } catch { /* Invalid or unrelated fragments are ignored. */ }
+    })();
+  </script>}
+
   <meta name="theme-color" content="#0c2439" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f8fafb" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
