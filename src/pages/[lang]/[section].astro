@@ -22,9 +22,9 @@ const description=section==='catalogue'?catalogueCopy[lang].lead:section==='dist
 const aboutVideoReady=section==='a-propos' && existsSync(join(process.cwd(),'public/videos/nextgen-about-v4.mp4'));
 const aboutVideoLabel:Record<Lang,string>={fr:'Présentation vidéo de NextGen',ar:'فيديو تعريفي عن NextGen',en:'NextGen video introduction'};
 const portalLinks={
-  fr:{title:'Accéder à l’espace professionnel',lead:'Découvrez les deux portails NextGen : administration du réseau et espace distributeur. Aperçus accessibles pendant la phase de recette.',open:'Ouvrir l’espace professionnel',admin:'Aperçu administrateur',partner:'Aperçu distributeur'},
-  ar:{title:'الدخول إلى الفضاء المهني',lead:'اكتشف بوابتي NextGen: إدارة شبكة التوزيع وفضاء الموزعين. معاينة متاحة خلال الاختبارات.',open:'فتح الفضاء المهني',admin:'معاينة الإدارة',partner:'معاينة الموزع'},
-  en:{title:'Open the professional workspace',lead:'Explore both NextGen portals: network administration and distributor access. Visual previews are available during testing.',open:'Open professional area',admin:'Administrator preview',partner:'Distributor preview'}
+  fr:{title:'Accéder à l’espace professionnel',lead:'Découvrez les deux portails NextGen : administration du réseau et espace distributeur. Accès sécurisé réservé aux comptes autorisés.',open:'Ouvrir l’espace professionnel',admin:'Administration réseau',partner:'Connexion distributeur'},
+  ar:{title:'الدخول إلى الفضاء المهني',lead:'اكتشف بوابتي NextGen: إدارة شبكة التوزيع وفضاء الموزعين. دخول آمن للحسابات المعتمدة.',open:'فتح الفضاء المهني',admin:'إدارة الشبكة',partner:'دخول الموزع'},
+  en:{title:'Open the professional workspace',lead:'Explore both NextGen portals: network administration and distributor access. Secure access for authorized accounts.',open:'Open professional area',admin:'Network administration',partner:'Distributor sign-in'}
 }[lang];
 ---
 <Layout lang={lang} title={title} description={description}>
@@ -50,8 +50,8 @@ const portalLinks={
     <p>{portalLinks.lead}</p>
     <div class="pro-entry-links">
       <a class="btn" href={`/${lang}/espace-pro/`}>{portalLinks.open}</a>
-      <a href={`/${lang}/apercu/administration-reseau/`}>{portalLinks.admin}</a>
-      <a href={`/${lang}/apercu/espace-distributeur/`}>{portalLinks.partner}</a>
+      <a href={`/${lang}/admin/reseau/`}>{portalLinks.admin}</a>
+      <a href={`/${lang}/espace-distributeur/`}>{portalLinks.partner}</a>
     </div>
   </section>
   <div class="notice"><p>{t.distributorsInfo}</p><div class="actions"><a class="btn" href="#contact-direct">{contactCopy[lang].heading}</a></div></div><ContactChannels lang={lang} />
