@@ -31,7 +31,10 @@ class TestAstroScaffold(unittest.TestCase):
             content = p.read_text()
             if p.relative_to(BASE).as_posix() == 'src/pages/[lang]/espace-distributeur/index.astro':
                 self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", content)
-                self.assertIn('id="distrib-login-form"', content)
+                self.assertIn('PortalLogin lang={lang} mode="distributor"', content)
+                self.assertNotIn('<form', content)
+                portal_component=(BASE/'src/components/distributors/PortalLogin.astro').read_text()
+                self.assertIn("distrib-login-form", portal_component)
                 continue
             self.assertNotIn('<form', content, str(p))
     def test_non_indexing_until_public_go(self):
