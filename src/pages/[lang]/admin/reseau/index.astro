@@ -23,7 +23,7 @@ const t = {
     userId:'Identifiant utilisateur Supabase (UUID)',role:'Rôle du collaborateur',
     link:'Associer au distributeur',inviteEmail:'Envoyer une invitation',revoke:'Révoquer un collaborateur',
     team:'Collaborateurs',audit:'Journal d’audit',refresh:'Actualiser', choose:'Choisir un distributeur',
-    adminDisabled:'Administration non activée.', empty:'Aucun distributeur enregistré.', catalogue:'État du catalogue FENEK',
+    adminDisabled:'Administration non activée.', empty:'Aucun distributeur enregistré. Créez une fiche ci-dessous, puis vérifiez les informations légales avant toute approbation.', catalogue:'État du catalogue FENEK',
   },
   ar: {
     title:'إدارة الموزعين',lead:'إدارة آمنة لشبكة التوزيع الخاصة بـ NextGen.',
@@ -37,7 +37,7 @@ const t = {
     member:'ربط موظف تمت دعوته مسبقًا عبر Supabase Auth',emailMember:'بريد المدعو',
     userId:'معرف مستخدم Supabase',role:'دور الموظف',link:'ربط بالموزع',inviteEmail:'إرسال الدعوة',revoke:'إلغاء عضوية الموظف',
     team:'الفريق',audit:'سجل التدقيق',refresh:'تحديث',choose:'اختر موزعًا',
-    adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون.',catalogue:'جاهزية كتالوج FENEK',
+    adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون مسجلون. أنشئ ملف موزع أدناه، ثم تحقق من المعلومات القانونية قبل الموافقة.',catalogue:'جاهزية كتالوج FENEK',
   },
   en: {
     title:'Distributor network administration',lead:'Secure administration of the NextGen distribution network.',
@@ -52,7 +52,7 @@ const t = {
     userId:'Supabase user ID (UUID)',role:'Collaborator role',link:'Link to distributor',inviteEmail:'Send invitation',
     revoke:'Revoke collaborator',team:'Team members',audit:'Audit log',refresh:'Refresh',
     choose:'Select a distributor',catalogue:'FENEK catalogue readiness',adminDisabled:'Network administration is not enabled.',
-    empty:'No distributors registered.',
+    empty:'No distributors registered. Create a distributor profile below and verify the legal information before approval.',
   }
 }[lang];
 ---
@@ -136,6 +136,31 @@ const t = {
   .admin-card h3{font-size:1.1rem;margin:28px 0 12px}
   .admin-card label{display:block;font-size:.9rem;font-weight:730;margin:12px 0 5px}
   .admin-card input:not([type=checkbox]),.admin-card select{font:inherit;border:1px solid #aebec9;background:#fff;color:#1a3046;padding:11px 12px;border-radius:8px;width:100%;max-width:480px}
+  /* All outline actions sit on white dashboard cards. Global outlines are
+     white-on-dark by design, which made Logout/Suspend/Reject unreadable here. */
+  #ng-network-admin .admin-card .btn.btn-outline{
+    color:#153b4e;
+    background:#fff;
+    border:1px solid #85a9ad;
+    font-weight:750;
+    min-width:116px;
+    box-shadow:0 1px 2px #0d354215;
+  }
+  #ng-network-admin .admin-card .btn.btn-outline:hover{
+    color:#0b503f;
+    background:#eaf5f1;
+    border-color:#198366;
+  }
+  #ng-network-admin .admin-card .btn:focus-visible{
+    outline:3px solid #21a471;
+    outline-offset:3px;
+  }
+  .ng-readiness-head{font-weight:650;color:#22475b;margin-bottom:14px}
+  .ng-readiness-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:10px}
+  .ng-readiness-stat{background:#f5faf9;border:1px solid #d9e8e4;padding:12px 14px;border-radius:10px}
+  .ng-readiness-stat strong{display:block;color:#103951;font-size:1.5rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+  .ng-readiness-stat span{display:block;color:#485f6e;font-size:.83rem;line-height:1.4;margin-top:4px}
+  .ng-readiness-note{font-size:.88rem;color:#516677;margin:14px 0 0;max-width:none}
   .admin-card button{cursor:pointer;margin-top:12px}
   .admin-card button:disabled{opacity:.5;cursor:not-allowed}
   .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
