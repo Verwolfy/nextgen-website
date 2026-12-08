@@ -80,8 +80,8 @@ const names=isAdmin?['ng-admin-login','ng-admin-email','ng-admin-password','ng-a
  .ngp-shell{position:relative;max-width:1000px;width:100%;margin:auto;aspect-ratio:836/941;container-type:inline-size}
  .ngp-story{position:absolute;inset:0}
  .ngp-approved-art{position:absolute;inset:0;overflow:hidden}
- .ngp-approved-art img{display:block;position:absolute;inset-block-start:0;inset-inline-start:0;width:200%;max-width:none;height:auto;aspect-ratio:1672/941;user-select:none}
- .ngp--dist .ngp-approved-art img{inset-inline-start:-100%}
+ .ngp-approved-art img{display:block;position:absolute;inset-block-start:0;left:0;width:200%;max-width:none;height:auto;aspect-ratio:1672/941;user-select:none}
+ .ngp--dist .ngp-approved-art img{left:-100%}
  .ngp-signin{position:absolute;z-index:2;left:56.2%;top:32.6%;width:39.4%;min-height:44.2%;background:#fff;color:#112d51;display:flex;flex-direction:column;justify-content:center;gap:7px;border-radius:24px;padding:clamp(12px,2.4cqw,25px);box-shadow:0 12px 24px #132c4233;box-sizing:border-box}
  .ngp-signin-emblem{position:absolute;top:-24px;left:calc(50% - 25px);width:50px;height:50px;display:grid;place-items:center;background:#f7fbf9;border-radius:50%;color:#078c4b;font-size:25px;box-shadow:0 4px 14px #112b4430}
  .ngp-signin h2{font-size:clamp(15px,2.35cqw,24px);line-height:1.15;letter-spacing:-.025em;text-align:center;margin:20px 0 0;color:#0c2c53}
@@ -99,7 +99,7 @@ const names=isAdmin?['ng-admin-login','ng-admin-email','ng-admin-password','ng-a
  .ngp[hidden],.ngp-signin[hidden]{display:none!important}
  @media(max-width:700px){
   .ngp-shell{aspect-ratio:auto;display:flex;flex-direction:column}
-  .ngp-story{position:relative;height:0;width:100%;padding-top:64%;overflow:hidden}
+  .ngp-story{position:relative;height:0;width:100%;padding-top:32%;overflow:hidden}
   .ngp-approved-art img{width:200%;height:auto}
   .ngp-signin{position:relative;left:auto;top:auto;width:calc(100% - 30px);min-height:0;margin:-8px auto 18px;border-radius:17px;padding:25px 22px;gap:9px}
   .ngp-signin h2{font-size:22px}
