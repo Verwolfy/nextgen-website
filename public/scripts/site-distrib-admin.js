@@ -25,13 +25,16 @@
   }[lang];
   let token = null,expiresAt=0,adminRole=null,companies=[],captcha='',widgetId=null,pending=false;
   function status(message, failed=false) {
-    $('ng-admin-feedback').textContent=message;
-    $('ng-admin-feedback').dataset.error=String(failed);
+    for(const id of ['ng-admin-feedback','ng-admin-dashboard-feedback']) {
+      const element=$(id);
+      if(element){element.textContent=message;element.dataset.error=String(failed);}
+    }
   }
   function clear() {
     token=null;expiresAt=0;adminRole=null;companies=[];
     $('ng-admin-password').value='';
     $('ng-admin-login').hidden=false;
+    const landing=$('ng-portal-landing'); if(landing)landing.hidden=false;
     $('ng-admin-panel').hidden=true;
     for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
   }
@@ -152,6 +155,7 @@
     $('ng-admin-send-invite').hidden=data.autoInviteAvailable!==true;
     adminButtonsEnabled(adminRole==='network_admin');
     $('ng-admin-login').hidden=true;
+    const landing=$('ng-portal-landing'); if(landing)landing.hidden=true;
     $('ng-admin-panel').hidden=false;
     await Promise.all([loadNetwork(),loadCatalogueReadiness()]);
   }
