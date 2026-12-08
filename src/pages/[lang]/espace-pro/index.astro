@@ -6,37 +6,37 @@ const lang=Astro.params.lang as Lang;
 const copy={
  fr:{
  title:'Espace professionnel NextGen',
- intro:'Découvrez les espaces d’administration et de distribution dans leur identité visuelle approuvée.',
- design:'Maquette graphique approuvée',
+ intro:'Accédez aux services professionnels NextGen Building Solutions, pour l’administration du réseau et les distributeurs agréés.',
+ design:'RÉSEAU PROFESSIONNEL',
  admin:'Administrateur réseau',distributor:'Espace distributeurs',
  adminDescription:'Supervision du réseau, des produits, des stocks et des autorisations.',
  distributorDescription:'Catalogue, commandes, devis et suivi des livraisons.',
- adminAction:'Voir le portail administrateur',distributorAction:'Voir le portail distributeur',
- note:'Les aperçus correspondent au visuel validé. Les formulaires visibles dans l’image sont illustratifs : les connexions réelles restent désactivées pendant les contrôles de sécurité.',
+ adminAction:'Accéder au portail administrateur',distributorAction:'Accéder au portail distributeur',
+ note:'Les accès sont personnels et réservés aux comptes professionnels autorisés.',
  full:'Ouvrir le visuel original en haute définition',
  },
  ar:{
  title:'الفضاء المهني NextGen',
- intro:'تعرف على فضاء الإدارة والتوزيع بالهوية البصرية المعتمدة.',
- design:'التصميم المعتمد',admin:'إدارة الشبكة',distributor:'فضاء الموزعين',
+ intro:'ادخل إلى خدمات NextGen المهنية لإدارة الشبكة والموزعين المعتمدين.',
+ design:'الشبكة المهنية',admin:'إدارة الشبكة',distributor:'فضاء الموزعين',
  adminDescription:'متابعة الشبكة والمنتجات والمخزون والصلاحيات.',
  distributorDescription:'الكتالوج والطلبات والعروض والتسليم.',
- adminAction:'معاينة بوابة الإدارة',distributorAction:'معاينة بوابة الموزع',
- note:'التصميم المعروض هو النسخة المعتمدة؛ حقول تسجيل الدخول داخل الصورة توضيحية فقط، ولا يزال الدخول الفعلي معطلاً أثناء اختبارات الأمان.',
+ adminAction:'الدخول إلى بوابة الإدارة',distributorAction:'الدخول إلى بوابة الموزع',
+ note:'الدخول مخصص للحسابات المهنية المعتمدة.',
  full:'عرض التصميم الأصلي بدقة عالية',
  },
  en:{
  title:'NextGen professional workspace',
- intro:'Explore the approved visual identity for network administration and distribution.',
- design:'Approved visual design',admin:'Network administrator',distributor:'Distributor workspace',
+ intro:'Access NextGen professional services for network management and authorized distributors.',
+ design:'PROFESSIONAL NETWORK',admin:'Network administrator',distributor:'Distributor workspace',
  adminDescription:'Network, product, stock and access oversight.',
  distributorDescription:'Catalogue, orders, quotations and deliveries.',
- adminAction:'View administrator portal',distributorAction:'View distributor portal',
- note:'These previews use the approved artwork. Login fields in the image are illustrative; real sign-in remains disabled during security validation.',
+ adminAction:'Access administrator portal',distributorAction:'Access distributor portal',
+ note:'Access is restricted to authorized professional accounts.',
  full:'Open the original artwork in full resolution',
  },
 }[lang];
-const imageSrc='/images/portals/nextgen-approved-original.webp';
+
 ---
 <Layout lang={lang} title={copy.title} description={copy.intro}>
  <main class="ng-pro-landing">
@@ -46,24 +46,18 @@ const imageSrc='/images/portals/nextgen-approved-original.webp';
     <h1>{copy.title}</h1><p>{copy.intro}</p>
    </div>
   </section>
-  <section class="ng-pro-art-section" aria-label={copy.design}>
-    <div class="ng-pro-artwrap">
-     <img src={imageSrc} alt={copy.design} width="1672" height="941" loading="eager" fetchpriority="high" />
-    </div>
-    <a class="ng-pro-original" href={imageSrc} target="_blank" rel="noopener noreferrer">{copy.full}</a>
-  </section>
   <section class="ng-pro-links">
    <div class="container">
     <div class="ng-pro-grid">
      <article class="ng-pro-card">
       <span class="ng-pro-identifier">01 · NEXTGEN</span>
       <h2>{copy.admin}</h2><p>{copy.adminDescription}</p>
-      <a class="ng-pro-cta" href={`/${lang}/apercu/administration-reseau/`}>{copy.adminAction}</a>
+      <a class="ng-pro-cta" href={`/${lang}/admin/reseau/`}>{copy.adminAction}</a>
      </article>
      <article class="ng-pro-card">
       <span class="ng-pro-identifier">02 · NEXTGEN</span>
       <h2>{copy.distributor}</h2><p>{copy.distributorDescription}</p>
-      <a class="ng-pro-cta" href={`/${lang}/apercu/espace-distributeur/`}>{copy.distributorAction}</a>
+      <a class="ng-pro-cta" href={`/${lang}/espace-distributeur/`}>{copy.distributorAction}</a>
      </article>
     </div>
     <p class="ng-pro-note" role="note">{copy.note}</p>
