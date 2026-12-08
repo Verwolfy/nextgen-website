@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 DIST=ROOT/"dist"
-ROUTES={"version":1,"include":["/api/lead"],"exclude":[]}
+ROUTES={"version":1,"include":["/api/lead","/api/site-distrib/*"],"exclude":[]}
 
 
 def check_release(root:Path=ROOT)->dict:
@@ -16,7 +16,7 @@ def check_release(root:Path=ROOT)->dict:
     assert node=="22.23.4", "Cloudflare Node version changed; update release checks and CI deliberately"
     source=json.loads((root/"public/_routes.json").read_text(encoding="utf-8"))
     built=json.loads((dist/"_routes.json").read_text(encoding="utf-8"))
-    assert source==ROUTES and built==ROUTES, "Cloudflare Function routing must be /api/lead only"
+    assert source==ROUTES and built==ROUTES, "Unexpected Cloudflare Function routing"
     assert (root/"functions/api/lead.js").is_file(), "Cloudflare Pages Function missing"
     for lang in ("fr","ar","en"):
         assert (dist/lang/"index.html").is_file(), "Localized build missing: "+lang
@@ -44,7 +44,7 @@ def check_release(root:Path=ROOT)->dict:
     assert "env?.NEXTGEN_LEADS_ENABLED !== 'true'" in api, "API fail-closed guard missing"
     return {"ready_for_pages_build":True,"deploy_performed":False,
             "catalogue_public":False,"forms_active":False,
-            "static_pages_checked":checked,"functions_routes":["/api/lead"]}
+            "static_pages_checked":checked,"functions_routes":ROUTES["include"]}
 
 
 def main()->None:
