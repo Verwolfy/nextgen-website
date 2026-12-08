@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const component=read('src/components/distributors/PortalLogin.astro');
+const admin=read('src/pages/[lang]/admin/reseau/index.astro');
+const seller=read('src/pages/[lang]/espace-distributeur/index.astro');
+const adminPreview=read('src/pages/[lang]/apercu/administration-reseau/index.astro');
+const sellerPreview=read('src/pages/[lang]/apercu/espace-distributeur/index.astro');
+const brand=read('src/components/AnimatedHeaderLogo.astro');
+
+test('both private entry points retain explicit build-time gates',()=>{
+  assert.match(admin,/NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD !== 'true'/);
+  assert.match(seller,/NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'/);
+  assert.match(admin,/mode="admin"/);
+  assert.match(seller,/mode="distributor"/);
+});
+test('visual previews render a shared disabled experience without importing live login scripts',()=>{
+  assert.match(adminPreview,/preview={true}/);
+  assert.match(sellerPreview,/preview={true}/);
+  assert.match(component,/disabled={preview}/);
+  assert.match(component,/disabled>{copy.connect}/);
+  assert.doesNotMatch(adminPreview,/site-distrib-admin\.js|site-distrib-portal\.js/);
+  assert.doesNotMatch(sellerPreview,/site-distrib-admin\.js|site-distrib-portal\.js/);
+  assert.doesNotMatch(adminPreview,/<form/);
+  assert.doesNotMatch(sellerPreview,/<form/);
+});
+test('original NG brand is reused without redrawing or invented addresses',()=>{
+  assert.match(component,/nextgen-header-logo-poster-v1.webp/);
+  assert.match(brand,/nextgen-header-logo-poster-v1.webp/);
+  assert.ok(existsSync(new URL('../public/images/Logo1.jpg',import.meta.url)));
+  assert.ok(existsSync(new URL('../public/images/portals/djurdjura-nextgen.svg',import.meta.url)));
+  assert.match(component,/Djurdjura|جرجرة/);
+  assert.doesNotMatch(component,/Casablanca|Maroc|Morocco/);
+});
+test('French, Arabic and English variants share the same page structure',()=>{
+  for(const code of ['fr:','ar:','en:'])assert.ok(component.includes(code));
+  assert.match(adminPreview,/languages\.map/);
+  assert.match(sellerPreview,/languages\.map/);
+});
+test('component preserves the DOM ids required by the existing secure scripts',()=>{
+  for(const id of ['ng-admin-email','ng-admin-password','ng-admin-connect','ng-admin-turnstile',
+   'distrib-login-form','distrib-email','distrib-password','distrib-submit','distrib-turnstile'])
+    assert.ok(component.includes(id),id);
+});
