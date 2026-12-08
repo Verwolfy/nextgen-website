@@ -36,7 +36,7 @@ const copy={
  full:'Open the original artwork in full resolution',
  },
 }[lang];
-const imageSrc='/images/portals/nextgen-approved-admin-distributor.png';
+const imageSrc='/images/portals/nextgen-approved-original.webp';
 ---
 <Layout lang={lang} title={copy.title} description={copy.intro}>
  <main class="ng-pro-landing">
@@ -48,7 +48,7 @@ const imageSrc='/images/portals/nextgen-approved-admin-distributor.png';
   </section>
   <section class="ng-pro-art-section" aria-label={copy.design}>
     <div class="ng-pro-artwrap">
-     <img src={imageSrc} alt={copy.design} width="1774" height="887" loading="eager" fetchpriority="high" />
+     <img src={imageSrc} alt={copy.design} width="1672" height="941" loading="eager" fetchpriority="high" />
     </div>
     <a class="ng-pro-original" href={imageSrc} target="_blank" rel="noopener noreferrer">{copy.full}</a>
   </section>
@@ -79,7 +79,7 @@ const imageSrc='/images/portals/nextgen-approved-admin-distributor.png';
  .ng-pro-kicker{color:#9ce68b;font-size:.8rem;font-weight:800;letter-spacing:.08em}
  .ng-pro-art-section{padding:clamp(14px,2vw,30px) 16px 20px;text-align:center}
  .ng-pro-artwrap{max-width:1500px;margin:auto;overflow:hidden;border-radius:12px;box-shadow:0 18px 45px #082d4430;border:1px solid #fff;background:#07294d}
- .ng-pro-artwrap img{display:block;width:100%;height:auto;aspect-ratio:2/1}
+ .ng-pro-artwrap img{display:block;width:100%;height:auto;aspect-ratio:1672/941}
  .ng-pro-original{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;
   min-height:44px;color:#057541;font-size:.87rem;font-weight:750;text-underline-offset:4px}
  .ng-pro-links{padding:8px 0 clamp(32px,5vw,60px)}
