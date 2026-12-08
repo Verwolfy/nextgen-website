@@ -26,6 +26,7 @@
       :t.onRequest;
   }
   function renderBasket() {
+    $('ng-buyer-preview-status').textContent='';
     basket.replaceChildren();
     let total=0,hasUnknownPrice=false;
     for(const [id,qty] of chosen) {
@@ -90,6 +91,34 @@
       $('ng-buyer-status').textContent=t.loadError;
     }
   }
+  $('ng-buyer-preview-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const status=$('ng-buyer-preview-status');
+    status.textContent='';
+    if(chosen.size===0)return status.textContent=t.cartEmpty;
+    const button=event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled=true;
+    try{
+      const body={
+        items:[...chosen].map(([offerId,quantity])=>({offerId,quantity})),
+        wilaya:$('ng-buyer-wilaya').value.trim(),
+        commune:$('ng-buyer-commune').value.trim(),
+        deliveryMethod:$('ng-buyer-delivery-method').value,
+      };
+      const response=await fetch('/api/site-distrib/quote-preview',{
+        method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+        headers:{'content-type':'application/json'},body:JSON.stringify(body),
+      });
+      const data=await response.json();
+      if(!response.ok||data?.ok!==true||data?.previewOnly!==true||data?.orderCreated!==false)
+        throw Error('Preview rejected');
+      status.textContent=t.verified+' · '+data.seller.name+' · '+
+        t.total+' : '+money(data.totalKnownDzd)+
+        (data.hasRequestPrice?' + '+t.onRequest:'');
+    }catch{
+      status.textContent=t.rejected;
+    }finally{button.disabled=false;}
+  });
   window.addEventListener('pagehide',()=>chosen.clear());
   init();
 })();
