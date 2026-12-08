@@ -9,10 +9,12 @@ test('buyer page is opt-in at build time and separate from commerce API activati
   assert.match(page,/return \[\]/);
   assert.match(page,/getStaticPaths/);
 });
-test('buyer preview makes only read-only catalogue requests',()=>{
+test('buyer preview only reads catalogue and POSTs to no-write quote validation',()=>{
   assert.match(script,/public-catalogue/);
   assert.match(script,/method:'GET'/);
-  assert.doesNotMatch(script,/method:\s*['"]POST['"]/);
+  assert.match(script,/quote-preview/);
+  assert.match(script,/method:'POST'/);
+  assert.match(script,/orderCreated!==false/);
   assert.doesNotMatch(script,/localStorage|sessionStorage|document\.cookie/);
   assert.doesNotMatch(script,/fetch\(['"]\/api\/site-distrib\/(?:orders|checkout|place-order)/);
 });
