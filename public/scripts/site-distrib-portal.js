@@ -37,13 +37,16 @@
   let loading = false;
 
   function status(value, error = false) {
-    const node = el('distrib-status');
-    node.textContent = value;
-    node.dataset.error = String(error);
+    for(const id of ['distrib-status','distrib-dashboard-status']){
+      const node=el(id);
+      if(node){node.textContent=value;node.dataset.error=String(error);}
+    }
   }
   function showSignedIn(value) {
     login.hidden = value;
     dashboard.hidden = !value;
+    el('ng-portal-landing').hidden = value;
+    el('distrib-private-workspace').hidden = !value;
     if (!value) {
       el('distrib-offer-rows').replaceChildren();
       el('distrib-order-rows').replaceChildren();
@@ -222,8 +225,7 @@
       login.hidden = true;
     }
   }
-  login.addEventListener('submit', async event => {
-    event.preventDefault();
+  submit.addEventListener('click', async () => {
     if (loading) return;
     if (!challenge) return status(labels.security, true);
     loading = true;
@@ -249,6 +251,11 @@
       submit.disabled = challenge.length === 0;
     }
   });
+  for(const id of ['distrib-email','distrib-password']){
+    el(id).addEventListener('keydown',event=>{
+      if(event.key==='Enter'){event.preventDefault();submit.click();}
+    });
+  }
   companySelect.addEventListener('change', () => {
     loadCompany().catch(() => status(labels.unavailable, true));
   });
