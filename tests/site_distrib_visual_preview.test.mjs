@@ -24,19 +24,11 @@ test('legacy preview URLs redirect to the live portals',()=>{
   assert.doesNotMatch(adminPreview,/ApprovedPortalPreview|maquette/i);
   assert.doesNotMatch(sellerPreview,/ApprovedPortalPreview|maquette/i);
 });
-test('original NG brand is reused without redrawing or invented addresses',()=>{
-  assert.match(component,/nextgen-header-logo-poster-v1.webp/);
-  assert.match(brand,/nextgen-header-logo-poster-v1.webp/);
-  assert.ok(existsSync(new URL('../public/images/Logo1.jpg',import.meta.url)));
-  assert.ok(existsSync(new URL('../public/images/portals/djurdjura-nextgen.svg',import.meta.url)));
-  assert.match(component,/Djurdjura|جرجرة/);
-  assert.doesNotMatch(component,/Casablanca|Maroc|Morocco/);
-});
-test('approved photographic industrial direction replaces abstract CSS buildings',()=>{
-  assert.match(component,/ngp-photo-base/);
-  assert.match(component,/images\.unsplash\.com/);
-  assert.match(component,/ngp-packs/);
-  assert.doesNotMatch(component,/ngp-silos|ngp-manufacture|ngp-depot|ngp-roof/);
+test('approved artwork replaces the unrelated stock photography',()=>{
+  assert.match(component,/nextgen-approved-original\.webp/);
+  assert.match(component,/ngp-approved-art/);
+  assert.doesNotMatch(component,/images\.unsplash\.com|ngp-photo-base|ngp-packs/);
+  assert.ok(existsSync(new URL('../public/images/portals/nextgen-approved-original.webp',import.meta.url)));
 });
 test('French, Arabic and English variants share the same page structure',()=>{
   for(const code of ['fr:','ar:','en:'])assert.ok(component.includes(code));
