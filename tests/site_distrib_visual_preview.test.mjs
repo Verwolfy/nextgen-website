@@ -23,7 +23,7 @@ test('both public previews show the exact approved asset without live sign-in lo
     assert.doesNotMatch(page,/<form/);
   }
   const preview=read('src/components/distributors/ApprovedPortalPreview.astro');
-  assert.match(preview,/nextgen-approved-admin-distributor\\.png/);
+  assert.ok(preview.includes('nextgen-approved-admin-distributor.png'));
   assert.match(preview,/ng-ap-crop--distributor/);
   assert.match(preview,/not interactive|non interactifs|غير تفاعلية/);
   assert.ok(existsSync(new URL('../public/images/portals/nextgen-approved-admin-distributor.png',import.meta.url)));
@@ -44,8 +44,8 @@ test('approved photographic industrial direction replaces abstract CSS buildings
 });
 test('French, Arabic and English variants share the same page structure',()=>{
   for(const code of ['fr:','ar:','en:'])assert.ok(component.includes(code));
-  assert.match(adminPreview,/languages\\.map/);
-  assert.match(sellerPreview,/languages\\.map/);
+  assert.ok(adminPreview.includes('languages.map'));
+  assert.ok(sellerPreview.includes('languages.map'));
 });
 test('component preserves the DOM ids required by the existing secure scripts',()=>{
   for(const id of ['ng-admin-email','ng-admin-password','ng-admin-connect','ng-admin-turnstile',
