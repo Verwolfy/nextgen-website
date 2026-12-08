@@ -23,10 +23,10 @@ test('both public previews show the exact approved asset without live sign-in lo
     assert.doesNotMatch(page,/<form/);
   }
   const preview=read('src/components/distributors/ApprovedPortalPreview.astro');
-  assert.ok(preview.includes('nextgen-approved-admin-distributor.png'));
+  assert.ok(preview.includes('nextgen-approved-original.webp'));
   assert.match(preview,/ng-ap-crop--distributor/);
   assert.match(preview,/not interactive|non interactifs|غير تفاعلية/);
-  assert.ok(existsSync(new URL('../public/images/portals/nextgen-approved-admin-distributor.png',import.meta.url)));
+  assert.ok(existsSync(new URL('../public/images/portals/nextgen-approved-original.webp',import.meta.url)));
 });
 test('original NG brand is reused without redrawing or invented addresses',()=>{
   assert.match(component,/nextgen-header-logo-poster-v1.webp/);
