@@ -40,3 +40,18 @@ test('component preserves the DOM ids required by the existing secure scripts',(
    'distrib-login-form','distrib-email','distrib-password','distrib-submit','distrib-turnstile'])
     assert.ok(component.includes(id),id);
 });
+
+test('administrator actions remain legible on white dashboard cards',()=>{
+  const javascript=read('public/scripts/site-distrib-admin.js');
+  assert.match(admin,/#ng-network-admin \.admin-card \.btn\.btn-outline/);
+  assert.match(admin,/color:#153b4e/);
+  assert.match(admin,/ng-status-suspend/);
+  assert.match(admin,/ng-status-reject/);
+  assert.match(admin,/ng-admin-logout/);
+  for(const text of ['Déconnexion','Suspendre','Refuser','Sign out','Suspend','Reject'])
+    assert.ok(admin.includes(text),text);
+  for(const marker of ['ng-readiness-head','ng-readiness-stat','ng-readiness-note',
+    'validatedTechnicalSheets','validatedSafetySheets','eligibleProductRecords'])
+    assert.ok(javascript.includes(marker),marker);
+  assert.match(javascript,/target\.replaceChildren\(head,grid,note\)/);
+});
