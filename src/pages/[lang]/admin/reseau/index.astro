@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../../layouts/Layout.astro';
+import PortalLogin from '../../../../components/distributors/PortalLogin.astro';
 import { languages, type Lang } from '../../../../data/site';
 
 // Private network admin area. Not generated in the production build by default.
@@ -56,20 +57,9 @@ const t = {
 }[lang];
 ---
 <Layout lang={lang} title={t.title} description={t.lead}>
-  <section class="admin-hero">
-    <div class="container"><span class="eyebrow">NextGen · FENEK</span><h1>{t.title}</h1><p>{t.lead}</p></div>
-  </section>
-  <section id="ng-network-admin" class="section" data-lang={lang}>
-    <div class="container admin-wrap">
-      <section id="ng-admin-login" class="admin-card">
-        <h2>{t.login}</h2><p>{t.reserved}</p>
-        <label for="ng-admin-email">{t.email}</label>
-        <input id="ng-admin-email" type="email" autocomplete="username" maxlength="254" />
-        <label for="ng-admin-password">{t.password}</label>
-        <input id="ng-admin-password" type="password" autocomplete="current-password" minlength="8" maxlength="300" />
-        <label>{t.security}</label><div id="ng-admin-turnstile"></div>
-        <button class="btn" id="ng-admin-connect" type="button" disabled>{t.connect}</button>
-      </section>
+  <section id="ng-network-admin" data-lang={lang}>
+    <PortalLogin lang={lang} mode="admin" />
+    <div class="section"><div class="container admin-wrap">
       <div id="ng-admin-panel" hidden>
         <section class="admin-card" aria-labelledby="ng-admin-catalogue-title">
           <h2 id="ng-admin-catalogue-title">{t.catalogue}</h2>
@@ -131,8 +121,8 @@ const t = {
           </section>
         </div>
       </div>
-      <p id="ng-admin-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
-    </div>
+      <p id="ng-admin-dashboard-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
+    </div></div>
   </section>
   <script is:inline src="/scripts/site-distrib-admin.js" defer></script>
 </Layout>
