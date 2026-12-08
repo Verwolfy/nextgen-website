@@ -25,6 +25,9 @@ class DirectContactOnlyTests(unittest.TestCase):
             content = path.read_text(encoding='utf-8')
             if path.relative_to(ROOT).as_posix() == 'src/pages/[lang]/espace-distributeur/index.astro':
                 self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", content)
-                self.assertIn('id="distrib-login-form"', content)
+                self.assertIn('PortalLogin lang={lang} mode="distributor"', content)
+                self.assertNotIn('<form', content)
+                shared=(ROOT/'src/components/distributors/PortalLogin.astro').read_text(encoding='utf-8')
+                self.assertIn('distrib-login-form', shared)
                 continue
             self.assertNotIn('<form', content, str(path))
