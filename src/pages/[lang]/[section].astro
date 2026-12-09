@@ -22,9 +22,10 @@ const description=section==='catalogue'?catalogueCopy[lang].lead:section==='dist
 const aboutVideoReady=section==='a-propos' && existsSync(join(process.cwd(),'public/videos/nextgen-about-v4.mp4'));
 const aboutVideoLabel:Record<Lang,string>={fr:'Présentation vidéo de NextGen',ar:'فيديو تعريفي عن NextGen',en:'NextGen video introduction'};
 const portalLinks={
-  fr:{title:'Accéder à l’espace professionnel',lead:'Découvrez les deux portails NextGen : administration du réseau et espace distributeur. Accès sécurisé réservé aux comptes autorisés.',open:'Ouvrir l’espace professionnel',admin:'Administration réseau',partner:'Connexion distributeur'},
-  ar:{title:'الدخول إلى الفضاء المهني',lead:'اكتشف بوابتي NextGen: إدارة شبكة التوزيع وفضاء الموزعين. دخول آمن للحسابات المعتمدة.',open:'فتح الفضاء المهني',admin:'إدارة الشبكة',partner:'دخول الموزع'},
-  en:{title:'Open the professional workspace',lead:'Explore both NextGen portals: network administration and distributor access. Secure access for authorized accounts.',open:'Open professional area',admin:'Network administration',partner:'Distributor sign-in'}
+  fr:{title:'Réseau de distributeurs NextGen',lead:'Trouvez un partenaire agréé, consultez ses offres et contactez-le directement.',search:'Rechercher un distributeur ou une commune',region:'Filtrer par wilaya',all:'Toutes les wilayas',partner:'Accès à mon espace distributeur',partnerLead:'Vous êtes déjà partenaire ? Retrouvez votre catalogue, vos commandes et vos livraisons.',contact:'Devenir partenaire NextGen',directory:'Nos partenaires agréés',directoryLead:'Seules les entreprises approuvées par NextGen apparaissent dans cet annuaire.',back:'Voir notre catalogue FENEK'},
+  ar:{title:'شبكة موزعي NextGen',lead:'ابحث عن شريك معتمد وتصفح عروضه وتواصل معه مباشرة.',search:'ابحث عن موزع أو بلدية',region:'حسب الولاية',all:'كل الولايات',partner:'الدخول إلى مساحة الموزع',partnerLead:'هل أنت موزع شريك؟ يمكنك إدارة الكتالوج والطلبات والتسليمات.',contact:'كن شريكاً لـ NextGen',directory:'شركاؤنا المعتمدون',directoryLead:'يظهر في هذا الدليل الموزعون الذين وافقت عليهم NextGen فقط.',back:'كتالوج FENEK'},
+  en:{title:'NextGen distribution network',lead:'Find an approved partner, view its offers and contact the seller directly.',search:'Search distributor or city',region:'Filter by wilaya',all:'All wilayas',partner:'Open distributor workspace',partnerLead:'Already a partner? Manage your catalogue, orders and deliveries.',contact:'Become a NextGen partner',directory:'Our approved partners',directoryLead:'Only distributors approved by NextGen appear in this directory.',back:'Explore FENEK products'}
+
 }[lang];
 ---
 <Layout lang={lang} title={title} description={description}>
@@ -45,16 +46,38 @@ const portalLinks={
 {section==='gammes'&&<RangeOverview lang={lang} />}
 {section==='catalogue'&&<ConceptCatalogue lang={lang} />}
 {section==='distributeurs'&&<>
+  <section id="ng-public-distributors" class="directory-public" data-lang={lang} aria-labelledby="ng-directory-heading">
+    <div class="directory-intro">
+      <div>
+        <span class="eyebrow">NEXTGEN · FENEK</span>
+        <h2 id="ng-directory-heading">{portalLinks.title}</h2>
+        <p>{portalLinks.lead}</p>
+      </div>
+      <a class="btn directory-top-link" href={`/${lang}/catalogue/`}>{portalLinks.back}</a>
+    </div>
+    <div class="directory-filters">
+      <label for="ng-directory-search">{portalLinks.search}
+        <input id="ng-directory-search" type="search" autocomplete="off" maxlength="100" placeholder={portalLinks.search}/>
+      </label>
+      <label for="ng-directory-wilaya">{portalLinks.region}
+        <select id="ng-directory-wilaya"><option value="">{portalLinks.all}</option></select>
+      </label>
+    </div>
+    <h3 class="directory-heading">{portalLinks.directory}</h3>
+    <p class="directory-subtitle">{portalLinks.directoryLead}</p>
+    <div id="ng-directory-list" class="directory-grid"></div>
+    <p id="ng-directory-status" class="directory-status" role="status" aria-live="polite"></p>
+  </section>
   <section class="pro-entry" aria-labelledby="pro-entry-heading">
-    <h2 id="pro-entry-heading">{portalLinks.title}</h2>
-    <p>{portalLinks.lead}</p>
+    <h2 id="pro-entry-heading">{portalLinks.partner}</h2>
+    <p>{portalLinks.partnerLead}</p>
     <div class="pro-entry-links">
-      <a class="btn" href={`/${lang}/espace-pro/`}>{portalLinks.open}</a>
-      <a href={`/${lang}/admin/reseau/`}>{portalLinks.admin}</a>
-      <a href={`/${lang}/espace-distributeur/`}>{portalLinks.partner}</a>
+      <a class="btn" href={`/${lang}/espace-distributeur/`}>{portalLinks.partner}</a>
+      <a href="#contact-direct">{portalLinks.contact}</a>
     </div>
   </section>
-  <div class="notice"><p>{t.distributorsInfo}</p><div class="actions"><a class="btn" href="#contact-direct">{contactCopy[lang].heading}</a></div></div><ContactChannels lang={lang} />
+  <ContactChannels lang={lang} />
+  <script is:inline src="/scripts/site-distrib-directory.js" defer></script>
 </>}
 {section==='ressources'&&<ResourcesHub lang={lang} />}
 {section==='a-propos'&&<AboutStory lang={lang} />}
@@ -63,6 +86,29 @@ const portalLinks={
 {section==='confidentialite'&&<div class="notice"><p>{t.privacyInfo}</p><p><a href={`mailto:${brand.email}`}>{brand.email}</a></p></div>}
 </div></div>
 <style>
+  .directory-public{margin-bottom:34px}
+  .directory-intro{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center;background:linear-gradient(120deg,#0b2c49,#145347);color:#fff;padding:clamp(22px,4vw,42px);border-radius:18px;margin-bottom:22px}
+  .directory-intro h2{font-size:clamp(1.5rem,3vw,2.2rem);color:#fff;margin:8px 0}
+  .directory-intro p{max-width:700px;color:#e4f3f0;margin:0;line-height:1.6}
+  .directory-intro .eyebrow{color:#8edfba}
+  .directory-intro .btn{background:#fff;color:#123a51;border:0;font-weight:740}
+  .directory-filters{background:#f7fbf9;padding:20px;border:1px solid #d7e8e2;border-radius:14px;display:grid;grid-template-columns:minmax(0,2fr) minmax(190px,1fr);gap:16px;margin:20px 0 28px}
+  .directory-filters label{display:block;font-size:.9rem;font-weight:700;color:#213e4c}
+  .directory-filters :is(input,select){width:100%;margin-top:8px;max-width:none;background:#fff;border:1px solid #a7bdb6;color:#1d3545;padding:13px;border-radius:9px;font:inherit}
+  .directory-heading{font-size:1.45rem;color:#123a51;margin:0 0 5px}
+  .directory-subtitle{font-size:.92rem;color:#516678;margin:0 0 18px}
+  .directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:16px}
+  :global(.directory-card){background:#fff;border:1px solid #d9e5e8;border-radius:15px;padding:23px;box-shadow:0 5px 18px #143c510a;display:flex;flex-direction:column;gap:16px}
+  :global(.directory-card-head){display:flex;gap:12px;align-items:center}
+  :global(.directory-store-icon){display:grid;place-items:center;background:#edf6f2;color:#0b6850;border-radius:10px;width:52px;height:52px;font-size:1.7rem;flex:none}
+  :global(.directory-card h3){margin:0 0 5px;color:#123a51;font-size:1.16rem}
+  :global(.directory-card p){margin:0;color:#536979;font-size:.9rem}
+  :global(.directory-approved){align-self:flex-start;border-radius:30px;background:#e6f6ee;color:#075e41;padding:6px 11px;font-size:.79rem;font-weight:730}
+  :global(.directory-card-actions){display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:auto}
+  :global(.directory-card-actions .btn){background:#08684d;color:#fff;border-radius:8px;min-height:43px}
+  :global(.directory-contact){color:#0a554e;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+  .directory-status{font-size:1rem;color:#425d70;min-height:24px;padding:10px 0}
+  @media(max-width:650px){.directory-filters{grid-template-columns:1fr}.directory-intro{align-items:flex-start}.directory-top-link{width:100%;text-align:center}}
   .pro-entry{border:1px solid #b7d6cc;background:linear-gradient(120deg,#f8fcfb,#e7f4ec);border-radius:16px;padding:clamp(20px,3vw,34px);margin-bottom:24px}
   .pro-entry h2{color:#0d3154;font-size:clamp(1.4rem,2.5vw,2rem);margin:0 0 8px}
   .pro-entry p{max-width:780px;color:#486376}
