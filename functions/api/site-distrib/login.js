@@ -107,7 +107,8 @@ export async function onRequestPost({ request, env }) {
     const user = await identity(settings, token);
     if (!user.email_confirmed_at ||
         String(user.email || '').trim().toLowerCase() !== data.email.trim().toLowerCase()) {
-      return reply(403, { ok:false, code:'LOGIN_IDENTITY_UNVERIFIED' });
+      return reply(403, { ok:false, code:data.mode === 'network_admin'
+        ? 'ADMIN_IDENTITY_UNVERIFIED' : 'PARTNER_IDENTITY_UNVERIFIED' });
     }
     if (data.mode === 'network_admin') {
       if (env.NEXTGEN_DISTRIB_ADMIN_ENABLED !== 'true') {
