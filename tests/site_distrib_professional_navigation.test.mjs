@@ -33,7 +33,7 @@ test('secure endpoints retain their build flags and production builds enable the
   assert.match(admin,/NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD !== 'true'/);
   assert.match(seller,/NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'/);
   const pkg=JSON.parse(read('package.json'));
-  assert.match(pkg.scripts.build,/NEXTGEN_DISTRIB_PORTAL_BUILD=true NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD=true NEXTGEN_DISTRIB_ADMIN_BOOTSTRAP_BUILD=true astro build/);
+  assert.match(pkg.scripts.build,/NEXTGEN_DISTRIB_PORTAL_BUILD=true NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD=true NEXTGEN_DISTRIB_ADMIN_BOOTSTRAP_BUILD=true NEXTGEN_DISTRIB_INVITE_BUILD=true astro build/);
 });
 
 test('Cloudflare Pages routes production distributor APIs to secure Functions',()=>{
@@ -46,7 +46,7 @@ test('password recovery uses the verified Supabase session, not an admin bootstr
   const script=read('public/scripts/site-distrib-activation.js');
   const landing=read('src/pages/[lang]/index.astro');
   const activation=read('src/pages/[lang]/admin/reseau/activation/index.astro');
-  assert.ok(landing.includes("params.get('type')==='recovery'"));
+  assert.ok(landing.includes("type==='recovery'||type==='invite'"));
   assert.ok(landing.includes('/fr/admin/reseau/activation/'));
   assert.ok(script.includes("const isRecovery=mode==='admin' && recovery"));
   assert.ok(script.includes('/auth/v1/user'));
