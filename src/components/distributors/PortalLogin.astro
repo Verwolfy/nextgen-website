@@ -10,7 +10,7 @@ const t={
   admLogin:'Connexion administrateur réseau',distLogin:'Connexion distributeur',
   admAccess:'Accédez à la supervision complète du réseau NextGen Building Solutions.',
   distAccess:'Accédez à votre espace professionnel NextGen Building Solutions.',
-  email:'Adresse e-mail',password:'Mot de passe',security:'Vérification de sécurité',connect:'Se connecter',
+  email:'Adresse e-mail',password:'Mot de passe',security:'Protection automatique : vérification seulement si nécessaire',connect:'Se connecter',
   a1:'Distributeurs et accès',a2:'Produits et stocks',a3:'Suivi et performance',
   d1:'Catalogue et tarifs',d2:'Commandes et devis',d3:'Suivi des livraisons',
   factory:'Unité de fabrication',warehouse:'Centre de distribution',solutions:'Solutions techniques',network:'Réseau de distribution',
@@ -23,7 +23,7 @@ const t={
   admLogin:'دخول مسؤول شبكة التوزيع',distLogin:'دخول الموزع',
   admAccess:'الإشراف على شبكة NextGen Building Solutions.',
   distAccess:'ادخل إلى فضائك المهني NextGen Building Solutions.',
-  email:'البريد الإلكتروني',password:'كلمة المرور',security:'التحقق الأمني',connect:'تسجيل الدخول',
+  email:'البريد الإلكتروني',password:'كلمة المرور',security:'حماية تلقائية عند الحاجة فقط',connect:'تسجيل الدخول',
   a1:'الموزعون والصلاحيات',a2:'المنتجات والمخزون',a3:'المتابعة والأداء',
   d1:'الكتالوج والأسعار',d2:'الطلبات والعروض',d3:'متابعة التسليم',
   factory:'وحدة التصنيع',warehouse:'مركز التوزيع',solutions:'حلول تقنية',network:'شبكة التوزيع',
@@ -36,7 +36,7 @@ const t={
   admLogin:'Network administrator sign-in',distLogin:'Distributor sign-in',
   admAccess:'Oversee the NextGen Building Solutions distribution network.',
   distAccess:'Access your professional NextGen Building Solutions workspace.',
-  email:'Email address',password:'Password',security:'Security verification',connect:'Sign in',
+  email:'Email address',password:'Password',security:'Automatic security check only when necessary',connect:'Sign in',
   a1:'Distributors and access',a2:'Products and stock',a3:'Tracking and performance',
   d1:'Catalogue and pricing',d2:'Orders and quotations',d3:'Delivery tracking',
   factory:'Manufacturing unit',warehouse:'Distribution centre',solutions:'Technical solutions',network:'Distribution network',
@@ -67,7 +67,7 @@ const names=isAdmin?['ng-admin-login','ng-admin-email','ng-admin-password','ng-a
    <input id={names[1]} type="email" name="email" maxlength="254" autocomplete={preview?'off':'username'} disabled={preview}/>
    <label for={names[2]}>{t.password}</label>
    <input id={names[2]} type="password" name="password" minlength="8" maxlength="300" autocomplete={preview?'off':'current-password'} disabled={preview}/>
-   <label>{t.security}</label>
+   <p class="ngp-security-hint">{t.security}</p>
    <div id={names[3]} class="ngp-challenge" aria-label={t.security}>
     {preview&&<span class="ngp-demo-captcha">□ &nbsp; {t.security}</span>}
    </div>
@@ -94,7 +94,9 @@ const names=isAdmin?['ng-admin-login','ng-admin-email','ng-admin-password','ng-a
  .ngp-signin label{font-size:clamp(10px,1.15cqw,13px);font-weight:700;color:#243e54}
  .ngp-signin input{width:100%;min-width:0;border:1px solid #cbd7df;border-radius:8px;background:#fff;color:#102c4f;padding:11px 12px;font:inherit;font-size:clamp(12px,1.4cqw,15px);box-sizing:border-box}
  .ngp-signin input:focus-visible{outline:3px solid #61c591;outline-offset:2px}
- .ngp-challenge{min-height:45px;display:flex;align-items:center}
+ .ngp-security-hint{font-size:clamp(10px,1.1cqw,12px);color:#537469;margin:5px 0 0;line-height:1.4}
+ .ngp-challenge{min-height:0;display:flex;align-items:center;max-width:100%}
+ .ngp-challenge iframe{max-width:100%}
  .ngp-signin .ngp-submit{width:100%;min-height:45px;background:#008e42;color:#fff;border:0;border-radius:8px;font-size:clamp(13px,1.5cqw,16px);font-weight:800;cursor:pointer}
  .ngp-signin .ngp-submit:disabled{cursor:not-allowed;opacity:.65}
  .ngp-feedback{min-height:12px;font-size:12px;color:#0b7844;margin:0}
