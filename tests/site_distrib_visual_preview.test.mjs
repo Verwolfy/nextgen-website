@@ -76,3 +76,16 @@ test('security check runs only on sign-in, keeps retry possible, and never bypas
   assert.match(loginServer,/checked\.hostname !== env\.NEXTGEN_DISTRIB_EXPECTED_HOSTNAME/);
   assert.match(loginServer,/checked\.action !== 'site-distrib-login'/);
 });
+
+test('Turnstile verifies quietly in advance and never signs in until button click',()=>{
+  for(const path of ['public/scripts/site-distrib-admin.js','public/scripts/site-distrib-portal.js']){
+    const script=read(path);
+    assert.match(script,/execution:'render'/);
+    assert.match(script,/appearance:'interaction-only'/);
+    assert.match(script,/'refresh-expired':'auto'/);
+    assert.match(script,/const loginRequested=verifying/);
+    assert.match(script,/if\(loginRequested\)\{void loginAfterVerification\(value\);\}/);
+    assert.match(script,/if\([^)]*\)\{void loginAfterVerification\([^)]*\);return;\}/);
+    assert.doesNotMatch(script,/callback\(value\)\{void loginAfterVerification\(value\);\}/);
+  }
+});
