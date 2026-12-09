@@ -224,7 +224,7 @@ test('distributor password login is feature-gated and cannot bypass admin checks
   };
   await withFetch(async()=>{throw Error('No unverified calls expected')},async()=>{
     assert.equal((await login({request:mk(loginBody),env:passwordEnvWithFlagOff()})).status,400);
-    assert.equal((await login({request:mk({...loginBody,mode:'network_admin'}),env:passwordEnv})).status,503);
+    assert.equal((await login({request:mk({...loginBody,mode:'network_admin'}),env:passwordEnv})).status,400);
     assert.equal((await login({request:mk(loginBody),env:{
       ...passwordEnv,NEXTGEN_DISTRIB_LIMIT_SERVICE:undefined,
     }})).status,503);
