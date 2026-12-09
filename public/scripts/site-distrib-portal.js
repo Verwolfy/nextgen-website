@@ -37,6 +37,7 @@
   let loading = false;
   let verifying = false;
   let turnstileReady = false;
+  let distributorPasswordLogin = false;
   let challengeTimer = null;
 
   function status(value, error = false) {
@@ -257,7 +258,7 @@
     status(labels.securityFailed,true);
   }
   async function loginAfterVerification(verifiedToken){
-    if(loading||!verifiedToken)return;
+    if(loading||(!distributorPasswordLogin&&!verifiedToken))return;
     stopVerification();
     challenge=verifiedToken;
     loading=true;
@@ -269,7 +270,7 @@
         body:{
           email:el('distrib-email').value.trim(),
           password:el('distrib-password').value,
-          challenge:verifiedToken,
+          ...(distributorPasswordLogin?{}:{challenge:verifiedToken}),
         },
       });
       el('distrib-password').value='';
@@ -291,6 +292,7 @@
     if(loading||verifying)return;
     if(!el('distrib-email').value.trim()||!el('distrib-password').value)
       return status(labels.security,true);
+    if(distributorPasswordLogin){void loginAfterVerification(null);return;}
     if(challenge){void loginAfterVerification(challenge);return;}
     if(!turnstileReady||widgetId===null||!window.turnstile?.reset)
       return status(labels.securityUnavailable,true);
@@ -348,6 +350,19 @@
     submit.disabled=false;
     try{
       const cfg=await call('config');
+      distributorPasswordLogin=cfg.distributorPasswordLoginAvailable===true;
+      if(distributorPasswordLogin){
+        // A separate production flag enables the server's rate-limited,
+        // verified-password mode. No Turnstile iframe is loaded in this mode.
+        const hint=document.querySelector('#distrib-login-form .ngp-security-hint');
+        if(hint)hint.textContent=lang==='fr'
+          ? 'Connexion sécurisée par mot de passe et limitation des tentatives.'
+          :lang==='ar'
+            ? 'تسجيل دخول آمن بكلمة مرور مع الحد من المحاولات.'
+            : 'Secure password sign-in with rate limiting.';
+        status('');
+        return;
+      }
       if(!cfg.turnstileSiteKey)throw Error('NO_CAPTCHA');
       enableTurnstile(cfg.turnstileSiteKey);
     }catch{status(labels.securityUnavailable,true);}
