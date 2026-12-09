@@ -55,3 +55,24 @@ test('administrator actions remain legible on white dashboard cards',()=>{
     assert.ok(javascript.includes(marker),marker);
   assert.match(javascript,/target\.replaceChildren\(head,grid,note\)/);
 });
+
+test('security check runs only on sign-in, keeps retry possible, and never bypasses siteverify',()=>{
+  const adminScript=read('public/scripts/site-distrib-admin.js');
+  const partnerScript=read('public/scripts/site-distrib-portal.js');
+  const loginServer=read('functions/api/site-distrib/login.js');
+  for(const script of [adminScript,partnerScript]){
+    assert.match(script,/execution:'execute'/);
+    assert.match(script,/appearance:'interaction-only'/);
+    assert.match(script,/'refresh-expired':'manual'/);
+    assert.match(script,/\.execute\(widgetId\)/);
+    assert.match(script,/'error-callback'\(\)\{challengeError\(\);return true;\}/);
+    assert.match(script,/challengeTimer=window\.setTimeout/);
+    assert.match(script,/25000/);
+    assert.match(script,/challengeError\(\)/);
+  }
+  assert.match(component,/ngp-security-hint/);
+  assert.match(component,/min-height:0;display:flex;align-items:center/);
+  assert.match(loginServer,/turnstile\/v0\/siteverify/);
+  assert.match(loginServer,/checked\.hostname !== env\.NEXTGEN_DISTRIB_EXPECTED_HOSTNAME/);
+  assert.match(loginServer,/checked\.action !== 'site-distrib-login'/);
+});
