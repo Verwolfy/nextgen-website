@@ -7,5 +7,9 @@ export function onRequestGet({ request, env }) {
       !/^[A-Za-z0-9_-]{16,128}$/.test(settings.turnstileSiteKey)) {
     return reply(503, { ok: false, code: 'PARTNER_ACCESS_NOT_CONFIGURED' });
   }
-  return reply(200, { ok: true, turnstileSiteKey: settings.turnstileSiteKey });
+  return reply(200, { ok: true, turnstileSiteKey: settings.turnstileSiteKey,
+    adminPasswordLoginAvailable:
+      env.NEXTGEN_DISTRIB_ADMIN_ENABLED === 'true' &&
+      env.NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED === 'true',
+  });
 }
