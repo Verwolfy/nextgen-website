@@ -163,7 +163,7 @@ const copy = {
       </aside>
     </div></div>
   </section>
-  <script is:inline src="/scripts/site-distrib-portal.js?v=20261209-private-catalogue" defer></script>
+  <script is:inline src="/scripts/site-distrib-portal.js?v=20261209-draft-edit" defer></script>
 </Layout>
 <style>
   .partner-prep{padding:20px;border:1px solid #cbe4d9;border-radius:13px;background:linear-gradient(135deg,#f6fbf8,#f1f8f5);margin-bottom:22px}
@@ -183,6 +183,21 @@ const copy = {
   .partner-draft-message{font-size:.85rem;color:#0c6545;font-weight:700;margin:11px 0 0;max-width:none}
   .partner-draft-message[data-error=true]{color:#ac2d40}
   .partner-draft-table{min-width:500px}
+  /* Draft buttons are inserted by JS, so they do not carry Astro scoped CSS attributes. */
+  :global(#distrib-draft-rows .partner-draft-edit){
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:36px;min-width:92px;padding:8px 12px;
+    border:1px solid #6fae9b;border-radius:8px;
+    background:#edf8f3;color:#07533e;
+    font:inherit;font-size:.84rem;font-weight:760;line-height:1.2;
+    white-space:nowrap;text-align:center;cursor:pointer;
+  }
+  :global(#distrib-draft-rows .partner-draft-edit:hover){
+    background:#d5eee2;border-color:#087653;color:#044832;
+  }
+  :global(#distrib-draft-rows .partner-draft-edit:focus-visible){
+    outline:3px solid #0b9069;outline-offset:3px;
+  }
   .partner-catalogue-empty{color:#4f6875;font-size:.86rem;margin:10px 0 22px}
   .partner-offers-heading{margin:24px 0 12px}
   .partner-offers-heading span{color:#0b7953;background:#e4f4eb;padding:3px 10px;border-radius:50px;font-size:.82rem}
