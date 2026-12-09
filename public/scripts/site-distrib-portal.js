@@ -326,7 +326,7 @@
             if(loginRequested){void loginAfterVerification(value);}
             else status('');
           },
-          'expired-callback'(){challengeError();},
+          'expired-callback'(){challenge='';if(verifying)challengeError();},
           'timeout-callback'(){challengeError();},
           'error-callback'(){challengeError();return true;},
         });
