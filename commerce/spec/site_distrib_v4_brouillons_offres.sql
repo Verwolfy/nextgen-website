@@ -19,8 +19,8 @@ CREATE TABLE IF NOT EXISTS public.site_distrib_brouillons_offres (
   CONSTRAINT site_distrib_draft_min CHECK(minimum_quantity > 0 AND minimum_quantity <= 1000000),
   CONSTRAINT site_distrib_draft_stock_status CHECK(stock_status IN ('in_stock','on_request','out_of_stock')),
   CONSTRAINT site_distrib_draft_stock_consistency CHECK(
-    (stock_status <> 'in_stock' OR stock_quantity > 0)
-    AND (stock_status <> 'out_of_stock' OR stock_quantity = 0)
+    (stock_status <> 'in_stock' OR (stock_quantity IS NOT NULL AND stock_quantity > 0))
+    AND (stock_status <> 'out_of_stock' OR (stock_quantity IS NOT NULL AND stock_quantity = 0))
   )
 );
 CREATE INDEX IF NOT EXISTS site_distrib_draft_company_idx
