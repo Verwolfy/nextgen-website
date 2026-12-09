@@ -20,19 +20,25 @@ export async function onRequestPost({ request, env }) {
   if (response) return response;
   if (!sameOriginPost(request)) return reply(403, { ok: false, code: 'ORIGIN_REJECTED' });
   if (typeof env.NEXTGEN_DISTRIB_RATE_SALT !== 'string' ||
-      env.NEXTGEN_DISTRIB_RATE_SALT.length < 32 ||
-      typeof env.NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY !== 'string' ||
-      env.NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY.length < 20) {
+      env.NEXTGEN_DISTRIB_RATE_SALT.length < 32) {
     return reply(503, { ok: false, code: 'PARTNER_LOGIN_NOT_CONFIGURED' });
   }
   const data = await readJsonLimited(request, 4096);
+  // Optional, explicit, administrator-only password login. This is not public
+  // registration: the Cloudflare limiter, verified Supabase Auth identity and
+  // exact network administrator role are all still checked on every attempt.
+  // Distributor accounts continue to require a successfully verified Turnstile.
+  const adminPasswordLogin = data?.mode === 'network_admin' &&
+    env.NEXTGEN_DISTRIB_ADMIN_ENABLED === 'true' &&
+    env.NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED === 'true';
   if (!data || typeof data !== 'object' || Array.isArray(data) ||
       Object.keys(data).some(k => !['email', 'password', 'challenge', 'mode'].includes(k)) ||
       (data.mode !== undefined && data.mode !== 'network_admin') ||
       typeof data.email !== 'string' || !EMAIL.test(data.email) ||
       typeof data.password !== 'string' || data.password.length < 8 ||
-      data.password.length > 300 || typeof data.challenge !== 'string' ||
-      data.challenge.length < 20 || data.challenge.length > 2048) {
+      data.password.length > 300 || (!adminPasswordLogin && (
+        typeof data.challenge !== 'string' || data.challenge.length < 20 ||
+        data.challenge.length > 2048))) {
     return reply(400, { ok: false, code: 'INVALID_CREDENTIALS_FORMAT' });
   }
 
@@ -51,8 +57,13 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return reply(503, { ok: false, code: 'RATE_LIMIT_UNAVAILABLE' });
   }
-  try {
-    const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+  if (!adminPasswordLogin) {
+    if (typeof env.NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY !== 'string' ||
+        env.NEXTGEN_DISTRIB_TURNSTILE_SECRET_KEY.length < 20) {
+      return reply(503, { ok:false, code:'PARTNER_LOGIN_NOT_CONFIGURED' });
+    }
+    try {
+      const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -68,8 +79,9 @@ export async function onRequestPost({ request, env }) {
         checked.action !== 'site-distrib-login') {
       return reply(403, { ok: false, code: 'LOGIN_VERIFICATION_FAILED' });
     }
-  } catch {
-    return reply(503, { ok: false, code: 'LOGIN_VERIFICATION_UNAVAILABLE' });
+    } catch {
+      return reply(503, { ok: false, code: 'LOGIN_VERIFICATION_UNAVAILABLE' });
+    }
   }
 
   try {
