@@ -23,7 +23,7 @@
       mandatory:'Please complete the required fields.',legal:'Legal documents must be checked before approval.',
       revoked:'Revoke this collaborator?',notActive:'Session expired. Please sign in again.' },
   }[lang];
-  let token = null,expiresAt=0,adminRole=null,companies=[],catalogueProducts=[],captcha='',widgetId=null,pending=false;
+  let token = null,expiresAt=0,adminRole=null,companies=[],catalogueProducts=[],erpClients=[],slugEdited=false,captcha='',widgetId=null,pending=false;
   function status(message, failed=false) {
     for(const id of ['ng-admin-feedback','ng-admin-dashboard-feedback']) {
       const element=$(id);
@@ -31,7 +31,15 @@
     }
   }
   function clear() {
-    token=null;expiresAt=0;adminRole=null;companies=[];catalogueProducts=[];
+    token=null;expiresAt=0;adminRole=null;companies=[];catalogueProducts=[];erpClients=[];slugEdited=false;
+    const picker=$('ng-erp-client');
+    if(picker){picker.replaceChildren();const option=document.createElement('option');
+      option.value='';option.textContent=picker.dataset.placeholder||'—';picker.append(option);}
+    const sourceNote=$('ng-erp-client-note');
+    if(sourceNote){sourceNote.textContent='';sourceNote.dataset.error='false';}
+    for(const id of ['ng-company-slug','ng-company-business','ng-company-legal','ng-company-wilaya','ng-company-rc','ng-company-nif']){
+      const field=$(id);if(field)field.value='';
+    }
     $('ng-admin-password').value='';
     $('ng-admin-login').hidden=false;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=false;
@@ -222,6 +230,85 @@
       note.textContent=auditCopy.unavailable;
     }
   }
+
+  const erpCopy={
+    fr:{missing:'Chargement des clients ERP impossible. La saisie manuelle reste disponible.',
+      noClients:'Aucun client ERP enregistré.',inactive:'inactif',
+      selected:'Client ERP sélectionné',review:'Vérifiez les données légales avant création.',
+      duplicate:'Une fiche distributeur porte déjà ce RC ou NIF. Vérifiez la liste avant de créer un doublon.'},
+    ar:{missing:'تعذر تحميل عملاء ERP. يمكن الإدخال يدوياً.',
+      noClients:'لا يوجد عملاء في ERP.',inactive:'غير نشط',
+      selected:'عميل ERP المحدد',review:'تحقق من البيانات القانونية قبل إنشاء الموزع.',
+      duplicate:'يوجد موزع مسجل بنفس رقم السجل أو الرقم الجبائي. تحقق من القائمة.'},
+    en:{missing:'Unable to load ERP clients. Manual entry remains available.',
+      noClients:'No clients registered in ERP.',inactive:'inactive',
+      selected:'Selected ERP client',review:'Verify the legal information before creating this distributor.',
+      duplicate:'A distributor with this registration or tax number already exists. Review the list first.'},
+  }[lang];
+  function clientSlug(name){
+    return String(name||'').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')
+      .replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'');
+  }
+  function duplicateDistributor(rc,nif){
+    const clean=value=>String(value||'').trim().toLowerCase().replace(/\s+/g,'');
+    const reg=clean(rc),tax=clean(nif);
+    return companies.some(row=>(reg&&clean(row.rc)===reg)||(tax&&clean(row.nif)===tax));
+  }
+  function chooseErpClient(){
+    const id=$('ng-erp-client').value;
+    const note=$('ng-erp-client-note');
+    note.dataset.error='false';
+    const client=erpClients.find(row=>row.id===id && row.active===true);
+    if(!client){note.textContent='';return;}
+    $('ng-company-business').value=client.name.slice(0,160);
+    $('ng-company-legal').value=client.name.slice(0,200);
+    $('ng-company-wilaya').value=client.wilaya.slice(0,120);
+    $('ng-company-rc').value=client.rc.slice(0,50);
+    $('ng-company-nif').value=client.nif.slice(0,50);
+    slugEdited=false;
+    $('ng-company-slug').value=clientSlug(client.name);
+    const detail=[client.kind,client.category].filter(Boolean).join(' · ');
+    note.textContent=erpCopy.selected+': '+client.name+
+      (detail?' · '+detail:'')+' · '+erpCopy.review;
+    if(duplicateDistributor(client.rc,client.nif)){
+      note.textContent=erpCopy.duplicate;note.dataset.error='true';
+    }
+  }
+  async function loadErpClients(){
+    const select=$('ng-erp-client'),note=$('ng-erp-client-note');
+    if(!select||!note)return;
+    const expectedToken=token;
+    const previous=select.value;
+    select.replaceChildren();
+    const placeholder=document.createElement('option');
+    placeholder.value='';placeholder.textContent=select.dataset.placeholder||'—';
+    select.append(placeholder);
+    erpClients=[];
+    note.textContent=translations.loading;
+    note.dataset.error='false';
+    try{
+      const data=await request('admin/erp-clients',{auth:true});
+      if(token!==expectedToken)return;
+      if(!Array.isArray(data.clients)||data.clients.length>500)throw Error('INVALID_CLIENT_LIST');
+      erpClients=data.clients;
+      for(const client of erpClients){
+        const option=document.createElement('option');
+        option.value=client.id;
+        option.textContent=[client.name,client.category,client.wilaya]
+          .filter(Boolean).join(' · ')+(client.active?'':' · '+erpCopy.inactive);
+        option.disabled=client.active!==true;
+        select.append(option);
+      }
+      if(previous&&erpClients.some(c=>c.id===previous&&c.active===true)){
+        select.value=previous;
+      }
+      note.textContent=erpClients.length?'':erpCopy.noClients;
+    }catch{
+      if(token!==expectedToken)return;
+      erpClients=[];note.textContent=erpCopy.missing;note.dataset.error='true';
+    }
+  }
   async function loadNetwork() {
     const data=await request('admin/network',{auth:true});
     companies=Array.isArray(data.distributors)?data.distributors:[];
@@ -283,7 +370,7 @@
     $('ng-admin-login').hidden=true;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=true;
     $('ng-admin-panel').hidden=false;
-    await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts()]);
+    await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadErpClients()]);
   }
   async function act(path,body) {
     if(pending)return;
@@ -344,18 +431,16 @@
   $('ng-admin-product-filter').addEventListener('change',renderCatalogueProducts);
   $('ng-admin-product-search').addEventListener('input',renderCatalogueProducts);
   $('ng-admin-refresh').addEventListener('click',()=>Promise.all([
-    loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),
+    loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadErpClients(),
   ]).catch(()=>status(translations.error,true)));
   // The legal business name remains editable; only the URL identifier gets
   // a suggested slug, and manual changes are never overwritten.
-  let slugEdited=false;
+  $('ng-erp-client').addEventListener('change',chooseErpClient);
   const slugInput=$('ng-company-slug');
   slugInput.addEventListener('input',()=>{slugEdited=slugInput.value.trim().length>0;});
   $('ng-company-business').addEventListener('input',()=>{
     if(slugEdited)return;
-    slugInput.value=$('ng-company-business').value.toLowerCase().normalize('NFD')
-      .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')
-      .replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'');
+    slugInput.value=clientSlug($('ng-company-business').value);
   });
   $('ng-admin-selected-company').addEventListener('change',()=>loadDetails().catch(()=>status(translations.error,true)));
   $('ng-create-company').addEventListener('click',()=>{
@@ -366,6 +451,7 @@
     };
     if(!body.slug||!body.businessName||!body.legalName||!body.wilaya)
       return status(translations.mandatory,true);
+    if(duplicateDistributor(body.rc,body.nif))return status(erpCopy.duplicate,true);
     act('admin/create',body);
   });
   for(const [id,decision] of [
