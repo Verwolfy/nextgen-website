@@ -56,14 +56,14 @@ test('administrator actions remain legible on white dashboard cards',()=>{
   assert.match(javascript,/target\.replaceChildren\(head,grid,note\)/);
 });
 
-test('security check runs only on sign-in, keeps retry possible, and never bypasses siteverify',()=>{
+test('security check is passive, retryable and never bypasses server-side siteverify',()=>{
   const adminScript=read('public/scripts/site-distrib-admin.js');
   const partnerScript=read('public/scripts/site-distrib-portal.js');
   const loginServer=read('functions/api/site-distrib/login.js');
   for(const script of [adminScript,partnerScript]){
-    assert.match(script,/execution:'execute'/);
+    assert.match(script,/execution:'render'/);
     assert.match(script,/appearance:'interaction-only'/);
-    assert.match(script,/'refresh-expired':'manual'/);
+    assert.match(script,/'refresh-expired':'auto'/);
     assert.match(script,/\.execute\(widgetId\)/);
     assert.match(script,/'error-callback'\(\)\{challengeError\(\);return true;\}/);
     assert.match(script,/challengeTimer=window\.setTimeout/);
