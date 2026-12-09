@@ -97,7 +97,7 @@ test('Turnstile verifies quietly in advance and never signs in until button clic
   }
 });
 
-test('optional administrator password login never activates a CAPTCHA-free distributor account',()=>{
+test('admin password flag is independent of distributor password mode and both remain gated',()=>{
   const admin=read('public/scripts/site-distrib-admin.js');
   const partner=read('public/scripts/site-distrib-portal.js');
   const config=read('functions/api/site-distrib/config.js');
@@ -106,10 +106,13 @@ test('optional administrator password login never activates a CAPTCHA-free distr
   assert.match(admin,/if\(adminPasswordLogin\)\{void loginAfterVerification\(null\);return;\}/);
   assert.match(admin,/\.\.\.\(adminPasswordLogin\?\{\}:\{challenge:verifiedToken\}\)/);
   assert.doesNotMatch(partner,/adminPasswordLogin/);
+  assert.match(partner,/distributorPasswordLogin=cfg.distributorPasswordLoginAvailable===true/);
+  assert.match(config,/NEXTGEN_DISTRIB_PASSWORD_LOGIN_ENABLED/);
+  assert.match(server,/const distributorPasswordLogin = data\?\.mode === undefined/);
   assert.match(config,/NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED/);
   assert.match(server,/data\?\.mode === 'network_admin'/);
   assert.match(server,/NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED/);
-  assert.match(server,/if \(!adminPasswordLogin\) \{/);
+  assert.match(server,/if \(!passwordLogin\) \{/);
   assert.match(server,/limitDistributorAction\(env, 'login', key\)/);
   assert.match(server,/\/rest\/v1\/site_distrib_admins/);
 });
