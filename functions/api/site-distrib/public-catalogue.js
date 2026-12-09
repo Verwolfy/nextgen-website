@@ -28,22 +28,26 @@ export async function onRequestGet({request,env}) {
   if(typeof secret!=='string'||secret.length<40||secret===settings.key)
     return reply(503,{ok:false,code:'PUBLIC_CATALOGUE_SECRET_MISSING'});
   try {
-    const [sellers,offers,products,productPermissions,skuPermissions,customProducts]=await Promise.all([
+    const [sellers,offers,products,productPermissions,skuPermissions,customProducts,skus]=await Promise.all([
       fetchRows(settings,secret,'site_distrib_distributeurs?select=id,slug,business_name,wilaya,status,visible&limit=501'),
       fetchRows(settings,secret,'site_distrib_offres?select=id,distributor_id,fenek_sku_id,custom_product_id,unit_price_dzd,price_on_request,stock_status,minimum_quantity,publication_status&publication_status=eq.published&limit=501'),
       fetchRows(settings,secret,'site_produits?select=pf_id,slug,gamme,produit_reel_confirme,publie,statut_technique,statut_commercial,fiche_technique_validee,fds_validee&limit=501'),
       fetchRows(settings,secret,'site_distrib_autorisations_fenek?select=source_pf_id,sale_authorized&limit=501'),
       fetchRows(settings,secret,'site_distrib_autorisations_sku?select=source_sku_id,source_pf_id,sale_authorized&limit=2001'),
       fetchRows(settings,secret,'site_distrib_produits_tiers?select=id,distributor_id,name,brand_name,packaging_label,moderation_status&limit=501'),
+      fetchRows(settings,secret,'sku_conditionnement?select=sku_id,pf_id,actif&limit=2001'),
     ]);
     if(sellers.length>500||offers.length>500||products.length>500
       ||productPermissions.length>500||skuPermissions.length>2000
-      ||customProducts.length>500)
+      ||customProducts.length>500||skus.length>2000)
       return reply(503,{ok:false,code:'PUBLIC_CATALOGUE_INCOMPLETE'});
     const sellerMap=new Map(sellers.filter(s=>s.status==='approved'&&s.visible===true).map(s=>[s.id,s]));
     const fenekMap=new Map(products.filter(permittedFenek).map(p=>[p.pf_id,p]));
     const allowedProducts=new Set(productPermissions.filter(p=>p.sale_authorized===true).map(p=>p.source_pf_id));
-    const skuMap=new Map(skuPermissions.filter(s=>s.sale_authorized===true).map(s=>[s.source_sku_id,s.source_pf_id]));
+    const activeSkus=new Set(skus.filter(s=>typeof s.actif==='string'&&s.actif.toUpperCase()==='OUI').map(s=>s.sku_id));
+    const skuMap=new Map(skuPermissions.filter(s=>s.sale_authorized===true&&activeSkus.has(s.source_sku_id))
+      .filter(s=>skus.some(k=>k.sku_id===s.source_sku_id&&k.pf_id===s.source_pf_id))
+      .map(s=>[s.source_sku_id,s.source_pf_id]));
     const customMap=new Map(customProducts.filter(p=>p.moderation_status==='approved').map(p=>[p.id,p]));
     const visible=[];
     for(const offer of offers) {
