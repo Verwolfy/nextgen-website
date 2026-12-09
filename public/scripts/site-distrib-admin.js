@@ -502,7 +502,7 @@
   $('ng-admin-send-invite').addEventListener('click',()=>{
     if(!selected())return status(translations.mandatory,true);
     const email=$('ng-admin-invite-email').value.trim().toLowerCase();
-    if(!/^[^\\s@]{1,100}@[^\\s@]{1,150}\\.[^\\s@]{2,30}$/.test(email))
+    if(!/^[^\s@]{1,100}@[^\s@]{1,150}\.[^\s@]{2,30}$/.test(email))
       return status(translations.mandatory,true);
     const company=companies.find(x=>x.id===selected());
     if(company?.status!=='approved'||company.visible!==true)
