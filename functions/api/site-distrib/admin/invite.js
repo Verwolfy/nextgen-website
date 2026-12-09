@@ -3,9 +3,11 @@ import {
   readJsonLimited, uuid, objectKeysOnly, ROLES,
 } from '../../../../src/server/site-distrib-admin.js';
 
-// Invitation emails are never sent unless explicitly enabled AFTER pilot
-// activation pages and the redirect allowlist are deployed and reviewed.
-const INVITE_REDIRECT_BASE = 'https://nextgen-buildingsolutions.com/';
+// The currently configured Supabase Auth Site URL is the French NextGen
+// homepage. Redirect invitation sessions there so they enter the verified
+// hash-fragment router; no unapproved wildcard redirect is needed.
+// No email is sent without an authenticated network administrator's POST.
+const INVITE_REDIRECT_URL = 'https://nextgen-buildingsolutions.com/fr/';
 
 export async function onRequestPost({ request, env }) {
   // Fail closed before any Auth/API request when the pilot has not enabled
@@ -42,7 +44,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const invite = await fetch(
       ctx.settings.dbUrl + '/auth/v1/invite?redirect_to=' + encodeURIComponent(
-        INVITE_REDIRECT_BASE + (body.lang || 'fr') + '/espace-distributeur/activation/'), {
+        INVITE_REDIRECT_URL), {
       method:'POST',
       headers: { apikey:ctx.secret, 'content-type':'application/json', accept:'application/json' },
       body:JSON.stringify({ email }),
