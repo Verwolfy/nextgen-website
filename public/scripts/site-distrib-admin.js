@@ -310,6 +310,23 @@
       erpClients=[];note.textContent=erpCopy.missing;note.dataset.error='true';
     }
   }
+  function updateSelectedDistributor(){
+    const company=companies.find(x=>x.id===selected());
+    const editor=adminRole==='network_admin';
+    const approve=$('ng-status-approve');
+    const suspend=$('ng-status-suspend');
+    const reject=$('ng-status-reject');
+    approve.disabled=!editor||!company||company.status==='approved';
+    suspend.disabled=!editor||!company||company.status==='suspended';
+    reject.disabled=!editor||!company||company.status==='rejected';
+    const link=$('ng-admin-public-shop');
+    const slug=company?.slug;
+    const visible=company?.status==='approved'&&company.visible===true&&
+      typeof slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+    link.hidden=!visible;
+    if(visible)link.href='/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(slug);
+    else link.removeAttribute('href');
+  }
   async function loadNetwork() {
     const data=await request('admin/network',{auth:true});
     companies=Array.isArray(data.distributors)?data.distributors:[];
@@ -328,18 +345,22 @@
     }
     if(current && companies.some(x=>x.id===current))select.value=current;
     $('ng-admin-empty').hidden=companies.length!==0;
+    updateSelectedDistributor();
     await loadDetails();
     status(translations.ready);
   }
   async function loadDetails() {
     const id=selected();
     const members=$('ng-admin-members'),journal=$('ng-admin-audit');
+    const empty=$('ng-admin-members-empty');
     members.replaceChildren();journal.replaceChildren();
+    empty.hidden=true;
     if(!id)return;
     const [membersData,audit]=await Promise.all([
       request('admin/members?distributor_id='+encodeURIComponent(id),{auth:true}),
       request('admin/audit?distributor_id='+encodeURIComponent(id),{auth:true}),
     ]);
+    empty.hidden=(membersData.members||[]).length!==0;
     for(const member of membersData.members||[]) {
       const row=entry(members,member.user_id,member.role+' · '+(member.active?'active':'inactive'));
       if(member.active && adminRole==='network_admin') {
@@ -366,7 +387,13 @@
   async function openDashboard() {
     const data=await request('admin/me',{auth:true});
     adminRole=data.role;
-    $('ng-admin-send-invite').hidden=data.autoInviteAvailable!==true;
+    const canSend=data.autoInviteAvailable===true;
+    $('ng-admin-send-invite').hidden=!canSend;
+    $('ng-admin-invite-availability').textContent=canSend?'':(
+      lang==='fr'?'L’envoi automatique sera disponible après activation sécurisée de l’invitation.': 
+      lang==='ar'?'إرسال الدعوات تلقائياً غير مفعّل حالياً.':
+      'Automatic invitations are not yet enabled.'
+    );
     adminButtonsEnabled(adminRole==='network_admin');
     $('ng-admin-login').hidden=true;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=true;
@@ -377,9 +404,13 @@
     if(pending)return;
     pending=true;status(translations.loading);
     try {
-      await request(path,{method:'POST',body,auth:true});
-      status(translations.success);
+      const result=await request(path,{method:'POST',body,auth:true});
       await loadNetwork();
+      status(path==='admin/invite' && result.status==='sent'
+        ? (lang==='fr'?'Invitation envoyée. Le collaborateur pourra définir son mot de passe depuis le lien reçu.':
+          lang==='ar'?'تم إرسال الدعوة. يمكن للموظف تعيين كلمة المرور عبر الرابط المرسل.':
+          'Invitation sent. The recipient can set a password using the emailed link.')
+        : translations.success);
     } catch(e) {
       status(e.message==='SESSION_EXPIRED'?translations.notActive:translations.error,true);
     } finally {pending=false;}
@@ -443,7 +474,11 @@
     if(slugEdited)return;
     slugInput.value=clientSlug($('ng-company-business').value);
   });
-  $('ng-admin-selected-company').addEventListener('change',()=>loadDetails().catch(()=>status(translations.error,true)));
+  $('ng-admin-selected-company').addEventListener('change',()=>{
+    $('ng-admin-legal-check').checked=false;
+    updateSelectedDistributor();
+    loadDetails().catch(()=>status(translations.error,true));
+  });
   $('ng-create-company').addEventListener('click',()=>{
     const body={
       slug:$('ng-company-slug').value.trim(),businessName:$('ng-company-business').value.trim(),
@@ -467,7 +502,15 @@
   $('ng-admin-send-invite').addEventListener('click',()=>{
     if(!selected())return status(translations.mandatory,true);
     const email=$('ng-admin-invite-email').value.trim().toLowerCase();
-    if(!email)return status(translations.mandatory,true);
+    if(!/^[^\\s@]{1,100}@[^\\s@]{1,150}\\.[^\\s@]{2,30}$/.test(email))
+      return status(translations.mandatory,true);
+    const company=companies.find(x=>x.id===selected());
+    if(company?.status!=='approved'||company.visible!==true)
+      return status(translations.error,true);
+    const confirmation=lang==='fr'?'Envoyer une invitation personnelle à '+email+' pour '+company.business_name+' ?':
+      lang==='ar'?'هل تريد إرسال الدعوة إلى '+email+' لشركة '+company.business_name+'؟':
+      'Send a personal invitation to '+email+' for '+company.business_name+'?';
+    if(!window.confirm(confirmation))return;
     act('admin/invite',{
       distributorId:selected(),email,role:$('ng-admin-invite-role').value,lang,
     });
