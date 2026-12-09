@@ -250,10 +250,11 @@
       .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')
       .replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'');
   }
-  function duplicateDistributor(rc,nif){
+  function duplicateDistributor(rc,nif,slug){
     const clean=value=>String(value||'').trim().toLowerCase().replace(/\s+/g,'');
-    const reg=clean(rc),tax=clean(nif);
-    return companies.some(row=>(reg&&clean(row.rc)===reg)||(tax&&clean(row.nif)===tax));
+    const reg=clean(rc),tax=clean(nif),ref=String(slug||'').trim();
+    return companies.some(row=>(reg&&clean(row.rc)===reg)||
+      (tax&&clean(row.nif)===tax)||(ref&&row.slug===ref));
   }
   function chooseErpClient(){
     const id=$('ng-erp-client').value;
@@ -267,11 +268,11 @@
     $('ng-company-rc').value=client.rc.slice(0,50);
     $('ng-company-nif').value=client.nif.slice(0,50);
     slugEdited=false;
-    $('ng-company-slug').value=clientSlug(client.name);
+    $('ng-company-slug').value=clientSlug(client.name)||clientSlug(client.id);
     const detail=[client.kind,client.category].filter(Boolean).join(' · ');
     note.textContent=erpCopy.selected+': '+client.name+
       (detail?' · '+detail:'')+' · '+erpCopy.review;
-    if(duplicateDistributor(client.rc,client.nif)){
+    if(duplicateDistributor(client.rc,client.nif,$('ng-company-slug').value)){
       note.textContent=erpCopy.duplicate;note.dataset.error='true';
     }
   }
@@ -451,7 +452,7 @@
     };
     if(!body.slug||!body.businessName||!body.legalName||!body.wilaya)
       return status(translations.mandatory,true);
-    if(duplicateDistributor(body.rc,body.nif))return status(erpCopy.duplicate,true);
+    if(duplicateDistributor(body.rc,body.nif,body.slug))return status(erpCopy.duplicate,true);
     act('admin/create',body);
   });
   for(const [id,decision] of [
