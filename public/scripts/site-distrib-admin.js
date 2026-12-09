@@ -456,7 +456,9 @@
     }
   }
   function beginVerification(){
-    if(pending||verifying)return;
+    if(pending)return;
+    if(captcha){void loginAfterVerification(captcha);return;}
+    if(verifying)return;
     if(!$('ng-admin-email').value.trim()||!$('ng-admin-password').value)
       return status(translations.mandatory,true);
     if(!turnstileReady||widgetId===null||!window.turnstile?.execute)
@@ -488,10 +490,17 @@
           widgetId=window.turnstile.render('#ng-admin-turnstile',{
             sitekey:cfg.turnstileSiteKey,
             action:'site-distrib-login',
-            execution:'execute',
+            execution:'render',
             appearance:'interaction-only',
-            'refresh-expired':'manual',
-            callback(value){void loginAfterVerification(value);},
+            'refresh-expired':'auto',
+            callback(value){
+              captcha=value;
+              const loginRequested=verifying;
+              stopVerification();
+              $('ng-admin-connect').disabled=false;
+              if(loginRequested){void loginAfterVerification(value);}
+              else status('');
+            },
             'expired-callback'(){challengeError();},
             'timeout-callback'(){challengeError();},
             'error-callback'(){challengeError();return true;},
