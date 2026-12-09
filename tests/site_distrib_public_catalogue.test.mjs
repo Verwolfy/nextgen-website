@@ -45,6 +45,7 @@ function upstream(overrides={}) {
     site_distrib_autorisations_fenek:[{source_pf_id:'pf1',sale_authorized:true},{source_pf_id:'pf2',sale_authorized:true}],
     site_distrib_autorisations_sku:[{source_sku_id:'sku1',source_pf_id:'pf1',sale_authorized:true},
       {source_sku_id:'sku2',source_pf_id:'pf2',sale_authorized:true}],
+    sku_conditionnement:[{sku_id:'sku1',pf_id:'pf1',actif:'OUI'},{sku_id:'sku2',pf_id:'pf2',actif:'OUI'}],
     site_distrib_produits_tiers:[
       {id:'custom1',distributor_id:'seller-1',name:'Third party product',brand_name:'Brand',packaging_label:'25 kg',moderation_status:'approved'},
       {id:'custom-other',distributor_id:'seller-2',name:'Foreign',moderation_status:'approved'},
@@ -97,4 +98,19 @@ test('incomplete fetch refuses rather than sending a truncated catalogue',async(
     assert.equal(response.status,503);
     assert.equal((await response.json()).code,'PUBLIC_CATALOGUE_INCOMPLETE');
   });
+});
+
+test('SKU deactivation or an invalid product mapping hides FENEK offers immediately',async()=>{
+  for(const skus of [
+    [{sku_id:'sku1',pf_id:'pf1',actif:'NON'},{sku_id:'sku2',pf_id:'pf2',actif:'OUI'}],
+    [{sku_id:'sku1',pf_id:'pf2',actif:'OUI'},{sku_id:'sku2',pf_id:'pf2',actif:'OUI'}],
+  ]) {
+    const upstreamMock=upstream({sku_conditionnement:skus});
+    await withFetch(upstreamMock.fetch,async()=>{
+      const response=await catalogue({request:new Request(url),env});
+      assert.equal(response.status,200);
+      const data=await response.json();
+      assert.deepEqual(data.offers.map(x=>x.offerId),['custom']);
+    });
+  }
 });
