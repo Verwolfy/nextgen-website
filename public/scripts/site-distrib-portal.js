@@ -245,6 +245,7 @@
   function resetChallenge(){
     stopVerification();
     challenge='';
+    el('distrib-turnstile').dataset.interactive='false';
     if(widgetId!==null&&window.turnstile?.reset){
       try{window.turnstile.reset(widgetId);}catch{/* The next load can refresh the widget. */}
     }
@@ -287,12 +288,11 @@
     }
   }
   function beginVerification(){
-    if(loading)return;
-    if(challenge){void loginAfterVerification(challenge);return;}
-    if(verifying)return;
+    if(loading||verifying)return;
     if(!el('distrib-email').value.trim()||!el('distrib-password').value)
       return status(labels.security,true);
-    if(!turnstileReady||widgetId===null||!window.turnstile?.execute)
+    if(challenge){void loginAfterVerification(challenge);return;}
+    if(!turnstileReady||widgetId===null||!window.turnstile?.reset)
       return status(labels.securityUnavailable,true);
     verifying=true;
     submit.disabled=true;
@@ -300,9 +300,9 @@
     challengeTimer=window.setTimeout(()=>{
       if(verifying)challengeError();
     },25000);
-    // The widget is already running from its render phase. Wait for its
-    // verified callback rather than trying to execute a second challenge.
-    // A timeout restores a retryable sign-in button without bypassing Turnstile.
+    // No token yet: restart the passive check once on explicit sign-in.
+    // A successful callback is still required before credentials are submitted.
+    try{window.turnstile.reset(widgetId);}catch{challengeError();}
   }
   function enableTurnstile(siteKey){
     const script=document.createElement('script');
@@ -316,7 +316,14 @@
           execution:'render',
           appearance:'interaction-only',
           'refresh-expired':'auto',
+          'before-interactive-callback'(){
+            el('distrib-turnstile').dataset.interactive='true';
+          },
+          'after-interactive-callback'(){
+            el('distrib-turnstile').dataset.interactive='false';
+          },
           callback(value){
+            el('distrib-turnstile').dataset.interactive='false';
             challenge=value;
             const loginRequested=verifying;
             stopVerification();
