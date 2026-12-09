@@ -145,6 +145,42 @@
       status(labels.unavailable,true);
     }
   }
+  function openPanel(panel){
+    const allowed=['home','products','orders','company'];
+    if(!allowed.includes(panel))return;
+    for(const name of allowed){
+      const section=el('distrib-panel-'+name);
+      const active=name===panel;
+      if(section)section.hidden=!active;
+    }
+    for(const tab of document.querySelectorAll('[data-partner-tab]')){
+      tab.setAttribute('aria-selected',String(tab.dataset.partnerTab===panel));
+    }
+  }
+  function refreshSummary(company,offers,orders){
+    const current=Array.isArray(offers)?offers:[];
+    el('distrib-stat-products').textContent=String(current.length);
+    if(orders!==null){
+      const awaiting=orders.filter(x=>['submitted','awaiting_customer','confirmed'].includes(x.status)).length;
+      const transit=orders.filter(x=>['preparing','dispatched'].includes(x.status)).length;
+      el('distrib-stat-orders').textContent=String(awaiting);
+      el('distrib-stat-deliveries').textContent=String(transit);
+    }else{
+      el('distrib-stat-orders').textContent='—';
+      el('distrib-stat-deliveries').textContent='—';
+    }
+    el('distrib-profile-name').textContent=company.name||'—';
+    el('distrib-profile-wilaya').textContent=company.wilaya||'—';
+    el('distrib-profile-role').textContent=company.role||'—';
+    const link=el('distrib-public-store');
+    if(typeof company.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company.slug)){
+      link.href='/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(company.slug);
+      link.hidden=false;
+    }else{
+      link.removeAttribute('href');
+      link.hidden=true;
+    }
+  }
   async function loadCompany() {
     const id = companySelect.value;
     const company = companies.find(x => x.id === id);
@@ -153,13 +189,16 @@
     el('distrib-order-detail').hidden=true;
     el('distrib-order-detail-content').replaceChildren();
     const offers = await call('offers?distributor_id=' + encodeURIComponent(id), { auth: true });
-    renderRows(offers.offers, 'distrib-offer-rows', [
+    const offerList=Array.isArray(offers.offers)?offers.offers:[];
+    renderRows(offerList, 'distrib-offer-rows', [
       x => x.fenek_sku_id || x.custom_product_id || labels.unknown,
       price, x => x.stock_quantity ?? labels.onRequest, x => x.publication_status,
     ], 'distrib-no-offers');
+    let orderList=null;
     if (['owner','manager','sales','viewer'].includes(company.role)) {
       const orders = await call('orders?distributor_id=' + encodeURIComponent(id), { auth: true });
       const list=Array.isArray(orders.orders)?orders.orders:[];
+      orderList=list;
       renderRows(list, 'distrib-order-rows', [
         x => x.order_number, x => x.status, x => x.placed_at ? new Date(x.placed_at).toLocaleDateString(lang) : '—',
       ], 'distrib-no-orders');
@@ -177,6 +216,7 @@
       renderRows([], 'distrib-order-rows', [], 'distrib-no-orders');
       el('distrib-no-orders').textContent = labels.noOrderRole;
     }
+    refreshSummary(company,offerList,orderList);
     status(labels.ready);
   }
   async function loadDashboard() {
@@ -191,6 +231,7 @@
       companySelect.append(opt);
     }
     showSignedIn(true);
+    openPanel('home');
     await loadCompany();
   }
   function resetChallenge() {
@@ -255,6 +296,12 @@
       if(event.key==='Enter'){event.preventDefault();submit.click();}
     });
   }
+  document.querySelectorAll('[data-partner-tab]').forEach(tab=>{
+    tab.addEventListener('click',()=>openPanel(tab.dataset.partnerTab));
+  });
+  document.querySelectorAll('[data-open-partner]').forEach(button=>{
+    button.addEventListener('click',()=>openPanel(button.dataset.openPartner));
+  });
   companySelect.addEventListener('change', () => {
     loadCompany().catch(() => status(labels.unavailable, true));
   });
