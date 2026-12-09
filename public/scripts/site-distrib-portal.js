@@ -34,6 +34,10 @@
   let challenge = '';
   let widgetId = null;
   let companies = [];
+  let catalogueSkus = [];
+  let catalogueDrafts = [];
+  let catalogueEditor = false;
+  let catalogueBusy = false;
   let loading = false;
   let verifying = false;
   let turnstileReady = false;
@@ -63,6 +67,14 @@
     accessToken = null;
     expiresAt = 0;
     companies = [];
+    catalogueSkus = []; catalogueDrafts = []; catalogueEditor = false;
+    const select=el('distrib-draft-sku');
+    if(select)select.replaceChildren();
+    const form=el('distrib-draft-form');if(form)form.hidden=true;
+    el('distrib-draft-rows').replaceChildren();
+    el('distrib-draft-count').textContent='0';
+    el('distrib-catalogue-summary').textContent='';
+    el('distrib-draft-message').textContent='';
     el('distrib-password').value = '';
     showSignedIn(false);
   }
@@ -185,6 +197,198 @@
       link.hidden=true;
     }
   }
+
+  const catalogueWords={
+    fr:{
+      loading:'Chargement du catalogue FENEK…',
+      summary:(all,ready)=>all+' conditionnement(s) actif(s) · '+ready+' autorisé(s) après validation NextGen',
+      unavailable:'Le catalogue privé est momentanément indisponible.',
+      noProducts:'Aucun conditionnement FENEK disponible actuellement.',
+      notAuthorized:'En attente des validations NextGen',
+      ready:'Vérifications terminées',
+      saved:'Brouillon enregistré. Il reste privé et ne peut pas encore être commandé.',
+      saveError:'Impossible d’enregistrer le brouillon. Vérifiez le prix, le stock et votre connexion.',
+      select:'Sélectionnez un conditionnement FENEK.',
+      invalidPrice:'Saisissez un prix positif en DZD ou cochez « Prix sur demande ».',
+      invalidStock:'Pour « En stock », renseignez une quantité positive ; pour « Rupture », indiquez zéro.',
+      readonly:'Ce compte peut consulter les brouillons, mais seuls les responsables et gestionnaires du catalogue peuvent les modifier.',
+      edit:'Modifier',draft:'Brouillon privé',priceRequest:'Sur demande',
+      in_stock:'En stock',out_of_stock:'Rupture',on_request:'À confirmer',
+    },
+    ar:{
+      loading:'جارٍ تحميل كتالوج FENEK…',
+      summary:(all,ready)=>all+' عبوة نشطة · '+ready+' معتمدة بعد التحقق من NextGen',
+      unavailable:'الكتالوج الخاص غير متاح حالياً.',
+      noProducts:'لا توجد عبوات FENEK حالياً.',
+      notAuthorized:'بانتظار موافقة NextGen',ready:'تم التحقق',
+      saved:'تم حفظ المسودة بشكل خاص ولم تُنشر للبيع.',
+      saveError:'تعذر حفظ المسودة. تحقق من السعر والمخزون والاتصال.',
+      select:'اختر عبوة FENEK.',invalidPrice:'أدخل سعراً موجباً أو اختر السعر عند الطلب.',
+      invalidStock:'عند اختيار متوفر يجب تحديد كمية موجبة وعند النفاد صفر.',
+      readonly:'يمكن لهذا الحساب عرض المسودات فقط؛ التحرير متاح للمسؤولين.',
+      edit:'تعديل',draft:'مسودة خاصة',priceRequest:'عند الطلب',
+      in_stock:'متوفر',out_of_stock:'نفد',on_request:'يتم التأكيد',
+    },
+    en:{
+      loading:'Loading the FENEK catalogue…',
+      summary:(all,ready)=>all+' active pack(s) · '+ready+' sale-ready after NextGen review',
+      unavailable:'The private catalogue is temporarily unavailable.',
+      noProducts:'No FENEK packs available at present.',
+      notAuthorized:'Awaiting NextGen approval',ready:'Checks completed',
+      saved:'Private draft saved. It is not published or available to buy.',
+      saveError:'Unable to save the draft. Verify price, stock and your connection.',
+      select:'Select a FENEK pack.',
+      invalidPrice:'Enter a positive DZD price or choose price on request.',
+      invalidStock:'In-stock items require a positive quantity; out-of-stock items require zero.',
+      readonly:'This account can view drafts, but only business owners and catalogue editors can change them.',
+      edit:'Edit',draft:'Private draft',priceRequest:'On request',
+      in_stock:'In stock',out_of_stock:'Out of stock',on_request:'To confirm',
+    },
+  }[lang];
+  function draftMessage(message,error=false){
+    const node=el('distrib-draft-message');
+    node.textContent=message;node.dataset.error=String(error);
+  }
+  function skuLabel(sku) {
+    return [sku.productRef,sku.packaging,sku.unit].filter(Boolean).join(' · ');
+  }
+  function draftPrice(row) {
+    if(row.price_on_request)return catalogueWords.priceRequest;
+    const val=Number(row.unit_price_dzd);
+    return Number.isFinite(val)?new Intl.NumberFormat(lang==='ar'?'ar-DZ':'fr-DZ',{
+      maximumFractionDigits:2,minimumFractionDigits:2,
+    }).format(val)+' DZD':'—';
+  }
+  function chooseDraft(skuId) {
+    const form=el('distrib-draft-form');
+    const select=el('distrib-draft-sku');
+    if(!catalogueSkus.some(s=>s.skuId===skuId))return;
+    select.value=skuId;
+    const draft=catalogueDrafts.find(x=>x.fenek_sku_id===skuId);
+    const request=el('distrib-draft-price-request');
+    request.checked=draft?draft.price_on_request===true:true;
+    const unitPrice=el('distrib-draft-price');
+    unitPrice.disabled=request.checked;
+    unitPrice.value=draft?.unit_price_dzd==null?'':String(draft.unit_price_dzd);
+    el('distrib-draft-stock-status').value=draft?.stock_status||'on_request';
+    el('distrib-draft-stock').value=draft?.stock_quantity==null?'':String(draft.stock_quantity);
+    el('distrib-draft-minimum').value=draft?.minimum_quantity==null?'1':String(draft.minimum_quantity);
+    draftMessage('');
+    if(!form.hidden)select.focus();
+  }
+  function renderCatalogueDrafts() {
+    const tbody=el('distrib-draft-rows');
+    tbody.replaceChildren();
+    el('distrib-draft-count').textContent=String(catalogueDrafts.length);
+    el('distrib-no-drafts').hidden=catalogueDrafts.length>0;
+    const lookup=new Map(catalogueSkus.map(s=>[s.skuId,s]));
+    for(const draft of catalogueDrafts){
+      const sku=lookup.get(draft.fenek_sku_id);
+      const tr=document.createElement('tr');
+      cell(tr,sku?skuLabel(sku):draft.fenek_sku_id);
+      cell(tr,draftPrice(draft));
+      cell(tr,typeof draft.stock_quantity==='number'||draft.stock_quantity!==null
+        ? String(draft.stock_quantity??'—')+' · '+
+          (catalogueWords[draft.stock_status]||catalogueWords.on_request)
+        : catalogueWords[draft.stock_status]||catalogueWords.on_request);
+      cell(tr,catalogueWords.draft);
+      const td=document.createElement('td');
+      if(catalogueEditor&&sku){
+        const edit=document.createElement('button');
+        edit.type='button';edit.className='btn btn-outline';
+        edit.textContent=catalogueWords.edit;
+        edit.addEventListener('click',()=>chooseDraft(draft.fenek_sku_id));
+        td.append(edit);
+      }else{td.textContent='—';}
+      tr.append(td);tbody.append(tr);
+    }
+  }
+  async function loadCatalogue(companyId){
+    const tokenForLoad=accessToken;
+    el('distrib-catalogue-summary').textContent=catalogueWords.loading;
+    const form=el('distrib-draft-form');
+    form.hidden=true;
+    try{
+      const [source,privateData]=await Promise.all([
+        call('catalogue-source?distributor_id='+encodeURIComponent(companyId),{auth:true}),
+        call('offer-drafts?distributor_id='+encodeURIComponent(companyId),{auth:true}),
+      ]);
+      if(tokenForLoad!==accessToken||companySelect.value!==companyId)return;
+      if(!Array.isArray(source.items)||!Array.isArray(privateData.drafts))throw Error('INVALID_MASTER');
+      catalogueSkus=source.items;
+      catalogueDrafts=privateData.drafts;
+      catalogueEditor=privateData.canEdit===true;
+      const count=Number(source.summary?.saleReadySkus)||0;
+      el('distrib-catalogue-summary').textContent=catalogueSkus.length
+        ?catalogueWords.summary(catalogueSkus.length,count):catalogueWords.noProducts;
+      const select=el('distrib-draft-sku');
+      select.replaceChildren();
+      const placeholder=document.createElement('option');
+      placeholder.value='';placeholder.textContent=catalogueWords.select;
+      select.append(placeholder);
+      for(const sku of catalogueSkus){
+        const opt=document.createElement('option');
+        opt.value=sku.skuId;
+        opt.textContent=skuLabel(sku)+' · '+(sku.saleReady?catalogueWords.ready:catalogueWords.notAuthorized);
+        select.append(opt);
+      }
+      form.hidden=!catalogueEditor||!catalogueSkus.length;
+      el('distrib-draft-save').disabled=!catalogueEditor||!catalogueSkus.length;
+      renderCatalogueDrafts();
+      draftMessage(catalogueEditor?'':catalogueWords.readonly);
+    }catch{
+      if(tokenForLoad!==accessToken||companySelect.value!==companyId)return;
+      catalogueSkus=[];catalogueDrafts=[];catalogueEditor=false;
+      el('distrib-catalogue-summary').textContent=catalogueWords.unavailable;
+      el('distrib-draft-rows').replaceChildren();
+      el('distrib-draft-count').textContent='0';
+      draftMessage(catalogueWords.unavailable,true);
+    }
+  }
+  async function saveCatalogueDraft(event) {
+    event.preventDefault();
+    if(!catalogueEditor||catalogueBusy)return;
+    const skuId=el('distrib-draft-sku').value;
+    const sku=catalogueSkus.find(x=>x.skuId===skuId);
+    if(!sku)return draftMessage(catalogueWords.select,true);
+    const priceOnRequest=el('distrib-draft-price-request').checked;
+    const unitPriceDzd=priceOnRequest?null:Number(el('distrib-draft-price').value);
+    if(!priceOnRequest&&(!Number.isFinite(unitPriceDzd)||unitPriceDzd<=0))
+      return draftMessage(catalogueWords.invalidPrice,true);
+    const statusCode=el('distrib-draft-stock-status').value;
+    const stockRaw=el('distrib-draft-stock').value.trim();
+    const stockQuantity=stockRaw===''?null:Number(stockRaw);
+    if((stockQuantity!==null&&(!Number.isFinite(stockQuantity)||stockQuantity<0))
+       ||(statusCode==='in_stock'&&!(stockQuantity>0))
+       ||(statusCode==='out_of_stock'&&stockQuantity!==0))
+      return draftMessage(catalogueWords.invalidStock,true);
+    const minimumQuantity=Number(el('distrib-draft-minimum').value);
+    if(!Number.isFinite(minimumQuantity)||minimumQuantity<=0)
+      return draftMessage(catalogueWords.saveError,true);
+    const distributorId=companySelect.value;
+    const tokenBefore=accessToken;
+    catalogueBusy=true;
+    el('distrib-draft-save').disabled=true;
+    draftMessage(catalogueWords.loading);
+    try{
+      await call('offer-drafts',{auth:true,method:'POST',
+        body:{distributorId,skuId,priceOnRequest,unitPriceDzd,stockQuantity,
+          minimumQuantity,stockStatus:statusCode}});
+      if(tokenBefore!==accessToken||companySelect.value!==distributorId)return;
+      const result=await call('offer-drafts?distributor_id='+encodeURIComponent(distributorId),{auth:true});
+      if(tokenBefore!==accessToken||companySelect.value!==distributorId)return;
+      catalogueDrafts=Array.isArray(result.drafts)?result.drafts:[];
+      renderCatalogueDrafts();
+      chooseDraft(skuId);
+      draftMessage(catalogueWords.saved);
+    }catch{
+      if(tokenBefore===accessToken)draftMessage(catalogueWords.saveError,true);
+    }finally{
+      catalogueBusy=false;
+      el('distrib-draft-save').disabled=!catalogueEditor;
+    }
+  }
+
   async function loadCompany() {
     const id = companySelect.value;
     const company = companies.find(x => x.id === id);
@@ -222,6 +426,7 @@
     }
     refreshSummary(company,offerList,orderList);
     status(labels.ready);
+    void loadCatalogue(id);
   }
   async function loadDashboard() {
     const info = await call('me', { auth: true });
@@ -378,6 +583,22 @@
   });
   document.querySelectorAll('[data-open-partner]').forEach(button=>{
     button.addEventListener('click',()=>openPanel(button.dataset.openPartner));
+  });
+  el('distrib-draft-form').addEventListener('submit',saveCatalogueDraft);
+  el('distrib-draft-sku').addEventListener('change',()=>{
+    const selected=el('distrib-draft-sku').value;
+    if(selected)chooseDraft(selected);
+  });
+  el('distrib-draft-price-request').addEventListener('change',()=>{
+    const requested=el('distrib-draft-price-request').checked;
+    const price=el('distrib-draft-price');
+    price.disabled=requested;
+    if(requested)price.value='';
+  });
+  el('distrib-draft-stock-status').addEventListener('change',()=>{
+    const state=el('distrib-draft-stock-status').value;
+    if(state==='out_of_stock')el('distrib-draft-stock').value='0';
+    if(state==='on_request')el('distrib-draft-stock').value='';
   });
   companySelect.addEventListener('change', () => {
     loadCompany().catch(() => status(labels.unavailable, true));
