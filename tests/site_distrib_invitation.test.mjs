@@ -167,3 +167,15 @@ test('admin GET returns only activation availability flags, no privileged creden
     assert.equal(JSON.stringify(j).includes(secret),false);
   });
 });
+
+test('administrator dashboard distinguishes Auth invitation failures from account-link reconciliation',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const js=readFileSync(new URL('../public/scripts/site-distrib-admin.js',import.meta.url),'utf8');
+  assert.ok(js.includes('INVITATION_NOT_SENT'));
+  assert.ok(js.includes('INVITATION_RECONCILIATION_REQUIRED'));
+  assert.ok(js.includes('Ne renvoyez pas l’invitation'));
+  assert.match(js,/status\(actionErrorMessage\(path,e\.message\),true\)/);
+  const handler=readFileSync(new URL('../functions/api/site-distrib/admin/invite.js',import.meta.url),'utf8');
+  assert.ok(handler.includes('INVITATION_RECONCILIATION_REQUIRED'));
+  assert.ok(handler.includes('INVITATION_NOT_SENT'));
+});
