@@ -46,7 +46,8 @@ function mockedAuthorized(role = 'owner') {
       paths.push(u.pathname);
       assert.equal(options.headers.apikey, ENV.NEXTGEN_DISTRIB_SUPABASE_PUBLISHABLE_KEY);
       assert.match(options.headers.authorization || '', /^Bearer /);
-      if (u.pathname === '/auth/v1/user') return jsonResponse({ id: user });
+      if (u.pathname === '/auth/v1/user') return jsonResponse({ id: user,
+        email:'owner@example.com',email_confirmed_at:'2026-12-09T10:00:00Z' });
       if (u.pathname === '/rest/v1/site_distrib_membres') {
         assert.equal(u.searchParams.get('user_id'), 'eq.' + user);
         return jsonResponse([{ distributor_id: A, role, active: true }]);
@@ -93,7 +94,7 @@ test('wrong production hostname or project fails before hitting Supabase', async
 test('config only exposes captcha site key and sends no-store', async () => {
   const result = await cfg({request:makeRequest('/api/site-distrib/config'),env:ENV});
   assert.equal(result.status,200);
-  assert.deepEqual(await result.json(),{ok:true,turnstileSiteKey:ENV.NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY,adminPasswordLoginAvailable:false});
+  assert.deepEqual(await result.json(),{ok:true,turnstileSiteKey:ENV.NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY,adminPasswordLoginAvailable:false,distributorPasswordLoginAvailable:false});
   assert.match(result.headers.get('cache-control'),/no-store/);
 });
 test('all data APIs refuse missing bearer tokens', async () => {
@@ -207,4 +208,85 @@ test('logout requires matching origin and an access token', async () => {
     const response=await logout({request:makeRequest('/api/site-distrib/logout',{method:'POST',token:accessToken,body:{}}),env:ENV});
     assert.equal(response.status,200);
   });
+});
+
+test('distributor password login is feature-gated and cannot bypass admin checks',async()=>{
+  const loginBody={email:'owner@example.com',password:'strong_password_123'};
+  const mk=(body)=>makeRequest('/api/site-distrib/login',{method:'POST',body});
+  const passwordEnv={...ENV,NEXTGEN_DISTRIB_PASSWORD_LOGIN_ENABLED:'true',
+    NEXTGEN_DISTRIB_RATE_SALT:'a'.repeat(48),
+    NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET:'b'.repeat(48),
+    NEXTGEN_DISTRIB_LIMIT_SERVICE:{fetch:async(_url,opts)=>{
+      assert.equal(JSON.parse(opts.body).scope,'login');
+      assert.match(JSON.parse(opts.body).key,/^[0-9a-f]{64}$/);
+      return jsonResponse({allow:true});
+    }}
+  };
+  await withFetch(async()=>{throw Error('No unverified calls expected')},async()=>{
+    assert.equal((await login({request:mk(loginBody),env:passwordEnvWithFlagOff()})).status,400);
+    assert.equal((await login({request:mk({...loginBody,mode:'network_admin'}),env:passwordEnv})).status,503);
+    assert.equal((await login({request:mk(loginBody),env:{
+      ...passwordEnv,NEXTGEN_DISTRIB_LIMIT_SERVICE:undefined,
+    }})).status,503);
+  });
+  function passwordEnvWithFlagOff(){return {...passwordEnv,NEXTGEN_DISTRIB_PASSWORD_LOGIN_ENABLED:undefined};}
+  const fake=mockedAuthorized();
+  const called=[];
+  await withFetch(async(uri,opts)=>{
+    const url=new URL(uri);
+    called.push(url.pathname);
+    if(url.pathname.endsWith('/siteverify'))throw Error('Unexpected Turnstile call');
+    if(url.pathname==='/auth/v1/token'){
+      assert.equal(opts.method,'POST');
+      return jsonResponse({access_token:accessToken,expires_in:3600});
+    }
+    return fake.fetch(uri,opts);
+  },async()=>{
+    const res=await login({request:mk(loginBody),env:passwordEnv});
+    assert.equal(res.status,200);
+    const body=await res.json();
+    assert.equal(body.accessToken,accessToken);
+    assert.equal(body.refreshToken,undefined);
+    assert.equal(called.includes('/auth/v1/token'),true);
+    assert.equal(called.includes('/rest/v1/site_distrib_membres'),true);
+    assert.equal(called.includes('/rest/v1/site_distrib_distributeurs'),true);
+    assert.equal(called.some(p=>p.endsWith('/siteverify')),false);
+  });
+});
+test('distributor password login checks confirmed email and active membership',async()=>{
+  const loginBody={email:'owner@example.com',password:'strong_password_123'};
+  const env={...ENV,NEXTGEN_DISTRIB_PASSWORD_LOGIN_ENABLED:'true',
+    NEXTGEN_DISTRIB_RATE_SALT:'a'.repeat(48),
+    NEXTGEN_DISTRIB_LIMIT_SHARED_SECRET:'b'.repeat(48),
+    NEXTGEN_DISTRIB_LIMIT_SERVICE:{fetch:async()=>jsonResponse({allow:true})},
+  };
+  for(const problem of ['unconfirmed','missing-membership','no-approved-company']){
+    const fake=mockedAuthorized();
+    let calledMembership=false,calledApproval=false;
+    await withFetch(async(uri,opts)=>{
+      const url=new URL(uri),path=url.pathname;
+      if(path==='/auth/v1/token')return jsonResponse({access_token:accessToken,expires_in:3600});
+      if(path==='/auth/v1/user'&&problem==='unconfirmed')
+        return jsonResponse({id:user,email:'owner@example.com',email_confirmed_at:null});
+      if(path==='/rest/v1/site_distrib_membres'){
+        calledMembership=true;
+        if(problem==='missing-membership')return jsonResponse([]);
+      }
+      if(path==='/rest/v1/site_distrib_distributeurs'){
+        calledApproval=true;
+        if(problem==='no-approved-company')return jsonResponse([]);
+      }
+      return fake.fetch(uri,opts);
+    },async()=>{
+      const response=await login({request:makeRequest('/api/site-distrib/login',{
+        method:'POST',body:loginBody,
+      }),env});
+      assert.equal(response.status,403,problem);
+      const data=await response.json();
+      assert.equal(data.ok,false);
+    });
+    if(problem==='unconfirmed')assert.equal(calledMembership,false);
+    else assert.equal(calledMembership,true);
+    if(problem==='no-approved-company')assert.equal(calledApproval,true);
+  }
 });
