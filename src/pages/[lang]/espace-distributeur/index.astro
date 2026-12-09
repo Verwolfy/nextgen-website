@@ -163,7 +163,7 @@ const copy = {
       </aside>
     </div></div>
   </section>
-  <script is:inline src="/scripts/site-distrib-portal.js?v=20261209-draft-edit" defer></script>
+  <script is:inline src="/scripts/site-distrib-portal.js?v=20261209-draft-edit-contrast" defer></script>
 </Layout>
 <style>
   .partner-prep{padding:20px;border:1px solid #cbe4d9;border-radius:13px;background:linear-gradient(135deg,#f6fbf8,#f1f8f5);margin-bottom:22px}
@@ -187,13 +187,15 @@ const copy = {
   :global(#distrib-draft-rows .partner-draft-edit){
     display:inline-flex;align-items:center;justify-content:center;
     min-height:36px;min-width:92px;padding:8px 12px;
-    border:1px solid #6fae9b;border-radius:8px;
-    background:#edf8f3;color:#07533e;
+    border:1px solid #6fae9b !important;border-radius:8px;
+    background:#edf8f3 !important;color:#07533e !important;
+    -webkit-text-fill-color:#07533e !important;opacity:1 !important;
     font:inherit;font-size:.84rem;font-weight:760;line-height:1.2;
     white-space:nowrap;text-align:center;cursor:pointer;
   }
   :global(#distrib-draft-rows .partner-draft-edit:hover){
-    background:#d5eee2;border-color:#087653;color:#044832;
+    background:#d5eee2 !important;border-color:#087653 !important;color:#044832 !important;
+    -webkit-text-fill-color:#044832 !important;
   }
   :global(#distrib-draft-rows .partner-draft-edit:focus-visible){
     outline:3px solid #0b9069;outline-offset:3px;
