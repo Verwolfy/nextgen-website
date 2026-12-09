@@ -1,0 +1,48 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import {languages,type Lang} from '../../../../data/site';
+export function getStaticPaths(){return languages.map(lang=>({params:{lang}}))}
+const lang=Astro.params.lang as Lang;
+const t={
+  fr:{title:'Boutique du distributeur',intro:'Offres commerciales publiées par nos distributeurs partenaires.',back:'Retour aux distributeurs',approved:'Partenaire agréé NextGen',offers:'Offres disponibles',contact:'Coordonnées du distributeur'},
+  ar:{title:'متجر الموزع',intro:'العروض التجارية المنشورة من موزعي NextGen المعتمدين.',back:'العودة إلى الموزعين',approved:'شريك معتمد من NextGen',offers:'العروض المتوفرة',contact:'بيانات الاتصال'},
+  en:{title:'Distributor store',intro:'Commercial offers published by approved NextGen partners.',back:'Back to distributors',approved:'Approved NextGen partner',offers:'Available offers',contact:'Seller contact'},
+}[lang];
+---
+<Layout lang={lang} title={t.title} description={t.intro}>
+  <div class="page-head"><div class="container">
+    <span class="eyebrow">NextGen · FENEK</span><h1>{t.title}</h1><p>{t.intro}</p>
+  </div></div>
+  <section class="section" id="ng-public-shop" data-lang={lang}>
+    <div class="container">
+      <a href={`/${lang}/distributeurs/`} class="shop-return">← {t.back}</a>
+      <div class="shop-company">
+        <span class="shop-partner-label">{t.approved}</span>
+        <h2 id="ng-shop-title">{t.title}</h2>
+        <p id="ng-shop-location"></p>
+        <div class="shop-contact" id="ng-shop-contacts" aria-label={t.contact}></div>
+      </div>
+      <h2 class="shop-offers-heading">{t.offers}</h2>
+      <div id="ng-shop-offers" class="shop-offers-grid"></div>
+      <p id="ng-shop-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <script is:inline src="/scripts/site-distrib-directory.js" defer></script>
+</Layout>
+<style>
+  .shop-return{display:inline-block;color:#066846;font-weight:720;margin-bottom:20px;text-decoration:underline;text-underline-offset:4px}
+  .shop-company{background:linear-gradient(120deg,#0b2b48,#145348);color:#fff;border-radius:18px;padding:clamp(24px,4vw,44px);margin-bottom:34px}
+  .shop-company h2{font-size:clamp(1.5rem,3vw,2.3rem);margin:10px 0 8px;color:#fff}
+  .shop-company p{color:#e4f2f1;margin:0 0 12px}
+  .shop-partner-label{color:#99e1bb;font-size:.82rem;font-weight:760}
+  .shop-contact{display:flex;flex-wrap:wrap;gap:14px}
+  :global(.shop-contact .directory-contact){color:#eefbf1;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+  .shop-offers-heading{font-size:1.5rem;color:#123a51;margin:0 0 18px}
+  .shop-offers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  :global(.shop-offer-card){padding:22px;background:#fff;border:1px solid #d9e5e8;border-radius:14px;box-shadow:0 6px 24px #0d29480b}
+  :global(.shop-offer-card h3){font-size:1.16rem;color:#123a51;margin:0 0 8px;overflow-wrap:anywhere}
+  :global(.shop-offer-card p){margin:8px 0;color:#4a6170;font-size:.91rem}
+  :global(.shop-offer-card .shop-product-range){color:#076c4c;font-weight:740}
+  :global(.shop-product-link){color:#067c55;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+  #ng-shop-status{color:#456071;min-height:25px;font-weight:620}
+</style>
