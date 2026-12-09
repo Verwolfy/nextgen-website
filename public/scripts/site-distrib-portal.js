@@ -295,8 +295,9 @@
       const td=document.createElement('td');
       if(catalogueEditor&&sku){
         const edit=document.createElement('button');
-        edit.type='button';edit.className='btn btn-outline';
+        edit.type='button';edit.className='partner-draft-edit';
         edit.textContent=catalogueWords.edit;
+        edit.setAttribute('aria-label',catalogueWords.edit+' · '+(sku?skuLabel(sku):draft.fenek_sku_id));
         edit.addEventListener('click',()=>chooseDraft(draft.fenek_sku_id));
         td.append(edit);
       }else{td.textContent='—';}
