@@ -10,20 +10,20 @@
     fr: { closed:'Administration réservée aux responsables autorisés.',
       loading:'Chargement sécurisé…', denied:'Connexion impossible ou droits insuffisants.',
       ready:'Données du réseau chargées.', success:'Opération enregistrée.', error:'Opération refusée. Vérifiez les données ou contactez NextGen.',
-      mandatory:'Veuillez renseigner tous les champs obligatoires.',legal:'Vérification des documents légaux obligatoire.',
+      mandatory:'Veuillez renseigner tous les champs obligatoires.',checking:'Vérification automatique en cours…',challengeFailed:'La vérification Cloudflare n’a pas abouti. Cliquez sur Se connecter pour réessayer.',challengeUnavailable:'La vérification de sécurité ne s’est pas chargée. Actualisez la page ou vérifiez que challenges.cloudflare.com n’est pas bloqué.',legal:'Vérification des documents légaux obligatoire.',
       revoked:'Révoquer ce collaborateur ?',notActive:'Session expirée. Veuillez vous reconnecter.' },
     ar: { closed:'الإدارة مخصصة للمسؤولين المعتمدين فقط.',
       loading:'جار التحميل بشكل آمن…', denied:'تعذر الدخول أو الصلاحيات غير كافية.',
       ready:'تم تحميل بيانات الشبكة.',success:'تم تسجيل العملية.',error:'تم رفض العملية. تحقق من البيانات أو اتصل بـ NextGen.',
-      mandatory:'يرجى ملء الحقول المطلوبة.',legal:'يجب التحقق من الوثائق القانونية.',
+      mandatory:'يرجى ملء الحقول المطلوبة.',checking:'جارٍ التحقق الأمني تلقائياً…',challengeFailed:'تعذر إكمال التحقق. اضغط تسجيل الدخول للمحاولة مجدداً.',challengeUnavailable:'تعذر تحميل التحقق الأمني. أعد تحميل الصفحة أو تحقق من عدم حظر Cloudflare.',legal:'يجب التحقق من الوثائق القانونية.',
       revoked:'هل تريد إلغاء صلاحية هذا الموظف؟',notActive:'انتهت الجلسة. يرجى تسجيل الدخول مجددًا.' },
     en: { closed:'Administration is restricted to authorized staff.',
       loading:'Loading securely…',denied:'Sign-in failed or you lack administrator privileges.',
       ready:'Network data loaded.',success:'Change recorded.',error:'Action rejected. Check the data or contact NextGen.',
-      mandatory:'Please complete the required fields.',legal:'Legal documents must be checked before approval.',
+      mandatory:'Please complete the required fields.',checking:'Checking your connection securely…',challengeFailed:'Security check did not complete. Click Sign in to try again.',challengeUnavailable:'Security verification could not load. Refresh the page or check whether challenges.cloudflare.com is blocked.',legal:'Legal documents must be checked before approval.',
       revoked:'Revoke this collaborator?',notActive:'Session expired. Please sign in again.' },
   }[lang];
-  let token = null,expiresAt=0,adminRole=null,companies=[],catalogueProducts=[],erpClients=[],slugEdited=false,captcha='',widgetId=null,pending=false;
+  let token = null,expiresAt=0,adminRole=null,companies=[],catalogueProducts=[],erpClients=[],slugEdited=false,captcha='',widgetId=null,pending=false,verifying=false,turnstileReady=false,challengeTimer=null;
   function status(message, failed=false) {
     for(const id of ['ng-admin-feedback','ng-admin-dashboard-feedback']) {
       const element=$(id);
@@ -46,10 +46,23 @@
     $('ng-admin-panel').hidden=true;
     for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
   }
-  function resetCaptcha() {
+  function stopVerification(){
+    if(challengeTimer!==null)window.clearTimeout(challengeTimer);
+    challengeTimer=null;
+    verifying=false;
+  }
+  function resetCaptcha(){
+    stopVerification();
     captcha='';
-    if(widgetId!==null && window.turnstile?.reset) window.turnstile.reset(widgetId);
-    $('ng-admin-connect').disabled=true;
+    if(widgetId!==null&&window.turnstile?.reset){
+      try{window.turnstile.reset(widgetId);}catch{/* A fresh page can reload the widget. */}
+    }
+    $('ng-admin-connect').disabled=pending||!turnstileReady;
+  }
+  function challengeError(){
+    if(!verifying)return;
+    resetCaptcha();
+    status(translations.challengeFailed,true);
   }
   async function request(path, options={}) {
     if(options.auth && (!token || Date.now()>=expiresAt)) {
@@ -415,38 +428,18 @@
       status(e.message==='SESSION_EXPIRED'?translations.notActive:translations.error,true);
     } finally {pending=false;}
   }
-  async function init() {
-    clear();
-    try {
-      const cfg=await request('config');
-      if(!cfg.turnstileSiteKey)throw Error('CAPTCHA_DISABLED');
-      const js=document.createElement('script');
-      js.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      js.async=true;
-      js.addEventListener('load',()=>{
-        if(!window.turnstile?.render)return status(translations.closed,true);
-        widgetId=window.turnstile.render('#ng-admin-turnstile',{
-          sitekey:cfg.turnstileSiteKey,action:'site-distrib-login',
-          callback(value){captcha=value;$('ng-admin-connect').disabled=false;},
-          'expired-callback'(){resetCaptcha();},
-          'error-callback'(){resetCaptcha();},
-        });
-      },{once:true});
-      js.addEventListener('error',()=>status(translations.closed,true),{once:true});
-      document.head.append(js);
-    }catch{
-      status(translations.closed,true);
-    }
-  }
-  $('ng-admin-connect').addEventListener('click',async()=>{
-    if(pending||!captcha)return;
-    pending=true;$('ng-admin-connect').disabled=true;
+  async function loginAfterVerification(verifiedToken){
+    if(pending||!verifiedToken)return;
+    stopVerification();
+    captcha=verifiedToken;
+    pending=true;
+    $('ng-admin-connect').disabled=true;
     status(translations.loading);
     try{
       const response=await request('login',{method:'POST',body:{
-        email:$('ng-admin-email').value,
+        email:$('ng-admin-email').value.trim(),
         password:$('ng-admin-password').value,
-        challenge:captcha,mode:'network_admin',
+        challenge:verifiedToken,mode:'network_admin',
       }});
       token=response.accessToken;
       expiresAt=Date.now()+Math.max(0,(Number(response.expiresIn)-30)*1000);
@@ -454,9 +447,65 @@
       resetCaptcha();
       await openDashboard();
     }catch{
-      clear();status(translations.denied,true);resetCaptcha();
-    }finally{pending=false;}
-  });
+      clear();
+      status(translations.denied,true);
+      resetCaptcha();
+    }finally{
+      pending=false;
+      $('ng-admin-connect').disabled=!turnstileReady;
+    }
+  }
+  function beginVerification(){
+    if(pending||verifying)return;
+    if(!$('ng-admin-email').value.trim()||!$('ng-admin-password').value)
+      return status(translations.mandatory,true);
+    if(!turnstileReady||widgetId===null||!window.turnstile?.execute)
+      return status(translations.challengeUnavailable,true);
+    verifying=true;
+    $('ng-admin-connect').disabled=true;
+    status(translations.checking);
+    challengeTimer=window.setTimeout(()=>{
+      if(verifying)challengeError();
+    },25000);
+    try{
+      window.turnstile.execute(widgetId);
+    }catch{
+      challengeError();
+    }
+  }
+  async function init(){
+    clear();
+    $('ng-admin-connect').disabled=true;
+    try{
+      const cfg=await request('config');
+      if(!cfg.turnstileSiteKey)throw Error('CAPTCHA_DISABLED');
+      const js=document.createElement('script');
+      js.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      js.async=true;
+      js.addEventListener('load',()=>{
+        if(!window.turnstile?.render)return status(translations.challengeUnavailable,true);
+        try{
+          widgetId=window.turnstile.render('#ng-admin-turnstile',{
+            sitekey:cfg.turnstileSiteKey,
+            action:'site-distrib-login',
+            execution:'execute',
+            appearance:'interaction-only',
+            'refresh-expired':'manual',
+            callback(value){void loginAfterVerification(value);},
+            'expired-callback'(){challengeError();},
+            'timeout-callback'(){challengeError();},
+            'error-callback'(){challengeError();return true;},
+          });
+          turnstileReady=widgetId!==undefined&&widgetId!==null;
+          $('ng-admin-connect').disabled=!turnstileReady;
+          if(!turnstileReady)status(translations.challengeUnavailable,true);
+        }catch{status(translations.challengeUnavailable,true);}
+      },{once:true});
+      js.addEventListener('error',()=>status(translations.challengeUnavailable,true),{once:true});
+      document.head.append(js);
+    }catch{status(translations.challengeUnavailable,true);}
+  }
+  $('ng-admin-connect').addEventListener('click',beginVerification);
   $('ng-admin-password').addEventListener('keydown',e=>{
     if(e.key==='Enter'){$('ng-admin-connect').click();}
   });
@@ -528,6 +577,6 @@
     }catch{/* JWT is short-lived; clear locally regardless. */}
     clear();resetCaptcha();status('');
   });
-  window.addEventListener('pagehide',clear);
+  window.addEventListener('pagehide',()=>{stopVerification();clear();});
   init();
 })();
