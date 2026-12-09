@@ -113,3 +113,20 @@ test('optional administrator password login never activates a CAPTCHA-free distr
   assert.match(server,/limitDistributorAction\(env, 'login', key\)/);
   assert.match(server,/\/rest\/v1\/site_distrib_admins/);
 });
+
+test('activation login links stay visible against white cards in every language',()=>{
+  for(const path of [
+    'src/pages/[lang]/espace-distributeur/activation/index.astro',
+    'src/pages/[lang]/admin/reseau/activation/index.astro',
+  ]){
+    const page=read(path);
+    assert.match(page,/href=\{'\/'\+lang\+'/);
+    assert.match(page,/class="btn btn-outline"/);
+    assert.match(page,/\.btn\.btn-outline\{/);
+    assert.match(page,/color:#123a51/);
+    assert.match(page,/background:#fff/);
+    assert.match(page,/:focus-visible/);
+    assert.match(page,/border:1px solid #598d85/);
+    for(const lang of ['fr:','ar:','en:'])assert.ok(page.includes(lang),lang);
+  }
+});
