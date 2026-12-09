@@ -30,20 +30,38 @@ def check_release(root:Path=ROOT)->dict:
     class FormParser(HTMLParser):
         def __init__(self):
             super().__init__()
-            self.form_count=0
+            self.form_ids=[]
+            self.private_workspace_hidden=False
         def handle_starttag(self,tag,attrs):
-            if tag=="form": self.form_count+=1
+            attributes=dict(attrs)
+            if tag=="form":
+                self.form_ids.append(attributes.get("id"))
+            if attributes.get("id")=="distrib-private-workspace":
+                self.private_workspace_hidden="hidden" in attributes
     checked=0
+    private_forms=0
+    allowed_private_paths={f"{lang}/espace-distributeur/index.html" for lang in ("fr","ar","en")}
     for html in dist.rglob("*.html"):
         parser=FormParser()
         parser.feed(html.read_text(encoding="utf-8"))
-        assert parser.form_count==0, "Active HTML form generated: "+str(html)
+        relative=html.relative_to(dist).as_posix()
+        if relative in allowed_private_paths:
+            # Only a hidden authenticated distributor price/stock DRAFT form may
+            # be emitted here. Public lead/order forms remain forbidden.
+            assert parser.form_ids==["distrib-draft-form"], (
+                "Unexpected distributor form: "+str(html))
+            assert parser.private_workspace_hidden, (
+                "Private distributor form is not gated behind workspace login: "+str(html))
+            private_forms+=1
+        else:
+            assert not parser.form_ids, "Unexpected public HTML form: "+str(html)
         checked+=1
     assert checked>=42, "Not enough verified localized HTML pages"
     api=(root/"functions/api/lead.js").read_text(encoding="utf-8")
     assert "env?.NEXTGEN_LEADS_ENABLED !== 'true'" in api, "API fail-closed guard missing"
     return {"ready_for_pages_build":True,"deploy_performed":False,
             "catalogue_public":False,"forms_active":False,
+            "private_draft_forms_checked":private_forms,
             "static_pages_checked":checked,"functions_routes":ROUTES["include"]}
 
 
