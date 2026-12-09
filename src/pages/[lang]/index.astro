@@ -51,9 +51,13 @@ const audiences = {
         const h=window.location.hash;
         const params=new URLSearchParams(h.startsWith('#')?h.slice(1):'');
         const jwt=params.get('access_token');
-        if(params.get('type')==='recovery' && jwt &&
+        const type=params.get('type');
+        if((type==='recovery'||type==='invite') && jwt &&
            jwt.length>=32 && jwt.length<=4096 && /^[A-Za-z0-9_.-]+$/.test(jwt)) {
-          window.location.replace('/fr/admin/reseau/activation/'+h);
+          const destination=type==='invite'
+            ? '/fr/espace-distributeur/activation/'
+            : '/fr/admin/reseau/activation/';
+          window.location.replace(destination+h);
         }
       } catch { /* Ignore unrelated fragments. */ }
     })();
