@@ -54,6 +54,7 @@
   function resetCaptcha(){
     stopVerification();
     captcha='';
+    $('ng-admin-turnstile').dataset.interactive='false';
     if(widgetId!==null&&window.turnstile?.reset){
       try{window.turnstile.reset(widgetId);}catch{/* A fresh page can reload the widget. */}
     }
@@ -456,12 +457,11 @@
     }
   }
   function beginVerification(){
-    if(pending)return;
-    if(captcha){void loginAfterVerification(captcha);return;}
-    if(verifying)return;
+    if(pending||verifying)return;
     if(!$('ng-admin-email').value.trim()||!$('ng-admin-password').value)
       return status(translations.mandatory,true);
-    if(!turnstileReady||widgetId===null||!window.turnstile?.execute)
+    if(captcha){void loginAfterVerification(captcha);return;}
+    if(!turnstileReady||widgetId===null||!window.turnstile?.reset)
       return status(translations.challengeUnavailable,true);
     verifying=true;
     $('ng-admin-connect').disabled=true;
@@ -469,9 +469,9 @@
     challengeTimer=window.setTimeout(()=>{
       if(verifying)challengeError();
     },25000);
-    // The widget is already running from its render phase. Wait for its
-    // verified callback rather than trying to execute a second challenge.
-    // A timeout restores a retryable sign-in button without bypassing Turnstile.
+    // No token yet: restart the passive check once on explicit sign-in.
+    // A successful callback is still required before credentials are submitted.
+    try{window.turnstile.reset(widgetId);}catch{challengeError();}
   }
   async function init(){
     clear();
@@ -491,7 +491,14 @@
             execution:'render',
             appearance:'interaction-only',
             'refresh-expired':'auto',
+            'before-interactive-callback'(){
+              $('ng-admin-turnstile').dataset.interactive='true';
+            },
+            'after-interactive-callback'(){
+              $('ng-admin-turnstile').dataset.interactive='false';
+            },
             callback(value){
+              $('ng-admin-turnstile').dataset.interactive='false';
               captcha=value;
               const loginRequested=verifying;
               stopVerification();
