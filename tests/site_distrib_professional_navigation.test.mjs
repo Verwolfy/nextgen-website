@@ -22,10 +22,12 @@ test('the professional area is localized and routes to the live portals',()=>{
   assert.match(page,/espace-distributeur/);
   assert.doesNotMatch(page,/<form|site-distrib-login|site-distrib-admin\.js|site-distrib-portal\.js/);
 });
-test('existing distributors section also links to new professional area',()=>{
+test('distributors directory links directly to partner workspace and a public store',()=>{
   assert.match(distributor,/section==='distributeurs'/);
+  assert.match(distributor,/ng-public-distributors/);
   assert.match(distributor,/portalLinks/);
-  assert.match(distributor,/\$\{lang\}\/espace-pro/);
+  assert.match(distributor,/\$\{lang\}\/espace-distributeur/);
+  assert.match(distributor,/site-distrib-directory\.js/);
 });
 test('secure endpoints retain their build flags and production builds enable them',()=>{
   assert.match(admin,/NEXTGEN_DISTRIB_ADMIN_PORTAL_BUILD !== 'true'/);
