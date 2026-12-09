@@ -501,7 +501,7 @@
               if(loginRequested){void loginAfterVerification(value);}
               else status('');
             },
-            'expired-callback'(){challengeError();},
+            'expired-callback'(){captcha='';if(verifying)challengeError();},
             'timeout-callback'(){challengeError();},
             'error-callback'(){challengeError();return true;},
           });
