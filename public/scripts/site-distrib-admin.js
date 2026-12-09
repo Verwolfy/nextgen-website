@@ -23,7 +23,7 @@
       mandatory:'Please complete the required fields.',checking:'Checking your connection securely…',challengeFailed:'Security check did not complete. Click Sign in to try again.',challengeUnavailable:'Security verification could not load. Refresh the page or check whether challenges.cloudflare.com is blocked.',legal:'Legal documents must be checked before approval.',
       revoked:'Revoke this collaborator?',notActive:'Session expired. Please sign in again.' },
   }[lang];
-  let token = null,expiresAt=0,adminRole=null,companies=[],catalogueProducts=[],erpClients=[],slugEdited=false,captcha='',widgetId=null,pending=false,verifying=false,turnstileReady=false,challengeTimer=null;
+  let token = null,expiresAt=0,adminRole=null,companies=[],catalogueProducts=[],erpClients=[],slugEdited=false,captcha='',widgetId=null,pending=false,verifying=false,turnstileReady=false,challengeTimer=null,adminPasswordLogin=false;
   function status(message, failed=false) {
     for(const id of ['ng-admin-feedback','ng-admin-dashboard-feedback']) {
       const element=$(id);
@@ -430,7 +430,7 @@
     } finally {pending=false;}
   }
   async function loginAfterVerification(verifiedToken){
-    if(pending||!verifiedToken)return;
+    if(pending||(!adminPasswordLogin&&!verifiedToken))return;
     stopVerification();
     captcha=verifiedToken;
     pending=true;
@@ -440,7 +440,7 @@
       const response=await request('login',{method:'POST',body:{
         email:$('ng-admin-email').value.trim(),
         password:$('ng-admin-password').value,
-        challenge:verifiedToken,mode:'network_admin',
+        ...(adminPasswordLogin?{}:{challenge:verifiedToken}),mode:'network_admin',
       }});
       token=response.accessToken;
       expiresAt=Date.now()+Math.max(0,(Number(response.expiresIn)-30)*1000);
@@ -460,6 +460,7 @@
     if(pending||verifying)return;
     if(!$('ng-admin-email').value.trim()||!$('ng-admin-password').value)
       return status(translations.mandatory,true);
+    if(adminPasswordLogin){void loginAfterVerification(null);return;}
     if(captcha){void loginAfterVerification(captcha);return;}
     if(!turnstileReady||widgetId===null||!window.turnstile?.reset)
       return status(translations.challengeUnavailable,true);
@@ -478,6 +479,17 @@
     $('ng-admin-connect').disabled=false;
     try{
       const cfg=await request('config');
+      adminPasswordLogin=cfg.adminPasswordLoginAvailable===true;
+      if(adminPasswordLogin){
+        // Password verification is still performed server-side with an enforced
+        // Cloudflare rate limiter and a verified, active network-admin identity.
+        const hint=document.querySelector('#ng-admin-login .ngp-security-hint');
+        if(hint)hint.textContent=lang==='fr'?'Connexion protégée par authentification sécurisée et limitation des tentatives.':
+          lang==='ar'?'تسجيل دخول آمن مع الحد من المحاولات.':
+          'Secure sign-in with rate-limited authentication.';
+        status('');
+        return;
+      }
       if(!cfg.turnstileSiteKey)throw Error('CAPTCHA_DISABLED');
       const js=document.createElement('script');
       js.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
