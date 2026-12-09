@@ -287,7 +287,9 @@
     }
   }
   function beginVerification(){
-    if(loading||verifying)return;
+    if(loading)return;
+    if(challenge){void loginAfterVerification(challenge);return;}
+    if(verifying)return;
     if(!el('distrib-email').value.trim()||!el('distrib-password').value)
       return status(labels.security,true);
     if(!turnstileReady||widgetId===null||!window.turnstile?.execute)
@@ -313,10 +315,17 @@
       try{
         widgetId=window.turnstile.render('#distrib-turnstile',{
           sitekey:siteKey,action:'site-distrib-login',
-          execution:'execute',
+          execution:'render',
           appearance:'interaction-only',
-          'refresh-expired':'manual',
-          callback(value){void loginAfterVerification(value);},
+          'refresh-expired':'auto',
+          callback(value){
+            challenge=value;
+            const loginRequested=verifying;
+            stopVerification();
+            submit.disabled=false;
+            if(loginRequested){void loginAfterVerification(value);}
+            else status('');
+          },
           'expired-callback'(){challengeError();},
           'timeout-callback'(){challengeError();},
           'error-callback'(){challengeError();return true;},
