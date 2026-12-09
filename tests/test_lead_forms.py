@@ -26,7 +26,11 @@ class DirectContactOnlyTests(unittest.TestCase):
             if path.relative_to(ROOT).as_posix() == 'src/pages/[lang]/espace-distributeur/index.astro':
                 self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", content)
                 self.assertIn('PortalLogin lang={lang} mode="distributor"', content)
-                self.assertNotIn('<form', content)
+                # The authenticated workspace may contain one private price/stock
+                # draft form. Public lead capture forms remain prohibited.
+                self.assertEqual(content.count('<form'), 1)
+                self.assertIn('<form id="distrib-draft-form"', content)
+                self.assertIn('id="distrib-private-workspace" hidden', content)
                 shared=(ROOT/'src/components/distributors/PortalLogin.astro').read_text(encoding='utf-8')
                 self.assertIn('distrib-login-form', shared)
                 continue
