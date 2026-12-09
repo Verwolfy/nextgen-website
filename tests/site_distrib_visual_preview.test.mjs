@@ -64,7 +64,7 @@ test('security check is passive, retryable and never bypasses server-side siteve
     assert.match(script,/execution:'render'/);
     assert.match(script,/appearance:'interaction-only'/);
     assert.match(script,/'refresh-expired':'auto'/);
-    assert.match(script,/\.execute\(widgetId\)/);
+    assert.doesNotMatch(script,/turnstile\.execute\(widgetId\)/);
     assert.match(script,/'error-callback'\(\)\{challengeError\(\);return true;\}/);
     assert.match(script,/challengeTimer=window\.setTimeout/);
     assert.match(script,/25000/);
