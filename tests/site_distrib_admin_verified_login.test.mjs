@@ -76,3 +76,54 @@ test('verified Auth identity and network admin role can authenticate',async () =
   });
   assert.equal(fake.paths.includes('/rest/v1/site_distrib_admins'),true);
 });
+
+test('CAPTCHA-free admin mode requires the production feature flag and still enforces admin Auth',async()=>{
+  const adminEnv={...env,NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED:'true'};
+  const requestWithoutChallenge=new Request(HOST+'/api/site-distrib/login',{
+    method:'POST',headers:{origin:HOST,'content-type':'application/json'},
+    body:JSON.stringify({email,password:'long-test-password-123',mode:'network_admin'}),
+  });
+  const requestForDistributor=new Request(HOST+'/api/site-distrib/login',{
+    method:'POST',headers:{origin:HOST,'content-type':'application/json'},
+    body:JSON.stringify({email,password:'long-test-password-123'}),
+  });
+  await withFetch(async()=>{throw Error('No network allowed without required challenge');},async()=>{
+    assert.equal((await login({request:requestWithoutChallenge,env})).status,400);
+    assert.equal((await login({request:requestForDistributor,env:adminEnv})).status,400);
+    assert.equal((await login({request:requestWithoutChallenge,env:{
+      ...adminEnv,NEXTGEN_DISTRIB_ADMIN_ENABLED:undefined,
+    }})).status,400);
+  });
+  const authorized=upstream(true);
+  await withFetch(authorized.fetch,async()=>{
+    const response=await login({request:requestWithoutChallenge,env:adminEnv});
+    assert.equal(response.status,200);
+    const body=await response.json();
+    assert.equal(body.accessToken,token);
+    assert.equal(body.refreshToken,undefined);
+  });
+  assert.equal(authorized.paths.some(p=>p.endsWith('/siteverify')),false);
+  assert.equal(authorized.paths.includes('/rest/v1/site_distrib_admins'),true);
+  const unconfirmed=upstream(false);
+  await withFetch(unconfirmed.fetch,async()=>{
+    const response=await login({request:requestWithoutChallenge,env:adminEnv});
+    assert.equal(response.status,403);
+    assert.equal((await response.json()).code,'ADMIN_IDENTITY_UNVERIFIED');
+  });
+});
+test('admin password-only login never skips the Cloudflare rate limiter',async()=>{
+  const guarded={...env,NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED:'true',
+    NEXTGEN_DISTRIB_LIMIT_SERVICE:{fetch:async()=>new Response(JSON.stringify({allow:false}),{
+      status:429,headers:{'content-type':'application/json'},
+    })},
+  };
+  const attempted=new Request(HOST+'/api/site-distrib/login',{
+    method:'POST',headers:{origin:HOST,'content-type':'application/json'},
+    body:JSON.stringify({email,password:'long-test-password-123',mode:'network_admin'}),
+  });
+  await withFetch(async()=>{throw Error('Rate-limited users must not reach Supabase');},async()=>{
+    const response=await login({request:attempted,env:guarded});
+    assert.equal(response.status,429);
+    assert.equal((await response.json()).code,'RATE_LIMIT_EXCEEDED');
+  });
+});
