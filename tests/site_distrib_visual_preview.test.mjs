@@ -96,3 +96,20 @@ test('Turnstile verifies quietly in advance and never signs in until button clic
     assert.doesNotMatch(script,/callback\(value\)\{void loginAfterVerification\(value\);\}/);
   }
 });
+
+test('optional administrator password login never activates a CAPTCHA-free distributor account',()=>{
+  const admin=read('public/scripts/site-distrib-admin.js');
+  const partner=read('public/scripts/site-distrib-portal.js');
+  const config=read('functions/api/site-distrib/config.js');
+  const server=read('functions/api/site-distrib/login.js');
+  assert.match(admin,/adminPasswordLogin=cfg\.adminPasswordLoginAvailable===true/);
+  assert.match(admin,/if\(adminPasswordLogin\)\{void loginAfterVerification\(null\);return;\}/);
+  assert.match(admin,/\.\.\.\(adminPasswordLogin\?\{\}:\{challenge:verifiedToken\}\)/);
+  assert.doesNotMatch(partner,/adminPasswordLogin/);
+  assert.match(config,/NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED/);
+  assert.match(server,/data\?\.mode === 'network_admin'/);
+  assert.match(server,/NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED/);
+  assert.match(server,/if \(!adminPasswordLogin\) \{/);
+  assert.match(server,/limitDistributorAction\(env, 'login', key\)/);
+  assert.match(server,/\/rest\/v1\/site_distrib_admins/);
+});
