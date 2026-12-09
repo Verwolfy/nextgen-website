@@ -240,3 +240,20 @@ test('private catalogue schema and UI cannot publish products by submitting draf
   assert.ok(js.includes('publication'));
   assert.doesNotMatch(js,/(?:localStorage|sessionStorage)\\.(?:setItem|getItem)/);
 });
+
+test('edit buttons for private drafts show legible localized text and reopen the correct saved SKU',()=>{
+  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
+  const script=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
+  assert.match(script,/edit\.className='partner-draft-edit'/);
+  assert.match(script,/edit\.textContent=catalogueWords\.edit/);
+  assert.match(script,/edit\.setAttribute\('aria-label'/);
+  assert.match(script,/edit\.addEventListener\('click',\(\)=>chooseDraft\(draft\.fenek_sku_id\)\)/);
+  assert.match(script,/select\.value=skuId/);
+  assert.match(script,/el\('distrib-draft-stock'\)\.value=draft\?\.stock_quantity/);
+  assert.match(script,/el\('distrib-draft-minimum'\)\.value=draft\?\.minimum_quantity/);
+  assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit\)/);
+  assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:hover\)/);
+  assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:focus-visible\)/);
+  assert.match(page,/background:#edf8f3;color:#07533e/);
+  assert.match(page,/v=20261209-draft-edit/);
+});
