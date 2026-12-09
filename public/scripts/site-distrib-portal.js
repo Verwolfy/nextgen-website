@@ -9,18 +9,18 @@
   const labels = {
     fr: { unavailable:'Accès professionnel réservé aux partenaires autorisés.',
       failed:'Connexion impossible. Vérifiez vos identifiants ou contactez NextGen.',
-      security:'Veuillez terminer la vérification de sécurité.',
+      security:'Veuillez terminer la vérification de sécurité.',checking:'Vérification automatique en cours…',securityFailed:'La vérification Cloudflare n’a pas abouti. Cliquez sur Se connecter pour réessayer.',securityUnavailable:'Vérification indisponible. Actualisez la page ou vérifiez que challenges.cloudflare.com n’est pas bloqué.',
       loading:'Chargement sécurisé…', ready:'Espace chargé.', noAccess:'Votre compte ne dispose pas d’une entreprise approuvée.',
       session:'Session expirée. Veuillez vous reconnecter.', onRequest:'Sur demande', noOrderRole:'Les commandes ne sont pas accessibles avec ce rôle.', unknown:'Non précisé',viewDetails:'Voir détails',quantity:'Quantité',total:'Total',reference:'Référence' },
     ar: { unavailable:'الوصول المهني مخصص للشركاء المعتمدين.',
       failed:'تعذر تسجيل الدخول. تحقق من بيانات الدخول أو اتصل بـ NextGen.',
-      security:'يرجى إكمال التحقق الأمني.', loading:'جار التحميل بشكل آمن…',
+      security:'يرجى إكمال التحقق الأمني.',checking:'جارٍ التحقق الأمني تلقائياً…',securityFailed:'تعذر إكمال التحقق. اضغط تسجيل الدخول للمحاولة مجدداً.',securityUnavailable:'التحقق الأمني غير متاح. أعد تحميل الصفحة أو تحقق من عدم حظر Cloudflare.', loading:'جار التحميل بشكل آمن…',
       ready:'تم تحميل الحساب.', noAccess:'ليس لهذا الحساب شركة موزعة معتمدة.',
       session:'انتهت الجلسة. يرجى تسجيل الدخول مجددًا.', onRequest:'عند الطلب',
       noOrderRole:'الطلبات غير متاحة لهذا الدور.', unknown:'غير محدد',viewDetails:'عرض التفاصيل',quantity:'الكمية',total:'المجموع',reference:'المرجع' },
     en: { unavailable:'Professional access is restricted to authorized partners.',
       failed:'Sign-in failed. Check your credentials or contact NextGen.',
-      security:'Please complete the security check.', loading:'Loading your workspace…',
+      security:'Please complete the security check.',checking:'Checking your connection securely…',securityFailed:'Security check did not complete. Click Sign in to try again.',securityUnavailable:'Security verification is unavailable. Refresh the page or check whether challenges.cloudflare.com is blocked.', loading:'Loading your workspace…',
       ready:'Workspace loaded.', noAccess:'This account has no approved partner company.',
       session:'Session expired. Please sign in again.', onRequest:'On request',
       noOrderRole:'This role cannot view orders.', unknown:'Not specified',viewDetails:'View details',quantity:'Quantity',total:'Total',reference:'Reference' },
@@ -35,6 +35,9 @@
   let widgetId = null;
   let companies = [];
   let loading = false;
+  let verifying = false;
+  let turnstileReady = false;
+  let challengeTimer = null;
 
   function status(value, error = false) {
     for(const id of ['distrib-status','distrib-dashboard-status']){
@@ -234,63 +237,108 @@
     openPanel('home');
     await loadCompany();
   }
-  function resetChallenge() {
-    challenge = '';
-    if (widgetId !== null && window.turnstile?.reset) window.turnstile.reset(widgetId);
+  function stopVerification(){
+    if(challengeTimer!==null)window.clearTimeout(challengeTimer);
+    challengeTimer=null;
+    verifying=false;
   }
-  function enableTurnstile(siteKey) {
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.addEventListener('load', () => {
-      if (!window.turnstile?.render) return status(labels.unavailable, true);
-      widgetId = window.turnstile.render('#distrib-turnstile', {
-        sitekey: siteKey, action: 'site-distrib-login',
-        callback(token) { challenge = token; submit.disabled = false; },
-        'expired-callback'() { challenge = ''; submit.disabled = true; },
-        'error-callback'() { challenge = ''; submit.disabled = true; },
-      });
-    }, { once: true });
-    script.addEventListener('error', () => status(labels.unavailable, true), { once: true });
-    document.head.append(script);
-  }
-  async function init() {
-    showSignedIn(false);
-    submit.disabled = true;
-    try {
-      const cfg = await call('config');
-      if (!cfg.turnstileSiteKey) throw new Error('NO_CAPTCHA');
-      enableTurnstile(cfg.turnstileSiteKey);
-    } catch {
-      status(labels.unavailable, true);
+  function resetChallenge(){
+    stopVerification();
+    challenge='';
+    if(widgetId!==null&&window.turnstile?.reset){
+      try{window.turnstile.reset(widgetId);}catch{/* The next load can refresh the widget. */}
     }
+    submit.disabled=loading||!turnstileReady;
   }
-  submit.addEventListener('click', async () => {
-    if (loading) return;
-    if (!challenge) return status(labels.security, true);
-    loading = true;
-    submit.disabled = true;
+  function challengeError(){
+    if(!verifying)return;
+    resetChallenge();
+    status(labels.securityFailed,true);
+  }
+  async function loginAfterVerification(verifiedToken){
+    if(loading||!verifiedToken)return;
+    stopVerification();
+    challenge=verifiedToken;
+    loading=true;
+    submit.disabled=true;
     status(labels.loading);
-    try {
-      const result = await call('login', {
-        method: 'POST',
-        body: { email: el('distrib-email').value, password: el('distrib-password').value, challenge },
+    try{
+      const result=await call('login',{
+        method:'POST',
+        body:{
+          email:el('distrib-email').value.trim(),
+          password:el('distrib-password').value,
+          challenge:verifiedToken,
+        },
       });
-      el('distrib-password').value = '';
-      accessToken = result.accessToken;
-      expiresAt = Date.now() + Math.max(0, (Number(result.expiresIn) - 30) * 1000);
+      el('distrib-password').value='';
+      accessToken=result.accessToken;
+      expiresAt=Date.now()+Math.max(0,(Number(result.expiresIn)-30)*1000);
       resetChallenge();
       await loadDashboard();
-    } catch (err) {
+    }catch(err){
       clear();
-      status(err.message === 'NO_APPROVED_PARTNER_ACCOUNT' ? labels.noAccess
-        : err.message === 'SESSION_EXPIRED' ? labels.session : labels.failed, true);
+      status(err.message==='NO_APPROVED_PARTNER_ACCOUNT'?labels.noAccess:
+        err.message==='SESSION_EXPIRED'?labels.session:labels.failed,true);
       resetChallenge();
-    } finally {
-      loading = false;
-      submit.disabled = challenge.length === 0;
+    }finally{
+      loading=false;
+      submit.disabled=!turnstileReady;
     }
-  });
+  }
+  function beginVerification(){
+    if(loading||verifying)return;
+    if(!el('distrib-email').value.trim()||!el('distrib-password').value)
+      return status(labels.security,true);
+    if(!turnstileReady||widgetId===null||!window.turnstile?.execute)
+      return status(labels.securityUnavailable,true);
+    verifying=true;
+    submit.disabled=true;
+    status(labels.checking);
+    challengeTimer=window.setTimeout(()=>{
+      if(verifying)challengeError();
+    },25000);
+    try{
+      window.turnstile.execute(widgetId);
+    }catch{
+      challengeError();
+    }
+  }
+  function enableTurnstile(siteKey){
+    const script=document.createElement('script');
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async=true;
+    script.addEventListener('load',()=>{
+      if(!window.turnstile?.render)return status(labels.securityUnavailable,true);
+      try{
+        widgetId=window.turnstile.render('#distrib-turnstile',{
+          sitekey:siteKey,action:'site-distrib-login',
+          execution:'execute',
+          appearance:'interaction-only',
+          'refresh-expired':'manual',
+          callback(value){void loginAfterVerification(value);},
+          'expired-callback'(){challengeError();},
+          'timeout-callback'(){challengeError();},
+          'error-callback'(){challengeError();return true;},
+        });
+        turnstileReady=widgetId!==undefined&&widgetId!==null;
+        submit.disabled=!turnstileReady;
+        if(!turnstileReady)status(labels.securityUnavailable,true);
+      }catch{status(labels.securityUnavailable,true);}
+    },{once:true});
+    script.addEventListener('error',()=>status(labels.securityUnavailable,true),{once:true});
+    document.head.append(script);
+  }
+  async function init(){
+    showSignedIn(false);
+    submit.disabled=true;
+    try{
+      const cfg=await call('config');
+      if(!cfg.turnstileSiteKey)throw Error('NO_CAPTCHA');
+      enableTurnstile(cfg.turnstileSiteKey);
+    }catch{status(labels.securityUnavailable,true);}
+  }
+  submit.addEventListener('click',beginVerification);
   for(const id of ['distrib-email','distrib-password']){
     el(id).addEventListener('keydown',event=>{
       if(event.key==='Enter'){event.preventDefault();submit.click();}
@@ -316,6 +364,6 @@
     clear();
     resetChallenge();
   });
-  window.addEventListener('pagehide', clear);
+  window.addEventListener('pagehide',()=>{stopVerification();clear();});
   init();
 })();
