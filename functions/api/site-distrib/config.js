@@ -11,5 +11,7 @@ export function onRequestGet({ request, env }) {
     adminPasswordLoginAvailable:
       env.NEXTGEN_DISTRIB_ADMIN_ENABLED === 'true' &&
       env.NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED === 'true',
+    distributorPasswordLoginAvailable:
+      env.NEXTGEN_DISTRIB_PASSWORD_LOGIN_ENABLED === 'true',
   });
 }
