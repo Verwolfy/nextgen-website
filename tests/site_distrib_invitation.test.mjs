@@ -100,7 +100,7 @@ test('authorized invite uses secret apikey ONLY and links Auth user to seller vi
     assert.equal(sent.apiKey,secret);
     assert.equal(sent.bearer,undefined);
     assert.equal(sent.query.get('redirect_to'),
-      'https://nextgen-buildingsolutions.com/ar/espace-distributeur/activation/');
+      'https://nextgen-buildingsolutions.com/fr/');
     assert.equal(sent.body.email,EMAIL);
     const rpc=fake.calls.find(x=>x.path.endsWith('/site_distrib_admin_lier_invitation'));
     assert.equal(rpc.apiKey,secret);
