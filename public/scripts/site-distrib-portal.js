@@ -300,11 +300,9 @@
     challengeTimer=window.setTimeout(()=>{
       if(verifying)challengeError();
     },25000);
-    try{
-      window.turnstile.execute(widgetId);
-    }catch{
-      challengeError();
-    }
+    // The widget is already running from its render phase. Wait for its
+    // verified callback rather than trying to execute a second challenge.
+    // A timeout restores a retryable sign-in button without bypassing Turnstile.
   }
   function enableTurnstile(siteKey){
     const script=document.createElement('script');
