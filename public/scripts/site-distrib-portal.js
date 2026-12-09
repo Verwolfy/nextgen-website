@@ -298,7 +298,10 @@
         edit.type='button';edit.className='partner-draft-edit';
         edit.textContent=catalogueWords.edit;
         edit.setAttribute('aria-label',catalogueWords.edit+' · '+(sku?skuLabel(sku):draft.fenek_sku_id));
-        edit.addEventListener('click',()=>chooseDraft(draft.fenek_sku_id));
+        edit.addEventListener('click',()=>{
+          chooseDraft(draft.fenek_sku_id);
+          el('distrib-draft-form').scrollIntoView({behavior:'smooth',block:'start'});
+        });
         td.append(edit);
       }else{td.textContent='—';}
       tr.append(td);tbody.append(tr);
