@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {onRequestGet as directory} from '../functions/api/site-distrib/directory.js';
+const host='https://nextgen-buildingsolutions.com';
+const request=new Request(host+'/api/site-distrib/directory');
+const key='sb_publishable_'+'p'.repeat(40);
+const secret='sb_secret_'+'s'.repeat(40);
+const env={
+  NEXTGEN_DISTRIB_ENABLED:'true',
+  NEXTGEN_DISTRIB_PUBLIC_DIRECTORY_ENABLED:'true',
+  NEXTGEN_DISTRIB_EXPECTED_HOSTNAME:'nextgen-buildingsolutions.com',
+  NEXTGEN_DISTRIB_SUPABASE_URL:'https://wenydirqtmkywbxbxfal.supabase.co',
+  NEXTGEN_DISTRIB_SUPABASE_PUBLISHABLE_KEY:key,
+  NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY:secret,
+};
+const json=x=>new Response(JSON.stringify(x),{headers:{'content-type':'application/json'}});
+async function mockFetch(fake,fn){
+  const saved=globalThis.fetch;globalThis.fetch=fake;
+  try{await fn();}finally{globalThis.fetch=saved;}
+}
+test('public directory is disabled without its independent feature gate or server key',async()=>{
+  await mockFetch(async()=>{throw Error('No upstream expected')},async()=>{
+    assert.equal((await directory({request,env:{...env,NEXTGEN_DISTRIB_PUBLIC_DIRECTORY_ENABLED:undefined}})).status,503);
+    assert.equal((await directory({request,env:{...env,NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY:undefined}})).status,503);
+  });
+});
+test('only approved visible sellers and their public details are returned',async()=>{
+  const values=[
+    {slug:'partner-bouira',business_name:'Partner Bouira',wilaya:'Bouira',commune:'Lakhdaria',
+      status:'approved',visible:true,public_email:'contact@example.invalid',public_phone:'+213 123456789',
+      rc:'private-rc',nif:'private-nif',id:'private-id'},
+    {slug:'seller-suspended',business_name:'Suspended Seller',wilaya:'Alger',
+      status:'suspended',visible:false,public_phone:'private-phone'},
+  ];
+  await mockFetch(async(url,options)=>{
+    const uri=new URL(url);
+    assert.equal(uri.pathname,'/rest/v1/site_distrib_distributeurs');
+    assert.equal(uri.searchParams.get('status'),'eq.approved');
+    assert.equal(uri.searchParams.get('visible'),'eq.true');
+    assert.equal(options.headers.apikey,secret);
+    assert.equal(options.headers.authorization,undefined);
+    return json(values);
+  },async()=>{
+    const response=await directory({request,env});
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('cache-control'),/no-store/);
+    const result=await response.json();
+    assert.deepEqual(result.distributors,[{
+      slug:'partner-bouira',name:'Partner Bouira',wilaya:'Bouira',commune:'Lakhdaria',
+      phone:'+213 123456789',email:'contact@example.invalid',
+    }]);
+    assert.doesNotMatch(JSON.stringify(result),/private-rc|private-nif|private-id|private-phone|seller-suspended/);
+  });
+});
+test('empty approved distributor directory is a successful empty list',async()=>{
+  await mockFetch(async()=>json([]),async()=>{
+    const response=await directory({request,env});
+    assert.equal(response.status,200);
+    assert.deepEqual((await response.json()).distributors,[]);
+  });
+});
+test('excess or malformed upstream responses fail closed',async()=>{
+  await mockFetch(async()=>json(Array.from({length:501},()=>({slug:'a',business_name:'A A',status:'approved',visible:true}))),async()=>{
+    assert.equal((await directory({request,env})).status,503);
+  });
+  await mockFetch(async()=>json([{slug:'bad slug',business_name:'Bad Seller',status:'approved',visible:true}]),async()=>{
+    assert.equal((await directory({request,env})).status,503);
+  });
+});
+test('trilingual public distributor directory, seller shop and private portal share safe paths',()=>{
+  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+  const landing=read('src/pages/[lang]/[section].astro');
+  const store=read('src/pages/[lang]/distributeurs/boutique/index.astro');
+  const partner=read('src/pages/[lang]/espace-distributeur/index.astro');
+  const directoryJS=read('public/scripts/site-distrib-directory.js');
+  const partnerJS=read('public/scripts/site-distrib-portal.js');
+  assert.ok(landing.includes('ng-public-distributors'));
+  assert.ok(landing.includes('ng-directory-wilaya'));
+  assert.ok(landing.includes('site-distrib-directory.js'));
+  assert.ok(store.includes('ng-public-shop'));
+  assert.ok(directoryJS.includes('encodeURIComponent(s)'));
+  assert.ok(directoryJS.includes('public-catalogue'));
+  assert.ok(partner.includes('distrib-panel-home'));
+  assert.ok(partner.includes('distrib-panel-products'));
+  assert.ok(partner.includes('distrib-panel-orders'));
+  assert.ok(partner.includes('distrib-panel-company'));
+  assert.ok(partnerJS.includes('refreshSummary'));
+  assert.ok(partnerJS.includes('openPanel'));
+  assert.ok(partnerJS.includes('distrib-public-store'));
+  assert.ok(partnerJS.includes('distributeurs/boutique/?vendeur='));
+  for(const language of ['fr:','ar:','en:'])assert.ok(landing.includes(language));
+  assert.doesNotMatch(directoryJS,/sb_secret_|service_role|auth\.users|localStorage/);
+});
