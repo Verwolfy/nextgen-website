@@ -75,5 +75,14 @@ const copy = {
   .admin-onboarding-fields button:disabled{opacity:.6;cursor:not-allowed}
   .admin-onboarding-note{font-size:.9rem;color:#5e7080;margin-top:22px}
   #activation-message[data-error=true]{color:#aa2736}
-  .admin-onboarding-card [hidden]{display:none!important}
+  
+  .admin-onboarding-card .btn.btn-outline{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:46px;padding:11px 18px;background:#fff;
+    color:#123a51;border:1px solid #598d85;border-radius:9px;
+    font-weight:760;text-decoration:none;line-height:1.3;
+  }
+  .admin-onboarding-card .btn.btn-outline:hover{background:#edf8f3;color:#075a45;border-color:#087b59}
+  .admin-onboarding-card .btn.btn-outline:focus-visible{outline:3px solid #12a276;outline-offset:3px}
+.admin-onboarding-card [hidden]{display:none!important}
 </style>
