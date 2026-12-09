@@ -414,6 +414,31 @@
     $('ng-admin-panel').hidden=false;
     await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadErpClients()]);
   }
+  function actionErrorMessage(path,code){
+    if(code==='SESSION_EXPIRED')return translations.notActive;
+    if(path!=='admin/invite')return translations.error;
+    const messages={
+      fr:{
+        INVITATION_NOT_SENT:'Supabase n’a pas envoyé l’invitation. Ce compte est peut-être déjà invité : vérifiez la liste des collaborateurs avant de réessayer.',
+        INVITATION_RECONCILIATION_REQUIRED:'L’e-mail d’invitation a été envoyé, mais le rattachement à l’entreprise a échoué. Ne renvoyez pas l’invitation ; faites vérifier le compte existant.',
+        DISTRIBUTOR_NOT_APPROVED:'Ce distributeur doit être approuvé et visible avant toute invitation.',
+        RATE_LIMIT_EXCEEDED:'Trop de demandes rapprochées. Aucun nouvel envoi n’a été effectué.',
+      },
+      ar:{
+        INVITATION_NOT_SENT:'لم يرسل Supabase الدعوة. قد يكون الحساب مدعواً مسبقاً؛ تحقق من قائمة الموظفين.',
+        INVITATION_RECONCILIATION_REQUIRED:'تم إرسال بريد الدعوة لكن ربط الحساب بالشركة لم يكتمل. لا ترسل دعوة أخرى.',
+        DISTRIBUTOR_NOT_APPROVED:'يجب اعتماد الموزع وإظهاره قبل إرسال الدعوات.',
+        RATE_LIMIT_EXCEEDED:'طلبات كثيرة في وقت قصير. لم تُرسل دعوة جديدة.',
+      },
+      en:{
+        INVITATION_NOT_SENT:'Supabase did not send the invitation. The account may already be invited: check the team list before retrying.',
+        INVITATION_RECONCILIATION_REQUIRED:'The invitation email was sent, but linking the account to the business failed. Do not send another invitation; verify the existing account.',
+        DISTRIBUTOR_NOT_APPROVED:'Approve and publish this distributor before inviting a member.',
+        RATE_LIMIT_EXCEEDED:'Too many attempts. No new invitation was sent.',
+      },
+    };
+    return messages[lang]?.[code]||translations.error;
+  }
   async function act(path,body) {
     if(pending)return;
     pending=true;status(translations.loading);
@@ -426,7 +451,7 @@
           'Invitation sent. The recipient can set a password using the emailed link.')
         : translations.success);
     } catch(e) {
-      status(e.message==='SESSION_EXPIRED'?translations.notActive:translations.error,true);
+      status(actionErrorMessage(path,e.message),true);
     } finally {pending=false;}
   }
   async function loginAfterVerification(verifiedToken){
