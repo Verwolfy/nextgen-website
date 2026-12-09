@@ -19,7 +19,7 @@ const t = {
     business:'Nom commercial',legal:'Raison sociale',wilaya:'Wilaya',rc:'Registre de commerce',nif:'NIF',
     register:'Enregistrer en attente',status:'Décision',approve:'Approuver',suspend:'Suspendre',reject:'Refuser',
     legalCheck:'J’ai vérifié les informations légales du distributeur.',
-    member:'Associer un collaborateur déjà invité dans Supabase Auth',emailMember:'Adresse e-mail de l’invité',
+    member:'Activer un accès distributeur',memberIntro:'Pour ouvrir l’espace privé au distributeur, renseignez l’adresse e-mail de son responsable et envoyez une invitation. Le destinataire choisira lui-même son mot de passe.',memberAdvanced:'Option avancée : associer un utilisateur Supabase Auth existant',memberEmpty:'Aucun collaborateur rattaché à cette entreprise.',publicShop:'Voir la boutique publique',emailMember:'Adresse e-mail de l’invité',
     userId:'Identifiant utilisateur Supabase (UUID)',role:'Rôle du collaborateur',
     link:'Associer au distributeur',inviteEmail:'Envoyer une invitation',revoke:'Révoquer un collaborateur',
     team:'Collaborateurs',audit:'Journal d’audit',refresh:'Actualiser', choose:'Choisir un distributeur',
@@ -34,7 +34,7 @@ const t = {
     legal:'الاسم القانوني',wilaya:'الولاية',rc:'السجل التجاري',nif:'الرقم الجبائي',
     register:'تسجيل كطلب قيد المراجعة',status:'القرار',approve:'الموافقة',suspend:'تعليق',reject:'رفض',
     legalCheck:'تحققت من المعلومات القانونية للموزع.',
-    member:'ربط موظف تمت دعوته مسبقًا عبر Supabase Auth',emailMember:'بريد المدعو',
+    member:'تفعيل حساب موزع',memberIntro:'أدخل البريد المهني للمسؤول وأرسل الدعوة. سيختار المدعو كلمة المرور بنفسه.',memberAdvanced:'خيار متقدم: ربط مستخدم Supabase Auth موجود',memberEmpty:'لا يوجد مستخدمون مرتبطون بهذه الشركة.',publicShop:'عرض المتجر العام',emailMember:'بريد المدعو',
     userId:'معرف مستخدم Supabase',role:'دور الموظف',link:'ربط بالموزع',inviteEmail:'إرسال الدعوة',revoke:'إلغاء عضوية الموظف',
     team:'الفريق',audit:'سجل التدقيق',refresh:'تحديث',choose:'اختر موزعًا',
     adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون مسجلون. أنشئ ملف موزع أدناه، ثم تحقق من المعلومات القانونية قبل الموافقة.',catalogue:'جاهزية كتالوج FENEK',
@@ -48,7 +48,7 @@ const t = {
     business:'Trading name',legal:'Legal company name',wilaya:'Wilaya',rc:'Trade register',nif:'Tax identifier',
     register:'Create as pending',status:'Decision',approve:'Approve',suspend:'Suspend',reject:'Reject',
     legalCheck:'I have checked the distributor’s legal information.',
-    member:'Link a collaborator already invited through Supabase Auth',emailMember:'Invitee email',
+    member:'Activate distributor access',memberIntro:'Enter the manager’s professional email and send an invitation. The recipient will choose their own password.',memberAdvanced:'Advanced: link an existing Supabase Auth user',memberEmpty:'No collaborators linked to this company.',publicShop:'View public store',emailMember:'Invitee email',
     userId:'Supabase user ID (UUID)',role:'Collaborator role',link:'Link to distributor',inviteEmail:'Send invitation',
     revoke:'Revoke collaborator',team:'Team members',audit:'Audit log',refresh:'Refresh',
     choose:'Select a distributor',catalogue:'FENEK catalogue readiness',adminDisabled:'Network administration is not enabled.',
@@ -120,24 +120,32 @@ const t = {
               <button class="btn btn-outline" id="ng-status-suspend" type="button">{t.suspend}</button>
               <button class="btn btn-outline" id="ng-status-reject" type="button">{t.reject}</button>
             </div>
+            <a id="ng-admin-public-shop" class="admin-shop-link" href="#" hidden>{t.publicShop}</a>
           </section>
         </div>
         <div class="admin-grid">
           <section class="admin-card" id="ng-admin-member-area">
             <h2>{t.member}</h2>
+            <p class="admin-onboarding-intro">{t.memberIntro}</p>
             <label for="ng-admin-invite-email">{t.emailMember}</label>
-            <input id="ng-admin-invite-email" type="email" autocomplete="off" maxlength="254"/>
-            <label for="ng-admin-invite-user">{t.userId}</label>
-            <input id="ng-admin-invite-user" autocomplete="off" maxlength="36" />
+            <input id="ng-admin-invite-email" type="email" autocomplete="email" maxlength="254" placeholder="nom@entreprise.com"/>
             <label for="ng-admin-invite-role">{t.role}</label>
             <select id="ng-admin-invite-role">
               <option value="owner">owner</option><option value="manager">manager</option>
               <option value="catalog_editor">catalog_editor</option><option value="sales">sales</option>
               <option value="viewer">viewer</option>
             </select>
-            <button class="btn" id="ng-admin-invite-link" type="button">{t.link}</button>
-            <button class="btn btn-outline" id="ng-admin-send-invite" type="button" hidden>{t.inviteEmail}</button>
-            <h3>{t.team}</h3><div id="ng-admin-members" class="admin-list"></div>
+            <button class="btn" id="ng-admin-send-invite" type="button" hidden>{t.inviteEmail}</button>
+            <p id="ng-admin-invite-availability" class="admin-onboarding-help" aria-live="polite"></p>
+            <details class="admin-member-advanced">
+              <summary>{t.memberAdvanced}</summary>
+              <label for="ng-admin-invite-user">{t.userId}</label>
+              <input id="ng-admin-invite-user" autocomplete="off" maxlength="36" />
+              <button class="btn btn-outline" id="ng-admin-invite-link" type="button">{t.link}</button>
+            </details>
+            <h3>{t.team}</h3>
+            <div id="ng-admin-members" class="admin-list"></div>
+            <p id="ng-admin-members-empty" class="admin-onboarding-help" hidden>{t.memberEmpty}</p>
           </section>
           <section class="admin-card">
             <h2>{t.audit}</h2>
@@ -173,6 +181,13 @@ const t = {
   .admin-card{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:clamp(18px,2.8vw,32px);box-shadow:0 12px 26px #08213a0d;margin-bottom:20px}
   .admin-card h2{font-size:1.5rem;margin:0 0 12px}
   .admin-card h3{font-size:1.1rem;margin:28px 0 12px}
+  .admin-onboarding-intro{font-size:.94rem;color:#496473;max-width:620px;line-height:1.6;margin:0 0 18px}
+  .admin-onboarding-help{font-size:.85rem;color:#54707f;max-width:580px;line-height:1.5;margin:12px 0}
+  .admin-member-advanced{border-top:1px solid #dce8e5;padding-top:16px;margin-top:20px}
+  .admin-member-advanced summary{cursor:pointer;color:#124d48;font-size:.9rem;font-weight:740}
+  .admin-member-advanced input{max-width:100%}
+  .admin-shop-link{display:inline-flex;margin-top:20px;text-decoration:underline;text-underline-offset:4px;font-size:.92rem;color:#086e4c;font-weight:750}
+  .admin-shop-link[hidden]{display:none}
   .admin-erp-help{font-size:.82rem;color:#526677;line-height:1.5;margin:8px 0;max-width:480px}
   .admin-erp-status{min-height:22px;font-size:.86rem;font-weight:680;color:#0a6544;line-height:1.45;max-width:480px}
   .admin-erp-status[data-error=true]{color:#aa2835}
