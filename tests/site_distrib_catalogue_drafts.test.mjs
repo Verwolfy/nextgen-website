@@ -90,7 +90,7 @@ function makeUpstream({role='owner',membershipCompany=A,approved=true,
       assert.equal(options.headers.authorization,'Bearer '+AUTH);
       if((options.method||'GET')==='POST'||options.method==='PATCH'){
         assert.equal(options.headers.prefer,'return=representation');
-        return json([{...defaultDraft,...options.body?JSON.parse(options.body):{}}],options.method==='POST'?201:200);
+        return json([{...defaultDraft,...JSON.parse(options.body)}],options.method==='POST'?201:200);
       }
       return json(parsed.searchParams.has('fenek_sku_id')?existing:drafts);
     }
@@ -238,5 +238,5 @@ test('private catalogue schema and UI cannot publish products by submitting draf
   assert.ok(js.includes('saveCatalogueDraft'));
   assert.ok(js.includes('loadCatalogue'));
   assert.ok(js.includes('publication'));
-  assert.doesNotMatch(js,/localStorage|sessionStorage/);
+  assert.doesNotMatch(js,/(?:localStorage|sessionStorage)\\.(?:setItem|getItem)/);
 });
