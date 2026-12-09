@@ -97,8 +97,10 @@ const names=isAdmin?['ng-admin-login','ng-admin-email','ng-admin-password','ng-a
  .ngp-security-hint{font-size:clamp(10px,1.1cqw,12px);color:#537469;margin:5px 0 0;line-height:1.4}
  /* Keep Turnstile alive without reserving an empty iframe-sized hole.
     Only a real interactive challenge may take space in the form. */
- .ngp-challenge{position:absolute;inset-inline:clamp(12px,2.4cqw,25px);z-index:3;min-height:0;display:flex;align-items:center;max-width:100%;pointer-events:none}
- .ngp-challenge[data-interactive="true"],.ngp-challenge--preview{position:relative;inset-inline:auto;inline-size:100%;pointer-events:auto}
+ /* The passively rendered Turnstile iframe must not create blank form space.
+    Only a challenge requiring human interaction expands the container. */
+ .ngp-challenge{position:absolute;top:0;inset-inline:clamp(12px,2.4cqw,25px);block-size:0;min-height:0;margin:0;padding:0;z-index:3;display:flex;align-items:center;max-width:100%;pointer-events:none}
+ .ngp-challenge[data-interactive="true"],.ngp-challenge--preview{position:relative;top:auto;inset-inline:auto;block-size:auto;inline-size:100%;pointer-events:auto}
  .ngp-challenge[data-interactive="true"]{min-height:65px}
  .ngp-challenge iframe{max-width:100%}
  .ngp-signin .ngp-submit{width:100%;min-height:45px;background:#008e42;color:#fff;border:0;border-radius:8px;font-size:clamp(13px,1.5cqw,16px);font-weight:800;cursor:pointer}
