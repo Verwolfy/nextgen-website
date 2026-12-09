@@ -71,7 +71,9 @@ test('security check is passive, retryable and never bypasses server-side siteve
     assert.match(script,/challengeError\(\)/);
   }
   assert.match(component,/ngp-security-hint/);
-  assert.match(component,/min-height:0;display:flex;align-items:center/);
+  assert.match(component,/\.ngp-challenge\{position:absolute/);
+  assert.match(component,/\.ngp-challenge\[data-interactive="true"\]/);
+  assert.match(component,/min-height:65px/);
   assert.match(loginServer,/turnstile\/v0\/siteverify/);
   assert.match(loginServer,/checked\.hostname !== env\.NEXTGEN_DISTRIB_EXPECTED_HOSTNAME/);
   assert.match(loginServer,/checked\.action !== 'site-distrib-login'/);
@@ -84,6 +86,11 @@ test('Turnstile verifies quietly in advance and never signs in until button clic
     assert.match(script,/appearance:'interaction-only'/);
     assert.match(script,/'refresh-expired':'auto'/);
     assert.match(script,/const loginRequested=verifying/);
+    assert.match(script,/'before-interactive-callback'/);
+    assert.match(script,/'after-interactive-callback'/);
+    assert.match(script,/dataset\.interactive='true'/);
+    assert.match(script,/dataset\.interactive='false'/);
+    assert.match(script,/window\.turnstile\.reset\(widgetId\)/);
     assert.match(script,/if\(loginRequested\)\{void loginAfterVerification\(value\);\}/);
     assert.match(script,/if\([^)]*\)\{void loginAfterVerification\([^)]*\);return;\}/);
     assert.doesNotMatch(script,/callback\(value\)\{void loginAfterVerification\(value\);\}/);
