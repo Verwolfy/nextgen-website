@@ -274,7 +274,10 @@
     el('distrib-draft-stock').value=draft?.stock_quantity==null?'':String(draft.stock_quantity);
     el('distrib-draft-minimum').value=draft?.minimum_quantity==null?'1':String(draft.minimum_quantity);
     draftMessage('');
-    if(!form.hidden)select.focus();
+    if(!form.hidden){
+      select.focus();
+      form.scrollIntoView({behavior:'smooth',block:'start'});
+    }
   }
   function renderCatalogueDrafts() {
     const tbody=el('distrib-draft-rows');
@@ -298,10 +301,7 @@
         edit.type='button';edit.className='partner-draft-edit';
         edit.textContent=catalogueWords.edit;
         edit.setAttribute('aria-label',catalogueWords.edit+' · '+(sku?skuLabel(sku):draft.fenek_sku_id));
-        edit.addEventListener('click',()=>{
-          chooseDraft(draft.fenek_sku_id);
-          el('distrib-draft-form').scrollIntoView({behavior:'smooth',block:'start'});
-        });
+        edit.addEventListener('click',()=>chooseDraft(draft.fenek_sku_id));
         td.append(edit);
       }else{td.textContent='—';}
       tr.append(td);tbody.append(tr);
