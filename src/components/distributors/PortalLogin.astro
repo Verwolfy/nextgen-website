@@ -68,7 +68,7 @@ const names=isAdmin?['ng-admin-login','ng-admin-email','ng-admin-password','ng-a
    <label for={names[2]}>{t.password}</label>
    <input id={names[2]} type="password" name="password" minlength="8" maxlength="300" autocomplete={preview?'off':'current-password'} disabled={preview}/>
    <p class="ngp-security-hint">{t.security}</p>
-   <div id={names[3]} class="ngp-challenge" aria-label={t.security}>
+   <div id={names[3]} class:list={["ngp-challenge",preview&&"ngp-challenge--preview"]} aria-label={t.security} data-interactive="false">
     {preview&&<span class="ngp-demo-captcha">□ &nbsp; {t.security}</span>}
    </div>
    <button class="btn ngp-submit" type="button" id={names[4]} disabled>{t.connect}</button>
@@ -95,7 +95,11 @@ const names=isAdmin?['ng-admin-login','ng-admin-email','ng-admin-password','ng-a
  .ngp-signin input{width:100%;min-width:0;border:1px solid #cbd7df;border-radius:8px;background:#fff;color:#102c4f;padding:11px 12px;font:inherit;font-size:clamp(12px,1.4cqw,15px);box-sizing:border-box}
  .ngp-signin input:focus-visible{outline:3px solid #61c591;outline-offset:2px}
  .ngp-security-hint{font-size:clamp(10px,1.1cqw,12px);color:#537469;margin:5px 0 0;line-height:1.4}
- .ngp-challenge{min-height:0;display:flex;align-items:center;max-width:100%}
+ /* Keep Turnstile alive without reserving an empty iframe-sized hole.
+    Only a real interactive challenge may take space in the form. */
+ .ngp-challenge{position:absolute;inset-inline:clamp(12px,2.4cqw,25px);z-index:3;min-height:0;display:flex;align-items:center;max-width:100%;pointer-events:none}
+ .ngp-challenge[data-interactive="true"],.ngp-challenge--preview{position:relative;inset-inline:auto;inline-size:100%;pointer-events:auto}
+ .ngp-challenge[data-interactive="true"]{min-height:65px}
  .ngp-challenge iframe{max-width:100%}
  .ngp-signin .ngp-submit{width:100%;min-height:45px;background:#008e42;color:#fff;border:0;border-radius:8px;font-size:clamp(13px,1.5cqw,16px);font-weight:800;cursor:pointer}
  .ngp-signin .ngp-submit:disabled{cursor:not-allowed;opacity:.65}
