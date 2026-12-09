@@ -57,7 +57,7 @@
     if(widgetId!==null&&window.turnstile?.reset){
       try{window.turnstile.reset(widgetId);}catch{/* A fresh page can reload the widget. */}
     }
-    $('ng-admin-connect').disabled=pending||!turnstileReady;
+    $('ng-admin-connect').disabled=pending;
   }
   function challengeError(){
     if(!verifying)return;
@@ -452,7 +452,7 @@
       resetCaptcha();
     }finally{
       pending=false;
-      $('ng-admin-connect').disabled=!turnstileReady;
+      $('ng-admin-connect').disabled=false;
     }
   }
   function beginVerification(){
@@ -475,7 +475,7 @@
   }
   async function init(){
     clear();
-    $('ng-admin-connect').disabled=true;
+    $('ng-admin-connect').disabled=false;
     try{
       const cfg=await request('config');
       if(!cfg.turnstileSiteKey)throw Error('CAPTCHA_DISABLED');
@@ -497,7 +497,7 @@
             'error-callback'(){challengeError();return true;},
           });
           turnstileReady=widgetId!==undefined&&widgetId!==null;
-          $('ng-admin-connect').disabled=!turnstileReady;
+          $('ng-admin-connect').disabled=false;
           if(!turnstileReady)status(translations.challengeUnavailable,true);
         }catch{status(translations.challengeUnavailable,true);}
       },{once:true});
