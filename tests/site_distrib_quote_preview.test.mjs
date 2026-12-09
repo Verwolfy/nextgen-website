@@ -37,6 +37,7 @@ function upstream({zones=[{wilaya:'Alger',commune:null,delivery_method:'both',vi
   site_produits:[product],
   site_distrib_autorisations_fenek:[{source_pf_id:'PF-1',sale_authorized:true}],
   site_distrib_autorisations_sku:[{source_sku_id:'SKU-1',source_pf_id:'PF-1',sale_authorized:true}],
+  sku_conditionnement:[{sku_id:'SKU-1',pf_id:'PF-1',actif:'OUI'}],
   site_distrib_produits_tiers:[],
   site_distrib_zones_livraison:zones,
  };
