@@ -19,7 +19,7 @@
       catalogueUnavailable:'Les offres commerciales ne sont pas consultables actuellement.',
       onRequest:'Prix sur demande',price:'Prix',stock:'Disponibilité',
       in_stock:'En stock',out_of_stock:'Épuisé',on_request:'À confirmer',
-      phone:'Téléphone',email:'E-mail',location:'Localisation',offer:'Références disponibles'},
+      facebook:'Facebook',website:'Site web',whatsapp:'WhatsApp',route:'Itinéraire GPS',hours:'Horaires',brand:'Marque',allBrands:'Toutes les marques',fenek:'FENEK',other:'Autres marques',phone:'Téléphone',email:'E-mail',location:'Localisation',offer:'Références disponibles'},
     ar:{loading:'جارٍ البحث عن الموزعين المعتمدين…',unavailable:'قائمة الشركاء غير متاحة حالياً.',
       empty:'لا يوجد موزعون معتمدون معروضون حالياً. تواصل مع NextGen للمساعدة.',
       noMatch:'لا يوجد موزعون يطابقون البحث.',
@@ -29,7 +29,7 @@
       catalogueUnavailable:'العروض التجارية غير متاحة حالياً.',
       onRequest:'السعر عند الطلب',price:'السعر',stock:'التوفر',
       in_stock:'متوفر',out_of_stock:'نفد المخزون',on_request:'يؤكد عند الطلب',
-      phone:'الهاتف',email:'البريد الإلكتروني',location:'الموقع',offer:'المنتجات المتوفرة'},
+      facebook:'فيسبوك',website:'الموقع الإلكتروني',whatsapp:'واتساب',route:'المسار GPS',hours:'ساعات العمل',brand:'العلامة',allBrands:'جميع العلامات',fenek:'FENEK',other:'ماركات أخرى',phone:'الهاتف',email:'البريد الإلكتروني',location:'الموقع',offer:'المنتجات المتوفرة'},
     en:{loading:'Finding approved partners…',unavailable:'The partner directory is temporarily unavailable.',
       empty:'No approved distributors are currently listed. Contact NextGen for assistance.',
       noMatch:'No distributor matches your search.',
@@ -39,7 +39,7 @@
       catalogueUnavailable:'Commercial offers are not available at present.',
       onRequest:'Price on request',price:'Price',stock:'Availability',
       in_stock:'In stock',out_of_stock:'Out of stock',on_request:'Check availability',
-      phone:'Phone',email:'Email',location:'Location',offer:'Available references'},
+      facebook:'Facebook',website:'Website',whatsapp:'WhatsApp',route:'GPS directions',hours:'Opening hours',brand:'Brand',allBrands:'All brands',fenek:'FENEK',other:'Other brands',phone:'Phone',email:'Email',location:'Location',offer:'Available references'},
   }[lang];
   const el=(tag,value,cls)=>{
     const n=document.createElement(tag);
@@ -60,6 +60,30 @@
   const storeUrl=s=>'/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(s);
   function link(label,href,css){
     const a=el('a',label,css);a.href=href;return a;
+  }
+  function trustedImage(url){
+    if(typeof url!=='string')return null;
+    try{
+      const parsed=new URL(url);
+      if(parsed.origin!=='https://wenydirqtmkywbxbxfal.supabase.co'
+        ||!/^\/storage\/v1\/object\/public\/site-distrib-media\/(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(parsed.pathname))return null;
+      return parsed.href;
+    }catch{return null}
+  }
+  function publicMedia(url,css,alt){
+    const image=el('img',undefined,css);
+    image.src=url;image.alt=alt;image.loading='lazy';image.decoding='async';
+    image.addEventListener('error',()=>image.remove(),{once:true});
+    return image;
+  }
+  function trustedSocial(url,kind){
+    if(typeof url!=='string'||url.length>400)return null;
+    try{
+      const parsed=new URL(url);
+      if(parsed.protocol!=='https:'||parsed.username||parsed.password)return null;
+      if(kind==='facebook'&&!['facebook.com','www.facebook.com'].includes(parsed.hostname))return null;
+      return parsed.href;
+    }catch{return null}
   }
   function contactLinks(container,seller){
     if(seller.phone&&/^\+?[0-9 ()-]{6,40}$/.test(seller.phone))
@@ -87,6 +111,8 @@
         const heading=el('div');
         heading.append(el('h3',seller.name));
         heading.append(el('p',locationOf(seller)||'Algérie'));
+        const logoUrl=trustedImage(seller.logoUrl);
+        if(logoUrl){logo.replaceChildren(publicMedia(logoUrl,'directory-logo-image',seller.name))}
         top.append(logo,heading);card.append(top);
         card.append(el('span',translations.approved,'directory-approved'));
         const actions=el('div',undefined,'directory-card-actions');
@@ -136,7 +162,37 @@
       }
       name.textContent=seller.name;
       region.textContent=locationOf(seller);
+      const logoUrl=trustedImage(seller.logoUrl),coverUrl=trustedImage(seller.coverUrl);
+      const brand=$('ng-shop-brand');
+      brand.replaceChildren();
+      if(logoUrl)brand.append(publicMedia(logoUrl,'shop-brand-logo',seller.name));
+      const cover=$('ng-shop-cover');
+      cover.replaceChildren();
+      if(coverUrl)cover.append(publicMedia(coverUrl,'shop-cover-image',seller.name));
+      const description=(seller.description||{})[lang]||(seller.description||{}).fr||'';
+      $('ng-shop-description').textContent=description;
       contactLinks(contacts,seller);
+      for(const [value,label,kind]of [
+        [seller.facebook,translations.facebook,'facebook'],[seller.website,translations.website,'website']
+      ]){
+        const safe=trustedSocial(value,kind);
+        if(safe){const a=link(label,safe,'directory-contact');a.target='_blank';a.rel='noopener noreferrer';contacts.append(a)}
+      }
+      const phone=String(seller.whatsapp||'').replace(/[^0-9]/g,'');
+      if(phone.length>=6&&phone.length<=16){
+        const a=link(translations.whatsapp,'https://wa.me/'+phone,'directory-contact');
+        a.target='_blank';a.rel='noopener noreferrer';contacts.append(a);
+      }
+      const place=seller.shop||{};
+      const address=[place.address,place.commune,place.wilaya].filter(Boolean).join(' · ');
+      $('ng-shop-address').textContent=address;
+      $('ng-shop-hours').textContent=place.hours?translations.hours+': '+place.hours:'';
+      const directions=$('ng-shop-directions');
+      const lat=Number(place.latitude),lng=Number(place.longitude);
+      const gps=place.latitude!=null&&place.longitude!=null&&Number.isFinite(lat)&&Number.isFinite(lng)
+        &&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+      directions.hidden=!gps;
+      if(gps){directions.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng)}
       document.title=seller.name+' · NextGen Building Solutions';
       let items;
       try{
@@ -144,11 +200,24 @@
         if(!Array.isArray(data.offers))throw Error('Unavailable');
         items=data.offers.filter(x=>x.seller?.slug===slug);
       }catch{status.textContent=translations.catalogueUnavailable;return;}
-      list.replaceChildren();
-      for(const item of items){
+      const brandSelect=$('ng-shop-brand-filter');
+      brandSelect.replaceChildren();
+      const all=el('option',translations.allBrands);all.value='all';brandSelect.append(all);
+      const fenek=el('option',translations.fenek);fenek.value='fenek';brandSelect.append(fenek);
+      const brands=[...new Set(items.filter(x=>x.product?.type==='third_party').map(x=>x.product.brand||translations.other))].sort();
+      for(const name of brands){const option=el('option',name);option.value='brand:'+name;brandSelect.append(option)}
+      function renderOffers(){
+        list.replaceChildren();
+        const choice=brandSelect.value;
+        const visible=items.filter(x=>choice==='all'||choice==='fenek'&&x.product?.type==='fenek'
+          ||choice.startsWith('brand:')&&x.product?.type==='third_party'
+            &&(x.product.brand||translations.other)===choice.slice(6));
+        for(const item of visible){
         const product=item.product||{};
         const card=el('article',undefined,'shop-offer-card');
         const label=product.type==='fenek'?product.reference:product.name||product.reference;
+        const productImage=trustedImage(product.imageUrl);
+        if(productImage)card.append(publicMedia(productImage,'shop-product-image',label||''));
         card.append(el('h3',label||'FENEK'));
         if(product.range)card.append(el('p','FENEK '+product.range,'shop-product-range'));
         const money=Number(item.unitPriceDzd);
@@ -166,8 +235,11 @@
           card.append(link(label,'/'+lang+'/catalogue/'+product.productSlug+'/','shop-product-link'));
         }
         list.append(card);
+        }
+        status.textContent=visible.length?'':translations.offersEmpty;
       }
-      status.textContent=items.length?'':translations.offersEmpty;
+      brandSelect.addEventListener('change',renderOffers);
+      renderOffers();
     };
     init();
   }
