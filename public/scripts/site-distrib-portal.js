@@ -68,6 +68,10 @@
     expiresAt = 0;
     companies = [];
     catalogueSkus = []; catalogueDrafts = []; catalogueEditor = false;
+    resetDraftFilters();
+    el('distrib-draft-filters').hidden=true;
+    el('distrib-draft-filter-empty').hidden=true;
+    el('distrib-draft-filter-count').textContent='';
     const select=el('distrib-draft-sku');
     if(select)select.replaceChildren();
     const form=el('distrib-draft-form');if(form)form.hidden=true;
@@ -279,13 +283,31 @@
       form.scrollIntoView({behavior:'smooth',block:'start'});
     }
   }
+  function normalizedDraftSearch(value){
+    return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
+  }
+  function resetDraftFilters(){
+    el('distrib-draft-filter').value='';
+    el('distrib-draft-filter-status').value='all';
+  }
   function renderCatalogueDrafts() {
     const tbody=el('distrib-draft-rows');
     tbody.replaceChildren();
     el('distrib-draft-count').textContent=String(catalogueDrafts.length);
     el('distrib-no-drafts').hidden=catalogueDrafts.length>0;
+    el('distrib-draft-filters').hidden=catalogueDrafts.length===0;
     const lookup=new Map(catalogueSkus.map(s=>[s.skuId,s]));
-    for(const draft of catalogueDrafts){
+    const search=normalizedDraftSearch(el('distrib-draft-filter').value);
+    const availability=el('distrib-draft-filter-status').value;
+    const filtered=catalogueDrafts.filter(draft=>{
+      const sku=lookup.get(draft.fenek_sku_id);
+      const reference=sku?skuLabel(sku):draft.fenek_sku_id;
+      return (!search||normalizedDraftSearch(reference+' '+draft.fenek_sku_id).includes(search))
+        &&(availability==='all'||draft.stock_status===availability);
+    });
+    el('distrib-draft-filter-empty').hidden=catalogueDrafts.length===0||filtered.length>0;
+    el('distrib-draft-filter-count').textContent=filtered.length+' / '+catalogueDrafts.length;
+    for(const draft of filtered){
       const sku=lookup.get(draft.fenek_sku_id);
       const tr=document.createElement('tr');
       cell(tr,sku?skuLabel(sku):draft.fenek_sku_id);
@@ -308,6 +330,7 @@
     }
   }
   async function loadCatalogue(companyId){
+    resetDraftFilters();
     const tokenForLoad=accessToken;
     el('distrib-catalogue-summary').textContent=catalogueWords.loading;
     const form=el('distrib-draft-form');
@@ -346,6 +369,8 @@
       el('distrib-catalogue-summary').textContent=catalogueWords.unavailable;
       el('distrib-draft-rows').replaceChildren();
       el('distrib-draft-count').textContent='0';
+      el('distrib-draft-filters').hidden=true;
+      el('distrib-draft-filter-empty').hidden=true;
       draftMessage(catalogueWords.unavailable,true);
     }
   }
@@ -589,6 +614,8 @@
     button.addEventListener('click',()=>openPanel(button.dataset.openPartner));
   });
   el('distrib-draft-form').addEventListener('submit',saveCatalogueDraft);
+  el('distrib-draft-filter').addEventListener('input',renderCatalogueDrafts);
+  el('distrib-draft-filter-status').addEventListener('change',renderCatalogueDrafts);
   el('distrib-draft-sku').addEventListener('change',()=>{
     const selected=el('distrib-draft-sku').value;
     if(selected)chooseDraft(selected);
