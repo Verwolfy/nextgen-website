@@ -43,6 +43,8 @@
     $('ng-admin-password').value='';
     $('ng-admin-login').hidden=false;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=false;
+    const review=$('ng-admin-draft-table');
+    if(review)review.replaceChildren();
     $('ng-admin-panel').hidden=true;
     for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
   }
@@ -245,6 +247,59 @@
     }
   }
 
+  async function loadDraftReview(){
+    const area=$('ng-admin-draft-table');
+    if(!area)return;
+    const session=token;
+    area.replaceChildren();
+    area.textContent=translations.loading;
+    for(const id of ['ng-admin-draft-total','ng-admin-draft-pending','ng-admin-draft-complete'])
+      $(id).textContent='—';
+    try{
+      const result=await request('admin/draft-review',{auth:true});
+      if(token!==session)return;
+      if(!Array.isArray(result.drafts)||result.drafts.length>200)throw Error('INVALID_DRAFT_REVIEW');
+      const summary=result.summary||{};
+      $('ng-admin-draft-total').textContent=String(Number(summary.total)||0);
+      $('ng-admin-draft-pending').textContent=String(Number(summary.checksRequired)||0);
+      $('ng-admin-draft-complete').textContent=String(Number(summary.checksComplete)||0);
+      if(!result.drafts.length){area.textContent=area.dataset.empty||'';return;}
+      const table=document.createElement('table');
+      table.className='ng-admin-draft-table';
+      const head=document.createElement('thead'),heading=document.createElement('tr');
+      for(const text of [area.dataset.columnCompany,area.dataset.columnSku,
+        area.dataset.columnState,area.dataset.columnDate]){
+        const th=document.createElement('th');
+        th.scope='col';th.textContent=text;heading.append(th);
+      }
+      head.append(heading);table.append(head);
+      const body=document.createElement('tbody');
+      for(const draft of result.drafts){
+        const tr=document.createElement('tr');
+        const state=draft.reviewState==='checks_complete'?'complete':'required';
+        const updated=Date.parse(draft.updatedAt||'');
+        const values=[
+          draft.distributor||'—',
+          [draft.reference,draft.skuId].filter(Boolean).join(' · ')||'—',
+          state==='complete'?area.dataset.checksComplete:area.dataset.checksRequired,
+          Number.isFinite(updated)?new Intl.DateTimeFormat(lang==='ar'?'ar-DZ':lang==='en'?'en-GB':'fr-DZ',
+            {dateStyle:'medium'}).format(new Date(updated)):'—',
+        ];
+        for(const [index,value] of values.entries()){
+          const td=document.createElement('td');
+          td.textContent=value;
+          if(index===2)td.dataset.ready=String(state==='complete');
+          tr.append(td);
+        }
+        body.append(tr);
+      }
+      table.append(body);area.replaceChildren(table);
+    }catch{
+      if(token!==session)return;
+      area.textContent=area.dataset.unavailable||translations.error;
+    }
+  }
+
   const erpCopy={
     fr:{missing:'Chargement des clients ERP impossible. La saisie manuelle reste disponible.',
       noClients:'Aucun client ERP enregistré.',inactive:'inactif',
@@ -412,7 +467,7 @@
     $('ng-admin-login').hidden=true;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=true;
     $('ng-admin-panel').hidden=false;
-    await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadErpClients()]);
+    await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadDraftReview(),loadErpClients()]);
   }
   function actionErrorMessage(path,code){
     if(code==='SESSION_EXPIRED')return translations.notActive;
@@ -563,7 +618,7 @@
   $('ng-admin-product-filter').addEventListener('change',renderCatalogueProducts);
   $('ng-admin-product-search').addEventListener('input',renderCatalogueProducts);
   $('ng-admin-refresh').addEventListener('click',()=>Promise.all([
-    loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadErpClients(),
+    loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadDraftReview(),loadErpClients(),
   ]).catch(()=>status(translations.error,true)));
   // The legal business name remains editable; only the URL identifier gets
   // a suggested slug, and manual changes are never overwritten.
