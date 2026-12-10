@@ -110,15 +110,21 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
     :global(.header .mobile-links a[aria-current=page]){background:#e1f3eb;color:#067346}
   }
   @media(max-width:580px){
-    .brand-search{gap:4px}
-    .ng-header-tools{gap:4px}
-    :global(.header-row){gap:4px}
-    :global(.header-preferences .theme-icon){display:none}
+    .brand-search{gap:3px}
+    .ng-header-tools{gap:3px}
+    :global(.header .container.header-row){gap:3px;padding-inline:10px}
+    :global(.header .brand-search .ng-brand-media){width:82px}
+    :global(.header .ng-search-trigger){width:35px;min-width:35px}
+    :global(.header .header-preferences .theme-switch){width:35px;flex-basis:35px}
+    :global(.header .header-preferences .language-picker){min-width:67px}
+    :global(.header .header-preferences .theme-icon){display:none}
+    :global(.header .mobile-trigger){min-width:39px;min-height:43px;padding:7px 9px}
+    :global(.header .mobile-trigger-label){display:none}
   }
   @media(max-width:360px){
-    .brand-search{gap:3px}
+    .brand-search{gap:2px}
     .ng-header-tools{gap:2px}
-    :global(.header-row){gap:4px}
-    :global(.header-preferences .theme-icon){display:none}
+    :global(.header .brand-search .ng-brand-media){width:72px}
+    :global(.header .mobile-trigger){min-width:36px;padding:6px 8px}
   }
 </style>
