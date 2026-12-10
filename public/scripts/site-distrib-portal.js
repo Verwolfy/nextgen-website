@@ -864,12 +864,15 @@
     el('distrib-preview-open').disabled=true;
     shopReset();
     const id = companySelect.value;
+    const session = accessToken;
+    const stillSelected=()=>accessToken===session&&companySelect.value===id;
     const company = companies.find(x => x.id === id);
     if (!company) return;
     status(labels.loading);
     el('distrib-order-detail').hidden=true;
     el('distrib-order-detail-content').replaceChildren();
     const offers = await call('offers?distributor_id=' + encodeURIComponent(id), { auth: true });
+    if(!stillSelected())return;
     const offerList=Array.isArray(offers.offers)?offers.offers:[];
     customOfferStatus=new Map(offerList.filter(x=>x.custom_product_id)
       .map(x=>[x.custom_product_id,x.publication_status]));
@@ -880,6 +883,7 @@
     let orderList=null;
     if (['owner','manager','sales','viewer'].includes(company.role)) {
       const orders = await call('orders?distributor_id=' + encodeURIComponent(id), { auth: true });
+      if(!stillSelected())return;
       const list=Array.isArray(orders.orders)?orders.orders:[];
       orderList=list;
       renderRows(list, 'distrib-order-rows', [
