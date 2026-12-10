@@ -17,9 +17,10 @@ export async function onRequestGet({request,env}){
       return reply(503,{ok:false,code:'SHOP_REVIEW_INCOMPLETE'});
     const companyMap=new Map(sellers.filter(s=>s.status==='approved'&&s.visible===true)
       .map(s=>[s.id,s.business_name]));
-    const media=path=>typeof path==='string'
+    const media=(path,kind,seller,id)=>typeof path==='string'
       &&/^(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
-      ?ctx.settings.dbUrl+'/storage/v1/object/public/site-distrib-media/'+path:null;
+      ?'/api/site-distrib/media?visibility=admin&kind='+kind+'&seller='+encodeURIComponent(seller)
+        +(kind==='product'?'&id='+encodeURIComponent(id):''):null;
     const profileItems=profiles.filter(p=>companyMap.has(p.distributor_id)
         &&p.review_status!=='approved'&&p.publication_requested===true)
       .map(p=>({
@@ -27,7 +28,7 @@ export async function onRequestGet({request,env}){
         company:statusText(companyMap.get(p.distributor_id)),
         name:statusText(p.description_fr)||'Profil de boutique',
         description:statusText(p.description_fr),
-        imageUrl:media(p.logo_path),coverUrl:media(p.cover_path),
+        imageUrl:media(p.logo_path,'logo',p.distributor_id),coverUrl:media(p.cover_path,'cover',p.distributor_id),
         contact:statusText(p.contact_phone),facebook:statusText(p.facebook_url),
         reviewStatus:statusText(p.review_status),
         updatedAt:statusText(p.updated_at),
@@ -39,7 +40,7 @@ export async function onRequestGet({request,env}){
         company:statusText(companyMap.get(p.distributor_id)),
         name:statusText(p.name),brand:statusText(p.brand_name),
         description:statusText(p.description),packaging:statusText(p.packaging_label),
-        imageUrl:media(p.image_path),
+        imageUrl:media(p.image_path,'product',p.distributor_id,p.id),
         reviewStatus:statusText(p.moderation_status),
         updatedAt:statusText(p.updated_at),
       }));
