@@ -39,6 +39,7 @@
   let catalogueEditor = false;
   let catalogueBusy = false;
   let shopProfile=null,shopPoint=null,customProducts=[];
+  let customOfferStatus=new Map();
   let shopLogoPath=null,shopCoverPath=null,customImagePath=null;
   const mediaBase='https://wenydirqtmkywbxbxfal.supabase.co/storage/v1/object/public/site-distrib-media/';
   const shopValue=id=>el(id).value.trim();
@@ -49,6 +50,7 @@
   }
   function shopReset(){
     shopProfile=null;shopPoint=null;customProducts=[];
+    customOfferStatus=new Map();
     shopLogoPath=null;shopCoverPath=null;customImagePath=null;
     for(const id of ['distrib-shop-profile-status','distrib-shop-location-status','distrib-custom-status'])
       shopStatus(id,'');
@@ -123,6 +125,24 @@
         item.price_on_request?labels.onRequest:String(item.unit_price_dzd||'')+' DZD',
         item.moderation_status||'draft']){
         const p=document.createElement('p');p.textContent=text;card.append(p);
+      }
+      if(item.moderation_status==='approved'&&['owner','manager'].includes(role)){
+        const offerStatus=customOfferStatus.get(item.id);
+        const active=offerStatus==='published';
+        const button=document.createElement('button');button.type='button';
+        button.textContent=active?(lang==='ar'?'إيقاف العرض':lang==='en'?'Pause offer':'Suspendre l’offre')
+          :(lang==='ar'?'نشر المنتج':lang==='en'?'Publish this product':'Publier ce produit');
+        button.addEventListener('click',async()=>{
+          if(!window.confirm(lang==='ar'?'تأكيد تعديل حالة النشر؟':
+            lang==='en'?'Confirm this publication change?':'Confirmer la modification de publication ?'))return;
+          button.disabled=true;
+          try{
+            await call('custom-publish',{auth:true,method:'POST',body:{
+              distributorId:companySelect.value,productId:item.id,action:active?'pause':'publish'}});
+            await loadCompany();
+          }catch{shopStatus('distrib-custom-status',labels.failed,true);button.disabled=false}
+        });
+        card.append(button);
       }
       if(editable&&['draft','rejected'].includes(item.moderation_status)){
         const button=document.createElement('button');button.type='button';
@@ -851,6 +871,8 @@
     el('distrib-order-detail-content').replaceChildren();
     const offers = await call('offers?distributor_id=' + encodeURIComponent(id), { auth: true });
     const offerList=Array.isArray(offers.offers)?offers.offers:[];
+    customOfferStatus=new Map(offerList.filter(x=>x.custom_product_id)
+      .map(x=>[x.custom_product_id,x.publication_status]));
     renderRows(offerList, 'distrib-offer-rows', [
       x => x.fenek_sku_id || x.custom_product_id || labels.unknown,
       price, x => x.stock_quantity ?? labels.onRequest, x => x.publication_status,
