@@ -41,6 +41,17 @@
   let shopProfile=null,shopPoint=null,customProducts=[];
   let customOfferStatus=new Map();
   let shopLogoPath=null,shopCoverPath=null,customImagePath=null;
+  const shopReviewWords={
+    fr:{none:'Profil privé · informations non soumises',requested:'Demande de validation NextGen enregistrée · en attente',approved:'Boutique approuvée et visible dans l’annuaire',rejected:'Boutique refusée · corrigez puis demandez une nouvelle validation',
+      draft:'Brouillon privé · à examiner par NextGen',productApproved:'Produit approuvé · publication manuelle requise',
+      productPublished:'Offre publiée',productPaused:'Offre suspendue'},
+    ar:{none:'ملف خاص · لم يُرسل للمراجعة',requested:'تم إرسال طلب مراجعة NextGen · قيد الانتظار',approved:'المتجر معتمد ويظهر في الدليل',rejected:'تم رفض المتجر · صحح المعلومات واطلب المراجعة مجدداً',
+      draft:'مسودة خاصة · بانتظار مراجعة NextGen',productApproved:'منتج معتمد · يتطلب النشر يدوياً',
+      productPublished:'العرض منشور',productPaused:'العرض متوقف'},
+    en:{none:'Private profile · not submitted for review',requested:'NextGen review requested · awaiting decision',approved:'Storefront approved and listed',rejected:'Storefront rejected · revise and request another review',
+      draft:'Private draft · awaiting NextGen review',productApproved:'Product approved · manual publication required',
+      productPublished:'Offer published',productPaused:'Offer paused'},
+  }[lang];
   const mediaBase='https://wenydirqtmkywbxbxfal.supabase.co/storage/v1/object/public/site-distrib-media/';
   const shopValue=id=>el(id).value.trim();
   const shopStatus=(id,message,error=false)=>{const node=el(id);node.textContent=message;node.dataset.error=String(error);};
@@ -52,6 +63,7 @@
     shopProfile=null;shopPoint=null;customProducts=[];
     customOfferStatus=new Map();
     shopLogoPath=null;shopCoverPath=null;customImagePath=null;
+    el('distrib-shop-review-state').textContent='';
     for(const id of ['distrib-shop-profile-status','distrib-shop-location-status','distrib-custom-status'])
       shopStatus(id,'');
     el('distrib-shop-logo-preview').hidden=true;
@@ -87,6 +99,10 @@
     el('distrib-shop-facebook').value=p.facebook_url||'';
     el('distrib-shop-website').value=p.website_url||'';
     el('distrib-shop-public-request').checked=p.publication_requested===true;
+    el('distrib-shop-review-state').textContent=p.review_status==='approved'
+      ?shopReviewWords.approved:p.review_status==='rejected'
+        ?shopReviewWords.rejected:p.publication_requested===true
+          ?shopReviewWords.requested:shopReviewWords.none;
     shopLogoPath=p.logo_path||null;shopCoverPath=p.cover_path||null;
     for(const [id,path]of [['distrib-shop-logo-preview',shopLogoPath],['distrib-shop-cover-preview',shopCoverPath]]){
       const img=el(id),url=shopMediaUrl(path);
@@ -123,7 +139,11 @@
       if(image){const img=document.createElement('img');img.src=image;img.alt=item.name;img.loading='lazy';card.append(img)}
       for(const text of [item.brand_name||'',item.name,item.packaging_label||'',
         item.price_on_request?labels.onRequest:String(item.unit_price_dzd||'')+' DZD',
-        item.moderation_status||'draft']){
+        item.moderation_status==='approved'
+          ?(customOfferStatus.get(item.id)==='published'?shopReviewWords.productPublished
+            :customOfferStatus.get(item.id)==='paused'?shopReviewWords.productPaused
+              :shopReviewWords.productApproved)
+          :shopReviewWords.draft]){
         const p=document.createElement('p');p.textContent=text;card.append(p);
       }
       if(item.moderation_status==='approved'&&['owner','manager'].includes(role)){
