@@ -16,7 +16,7 @@ Ce fichier présente **l'état courant** ; le journal historique plus détaillé
   - Espace distributeur privé : `/fr/espace-distributeur/`.
   - Administration réseau : `/fr/admin/reseau/`.
   - Accès en en-tête : **N-G Membres** animé, avec accès administrateur/distributeur.
-- **État du dernier déploiement de CODE attesté avant ce document :** Cloudflare Pages **réussi**, commit `93d989889f3c02632c30392b70cc804415852bcc`, 10/12/2026, déploiement `39ed0ee5-cc32-4652-a474-97c0f8599445`. **Après toute mise à jour documentaire, revérifier le nouvel SHA de production : la mention précédente n'atteste pas un commit ultérieur.**
+- **Dernier déploiement de CODE vérifié :** Cloudflare Pages **réussi**, commit `56caa3fa00cb5d48dd1633810fa44cad8270ab2f`, 10/12/2026, déploiement `7950d35b-637c-4a8b-b2ab-33fab56e8001`. Les commits documentaires suivants exigent une vérification distincte de leur SHA.
 
 ## 2. Avancement fonctionnel (au 10/12/2026)
 
@@ -26,6 +26,7 @@ Ce fichier présente **l'état courant** ; le journal historique plus détaillé
 | N-G Membres | Logo N-G animé en en-tête, menu administrateur/distributeur, intégration à la navigation et au mobile. |
 | Annuaire distributeurs | Public pour entreprises approuvées et visibles uniquement. Recherche, filtre de wilaya, logos personnels validés, localisation réelle du magasin, téléphone, itinéraire GPS, site web ; Facebook et WhatsApp uniquement si renseignés. |
 | Boutique publique | Couverture et logo personnels validés, texte, coordonnées, itinéraire, offres et filtre multimarque. **Aucune offre n'est automatiquement publiée.** |
+| Photos distributeurs | **Sécurisées par bucket Supabase privé et API d'images contrôlée** : logo/couverture visibles seulement après validation, photos tiers publiques seulement si offre approuvée **et publiée** ; comptes privés servis sous jeton. Recette du chargement des photos avec un vrai compte encore nécessaire. |
 | Espace distributeur | Compte Supabase Auth, rôles, tableaux de bord, catalogue FENEK par gamme et SKU, recherche/filtres, brouillons privés, aperçu de boutique avec packshots FENEK, édition des brouillons. |
 | Boutique personnalisée — option B | Onglets **Ma boutique**, **Mon magasin**, **Autres marques** : logo, couverture, description, contacts, Facebook, WhatsApp, téléphone, adresse, horaires, GPS ; import photos et brouillons de produits tiers. |
 | Administration | Gestion réseau, validation commerciale manuelle des boutiques et produits tiers, précontrôle des brouillons FENEK, contrôles d'accès. |
@@ -43,20 +44,20 @@ Ce fichier présente **l'état courant** ; le journal historique plus détaillé
 ## 3. Architecture et fichiers à connaître
 
 - Annuaire / boutique publique : `src/pages/[lang]/[section].astro`, `src/pages/[lang]/distributeurs/boutique/index.astro`, `public/scripts/site-distrib-directory.js`.
-- APIs publiques : `functions/api/site-distrib/directory.js`, `functions/api/site-distrib/public-catalogue.js`.
+- APIs publiques : `functions/api/site-distrib/directory.js`, `functions/api/site-distrib/public-catalogue.js`, et passerelle de médias publics/privés `functions/api/site-distrib/media.js`.
 - Espace distributeur : `src/pages/[lang]/espace-distributeur/index.astro`, `public/scripts/site-distrib-portal.js`.
 - APIs privées : `functions/api/site-distrib/catalogue-source.js`, `offer-drafts.js`, `shop-profile.js`, `shop-media.js`, `custom-products.js`, `custom-publish.js`.
 - Administration : `src/pages/[lang]/admin/reseau/index.astro`, `public/scripts/site-distrib-admin.js`, `functions/api/site-distrib/admin/shop-review.js`, `admin/draft-review.js`.
 - Gestion des autorisations : `src/server/site-distrib-shared.js`, `src/server/site-distrib-admin.js`, `src/server/site-distrib-shop.js`.
 - Maquettes FENEK : `public/images/illustrations/produits/`, `src/lib/catalogue-projets.ts`.
 - Base : `public.site_distrib_distributeurs`, `site_distrib_membres`, `site_distrib_brouillons_offres`, `site_distrib_produits_tiers`, `site_distrib_profils_boutique`, `site_distrib_points_vente`, `site_distrib_offres`, `site_distrib_moderation_journal`.
-- Spécifications détaillées : `docs/commerce/CATALOGUE_BROUILLONS_DISTRIBUTEURS_V4.md`, `docs/commerce/INTEGRATION_RESEAU_PUBLIC_V1.md`, `docs/commerce/CAHIER_DES_CHARGES_V1.md`.
+- Spécifications détaillées : `docs/commerce/CATALOGUE_BROUILLONS_DISTRIBUTEURS_V4.md`, `docs/commerce/INTEGRATION_RESEAU_PUBLIC_V1.md`, `docs/commerce/MEDIAS_DISTRIBUTEURS_ACCES_CONTROLE.md`, `docs/commerce/CAHIER_DES_CHARGES_V1.md`.
 - Tests : `npm run test:distributors`, build Astro, tests `tests/site_distrib_directory.test.mjs`, `tests/site_distrib_shop_v1.test.mjs`, `tests/site_distrib_shop_flow.test.mjs`, `tests/site_distrib_catalogue_drafts.test.mjs` et autres suites dans `package.json`.
 
 ## 4. Prochaines étapes — ordre conseillé
 
 1. **Recette métier connectée** : tester avec un vrai compte distributeur puis administrateur : édition des profils, image, coordonnées et GPS, brouillon tiers, approbation, affichage public, publication manuelle puis suspension. Ne pas confondre tests simulés et vraie recette navigateur.
-2. **Protection des images non publiées** : le bucket Supabase `site-distrib-media` est actuellement **public** ; une URL d'objet connue peut donc ouvrir une photo avant validation. Prévoir un stockage privé pour les médias en brouillon ou une stratégie de publication séparée et des URL signées avant de garantir la confidentialité des photos. Ne pas promettre que les octets image sont privés tant que ce point n'est pas traité.
+2. **Médias privés — réalisé le 10/12/2026 :** bucket `site-distrib-media` passé en mode **privé**, API de téléchargement `/api/site-distrib/media` filtrée selon session et publication ; tests serveur et production confirmés (logo/couverture autorisés 200, produit non publié 404, accès privé anonyme 401, ancien lien direct 400). **Reste :** recette connectée du rendu des images (distributeur et administrateur), vérification des éventuels caches CDN historiques et revue des objets orphelins. Voir `docs/commerce/MEDIAS_DISTRIBUTEURS_ACCES_CONTROLE.md`.
 3. **Publication pilote maîtrisée** : aucune offre publiée au relevé. Vérifier le produit externe approuvé, puis laisser au distributeur la décision explicite de le publier. Ne jamais publier de son propre chef.
 4. **Compléter la fiche magasin** : confirmer les coordonnées publiables, la page Facebook, WhatsApp professionnel et les horaires ; ne pas inventer ni corriger ces données sans source ou validation du distributeur. Revoir éventuellement la couverture si le distributeur le souhaite.
 5. **Qualité et sécurité** : tests end-to-end FR/AR/EN et mobile (320/390 px), RTL, focus, retours d'erreur upload, droits RLS par rôle et séparation entreprises, audit des clés/service-role et du mécanisme de modération/publication ; vérifier les alertes Supabase / Cloudflare.
@@ -77,4 +78,6 @@ Ce fichier présente **l'état courant** ; le journal historique plus détaillé
 
 ## 7. Dernier jalon constaté
 
-**10 décembre 2026 :** annuaire public affichant le logo du distributeur, sa localisation magasin et des actions directes réellement configurées : téléphone, itinéraire GPS, site web. Logo vérifié au chargement ; déploiement Cloudflare correspondant au commit `93d989889f3c02632c30392b70cc804415852bcc` réussi. Le numéro commercial et la localisation sont des données vivantes : ne pas figer leurs valeurs dans ce journal.
+**10 décembre 2026 — Sécurisation des médias distributeurs :** nouveau `functions/api/site-distrib/media.js` et migration **opérationnelle** du bucket Storage existant vers `public=false` (aucune suppression des fichiers). Les URLs publiques de logos/couvertures et de produits publiés sont remplacées par la passerelle qui recalcule les approbations ; espace privé et administration affichent les images au moyen de requêtes authentifiées. Le test en production après bascule donne **200** pour logo/couverture approuvés, **404** pour photo de produit sans offre publiée, **401** sans session privée, **400** pour accès direct à l'objet via l'ancien chemin. **Dernier commit de CODE déployé avec succès :** `56caa3fa00cb5d48dd1633810fa44cad8270ab2f`. **Restant prioritaire : recette dans une vraie session** et vérifications des caches/médias historiques. Voir [la documentation d'accès contrôlé](commerce/MEDIAS_DISTRIBUTEURS_ACCES_CONTROLE.md).
+
+**Jalon précédent (10/12/2026) :** annuaire public, logo, localisation magasin et contacts directs (téléphone, itinéraire GPS, site web) vérifiés. Ne pas figer les coordonnées et données personnelles dans ce journal.
