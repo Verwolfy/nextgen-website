@@ -24,7 +24,8 @@ const t = {
     userId:'Identifiant utilisateur Supabase (UUID)',role:'Rôle du collaborateur',
     link:'Associer au distributeur',inviteEmail:'Envoyer une invitation',revoke:'Révoquer un collaborateur',
     team:'Collaborateurs',audit:'Journal d’audit',refresh:'Actualiser', choose:'Choisir un distributeur',
-    adminDisabled:'Administration non activée.', empty:'Aucun distributeur enregistré. Créez une fiche ci-dessous, puis vérifiez les informations légales avant toute approbation.', catalogue:'État du catalogue FENEK',
+    adminDisabled:'Administration non activée.', empty:'Aucun distributeur enregistré. Créez une fiche ci-dessous, puis vérifiez les informations légales avant toute approbation.', catalogue:'État du catalogue FENEK',,
+    shopModeration:'Validation des boutiques et marques externes',shopModerationLead:'Contrôle manuel des profils de boutique et des produits tiers. Une approbation ne publie aucune offre.',shopApprove:'Approuver',shopReject:'Refuser',shopReviewEmpty:'Aucune demande en attente.',shopReviewError:'Revue des boutiques momentanément indisponible.',shopReviewConfirm:'Confirmer cette décision commerciale ?',shopProfile:'Profil boutique',shopProduct:'Produit externe',shopPending:'À examiner'
   },
   ar: {
     draftReview:'مسودات الموزعين · المراجعة الأولية',draftReviewLead:'قائمة خاصة للقراءة فقط. اكتمال التحقق لا يعني الإذن بالنشر.',draftReviewTotal:'المسودات الخاصة',draftReviewPending:'فحوصات غير مكتملة',draftReviewChecks:'فحوصات مكتملة',draftReviewEmpty:'لا توجد مسودات.',draftReviewCompany:'الموزع',draftReviewSku:'مرجع FENEK',draftReviewState:'الفحوصات',draftReviewUpdated:'آخر تعديل',draftReviewRequired:'بانتظار التحقق',draftReviewComplete:'الفحوصات مكتملة',draftReviewUnavailable:'تعذر مراجعة المسودات.',draftReviewNoPublish:'لا توجد موافقة أو نشر تلقائي.',
@@ -39,7 +40,8 @@ const t = {
     member:'تفعيل حساب موزع',memberIntro:'أدخل البريد المهني للمسؤول وأرسل الدعوة. سيختار المدعو كلمة المرور بنفسه.',memberAdvanced:'خيار متقدم: ربط مستخدم Supabase Auth موجود',memberEmpty:'لا يوجد مستخدمون مرتبطون بهذه الشركة.',publicShop:'عرض المتجر العام',emailMember:'بريد المدعو',
     userId:'معرف مستخدم Supabase',role:'دور الموظف',link:'ربط بالموزع',inviteEmail:'إرسال الدعوة',revoke:'إلغاء عضوية الموظف',
     team:'الفريق',audit:'سجل التدقيق',refresh:'تحديث',choose:'اختر موزعًا',
-    adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون مسجلون. أنشئ ملف موزع أدناه، ثم تحقق من المعلومات القانونية قبل الموافقة.',catalogue:'جاهزية كتالوج FENEK',
+    adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون مسجلون. أنشئ ملف موزع أدناه، ثم تحقق من المعلومات القانونية قبل الموافقة.',catalogue:'جاهزية كتالوج FENEK',,
+    shopModeration:'مراجعة المتاجر والماركات الخارجية',shopModerationLead:'مراجعة يدوية لملفات المتاجر والمنتجات الخارجية؛ لا تنشر الموافقة أي عرض تلقائياً.',shopApprove:'موافقة',shopReject:'رفض',shopReviewEmpty:'لا توجد طلبات معلقة.',shopReviewError:'تعذر تحميل المراجعات.',shopReviewConfirm:'تأكيد القرار التجاري؟',shopProfile:'ملف المتجر',shopProduct:'منتج خارجي',shopPending:'للمراجعة'
   },
   en: {
     draftReview:'Distributor drafts · preliminary review',draftReviewLead:'Confidential read-only list. Completed checks do not authorize publication.',draftReviewTotal:'Private drafts',draftReviewPending:'Checks required',draftReviewChecks:'Checks complete',draftReviewEmpty:'No private drafts found.',draftReviewCompany:'Distributor',draftReviewSku:'FENEK reference',draftReviewState:'Checks',draftReviewUpdated:'Last updated',draftReviewRequired:'Checks required',draftReviewComplete:'Checks complete',draftReviewUnavailable:'Private draft review unavailable.',draftReviewNoPublish:'No automatic approval or publication.',
@@ -55,7 +57,8 @@ const t = {
     userId:'Supabase user ID (UUID)',role:'Collaborator role',link:'Link to distributor',inviteEmail:'Send invitation',
     revoke:'Revoke collaborator',team:'Team members',audit:'Audit log',refresh:'Refresh',
     choose:'Select a distributor',catalogue:'FENEK catalogue readiness',adminDisabled:'Network administration is not enabled.',
-    empty:'No distributors registered. Create a distributor profile below and verify the legal information before approval.',
+    empty:'No distributors registered. Create a distributor profile below and verify the legal information before approval.',,
+    shopModeration:'Storefront and other-brand review',shopModerationLead:'Manually review seller profiles and third-party products. Approval never publishes an offer automatically.',shopApprove:'Approve',shopReject:'Reject',shopReviewEmpty:'No pending reviews.',shopReviewError:'Store review temporarily unavailable.',shopReviewConfirm:'Confirm this commercial decision?',shopProfile:'Storefront profile',shopProduct:'Third-party product',shopPending:'To review'
   }
 }[lang];
 ---
@@ -100,6 +103,15 @@ const t = {
             data-checks-required={t.draftReviewRequired} data-checks-complete={t.draftReviewComplete}
             data-empty={t.draftReviewEmpty} data-unavailable={t.draftReviewUnavailable}></div>
           <p class="admin-audit-note">{t.draftReviewNoPublish}</p>
+        </section>
+        <section class="admin-card" aria-labelledby="ng-admin-shop-review-title">
+          <h2 id="ng-admin-shop-review-title">{t.shopModeration}</h2>
+          <p class="admin-audit-intro">{t.shopModerationLead}</p>
+          <div id="ng-admin-shop-reviews" class="admin-list" role="region" aria-live="polite"
+            data-approve={t.shopApprove} data-reject={t.shopReject}
+            data-empty={t.shopReviewEmpty} data-error={t.shopReviewError}
+            data-confirm={t.shopReviewConfirm} data-profile={t.shopProfile}
+            data-product={t.shopProduct} data-pending={t.shopPending}></div>
         </section>
         <div class="admin-card">
           <div class="admin-toolbar"><h2>{t.company}</h2>
@@ -174,7 +186,7 @@ const t = {
       <p id="ng-admin-dashboard-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
     </div></div>
   </section>
-  <script is:inline src="/scripts/site-distrib-admin.js?v=20261210-draft-review" defer></script>
+  <script is:inline src="/scripts/site-distrib-admin.js?v=20261210-multibrand-review" defer></script>
 </Layout>
 <style>
   .admin-hero{background:linear-gradient(115deg,#0b2442,#133954 75%,#075b4d);color:#fff;padding:38px 0}
@@ -205,7 +217,13 @@ const t = {
   :global(.ng-admin-products-table td.ng-audit-missing){max-width:310px;color:#42576a}
   .admin-audit-note{font-size:.86rem;color:#526b79;margin-top:12px;max-width:none}
   .admin-wrap{max-width:1200px}
-  .admin-card{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:clamp(18px,2.8vw,32px);box-shadow:0 12px 26px #08213a0d;margin-bottom:20px}
+  :global(.ng-admin-shop-review-row){border:1px solid #d1e4dc;border-radius:12px;background:#f5faf8;padding:14px;margin:10px 0}
+  :global(.ng-admin-shop-review-row strong){color:#0f3b50}
+  :global(.ng-admin-shop-review-row p){margin:7px 0;color:#416070}
+  :global(.ng-admin-shop-review-actions){display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  :global(.ng-admin-shop-review-actions button){padding:8px 13px;border-radius:9px;border:1px solid #1d8662;background:#e8f6ef;color:#095338;font-weight:800;cursor:pointer}
+  :global(.ng-admin-shop-review-actions button:last-child){border-color:#b9ced5;background:white;color:#3d5970}
+    .admin-card{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:clamp(18px,2.8vw,32px);box-shadow:0 12px 26px #08213a0d;margin-bottom:20px}
   .admin-card h2{font-size:1.5rem;margin:0 0 12px}
   .admin-card h3{font-size:1.1rem;margin:28px 0 12px}
   .admin-onboarding-intro{font-size:.94rem;color:#496473;max-width:620px;line-height:1.6;margin:0 0 18px}
