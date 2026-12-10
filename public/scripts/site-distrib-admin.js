@@ -47,6 +47,7 @@
     if(review)review.replaceChildren();
     const shopReviews=$('ng-admin-shop-reviews');
     if(shopReviews)shopReviews.replaceChildren();
+    clearReviewImageBlobs();
     $('ng-admin-panel').hidden=true;
     for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
   }
@@ -451,7 +452,13 @@
       entry(journal,event.action,date);
     }
   }
+  const adminReviewImageBlobs=new Set();
+  function clearReviewImageBlobs(){
+    for(const url of adminReviewImageBlobs)URL.revokeObjectURL(url);
+    adminReviewImageBlobs.clear();
+  }
   async function loadShopReviews(){
+    clearReviewImageBlobs();
     const panel=$('ng-admin-shop-reviews');
     if(!panel)return;
     const session=token;
@@ -478,11 +485,23 @@
           const pack=document.createElement('p');pack.textContent=item.packaging;row.append(pack);
         }
         if(typeof item.imageUrl==='string'&&item.imageUrl.startsWith(
-          'https://wenydirqtmkywbxbxfal.supabase.co/storage/v1/object/public/site-distrib-media/')){
-          const img=document.createElement('img');img.src=item.imageUrl;
-          img.alt=item.name||'';img.loading='lazy';
+          '/api/site-distrib/media?visibility=admin&')){
+          const img=document.createElement('img');
+          img.alt=item.name||'';img.loading='lazy';img.hidden=true;
           img.style.cssText='display:block;width:180px;max-height:170px;object-fit:contain;margin:8px 0';
           row.append(img);
+          const bearer=token;
+          void fetch(item.imageUrl,{headers:{authorization:'Bearer '+bearer},
+            cache:'no-store',credentials:'omit'})
+            .then(async response=>{
+              if(!response.ok||!['image/png','image/jpeg','image/webp'].includes(
+                (response.headers.get('content-type')||'').split(';')[0]))return;
+              const blob=await response.blob();
+              if(blob.size>5242880||token!==bearer||!img.isConnected)return;
+              const url=URL.createObjectURL(blob);
+              adminReviewImageBlobs.add(url);
+              img.src=url;img.hidden=false;
+            }).catch(()=>{img.hidden=true});
         }
         if(result.canDecide===true&&adminRole==='network_admin'){
           const actions=document.createElement('div');actions.className='ng-admin-shop-review-actions';
