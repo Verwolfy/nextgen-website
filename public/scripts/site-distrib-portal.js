@@ -572,6 +572,9 @@
   }
 
   async function loadCompany() {
+    // Prevent a company switch from displaying the prior seller's private drafts.
+    closeStorePreview();
+    el('distrib-preview-open').disabled=true;
     const id = companySelect.value;
     const company = companies.find(x => x.id === id);
     if (!company) return;
