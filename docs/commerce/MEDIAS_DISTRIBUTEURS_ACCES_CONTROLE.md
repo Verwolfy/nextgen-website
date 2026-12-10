@@ -1,0 +1,43 @@
+# NextGen — Médias des distributeurs : contrôle d'accès
+
+**Mise en œuvre en production : 10 décembre 2026** (lot de sécurisation après boutique multimarque Option B).
+
+## Objectif
+
+Empêcher qu'un logo, une couverture ou une photo de produit déposés par un distributeur soient téléchargeables directement depuis Supabase Storage avant les validations pertinentes.
+
+Le bucket Supabase Storage **`site-distrib-media` est privé** (`storage.buckets.public=false`). Les chemins historiques des objets demeurent inchangés ; aucune réimportation des images existantes n'a été réalisée et les images de la boutique approuvée ont été préservées.
+
+## API unique pour afficher les images
+
+`GET /api/site-distrib/media?visibility=<public|member|admin>&kind=<logo|cover|product>&seller=<uuid>[&id=<uuid>]`
+
+Cette API vérifie la session/l'approbation puis récupère l'objet depuis le bucket privé **côté serveur**. Aucun secret n'est renvoyé au navigateur et le chemin de l'objet n'est jamais pris directement depuis les paramètres de l'URL.
+
+- `visibility=public` :
+  - `logo` / `cover` : entreprise approuvée et visible **et** profil approuvé avec demande de publication.
+  - `product` : entreprise approuvée et visible, produit tiers approuvé **et** offre de ce produit explicitement publiée. Un simple produit approuvé mais sans offre publiée renvoie 404.
+  - Activation respectueuse des flags de l'annuaire et du catalogue publics existants.
+- `visibility=member` : authentification Supabase Auth, vérification de l'appartenance active à l'entreprise ; lecture sous RLS pour identifier l'objet autorisé. Les images sont récupérées via `fetch` avec jeton et présentées sous URL `blob:` locale temporaire, révoquée au changement de compte ou déconnexion.
+- `visibility=admin` : session administrateur réseau active, rôle `network_admin` ou `network_viewer`. La revue commerciale récupère également les miniatures au moyen d'un `fetch` authentifié.
+- Réponses sans cache (`Cache-Control: private, no-store`) et contrôle du type et de la taille des images. Les nouvelles réponses de téléversement ne contiennent plus de lien public de stockage.
+
+**Surfaces raccordées** : annuaire, boutique publique, catalogue des offres, aperçu et éditeur privés du distributeur, modération administrateur. Fichiers à consulter : `functions/api/site-distrib/media.js`, `directory.js`, `public-catalogue.js`, `admin/shop-review.js`, `shop-media.js`, `public/scripts/site-distrib-directory.js`, `site-distrib-portal.js`, `site-distrib-admin.js`.
+
+## Vérifications effectuées
+
+- Cloudflare Pages : déploiement de code **réussi** `56caa3fa00cb5d48dd1633810fa44cad8270ab2f` (`7950d35b-637c-4a8b-b2ab-33fab56e8001`).
+- Après passage du bucket en privé : logo et couverture approuvés via nouvelle API **HTTP 200** ; photo de produit sans offre publiée **HTTP 404** ; image privée sans authentification **HTTP 401** ; ancien lien direct non autorisé au bucket Storage **HTTP 400** dans le contrôle navigateur.
+- SQL en lecture seule : bucket privé ; 7 objets présents ; 0 offre publiée ; 2 brouillons FENEK préservés.
+- Suite de tests : `tests/site_distrib_media_access.test.mjs` ajoutée à `npm run test:distributors`. Les contrôles mockés ne remplacent pas une vraie session propriétaire/administrateur.
+
+## Restant à faire
+
+1. **Recette avec des sessions réelles**, rôle propriétaire puis administrateur : afficher logo/couverture/photos après authentification ; importer une nouvelle photo, modifier une fiche, contrôler une photo en attente, puis vérifier qu'aucune photo non publiée n'est accessible anonymement.
+2. Vérifier les anciens liens déjà diffusés et les éventuels caches CDN historiques. Le passage en privé bloque les nouveaux accès directs observés, mais ne garantit pas l'effacement instantané de toutes copies précédemment mises en cache.
+3. Auditer les chemins d'objets orphelins (7 fichiers, certains logos/couvertures remplacés) et prévoir une suppression contrôlée après sauvegarde/validation. **Ne pas supprimer de photos sans confirmation**.
+4. Ajouter une vérification visuelle mobile/RTL et des tests de révocation/revalidation des médias dans le parcours de modération.
+
+## Retour arrière d'urgence
+
+**Ne pas rouvrir simplement le bucket au public** : cela exposerait les brouillons et les anciennes images. En cas de panne de téléchargement, corriger l'API de lecture, les credentials **côté serveur**, ou restaurer un précédent build de l'interface en conservant le bucket privé. Revalider ensuite les écrans avant toute remise en service.
