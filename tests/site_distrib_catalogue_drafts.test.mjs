@@ -257,3 +257,19 @@ test('edit buttons for private drafts show legible localized text and reopen the
   assert.match(page,/background:#edf8f3;color:#07533e/);
   assert.match(page,/v=20261209-draft-edit/);
 });
+
+test('private catalogue draft filters stay local, localized and never mutate commercial offers',()=>{
+  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
+  const script=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
+  for(const id of ['distrib-draft-filter','distrib-draft-filter-status','distrib-draft-filter-count',
+    'distrib-draft-filter-empty','distrib-draft-filters'])assert.ok(page.includes(id),id);
+  for(const label of ['Rechercher une référence','البحث عن مرجع','Find a reference'])
+    assert.ok(page.includes(label),label);
+  assert.match(script,/normalizedDraftSearch/);
+  assert.match(script,/catalogueDrafts\.filter\(draft=>/);
+  assert.match(script,/availability==='all'\|\|draft\.stock_status===availability/);
+  assert.match(script,/el\('distrib-draft-filter'\)\.addEventListener\('input',renderCatalogueDrafts\)/);
+  assert.match(script,/el\('distrib-draft-filter-status'\)\.addEventListener\('change',renderCatalogueDrafts\)/);
+  assert.match(script,/el\('distrib-draft-filter-empty'\)\.hidden/);
+  assert.ok(!script.includes('filter_drafts?'));
+});
