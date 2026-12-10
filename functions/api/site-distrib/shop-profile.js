@@ -54,8 +54,9 @@ export async function onRequestPost({request,env}){
     return reply(400,{ok:false,code:'INVALID_CONTACT'});
   try{
     const current=await readCurrent(ctx,id);
-    if(current.profile&&current.profile.review_status==='approved')
-      return reply(409,{ok:false,code:'PROFILE_LOCKED_AFTER_APPROVAL'});
+    // Edits to an approved profile are allowed, but the database trigger
+    // immediately resets review_status to draft before returning the row.
+    // Public projections hide it again until NextGen explicitly reapproves.
     const profile={
       logo_path:p.logoPath,cover_path:p.coverPath,
       description_fr:cleanText(p.descriptionFr,800),
