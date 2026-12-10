@@ -345,3 +345,14 @@ test('private previews reuse the exact 50 FENEK product packshots and not applic
     assert.ok(existsSync(new URL('../public/images/illustrations/produits/'+filename,import.meta.url)),filename);
   }
 });
+
+test('private storefront close control has explicit legible contrast and seller wilaya is labelled',()=>{
+  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
+  const js=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
+  assert.match(page,/#distrib-preview-close\.btn\.btn-outline\{[^}]*background:#edf8f3!important;color:#07533e!important/);
+  assert.match(page,/#distrib-preview-close\.btn\.btn-outline:hover\{[^}]*color:#064631!important/);
+  assert.match(page,/#distrib-preview-close\.btn\.btn-outline:focus-visible/);
+  assert.match(js,/catalogueWords\.previewWilaya\+' : '\+company\.wilaya/);
+  assert.match(js,/previewWilaya:'الولاية'/);
+  assert.match(js,/previewWilaya:'Wilaya'/);
+});
