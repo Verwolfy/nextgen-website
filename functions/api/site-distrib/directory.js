@@ -13,13 +13,27 @@ export async function onRequestGet({request,env}) {
     return reply(503,{ok:false,code:'DIRECTORY_SECRET_MISSING'});
   try {
     const upstream=await fetch(settings.dbUrl+'/rest/v1/site_distrib_distributeurs'
-      +'?select=slug,business_name,wilaya,commune,public_phone,public_email,status,visible'
+      +'?select=id,slug,business_name,wilaya,commune,public_phone,public_email,status,visible'
       +'&status=eq.approved&visible=eq.true&order=business_name.asc&limit=501',{
       headers:{apikey:secret,accept:'application/json'},
       signal:AbortSignal.timeout(7500),
     });
     if(!upstream.ok)throw Error('Directory unavailable');
     const rows=await upstream.json();
+    const [profilesResponse,pointsResponse]=await Promise.all([
+      fetch(settings.dbUrl+'/rest/v1/site_distrib_profils_boutique?select=distributor_id,logo_path,cover_path,description_fr,description_ar,description_en,facebook_url,website_url,whatsapp_number,contact_phone,publication_requested,review_status&limit=501',{
+        headers:{apikey:secret,accept:'application/json'},signal:AbortSignal.timeout(7500)}),
+      fetch(settings.dbUrl+'/rest/v1/site_distrib_points_vente?select=distributor_id,address,commune,wilaya,latitude,longitude,opening_hours&limit=501',{
+        headers:{apikey:secret,accept:'application/json'},signal:AbortSignal.timeout(7500)}),
+    ]);
+    if(!profilesResponse.ok||!pointsResponse.ok)throw Error('Store profiles unavailable');
+    const [profiles,points]=await Promise.all([profilesResponse.json(),pointsResponse.json()]);
+    if(!Array.isArray(profiles)||!Array.isArray(points)||profiles.length>500||points.length>500)
+      throw Error('Incomplete store data');
+    const profileMap=new Map(profiles.filter(p=>p.review_status==='approved'&&p.publication_requested===true).map(p=>[p.distributor_id,p]));
+    const pointMap=new Map(points.map(p=>[p.distributor_id,p]));
+    const imageUrl=path=>typeof path==='string'&&/^(logos|covers)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
+      ?settings.dbUrl+'/storage/v1/object/public/site-distrib-media/'+path:null;
     if(!Array.isArray(rows)||rows.length>500)
       return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
     const distributors=[];
@@ -28,10 +42,24 @@ export async function onRequestGet({request,env}) {
       if(typeof row.slug!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug)
         ||typeof row.business_name!=='string'||row.business_name.trim().length<2)
         return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
+      const profile=profileMap.get(row.id);
+      const point=profile?pointMap.get(row.id):null;
       distributors.push({
         slug:clean(row.slug,90),name:clean(row.business_name,160),
         wilaya:clean(row.wilaya,120),commune:clean(row.commune,120),
-        phone:clean(row.public_phone,40),email:clean(row.public_email,254),
+        phone:clean(profile?.contact_phone||row.public_phone,40),
+        email:clean(row.public_email,254),
+        logoUrl:imageUrl(profile?.logo_path),coverUrl:imageUrl(profile?.cover_path),
+        description:{fr:clean(profile?.description_fr,800),ar:clean(profile?.description_ar,800),
+          en:clean(profile?.description_en,800)},
+        facebook:clean(profile?.facebook_url,400),website:clean(profile?.website_url,400),
+        whatsapp:clean(profile?.whatsapp_number,40),
+        shop:point?{
+          address:clean(point.address,200),commune:clean(point.commune,120),
+          wilaya:clean(point.wilaya,120),
+          latitude:point.latitude,longitude:point.longitude,
+          hours:clean(point.opening_hours,250),
+        }:null,
       });
     }
     return reply(200,{ok:true,distributors});
