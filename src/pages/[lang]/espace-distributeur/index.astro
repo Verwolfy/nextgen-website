@@ -138,6 +138,9 @@ const copy = {
               <label for="distrib-draft-filter">{copy.filterDrafts}
                 <input id="distrib-draft-filter" type="search" maxlength="100" autocomplete="off" placeholder={copy.filterPlaceholder} />
               </label>
+              <label for="distrib-draft-filter-range">{copy.rangeDrafts}
+                <select id="distrib-draft-filter-range"><option value="all">{copy.allRanges}</option></select>
+              </label>
               <label for="distrib-draft-filter-status">{copy.filterStatus}
                 <select id="distrib-draft-filter-status">
                   <option value="all">{copy.filterAll}</option>
@@ -150,7 +153,7 @@ const copy = {
             </div>
             <p id="distrib-draft-filter-empty" class="partner-catalogue-empty" hidden>{copy.filterNoResults}</p>
             <div class="partner-scroll"><table class="partner-draft-table"><thead><tr>
-              <th>{copy.reference}</th><th>{copy.price}</th><th>{copy.available}</th><th>{copy.state}</th><th>{copy.lastChange}</th><th>{copy.editDraft}</th>
+              <th>{copy.reference}</th><th>{copy.rangeDrafts}</th><th>{copy.price}</th><th>{copy.available}</th><th>{copy.state}</th><th>{copy.lastChange}</th><th>{copy.editDraft}</th>
             </tr></thead><tbody id="distrib-draft-rows"></tbody></table></div>
             <p id="distrib-no-drafts" class="partner-catalogue-empty">{copy.draftNotPublished}</p>
             <h4 class="partner-offers-heading">{copy.commercialOffers}</h4>
@@ -221,7 +224,7 @@ const copy = {
   .partner-draft-save:disabled{opacity:.6;cursor:not-allowed}
   .partner-draft-message{font-size:.85rem;color:#0c6545;font-weight:700;margin:11px 0 0;max-width:none}
   .partner-draft-message[data-error=true]{color:#ac2d40}
-  .partner-draft-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.7fr);align-items:end;gap:12px;margin:13px 0}
+  .partner-draft-filters{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(135px,.65fr) minmax(135px,.65fr);align-items:end;gap:12px;margin:13px 0}
    .partner-draft-filters[hidden]{display:none!important}
    .partner-draft-filters label{display:block;color:#244553;font-size:.83rem;font-weight:720}
    .partner-draft-filters :is(input,select){display:block;width:100%;min-height:42px;margin-top:5px;padding:8px 10px;border:1px solid #9fbdb4;border-radius:8px;background:#fff;color:#173c4e;font:inherit}
