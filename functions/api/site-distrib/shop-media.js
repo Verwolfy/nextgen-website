@@ -30,7 +30,7 @@ export async function onRequestPost({request,env}){
     const path=category+'/'+crypto.randomUUID()+'.'+types[type];
     const storage=await fetch(ctx.settings.dbUrl+'/storage/v1/object/site-distrib-media/'+path,{
       method:'POST',
-      headers:{apikey:secret,authorization:'Bearer '+secret,'content-type':type,'x-upsert':'false'},
+      headers:{apikey:secret,'content-type':type,'x-upsert':'false'},
       body:buffer,signal:AbortSignal.timeout(10000),
     });
     if(!storage.ok)return reply(503,{ok:false,code:'MEDIA_UPLOAD_FAILED'});
