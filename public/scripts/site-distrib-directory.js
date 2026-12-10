@@ -90,6 +90,39 @@
       return parsed.href;
     }catch{return null}
   }
+  function validGps(shop){
+    if(!shop||shop.latitude===null||shop.longitude===null
+      ||shop.latitude===undefined||shop.longitude===undefined)return null;
+    const lat=Number(shop.latitude),lon=Number(shop.longitude);
+    return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180
+      ?lat+','+lon:null;
+  }
+  function addPublicContactActions(container,seller){
+    // Show only approved, present links. A missing channel must never become
+    // a fake business URL or a real-time device location request.
+    const coords=validGps(seller.shop);
+    if(coords){
+      const a=link(translations.route,
+        'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords),
+        'directory-action-link directory-location-link');
+      a.target='_blank';a.rel='noopener noreferrer';container.append(a);
+    }
+    const whatsapp=String(seller.whatsapp||'').replace(/[^0-9]/g,'');
+    if(whatsapp.length>=8&&whatsapp.length<=15){
+      const a=link(translations.whatsapp,'https://wa.me/'+whatsapp,
+        'directory-action-link');
+      a.target='_blank';a.rel='noopener noreferrer';container.append(a);
+    }
+    for(const [value,label,kind]of [
+      [seller.facebook,translations.facebook,'facebook'],
+      [seller.website,translations.website,'website']
+    ]){
+      const url=trustedSocial(value,kind);
+      if(!url)continue;
+      const a=link(label,url,'directory-action-link');
+      a.target='_blank';a.rel='noopener noreferrer';container.append(a);
+    }
+  }
   function contactLinks(container,seller){
     if(seller.phone&&/^\+?[0-9 ()-]{6,40}$/.test(seller.phone))
       container.append(link(translations.phone+': '+seller.phone,
@@ -127,6 +160,7 @@
         const actions=el('div',undefined,'directory-card-actions');
         actions.append(link(translations.view,storeUrl(seller.slug),'btn'));
         contactLinks(actions,seller);
+        addPublicContactActions(actions,seller);
         card.append(actions);
         list.append(card);
       }
@@ -192,7 +226,7 @@
         if(safe){const a=link(label,safe,'directory-contact');a.target='_blank';a.rel='noopener noreferrer';contacts.append(a)}
       }
       const phone=String(seller.whatsapp||'').replace(/[^0-9]/g,'');
-      if(phone.length>=6&&phone.length<=16){
+      if(phone.length>=8&&phone.length<=15){
         const a=link(translations.whatsapp,'https://wa.me/'+phone,'directory-contact');
         a.target='_blank';a.rel='noopener noreferrer';contacts.append(a);
       }
@@ -208,11 +242,10 @@
       $('ng-shop-address').textContent=address;
       $('ng-shop-hours').textContent=place.hours?translations.hours+': '+place.hours:'';
       const directions=$('ng-shop-directions');
-      const lat=Number(place.latitude),lng=Number(place.longitude);
-      const gps=place.latitude!=null&&place.longitude!=null&&Number.isFinite(lat)&&Number.isFinite(lng)
-        &&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
-      directions.hidden=!gps;
-      if(gps){directions.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng)}
+      const coords=validGps(place);
+      directions.hidden=!coords;
+      if(coords)directions.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords);
+      else directions.removeAttribute('href');
       document.title=seller.name+' · NextGen Building Solutions';
       let items;
       try{
