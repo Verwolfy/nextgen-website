@@ -335,7 +335,7 @@
     el('distrib-draft-stock-status').value=draft?.stock_status||'on_request';
     el('distrib-draft-stock').value=draft?.stock_quantity==null?'':String(draft.stock_quantity);
     el('distrib-draft-minimum').value=draft?.minimum_quantity==null?'1':String(draft.minimum_quantity);
-    draftMessage('');
+    draftMessage(draft?catalogueWords.draftSelected:'');
     if(!form.hidden){
       select.focus();
       form.scrollIntoView({behavior:'smooth',block:'start'});
@@ -347,6 +347,7 @@
   function resetDraftFilters(){
     el('distrib-draft-filter').value='';
     el('distrib-draft-filter-status').value='all';
+    el('distrib-draft-filter-range').value='all';
   }
   function renderCatalogueDrafts() {
     const tbody=el('distrib-draft-rows');
@@ -361,11 +362,13 @@
     const lookup=new Map(catalogueSkus.map(s=>[s.skuId,s]));
     const search=normalizedDraftSearch(el('distrib-draft-filter').value);
     const availability=el('distrib-draft-filter-status').value;
+    const wantedRange=el('distrib-draft-filter-range').value;
     const filtered=catalogueDrafts.filter(draft=>{
       const sku=lookup.get(draft.fenek_sku_id);
       const reference=sku?skuLabel(sku):draft.fenek_sku_id;
       return (!search||normalizedDraftSearch(reference+' '+draft.fenek_sku_id).includes(search))
-        &&(availability==='all'||draft.stock_status===availability);
+        &&(availability==='all'||draft.stock_status===availability)
+        &&(wantedRange==='all'||String(sku?.range||'').toLowerCase()===wantedRange);
     });
     el('distrib-draft-filter-empty').hidden=catalogueDrafts.length===0||filtered.length>0;
     el('distrib-draft-filter-count').textContent=filtered.length+' / '+catalogueDrafts.length;
@@ -373,6 +376,7 @@
       const sku=lookup.get(draft.fenek_sku_id);
       const tr=document.createElement('tr');
       cell(tr,sku?skuLabel(sku):draft.fenek_sku_id);
+      cell(tr,sku?rangeTitle(sku.range):'—');
       cell(tr,draftPrice(draft));
       cell(tr,typeof draft.stock_quantity==='number'||draft.stock_quantity!==null
         ? String(draft.stock_quantity??'—')+' · '+
@@ -422,6 +426,13 @@
       for(const key of [...new Set(catalogueSkus.map(sku=>String(sku.range||'').toLowerCase()))].sort()){
         const option=document.createElement('option');
         option.value=key;option.textContent=rangeTitle(key);range.append(option);
+      }
+      const draftRange=el('distrib-draft-filter-range');
+      draftRange.replaceChildren();
+      for(const option of range.options){
+        const copy=document.createElement('option');
+        copy.value=option.value;copy.textContent=option.textContent;
+        draftRange.append(copy);
       }
       el('distrib-sku-tools').hidden=!catalogueEditor||!catalogueSkus.length;
       renderSkuChoices();
@@ -686,6 +697,7 @@
   el('distrib-sku-search').addEventListener('input',renderSkuChoices);
   el('distrib-draft-filter').addEventListener('input',renderCatalogueDrafts);
   el('distrib-draft-filter-status').addEventListener('change',renderCatalogueDrafts);
+  el('distrib-draft-filter-range').addEventListener('change',renderCatalogueDrafts);
   el('distrib-draft-sku').addEventListener('change',()=>{
     const selected=el('distrib-draft-sku').value;
     if(selected)chooseDraft(selected);
