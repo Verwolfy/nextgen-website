@@ -70,9 +70,14 @@
     if(typeof url!=='string')return null;
     try{
       const parsed=new URL(url);
-      if(parsed.origin!=='https://wenydirqtmkywbxbxfal.supabase.co'
-        ||!/^\/storage\/v1\/object\/public\/site-distrib-media\/(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(parsed.pathname))return null;
-      return parsed.href;
+      if(parsed.origin!==location.origin||parsed.pathname!=='/api/site-distrib/media')return null;
+      const p=parsed.searchParams;
+      const kind=p.get('kind'),seller=p.get('seller'),id=p.get('id');
+      if(p.get('visibility')!=='public'||!['logo','cover','product'].includes(kind)
+        ||!/^[0-9a-f-]{36}$/.test(seller||'')
+        ||(kind==='product'?!/^[0-9a-f-]{36}$/.test(id||''):id!==null)
+        ||[...p.keys()].some(key=>!['visibility','kind','seller','id'].includes(key)))return null;
+      return parsed.pathname+parsed.search;
     }catch{return null}
   }
   function publicMedia(url,css,alt){
