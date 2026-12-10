@@ -11,6 +11,7 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const t = {
   fr: {
+    draftReview:'Brouillons des distributeurs · contrôle préalable',draftReviewLead:'Liste confidentielle en lecture seule. Les vérifications terminées ne constituent pas une autorisation de publier.',draftReviewTotal:'Brouillons privés',draftReviewPending:'Contrôles incomplets',draftReviewChecks:'Contrôles complets',draftReviewEmpty:'Aucun brouillon disponible.',draftReviewCompany:'Distributeur',draftReviewSku:'Référence FENEK',draftReviewState:'Vérifications',draftReviewUpdated:'Dernière modification',draftReviewRequired:'À vérifier',draftReviewComplete:'Contrôles complets',draftReviewUnavailable:'Contrôle des brouillons indisponible.',draftReviewNoPublish:'Aucune publication ni approbation automatique.',
     title:'Administration des distributeurs',lead:'Gestion sécurisée du réseau commercial NextGen.',
     login:'Connexion administrateur', email:'E-mail professionnel',password:'Mot de passe',
     connect:'Se connecter',logout:'Déconnexion',security:'Vérification de sécurité',
@@ -26,6 +27,7 @@ const t = {
     adminDisabled:'Administration non activée.', empty:'Aucun distributeur enregistré. Créez une fiche ci-dessous, puis vérifiez les informations légales avant toute approbation.', catalogue:'État du catalogue FENEK',
   },
   ar: {
+    draftReview:'مسودات الموزعين · المراجعة الأولية',draftReviewLead:'قائمة خاصة للقراءة فقط. اكتمال التحقق لا يعني الإذن بالنشر.',draftReviewTotal:'المسودات الخاصة',draftReviewPending:'فحوصات غير مكتملة',draftReviewChecks:'فحوصات مكتملة',draftReviewEmpty:'لا توجد مسودات.',draftReviewCompany:'الموزع',draftReviewSku:'مرجع FENEK',draftReviewState:'الفحوصات',draftReviewUpdated:'آخر تعديل',draftReviewRequired:'بانتظار التحقق',draftReviewComplete:'الفحوصات مكتملة',draftReviewUnavailable:'تعذر مراجعة المسودات.',draftReviewNoPublish:'لا توجد موافقة أو نشر تلقائي.',
     title:'إدارة الموزعين',lead:'إدارة آمنة لشبكة التوزيع الخاصة بـ NextGen.',
     login:'دخول المسؤول',email:'البريد الإلكتروني المهني',password:'كلمة المرور',
     connect:'تسجيل الدخول',logout:'تسجيل الخروج',security:'التحقق الأمني',
@@ -40,6 +42,7 @@ const t = {
     adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون مسجلون. أنشئ ملف موزع أدناه، ثم تحقق من المعلومات القانونية قبل الموافقة.',catalogue:'جاهزية كتالوج FENEK',
   },
   en: {
+    draftReview:'Distributor drafts · preliminary review',draftReviewLead:'Confidential read-only list. Completed checks do not authorize publication.',draftReviewTotal:'Private drafts',draftReviewPending:'Checks required',draftReviewChecks:'Checks complete',draftReviewEmpty:'No private drafts found.',draftReviewCompany:'Distributor',draftReviewSku:'FENEK reference',draftReviewState:'Checks',draftReviewUpdated:'Last updated',draftReviewRequired:'Checks required',draftReviewComplete:'Checks complete',draftReviewUnavailable:'Private draft review unavailable.',draftReviewNoPublish:'No automatic approval or publication.',
     title:'Distributor network administration',lead:'Secure administration of the NextGen distribution network.',
     login:'Administrator sign-in',email:'Business email',password:'Password',
     connect:'Sign in',logout:'Sign out',security:'Security verification',
@@ -82,6 +85,21 @@ const t = {
           </div>
           <div id="ng-admin-product-audit" class="admin-audit-table-shell" aria-live="polite"></div>
           <p id="ng-admin-product-note" class="admin-audit-note" role="status">{t.auditNoData}</p>
+        </section>
+        <section class="admin-card" aria-labelledby="ng-admin-draft-review-title">
+          <h2 id="ng-admin-draft-review-title">{t.draftReview}</h2>
+          <p class="admin-audit-intro">{t.draftReviewLead}</p>
+          <div class="ng-admin-draft-totals">
+            <div><span>{t.draftReviewTotal}</span><strong id="ng-admin-draft-total">—</strong></div>
+            <div><span>{t.draftReviewPending}</span><strong id="ng-admin-draft-pending">—</strong></div>
+            <div><span>{t.draftReviewChecks}</span><strong id="ng-admin-draft-complete">—</strong></div>
+          </div>
+          <div id="ng-admin-draft-table" class="admin-audit-table-shell" aria-live="polite"
+            data-column-company={t.draftReviewCompany} data-column-sku={t.draftReviewSku}
+            data-column-state={t.draftReviewState} data-column-date={t.draftReviewUpdated}
+            data-checks-required={t.draftReviewRequired} data-checks-complete={t.draftReviewComplete}
+            data-empty={t.draftReviewEmpty} data-unavailable={t.draftReviewUnavailable}></div>
+          <p class="admin-audit-note">{t.draftReviewNoPublish}</p>
         </section>
         <div class="admin-card">
           <div class="admin-toolbar"><h2>{t.company}</h2>
@@ -156,12 +174,21 @@ const t = {
       <p id="ng-admin-dashboard-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
     </div></div>
   </section>
-  <script is:inline src="/scripts/site-distrib-admin.js?v=20261209-password-signin" defer></script>
+  <script is:inline src="/scripts/site-distrib-admin.js?v=20261210-draft-review" defer></script>
 </Layout>
 <style>
   .admin-hero{background:linear-gradient(115deg,#0b2442,#133954 75%,#075b4d);color:#fff;padding:38px 0}
   .admin-hero h1{font-size:clamp(2rem,4.2vw,3.3rem);margin:10px 0}
   .admin-hero p{color:#e6f0f5}
+  .ng-admin-draft-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+  .ng-admin-draft-totals>div{padding:12px;border-radius:10px;border:1px solid #d8e8e0;background:#f2faf6;display:flex;flex-direction:column;gap:3px}
+  .ng-admin-draft-totals span{font-size:.78rem;color:#426b73}
+  .ng-admin-draft-totals strong{color:#086b51;font-size:1.35rem;font-variant-numeric:tabular-nums}
+  :global(.ng-admin-draft-table){width:100%;min-width:650px;border-collapse:collapse;font-size:.84rem}
+  :global(.ng-admin-draft-table th){background:#eaf3f1;color:#173a49;text-align:start}
+  :global(.ng-admin-draft-table :is(td,th)){padding:11px 13px;border-bottom:1px solid #e0e9eb;vertical-align:middle}
+  :global(.ng-admin-draft-table tbody tr:nth-child(even)){background:#f8fbfb}
+  @media(max-width:580px){.ng-admin-draft-totals{gap:5px}.ng-admin-draft-totals>div{padding:9px 7px}.ng-admin-draft-totals span{font-size:.68rem}}
   .admin-audit-intro{color:#546979;max-width:none;margin:0 0 14px;font-size:.94rem}
   .admin-audit-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin-bottom:16px}
   .admin-audit-toolbar label{flex:1 1 210px;max-width:370px}
