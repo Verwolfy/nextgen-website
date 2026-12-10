@@ -56,7 +56,12 @@
     if(data?.ok!==true)throw Error('Invalid response');
     return data;
   }
-  const locationOf=s=>[s.commune,s.wilaya].filter(Boolean).join(' · ');
+  const locationOf=s=>{
+    const place=s.shop||{};
+    const shopLocation=[place.commune,place.wilaya].filter(Boolean).join(' · ');
+    return shopLocation||[s.commune,s.wilaya].filter(Boolean).join(' · ');
+  };
+  const regionOf=s=>s.shop?.wilaya||s.wilaya||'';
   const storeUrl=s=>'/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(s);
   function link(label,href,css){
     const a=el('a',label,css);a.href=href;return a;
@@ -101,8 +106,8 @@
       list.replaceChildren();
       const query=search.value.trim().toLocaleLowerCase();
       const w=wilaya.value;
-      const filtered=sellers.filter(s=>(!w||s.wilaya===w)&&(!query||
-        [s.name,s.wilaya,s.commune].join(' ').toLocaleLowerCase().includes(query)));
+      const filtered=sellers.filter(s=>(!w||regionOf(s)===w)&&(!query||
+        [s.name,locationOf(s)].join(' ').toLocaleLowerCase().includes(query)));
       for(const seller of filtered){
         const card=el('article',undefined,'directory-card');
         const top=el('div',undefined,'directory-card-head');
@@ -112,7 +117,11 @@
         heading.append(el('h3',seller.name));
         heading.append(el('p',locationOf(seller)||'Algérie'));
         const logoUrl=trustedImage(seller.logoUrl);
-        if(logoUrl){logo.replaceChildren(publicMedia(logoUrl,'directory-logo-image',seller.name))}
+        if(logoUrl){
+          const img=publicMedia(logoUrl,'directory-logo-image',seller.name);
+          img.addEventListener('error',()=>{logo.textContent='▦'}, {once:true});
+          logo.replaceChildren(img);
+        }
         top.append(logo,heading);card.append(top);
         card.append(el('span',translations.approved,'directory-approved'));
         const actions=el('div',undefined,'directory-card-actions');
@@ -130,7 +139,7 @@
         if(!Array.isArray(data.distributors)||data.distributors.length>500)throw Error('Invalid');
         sellers=data.distributors.filter(s=>typeof s.slug==='string'&&
           /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.slug)&&typeof s.name==='string');
-        const regions=[...new Set(sellers.map(x=>x.wilaya).filter(Boolean))].sort(
+        const regions=[...new Set(sellers.map(regionOf).filter(Boolean))].sort(
           (a,b)=>a.localeCompare(b,lang));
         for(const region of regions){
           const opt=el('option',region);opt.value=region;wilaya.append(opt);
