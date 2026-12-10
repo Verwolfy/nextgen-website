@@ -161,7 +161,11 @@
         status.textContent=translations.storeMissing;return;
       }
       name.textContent=seller.name;
-      region.textContent=locationOf(seller);
+      const place=seller.shop||{};
+      // Prefer the published store location over the legacy administrative
+      // wilaya code. Do not show contradicting locations in the same header.
+      const shopLocation=[place.commune,place.wilaya].filter(Boolean).join(' · ');
+      region.textContent=shopLocation||locationOf(seller);
       const logoUrl=trustedImage(seller.logoUrl),coverUrl=trustedImage(seller.coverUrl);
       const brand=$('ng-shop-brand');
       brand.replaceChildren();
@@ -183,8 +187,15 @@
         const a=link(translations.whatsapp,'https://wa.me/'+phone,'directory-contact');
         a.target='_blank';a.rel='noopener noreferrer';contacts.append(a);
       }
-      const place=seller.shop||{};
-      const address=[place.address,place.commune,place.wilaya].filter(Boolean).join(' · ');
+      const baseAddress=String(place.address||'').trim();
+      const parts=[baseAddress];
+      for(const part of [place.commune,place.wilaya]){
+        const text=String(part||'').trim();
+        if(text&&!baseAddress.toLocaleLowerCase().includes(text.toLocaleLowerCase())
+           &&!parts.some(x=>x.toLocaleLowerCase()===text.toLocaleLowerCase()))
+          parts.push(text);
+      }
+      const address=parts.filter(Boolean).join(' · ');
       $('ng-shop-address').textContent=address;
       $('ng-shop-hours').textContent=place.hours?translations.hours+': '+place.hours:'';
       const directions=$('ng-shop-directions');
@@ -201,6 +212,7 @@
         items=data.offers.filter(x=>x.seller?.slug===slug);
       }catch{status.textContent=translations.catalogueUnavailable;return;}
       const brandSelect=$('ng-shop-brand-filter');
+      brandSelect.closest('label').hidden=items.length===0;
       brandSelect.replaceChildren();
       const all=el('option',translations.allBrands);all.value='all';brandSelect.append(all);
       const fenek=el('option',translations.fenek);fenek.value='fenek';brandSelect.append(fenek);
@@ -237,6 +249,7 @@
         list.append(card);
         }
         status.textContent=visible.length?'':translations.offersEmpty;
+        status.classList.toggle('shop-empty-state',visible.length===0);
       }
       brandSelect.addEventListener('change',renderOffers);
       renderOffers();
