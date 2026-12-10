@@ -255,7 +255,7 @@ test('edit buttons for private drafts show legible localized text and reopen the
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:hover\)/);
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:focus-visible\)/);
   assert.match(page,/background:#edf8f3;color:#07533e/);
-  assert.match(page,/v=20261210-range-workflow/);
+  assert.match(page,/v=20261210-private-store-preview/);
 });
 
 test('private catalogue draft filters stay local, localized and never mutate commercial offers',()=>{
@@ -294,4 +294,30 @@ test('FENEK range workflow groups private SKUs and summarizes drafts without pub
   assert.match(script,/distrib-draft-stock-count/);
   assert.match(script,/el\('distrib-draft-filter-range'\)\.addEventListener\('change',renderCatalogueDrafts\)/);
   assert.doesNotMatch(script,/(?:localStorage|sessionStorage)\.(?:setItem|getItem)/);
+});
+
+test('private storefront preview is authenticated, read-only and localized without publishing',()=>{
+  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
+  const js=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
+  for(const id of [
+    'distrib-preview-open','distrib-preview-close','distrib-store-preview',
+    'distrib-preview-grid','distrib-preview-company','distrib-preview-count',
+    'distrib-preview-wilaya','distrib-preview-empty'
+  ])assert.ok(page.includes(id),id);
+  for(const label of ['Prévisualiser ma boutique','معاينة متجري','Preview my store',
+    'APERÇU PRIVÉ · NON PUBLIÉ','معاينة خاصة · غير منشورة','PRIVATE PREVIEW · NOT PUBLISHED'])
+    assert.ok(page.includes(label),label);
+  assert.match(page,/id="distrib-store-preview"[^>]*hidden/);
+  assert.match(page,/id="distrib-preview-open"[^>]*disabled/);
+  assert.match(js,/function renderStorePreview\(\)/);
+  assert.match(js,/function closeStorePreview\(\)/);
+  assert.match(js,/if\(!accessToken\|\|!company\)return closeStorePreview\(\)/);
+  assert.match(js,/new Map\(catalogueSkus\.map\(sku=>\[sku\.skuId,sku\]\)\)/);
+  assert.match(js,/for\(const draft of catalogueDrafts\)/);
+  assert.match(js,/function openStorePreview\(\)/);
+  assert.match(js,/el\('distrib-preview-open'\)\.addEventListener\('click',openStorePreview\)/);
+  assert.match(js,/Prevent a company switch from displaying the prior seller/);
+  assert.match(js,/el\('distrib-preview-grid'\)\.replaceChildren\(\)/);
+  assert.doesNotMatch(js,/(?:localStorage|sessionStorage)\.(?:setItem|getItem)/);
+  assert.doesNotMatch(page,/data-public-draft-preview|\bpublish-private-drafts\b/);
 });
