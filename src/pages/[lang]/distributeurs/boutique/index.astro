@@ -36,7 +36,7 @@ const t={
       <p id="ng-shop-status" role="status" aria-live="polite"></p>
     </div>
   </section>
-  <script is:inline src="/scripts/site-distrib-directory.js?v=20261210-option-b-v1" defer></script>
+  <script is:inline src="/scripts/site-distrib-directory.js?v=20261210-public-store-polish" defer></script>
 </Layout>
 <style>
   .shop-cover:has(img){height:170px;border-radius:16px;overflow:hidden;margin-bottom:14px;background:#e7f1ef}
@@ -63,4 +63,6 @@ const t={
   :global(.shop-offer-card .shop-product-range){color:#076c4c;font-weight:740}
   :global(.shop-product-link){color:#067c55;font-weight:750;text-decoration:underline;text-underline-offset:3px}
   #ng-shop-status{color:#456071;min-height:25px;font-weight:620}
+  #ng-shop-status.shop-empty-state{margin:12px 0 25px;padding:20px 22px;background:#f0f8f3;border:1px solid #cfdfd3;border-radius:12px;color:#205343;font-size:.94rem;line-height:1.6}
+  .shop-brand-filter[hidden]{display:none!important}
 </style>
