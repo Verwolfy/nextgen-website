@@ -70,7 +70,8 @@ export async function onRequestGet({request,env}) {
         product={type:'third_party',reference:p.id,name:p.name,brand:p.brand_name,
           packaging:p.packaging_label,
           imageUrl:typeof p.image_path==='string'&&/^products\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(p.image_path)
-            ?settings.dbUrl+'/storage/v1/object/public/site-distrib-media/'+p.image_path:null};
+            ?'/api/site-distrib/media?visibility=public&kind=product&seller='
+              +encodeURIComponent(seller.id)+'&id='+encodeURIComponent(p.id):null};
       }
       visible.push({
         offerId:offer.id,
