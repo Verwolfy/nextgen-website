@@ -73,3 +73,13 @@ La liste des brouillons affiche les **compteurs privés** (total, prix sur deman
 **Limites inchangées :** aucune nouvelle table, écriture ERP, publication d’offre, création de commande ou modification d’autorisation. Les indicateurs ne signifient jamais qu’un article est autorisé à la vente. L’accès est protégé par le même contrôle d’entreprise, de rôle et de RLS que les brouillons V4.
 
 Les tests de non-publication, de sélection, de filtres et de libellés sont intégrés à `tests/site_distrib_catalogue_drafts.test.mjs`. La vérification navigateur publique ne permet pas de conclure à une recette réelle d’enregistrement et d’édition sans session distributeur.
+
+## Pré-contrôle administratif des brouillons — 10 décembre 2026
+
+Un écran **« Brouillons des distributeurs · contrôle préalable »** apparaît uniquement après authentification dans l'administration réseau, en FR/AR/EN. Il présente le nombre de brouillons, les vérifications encore incomplètes et les vérifications complètes, puis une liste des entreprises, SKU FENEK et dernières modifications.
+
+L'API GET `/api/site-distrib/admin/draft-review` exige une identité Supabase Auth dont l'e-mail est vérifié et un rôle actif `network_admin` ou `network_viewer`. Elle croise en lecture seule les brouillons privés, le catalogue maître, les SKU et les autorisations existantes ; elle ne transmet pas les prix chiffrés, quantités ni clés privées.
+
+Les indicateurs évaluent séparément : distributeur approuvé et visible, conditionnement actif, produit réel et documenté, autorisation produit et autorisation SKU. **« Contrôles complets » signifie seulement que les données existantes passent ces vérifications ; cela n'est ni une approbation manuelle de l'offre ni une autorisation de publication.**
+
+La revue est **strictement en lecture seule** : aucune action d'approbation d'offre, aucune insertion dans `site_distrib_offres`, aucune modification d'autorisation, aucun e-mail ni nouvelle table. Avant toute future commercialisation : validation des documents techniques, revue humaine des conditions commerciales du vendeur, audit des permissions et activation explicite d'un mécanisme distinct et sécurisé.
