@@ -223,7 +223,7 @@
       invalidPrice:'Saisissez un prix positif en DZD ou cochez « Prix sur demande ».',
       invalidStock:'Pour « En stock », renseignez une quantité positive ; pour « Rupture », indiquez zéro.',
       readonly:'Ce compte peut consulter les brouillons, mais seuls les responsables et gestionnaires du catalogue peuvent les modifier.',
-      previewPack:'Conditionnement',previewMinimum:'Commande minimale',previewAvailability:'Disponibilité',previewAwait:'Validation NextGen en attente',previewReady:'Contrôles produits satisfaits · non publié',previewMissing:'Produit maître non disponible',
+      previewWilaya:'Wilaya',previewPack:'Conditionnement',previewMinimum:'Commande minimale',previewAvailability:'Disponibilité',previewAwait:'Validation NextGen en attente',previewReady:'Contrôles produits satisfaits · non publié',previewMissing:'Produit maître non disponible',
       allRanges:'Toutes les gammes',shown:'références affichées',noMatches:'Aucune référence ne correspond aux filtres.',draftSelected:'Brouillon privé · non publié',rangeLabel:'Gamme',
       edit:'Modifier',draft:'Brouillon privé',priceRequest:'Sur demande',
       in_stock:'En stock',out_of_stock:'Rupture',on_request:'À confirmer',
@@ -239,7 +239,7 @@
       select:'اختر عبوة FENEK.',invalidPrice:'أدخل سعراً موجباً أو اختر السعر عند الطلب.',
       invalidStock:'عند اختيار متوفر يجب تحديد كمية موجبة وعند النفاد صفر.',
       readonly:'يمكن لهذا الحساب عرض المسودات فقط؛ التحرير متاح للمسؤولين.',
-      previewPack:'التعبئة',previewMinimum:'الحد الأدنى للطلب',previewAvailability:'التوفر',previewAwait:'بانتظار موافقة NextGen',previewReady:'فحوصات المنتج مكتملة · غير منشور',previewMissing:'المنتج الأصلي غير متاح',
+      previewWilaya:'الولاية',previewPack:'التعبئة',previewMinimum:'الحد الأدنى للطلب',previewAvailability:'التوفر',previewAwait:'بانتظار موافقة NextGen',previewReady:'فحوصات المنتج مكتملة · غير منشور',previewMissing:'المنتج الأصلي غير متاح',
       allRanges:'جميع المجموعات',shown:'مراجع معروضة',noMatches:'لا توجد مراجع تطابق البحث.',draftSelected:'مسودة خاصة · غير منشورة',rangeLabel:'المجموعة',
       edit:'تعديل',draft:'مسودة خاصة',priceRequest:'عند الطلب',
       in_stock:'متوفر',out_of_stock:'نفد',on_request:'يتم التأكيد',
@@ -256,7 +256,7 @@
       invalidPrice:'Enter a positive DZD price or choose price on request.',
       invalidStock:'In-stock items require a positive quantity; out-of-stock items require zero.',
       readonly:'This account can view drafts, but only business owners and catalogue editors can change them.',
-      previewPack:'Packaging',previewMinimum:'Minimum order',previewAvailability:'Availability',previewAwait:'Awaiting NextGen approval',previewReady:'Product checks complete · not published',previewMissing:'Master product unavailable',
+      previewWilaya:'Wilaya',previewPack:'Packaging',previewMinimum:'Minimum order',previewAvailability:'Availability',previewAwait:'Awaiting NextGen approval',previewReady:'Product checks complete · not published',previewMissing:'Master product unavailable',
       allRanges:'All ranges',shown:'references shown',noMatches:'No references match the filters.',draftSelected:'Private draft · unpublished',rangeLabel:'Range',
       edit:'Edit',draft:'Private draft',priceRequest:'On request',
       in_stock:'In stock',out_of_stock:'Out of stock',on_request:'To confirm',
@@ -341,7 +341,7 @@
     const company=companies.find(row=>row.id===companySelect.value);
     if(!accessToken||!company)return closeStorePreview();
     el('distrib-preview-company').textContent=company.name||'NextGen';
-    el('distrib-preview-wilaya').textContent=company.wilaya||'';
+    el('distrib-preview-wilaya').textContent=company.wilaya?catalogueWords.previewWilaya+' : '+company.wilaya:'';
     el('distrib-preview-count').textContent=String(catalogueDrafts.length);
     const grid=el('distrib-preview-grid');
     grid.replaceChildren();
