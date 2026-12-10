@@ -1,6 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import PortalLogin from '../../../components/distributors/PortalLogin.astro';
+import {catalogueProjects,conceptPackshot} from '../../../lib/catalogue-projets';
 import { languages, type Lang } from '../../../data/site';
 
 // No production route is generated until an explicit build-time pilot activation.
@@ -10,6 +11,8 @@ export function getStaticPaths() {
   return languages.map(lang => ({ params: { lang } }));
 }
 const lang = Astro.params.lang as Lang;
+// Use the exact same approved site asset paths as the 50 public FENEK product pages.
+const fenekPreviewVisuals=Object.fromEntries(catalogueProjects.map(product=>[product.slug,conceptPackshot(product,'card')]));
 const copy = {
   fr: {
     title:'Espace distributeur', lead:'Gérez les offres et suivez les commandes de votre entreprise dans un espace confidentiel.',
@@ -215,7 +218,8 @@ const copy = {
       </aside>
     </div></div>
   </section>
-  <script is:inline src="/scripts/site-distrib-portal.js?v=20261210-private-store-preview" defer></script>
+  <script id="distrib-product-visuals" type="application/json" set:html={JSON.stringify(fenekPreviewVisuals)}></script>
+  <script is:inline src="/scripts/site-distrib-portal.js?v=20261210-product-visuals" defer></script>
 </Layout>
 <style>
   .partner-catalogue-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
@@ -236,6 +240,9 @@ const copy = {
   .partner-preview-section-title span{background:#e0f3e7;color:#096e4a;border-radius:25px;padding:3px 9px;font-size:.83rem}
   .partner-preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:14px}
   :global(.partner-preview-product){padding:18px;background:white;border:1px solid #d4e5df;border-radius:13px;box-shadow:0 5px 18px #0b2b480b;min-width:0}
+  :global(.partner-preview-product .partner-preview-image){height:clamp(155px,18vw,215px);display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#f5faf8,#e9f3ef);border:1px solid #e1eee9;border-radius:11px;margin-bottom:14px;padding:10px}
+  :global(.partner-preview-product .partner-preview-image img){max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+  :global(.partner-preview-product .partner-preview-image[hidden]){display:none!important}
   :global(.partner-preview-product h5){font-size:1.07rem;color:#14394c;line-height:1.38;margin:7px 0 10px;overflow-wrap:anywhere}
   :global(.partner-preview-product p){font-size:.85rem;color:#496470;margin:5px 0;overflow-wrap:anywhere}
   :global(.partner-preview-product .partner-preview-range){font-weight:760;color:#087451;font-size:.77rem}
