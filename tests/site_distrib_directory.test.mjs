@@ -96,6 +96,7 @@ test('trilingual public distributor directory, seller shop and private portal sh
 });
 
 test('public boutique uses store location and a clear empty-catalogue state without exposing private offers',()=>{
+  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
   const storefront=read('src/pages/[lang]/distributeurs/boutique/index.astro');
   const js=read('public/scripts/site-distrib-directory.js');
   assert.match(js,/const shopLocation=\[place\.commune,place\.wilaya\]/);
