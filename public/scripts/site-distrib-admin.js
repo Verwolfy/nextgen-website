@@ -471,6 +471,19 @@
         const note=document.createElement('p');
         note.textContent=kind+' · '+(item.name||'—')+' · '+item.reviewStatus;
         row.append(note);
+        if(typeof item.description==='string'&&item.description){
+          const desc=document.createElement('p');desc.textContent=item.description;row.append(desc);
+        }
+        if(typeof item.packaging==='string'&&item.packaging){
+          const pack=document.createElement('p');pack.textContent=item.packaging;row.append(pack);
+        }
+        if(typeof item.imageUrl==='string'&&item.imageUrl.startsWith(
+          'https://wenydirqtmkywbxbxfal.supabase.co/storage/v1/object/public/site-distrib-media/')){
+          const img=document.createElement('img');img.src=item.imageUrl;
+          img.alt=item.name||'';img.loading='lazy';
+          img.style.cssText='display:block;width:180px;max-height:170px;object-fit:contain;margin:8px 0';
+          row.append(img);
+        }
         if(result.canDecide===true&&adminRole==='network_admin'){
           const actions=document.createElement('div');actions.className='ng-admin-shop-review-actions';
           for(const [decision,label] of [['approved',panel.dataset.approve],['rejected',panel.dataset.reject]]){
