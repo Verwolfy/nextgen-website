@@ -255,7 +255,7 @@ test('edit buttons for private drafts show legible localized text and reopen the
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:hover\)/);
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:focus-visible\)/);
   assert.match(page,/background:#edf8f3;color:#07533e/);
-  assert.match(page,/v=20261210-draft-filters/);
+  assert.match(page,/v=20261210-range-workflow/);
 });
 
 test('private catalogue draft filters stay local, localized and never mutate commercial offers',()=>{
@@ -272,4 +272,26 @@ test('private catalogue draft filters stay local, localized and never mutate com
   assert.match(script,/el\('distrib-draft-filter-status'\)\.addEventListener\('change',renderCatalogueDrafts\)/);
   assert.match(script,/el\('distrib-draft-filter-empty'\)\.hidden/);
   assert.ok(!script.includes('filter_drafts?'));
+});
+
+test('FENEK range workflow groups private SKUs and summarizes drafts without publishing',()=>{
+  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
+  const script=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
+  for(const id of [
+    'distrib-sku-tools','distrib-sku-range','distrib-sku-search','distrib-sku-result',
+    'distrib-draft-filter-range','distrib-draft-pulse','distrib-draft-total',
+    'distrib-draft-request-count','distrib-draft-stock-count'
+  ])assert.ok(page.includes(id),id);
+  for(const term of ['Gamme FENEK','مجموعة FENEK','FENEK range','Dernière modification',
+    'آخر تعديل','Last edited'])assert.ok(page.includes(term),term);
+  assert.match(script,/const fenekRanges=\['bond','proof','flow','paint'\]/);
+  assert.match(script,/document\.createElement\('optgroup'\)/);
+  assert.match(script,/function renderSkuChoices\(\)/);
+  assert.match(script,/normalizedDraftSearch\(skuLabel\(sku\)\+' '\+sku\.skuId\)/);
+  assert.match(script,/distrib-draft-filter-range/);
+  assert.match(script,/draft\.updated_at/);
+  assert.match(script,/distrib-draft-request-count/);
+  assert.match(script,/distrib-draft-stock-count/);
+  assert.match(script,/el\('distrib-draft-filter-range'\)\.addEventListener\('change',renderCatalogueDrafts\)/);
+  assert.doesNotMatch(script,/(?:localStorage|sessionStorage)\.(?:setItem|getItem)/);
 });
