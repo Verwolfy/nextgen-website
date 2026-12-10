@@ -35,7 +35,19 @@ const copy={
   const members=document.querySelector<HTMLDetailsElement>('[data-ng-members]');
   const language=document.querySelector<HTMLDetailsElement>('[data-language-picker]');
   if(members){
-    members.addEventListener('toggle',()=>{if(members.open&&language)language.open=false;});
+    const positionPopup=()=>{
+      const header=document.querySelector<HTMLElement>('.header');
+      if(header)members.style.setProperty('--ng-members-popup-top',Math.round(header.getBoundingClientRect().bottom+10)+'px');
+      const popup=members.querySelector<HTMLElement>('.ng-members-popover');
+      if(!popup)return;
+      members.style.setProperty('--ng-members-popup-shift','0px');
+      if(window.matchMedia('(max-width:580px)').matches)return;
+      const rect=popup.getBoundingClientRect();
+      const shift=rect.left<10?10-rect.left:rect.right>window.innerWidth-10?window.innerWidth-10-rect.right:0;
+      members.style.setProperty('--ng-members-popup-shift',shift+'px');
+    };
+    members.addEventListener('toggle',()=>{if(members.open){if(language)language.open=false;positionPopup();}});
+    window.addEventListener('resize',()=>{if(members.open)positionPopup();});
     document.addEventListener('pointerdown',event=>{
       if(members.open&&!members.contains(event.target as Node))members.open=false;
     });
@@ -54,7 +66,7 @@ const copy={
   .ng-members-logo{display:block;width:78px;height:39px;position:relative;overflow:hidden;background:#fff;border-radius:4px;isolation:isolate}
   .ng-members-logo img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;animation:ng-member-enter .9s ease-out both}
   .ng-members-glint{position:absolute;inset:-30% auto -30% -44%;width:18%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,#ffffff00 15%,#ffffffb0 50%,transparent);mix-blend-mode:screen;pointer-events:none;animation:ng-member-light 6s ease-in-out 1.3s infinite}
-  .ng-members-popover{position:absolute;top:calc(100% + 12px);right:0;width:min(354px,calc(100vw - 22px));padding:13px;border:1px solid #d1e2df;border-radius:17px;background:#fff;color:#17364b;box-shadow:0 24px 65px #09294038;z-index:70;text-align:start;}
+  .ng-members-popover{position:absolute;top:calc(100% + 12px);right:0;width:min(354px,calc(100vw - 22px));padding:13px;border:1px solid #d1e2df;border-radius:17px;background:#fff;color:#17364b;box-shadow:0 24px 65px #09294038;z-index:70;text-align:start;transform:translateX(var(--ng-members-popup-shift,0px));}
   .ng-members-head{padding:7px 9px 15px;border-bottom:1px solid #e1e9eb;margin-bottom:10px}
   .ng-members-kicker{display:block;font-size:.57rem;letter-spacing:.15em;color:#087956;font-weight:800;margin-bottom:5px}
   .ng-members-head strong{display:block;color:#123c52;font-size:1.1rem;line-height:1.35}
@@ -75,7 +87,11 @@ const copy={
   :global(html[data-theme='dark']) .ng-members-link:hover{background:#28544c}
   @keyframes ng-member-enter{from{opacity:.2;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
   @keyframes ng-member-light{0%,28%,100%{left:-44%;opacity:0}37%{opacity:.85}55%{left:115%;opacity:0}}
-  @media(max-width:580px){.ng-members-trigger{width:72px;height:43px;padding:2px}.ng-members-logo{width:66px;height:37px}.ng-members-popover{right:-6px}}
+  @media(max-width:580px){
+    .ng-members-trigger{width:72px;height:43px;padding:2px}
+    .ng-members-logo{width:66px;height:37px}
+    .ng-members-popover{position:fixed;left:10px;right:10px;top:var(--ng-members-popup-top,95px);width:auto;max-width:354px;margin-inline:auto;transform:none}
+  }
   @media(max-width:360px){.ng-members-trigger{width:57px;height:42px}.ng-members-logo{width:52px;height:35px}}
   @media(prefers-reduced-motion:reduce){.ng-members-logo img,.ng-members-glint{animation:none!important}.ng-members-link,.ng-members-trigger{transition:none}}
   @media print{.ng-members{display:none}}
