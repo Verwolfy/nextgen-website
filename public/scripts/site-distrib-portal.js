@@ -328,6 +328,14 @@
     parent.append(node);
     return node;
   }
+  function previewImageMap(){
+    const element=el('distrib-product-visuals');
+    if(!element)return {};
+    try{
+      const mapping=JSON.parse(element.textContent||'{}');
+      return mapping&&typeof mapping==='object'&&!Array.isArray(mapping)?mapping:{};
+    }catch{return {};}
+  }
   function renderStorePreview(){
     // Read-only, current-session data only: never expose private drafts via a public URL.
     const company=companies.find(row=>row.id===companySelect.value);
@@ -339,10 +347,27 @@
     grid.replaceChildren();
     el('distrib-preview-empty').hidden=catalogueDrafts.length>0;
     const lookup=new Map(catalogueSkus.map(sku=>[sku.skuId,sku]));
+    const visuals=previewImageMap();
     for(const draft of catalogueDrafts){
       const sku=lookup.get(draft.fenek_sku_id);
       const article=document.createElement('article');
       article.className='partner-preview-product';
+      const path=sku?.productSlug&&Object.hasOwn(visuals,sku.productSlug)
+        ?visuals[sku.productSlug]:null;
+      if(typeof path==='string'&&/^\\/images\\/illustrations\\/produits\\/[a-z0-9-]+\\.webp$/.test(path)){
+        const media=document.createElement('div');
+        media.className='partner-preview-image';
+        const img=document.createElement('img');
+        img.src=path;
+        img.alt=sku.productRef||draft.fenek_sku_id;
+        img.loading='lazy';
+        img.decoding='async';
+        img.width=400;
+        img.height=400;
+        img.addEventListener('error',()=>{media.hidden=true;},{once:true});
+        media.append(img);
+        article.append(media);
+      }
       previewText(article,'span',sku?rangeTitle(sku.range):'FENEK','partner-preview-range');
       previewText(article,'h5',sku?.productRef||draft.fenek_sku_id);
       previewText(article,'p',catalogueWords.previewPack+': '+
