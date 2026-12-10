@@ -69,7 +69,7 @@
   function trustedImage(url){
     if(typeof url!=='string')return null;
     try{
-      const parsed=new URL(url);
+      const parsed=new URL(url,location.origin);
       if(parsed.origin!==location.origin||parsed.pathname!=='/api/site-distrib/media')return null;
       const p=parsed.searchParams;
       const kind=p.get('kind'),seller=p.get('seller'),id=p.get('id');
