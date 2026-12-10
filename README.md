@@ -7,6 +7,12 @@ Site Astro 6 statique en **français, arabe (RTL) et anglais**. Le dépôt GitHu
 - Production Cloudflare Pages : `nextgen-website`, branche `main`
 - Les déploiements directs Cloudflare sont pris en charge par l'intégration GitHub → Pages ; les workflows de contrôle ne doivent pas lancer Wrangler ni publier de secrets.
 
+## Reprise du projet et continuité entre discussions
+
+**Point de reprise prioritaire : [`docs/REPRISE_PROJET_NEXTGEN.md`](docs/REPRISE_PROJET_NEXTGEN.md)** — état courant du site, tableaux distributeurs, derniers déploiements, tests vérifiés, points ouverts et prochaines étapes.
+
+Au début d'une nouvelle discussion ou avant de modifier le site, **lire ce document en premier**. À la fin de chaque lot, le mettre à jour sur `main` avec le résultat réel, les vérifications et les tâches restant à faire. L'ancien [journal chronologique](docs/ETAT_AVANCEMENT.md) est conservé comme historique, pas comme état courant.
+
 ## Développement et validation
 
 Node : voir `.node-version` ; dépendances figées dans `package-lock.json`.
