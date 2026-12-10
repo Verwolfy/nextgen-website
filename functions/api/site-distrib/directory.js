@@ -32,8 +32,8 @@ export async function onRequestGet({request,env}) {
       throw Error('Incomplete store data');
     const profileMap=new Map(profiles.filter(p=>p.review_status==='approved'&&p.publication_requested===true).map(p=>[p.distributor_id,p]));
     const pointMap=new Map(points.map(p=>[p.distributor_id,p]));
-    const imageUrl=path=>typeof path==='string'&&/^(logos|covers)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
-      ?settings.dbUrl+'/storage/v1/object/public/site-distrib-media/'+path:null;
+    const imageUrl=(path,kind,seller)=>typeof path==='string'&&/^(logos|covers)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
+      ?'/api/site-distrib/media?visibility=public&kind='+kind+'&seller='+encodeURIComponent(seller):null;
     if(!Array.isArray(rows)||rows.length>500)
       return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
     const distributors=[];
@@ -52,7 +52,7 @@ export async function onRequestGet({request,env}) {
       };
       if(profile){
         Object.assign(entry,{
-          logoUrl:imageUrl(profile.logo_path),coverUrl:imageUrl(profile.cover_path),
+          logoUrl:imageUrl(profile.logo_path,'logo',row.id),coverUrl:imageUrl(profile.cover_path,'cover',row.id),
           description:{fr:clean(profile.description_fr,800),ar:clean(profile.description_ar,800),
             en:clean(profile.description_en,800)},
           facebook:clean(profile.facebook_url,400),website:clean(profile.website_url,400),
