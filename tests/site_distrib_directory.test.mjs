@@ -94,3 +94,15 @@ test('trilingual public distributor directory, seller shop and private portal sh
   for(const language of ['fr:','ar:','en:'])assert.ok(landing.includes(language));
   assert.doesNotMatch(directoryJS,/sb_secret_|service_role|auth\.users|localStorage/);
 });
+
+test('public boutique uses store location and a clear empty-catalogue state without exposing private offers',()=>{
+  const storefront=read('src/pages/[lang]/distributeurs/boutique/index.astro');
+  const js=read('public/scripts/site-distrib-directory.js');
+  assert.match(js,/const shopLocation=\[place\.commune,place\.wilaya\]/);
+  assert.match(js,/region\.textContent=shopLocation\|\|locationOf\(seller\)/);
+  assert.match(js,/baseAddress\.toLocaleLowerCase\(\)\.includes/);
+  assert.match(js,/brandSelect\.closest\('label'\)\.hidden=items\.length===0/);
+  assert.match(js,/status\.classList\.toggle\('shop-empty-state',visible\.length===0\)/);
+  assert.match(storefront,/\.shop-brand-filter\[hidden\]\{display:none!important\}/);
+  assert.match(storefront,/v=20261210-public-store-polish/);
+});
