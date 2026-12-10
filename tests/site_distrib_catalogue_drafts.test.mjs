@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {onRequestGet as master} from '../functions/api/site-distrib/catalogue-source.js';
 import {onRequestGet as getDrafts,onRequestPost as saveDraft}
   from '../functions/api/site-distrib/offer-drafts.js';
@@ -255,7 +255,7 @@ test('edit buttons for private drafts show legible localized text and reopen the
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:hover\)/);
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:focus-visible\)/);
   assert.match(page,/background:#edf8f3;color:#07533e/);
-  assert.match(page,/v=20261210-private-store-preview/);
+  assert.match(page,/v=20261210-product-visuals/);
 });
 
 test('private catalogue draft filters stay local, localized and never mutate commercial offers',()=>{
@@ -320,4 +320,28 @@ test('private storefront preview is authenticated, read-only and localized witho
   assert.match(js,/el\('distrib-preview-grid'\)\.replaceChildren\(\)/);
   assert.doesNotMatch(js,/(?:localStorage|sessionStorage)\.(?:setItem|getItem)/);
   assert.doesNotMatch(page,/data-public-draft-preview|\bpublish-private-drafts\b/);
+});
+
+test('private previews reuse the exact 50 FENEK product packshots and not application-step images',()=>{
+  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
+  const js=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
+  const catalogue=JSON.parse(readFileSync(new URL('../src/data/catalogue-projets.json',import.meta.url),'utf8'));
+  assert.equal(catalogue.length,50);
+  assert.match(page,/import \{catalogueProjects,conceptPackshot\} from/);
+  assert.match(page,/conceptPackshot\(product,'card'\)/);
+  assert.match(page,/id="distrib-product-visuals"/);
+  assert.match(page,/JSON\.stringify\(fenekPreviewVisuals\)/);
+  assert.match(js,/sku\?\.productSlug/);
+  assert.match(js,/Object\.hasOwn\(visuals,sku\.productSlug\)/);
+  assert.match(js,/img\.src=path/);
+  assert.match(js,/img\.loading='lazy'/);
+  assert.match(js,/img\.addEventListener\('error'/);
+  assert.match(js,/path\.startsWith\('\/images\/illustrations\/produits\/'\)/);
+  assert.doesNotMatch(js,/application-upgraded|steps\.webp/);
+  for(const item of catalogue){
+    const filename=item.code==='PROOF-CM-O2P'
+      ?'fenek-proof-cm-o2p-sac-20kg-v2.webp'
+      :item.slug+(item.gamme==='flow'?'-card':'')+'.webp';
+    assert.ok(existsSync(new URL('../public/images/illustrations/produits/'+filename,import.meta.url)),filename);
+  }
 });
