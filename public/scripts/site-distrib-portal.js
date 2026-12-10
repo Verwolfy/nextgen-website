@@ -52,14 +52,49 @@
       draft:'Private draft · awaiting NextGen review',productApproved:'Product approved · manual publication required',
       productPublished:'Offer published',productPaused:'Offer paused'},
   }[lang];
-  const mediaBase='https://wenydirqtmkywbxbxfal.supabase.co/storage/v1/object/public/site-distrib-media/';
   const shopValue=id=>el(id).value.trim();
   const shopStatus=(id,message,error=false)=>{const node=el(id);node.textContent=message;node.dataset.error=String(error);};
-  function shopMediaUrl(path){
-    return typeof path==='string'&&/^(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
-      ?mediaBase+path:null;
+  const validShopMediaPath=path=>typeof path==='string'
+    &&/^(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path);
+  const privateMediaBlobs=new Set();
+  const privateMediaByImg=new WeakMap();
+  function clearPrivateMediaBlobs(){
+    for(const url of privateMediaBlobs)URL.revokeObjectURL(url);
+    privateMediaBlobs.clear();
+  }
+  function shopMediaUrl(path,productId=null){
+    if(!validShopMediaPath(path))return null;
+    const kind=path.startsWith('logos/')?'logo':path.startsWith('covers/')?'cover':'product';
+    if(kind==='product'&&!/^[0-9a-f-]{36}$/.test(productId||''))return null;
+    return '/api/site-distrib/media?visibility=member&kind='+kind
+      +'&seller='+encodeURIComponent(companySelect.value)
+      +(kind==='product'?'&id='+encodeURIComponent(productId):'');
+  }
+  async function displayPrivateMedia(img,path,productId=null){
+    const url=shopMediaUrl(path,productId);
+    const old=privateMediaByImg.get(img);
+    if(old){URL.revokeObjectURL(old);privateMediaBlobs.delete(old);privateMediaByImg.delete(img)}
+    img.hidden=true;img.removeAttribute('src');
+    if(!url||!accessToken)return;
+    const session=accessToken,seller=companySelect.value;
+    try{
+      const res=await fetch(url,{
+        headers:{authorization:'Bearer '+session},cache:'no-store',credentials:'omit',
+      });
+      if(!res.ok||!['image/png','image/jpeg','image/webp'].includes(
+        (res.headers.get('content-type')||'').split(';')[0]))return;
+      const blob=await res.blob();
+      if(blob.size>5242880)return;
+      const objectUrl=URL.createObjectURL(blob);
+      if(session!==accessToken||seller!==companySelect.value||!img.isConnected){
+        URL.revokeObjectURL(objectUrl);return;
+      }
+      privateMediaBlobs.add(objectUrl);privateMediaByImg.set(img,objectUrl);
+      img.src=objectUrl;img.hidden=false;
+    }catch{img.hidden=true}
   }
   function shopReset(){
+    clearPrivateMediaBlobs();
     shopProfile=null;shopPoint=null;customProducts=[];
     customOfferStatus=new Map();
     shopLogoPath=null;shopCoverPath=null;customImagePath=null;
@@ -88,7 +123,7 @@
     });
     const result=await response.json().catch(()=>null);
     if(session!==accessToken||companyId!==companySelect.value)throw Error('SESSION_CHANGED');
-    if(!response.ok||result?.ok!==true||!shopMediaUrl(result.path))throw Error(result?.code||'MEDIA_UPLOAD_FAILED');
+    if(!response.ok||result?.ok!==true||!validShopMediaPath(result.path))throw Error(result?.code||'MEDIA_UPLOAD_FAILED');
     return result.path;
   }
   function shopFill(){
@@ -105,8 +140,8 @@
           ?shopReviewWords.requested:shopReviewWords.none;
     shopLogoPath=p.logo_path||null;shopCoverPath=p.cover_path||null;
     for(const [id,path]of [['distrib-shop-logo-preview',shopLogoPath],['distrib-shop-cover-preview',shopCoverPath]]){
-      const img=el(id),url=shopMediaUrl(path);
-      img.hidden=!url;if(url)img.src=url;else img.removeAttribute('src');
+      const img=el(id);
+      void displayPrivateMedia(img,path);
     }
     el('distrib-location-address').value=q.address||'';
     el('distrib-location-commune').value=q.commune||'';
@@ -135,8 +170,10 @@
     const editable=['owner','manager','catalog_editor'].includes(role);
     for(const item of customProducts){
       const card=document.createElement('article');card.className='partner-custom-tile';
-      const image=shopMediaUrl(item.image_path);
-      if(image){const img=document.createElement('img');img.src=image;img.alt=item.name;img.loading='lazy';card.append(img)}
+      if(validShopMediaPath(item.image_path)){
+        const img=document.createElement('img');img.alt=item.name;img.loading='lazy';card.append(img);
+        void displayPrivateMedia(img,item.image_path,item.id);
+      }
       for(const text of [item.brand_name||'',item.name,item.packaging_label||'',
         item.price_on_request?labels.onRequest:String(item.unit_price_dzd||'')+' DZD',
         item.moderation_status==='approved'
@@ -600,10 +637,9 @@
     if(!accessToken||!company)return closeStorePreview();
     el('distrib-preview-company').textContent=company.name||'NextGen';
     el('distrib-preview-wilaya').textContent=company.wilaya?catalogueWords.previewWilaya+' : '+company.wilaya:'';
-    const logo=el('distrib-preview-logo'),logoUrl=shopMediaUrl(shopLogoPath);
-    logo.hidden=!logoUrl;
-    if(logoUrl){logo.src=logoUrl;logo.alt=company.name||''}
-    else logo.removeAttribute('src');
+    const logo=el('distrib-preview-logo');
+    logo.alt=company.name||'';
+    void displayPrivateMedia(logo,shopLogoPath);
     el('distrib-preview-count').textContent=String(catalogueDrafts.length+customProducts.length);
     const grid=el('distrib-preview-grid');
     grid.replaceChildren();
@@ -645,11 +681,11 @@
     for(const product of customProducts){
       const article=document.createElement('article');
       article.className='partner-preview-product';
-      const photo=shopMediaUrl(product.image_path);
-      if(photo){
+      if(validShopMediaPath(product.image_path)){
         const media=document.createElement('div');media.className='partner-preview-image';
-        const img=document.createElement('img');img.src=photo;img.alt=product.name||'';
+        const img=document.createElement('img');img.alt=product.name||'';
         img.loading='lazy';img.decoding='async';media.append(img);article.append(media);
+        void displayPrivateMedia(img,product.image_path,product.id);
       }
       previewText(article,'span',product.brand_name||'Autres marques','partner-preview-range');
       previewText(article,'h5',product.name||'');
