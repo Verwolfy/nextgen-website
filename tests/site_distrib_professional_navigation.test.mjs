@@ -8,12 +8,19 @@ const distributor=read('src/pages/[lang]/[section].astro');
 const admin=read('src/pages/[lang]/admin/reseau/index.astro');
 const seller=read('src/pages/[lang]/espace-distributeur/index.astro');
 
-test('the professional area is discoverable from desktop and mobile navigation',()=>{
-  assert.match(layout,/professionalLabel/);
-  assert.match(layout,/professionalHref/);
-  assert.match(layout,/class="nav-professional"/);
-  assert.match(layout,/class="mobile-professional"/);
-  assert.match(layout,/espace-pro/);
+test('N-G members replaces the professional navigation link and opens both private portals',()=>{
+  const widget=read('src/components/NGMembers.astro');
+  assert.match(layout,/import NGMembers/);
+  assert.match(layout,/<NGMembers lang=\{lang\} \/>/);
+  assert.match(layout,/<HeaderPreferences[\\s\\S]*?<NGMembers/);
+  assert.doesNotMatch(layout,/class="nav-professional"|class="mobile-professional"/);
+  for(const code of ['fr:','ar:','en:'])assert.ok(widget.includes(code));
+  assert.match(widget,/ng-members-original\\.webp/);
+  assert.match(widget,/admin\\/reseau/);
+  assert.match(widget,/espace-distributeur/);
+  assert.match(widget,/prefers-reduced-motion/);
+  assert.match(widget,/aria-label=\\{copy\\.open\\}/);
+  assert.match(widget,/event\\.key==='Escape'/);
 });
 test('the professional area is localized and routes to the live portals',()=>{
   assert.match(page,/languages\.map/);
