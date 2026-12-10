@@ -47,6 +47,8 @@ export async function onRequestPost({request,env}){
       body:buffer,signal:AbortSignal.timeout(10000),
     });
     if(!storage.ok)return reply(503,{ok:false,code:'MEDIA_UPLOAD_FAILED'});
-    return reply(200,{ok:true,path,publicUrl:ctx.settings.dbUrl+'/storage/v1/object/public/site-distrib-media/'+path});
+    // Never disclose a direct Supabase Storage URL: media is retrieved only
+    // via the scoped, approval-aware same-origin /api/site-distrib/media proxy.
+    return reply(200,{ok:true,path,access:'authenticated'});
   }catch{return reply(503,{ok:false,code:'MEDIA_UNAVAILABLE'})}
 }
