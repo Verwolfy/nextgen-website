@@ -105,14 +105,14 @@ test('public boutique uses store location and a clear empty-catalogue state with
   assert.match(js,/brandSelect\.closest\('label'\)\.hidden=items\.length===0/);
   assert.match(js,/status\.classList\.toggle\('shop-empty-state',visible\.length===0\)/);
   assert.match(storefront,/\.shop-brand-filter\[hidden\]\{display:none!important\}/);
-  assert.match(storefront,/v=20261210-directory-branding/);
+  assert.match(storefront,/v=20261210-contacts-gps/);
 });
 
 test('approved store logo and actual store region appear consistently in directory and wilaya search',()=>{
   const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
   const page=read('src/pages/[lang]/[section].astro');
   const js=read('public/scripts/site-distrib-directory.js');
-  assert.match(page,/v=20261210-directory-branding/);
+  assert.match(page,/v=20261210-contacts-gps/);
   assert.match(page,/\.directory-logo-image\)\{width:100%;height:100%;object-fit:contain/);
   assert.match(js,/const regionOf=s=>s\.shop\?\.wilaya\|\|s\.wilaya/);
   assert.match(js,/sellers\.map\(regionOf\)/);
@@ -120,4 +120,22 @@ test('approved store logo and actual store region appear consistently in directo
   assert.match(js,/locationOf\(seller\)\|\|'Algérie'/);
   assert.match(js,/logo\.replaceChildren\(img\)/);
   assert.match(js,/img\.addEventListener\('error'/);
+});
+
+test('public directory exposes only valid seller contact channels and directions to saved shop GPS',()=>{
+  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+  const js=read('public/scripts/site-distrib-directory.js');
+  const page=read('src/pages/[lang]/[section].astro');
+  assert.match(js,/function validGps\(shop\)/);
+  assert.match(js,/shop\.latitude===null\|\|shop\.longitude===null/);
+  assert.match(js,/Number\.isFinite\(lat\)&&Number\.isFinite\(lon\)/);
+  assert.match(js,/function addPublicContactActions\(container,seller\)/);
+  assert.match(js,/addPublicContactActions\(actions,seller\)/);
+  assert.match(js,/https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/);
+  assert.match(js,/https:\/\/wa\.me\//);
+  assert.match(js,/trustedSocial\(value,kind\)/);
+  assert.match(js,/a\.rel='noopener noreferrer'/);
+  assert.match(js,/else directions\.removeAttribute\('href'\)/);
+  assert.match(page,/\.directory-action-link/);
+  assert.match(page,/v=20261210-contacts-gps/);
 });
