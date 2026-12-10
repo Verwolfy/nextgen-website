@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {onRequestGet as getProfile,onRequestPost as saveProfile} from '../functions/api/site-distrib/shop-profile.js';
 import {onRequestGet as getCustom,onRequestPost as saveCustom} from '../functions/api/site-distrib/custom-products.js';
 import {onRequestPost as uploadImage} from '../functions/api/site-distrib/shop-media.js';
@@ -172,4 +173,18 @@ test('explicit publish action refuses unapproved product even for the owner',asy
     assert.equal((await r.json()).code,'NEXTGEN_APPROVAL_REQUIRED');
     assert.equal(writes.length,0);
   });
+});
+
+test('shop and external product status labels distinguish draft, approval, and publication in three languages',()=>{
+  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
+  const js=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
+  assert.match(page,/id="distrib-shop-review-state"/);
+  assert.match(js,/shopReviewWords\.requested/);
+  assert.match(js,/shopReviewWords\.approved/);
+  assert.match(js,/shopReviewWords\.rejected/);
+  assert.match(js,/shopReviewWords\.productPublished/);
+  assert.match(js,/shopReviewWords\.productApproved/);
+  for(const phrase of ['Demande de validation NextGen enregistrée','تم إرسال طلب مراجعة NextGen','NextGen review requested']){
+    assert.ok(js.includes(phrase),phrase);
+  }
 });
