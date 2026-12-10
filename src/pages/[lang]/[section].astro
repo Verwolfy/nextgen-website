@@ -77,7 +77,7 @@ const portalLinks={
     </div>
   </section>
   <ContactChannels lang={lang} />
-  <script is:inline src="/scripts/site-distrib-directory.js?v=20261210-directory-branding" defer></script>
+  <script is:inline src="/scripts/site-distrib-directory.js?v=20261210-contacts-gps" defer></script>
 </>}
 {section==='ressources'&&<ResourcesHub lang={lang} />}
 {section==='a-propos'&&<AboutStory lang={lang} />}
@@ -111,6 +111,10 @@ const portalLinks={
   :global(.directory-card-actions){display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:auto}
   :global(.directory-card-actions .btn){background:#08684d;color:#fff;border-radius:8px;min-height:43px}
   :global(.directory-contact){color:#0a554e;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+  :global(.directory-action-link){display:inline-flex;align-items:center;min-height:39px;padding:7px 11px;background:#eff7f2;border:1px solid #c2dfd2;border-radius:8px;color:#075b46;font-size:.84rem;font-weight:720;text-decoration:none;overflow-wrap:anywhere}
+  :global(.directory-action-link:hover){background:#e2f2e9;border-color:#8ac6ab}
+  :global(.directory-action-link:focus-visible){outline:3px solid #0c7552;outline-offset:2px}
+
   .directory-status{font-size:1rem;color:#425d70;min-height:24px;padding:10px 0}
   @media(max-width:650px){.directory-filters{grid-template-columns:1fr}.directory-intro{align-items:flex-start}.directory-top-link{width:100%;text-align:center}}
   .pro-entry{border:1px solid #b7d6cc;background:linear-gradient(120deg,#f8fcfb,#e7f4ec);border-radius:16px;padding:clamp(20px,3vw,34px);margin-bottom:24px}
