@@ -38,6 +38,223 @@
   let catalogueDrafts = [];
   let catalogueEditor = false;
   let catalogueBusy = false;
+  let shopProfile=null,shopPoint=null,customProducts=[];
+  let shopLogoPath=null,shopCoverPath=null,customImagePath=null;
+  const mediaBase='https://wenydirqtmkywbxbxfal.supabase.co/storage/v1/object/public/site-distrib-media/';
+  const shopValue=id=>el(id).value.trim();
+  const shopStatus=(id,message,error=false)=>{const node=el(id);node.textContent=message;node.dataset.error=String(error);};
+  function shopMediaUrl(path){
+    return typeof path==='string'&&/^(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
+      ?mediaBase+path:null;
+  }
+  function shopReset(){
+    shopProfile=null;shopPoint=null;customProducts=[];
+    shopLogoPath=null;shopCoverPath=null;customImagePath=null;
+    for(const id of ['distrib-shop-profile-status','distrib-shop-location-status','distrib-custom-status'])
+      shopStatus(id,'');
+    el('distrib-shop-logo-preview').hidden=true;
+    el('distrib-shop-cover-preview').hidden=true;
+    el('distrib-custom-products').replaceChildren();
+    el('distrib-custom-form').reset();
+    el('distrib-custom-id').value='';
+    for(const id of ['distrib-shop-profile-form','distrib-shop-location-form','distrib-custom-form'])
+      el(id).reset();
+    el('distrib-custom-price').disabled=true;
+  }
+  async function shopUpload(file,category){
+    if(!file)return null;
+    if(file.size>3145728||file.size<32||!['image/png','image/jpeg','image/webp'].includes(file.type))
+      throw Error('INVALID_IMAGE');
+    if(!accessToken||Date.now()>=expiresAt)throw Error('SESSION_EXPIRED');
+    const companyId=companySelect.value,session=accessToken;
+    const response=await fetch('/api/site-distrib/shop-media?distributor_id='+
+      encodeURIComponent(companyId)+'&category='+encodeURIComponent(category),{
+        method:'POST',headers:{authorization:'Bearer '+session,'content-type':file.type},
+        body:file,cache:'no-store',credentials:'omit',redirect:'error',
+    });
+    const result=await response.json().catch(()=>null);
+    if(session!==accessToken||companyId!==companySelect.value)throw Error('SESSION_CHANGED');
+    if(!response.ok||result?.ok!==true||!shopMediaUrl(result.path))throw Error(result?.code||'MEDIA_UPLOAD_FAILED');
+    return result.path;
+  }
+  function shopFill(){
+    const p=shopProfile||{},q=shopPoint||{};
+    el('distrib-shop-description').value=p['description_'+lang]||p.description_fr||'';
+    el('distrib-shop-phone').value=p.contact_phone||'';
+    el('distrib-shop-whatsapp').value=p.whatsapp_number||'';
+    el('distrib-shop-facebook').value=p.facebook_url||'';
+    el('distrib-shop-website').value=p.website_url||'';
+    el('distrib-shop-public-request').checked=p.publication_requested===true;
+    shopLogoPath=p.logo_path||null;shopCoverPath=p.cover_path||null;
+    for(const [id,path]of [['distrib-shop-logo-preview',shopLogoPath],['distrib-shop-cover-preview',shopCoverPath]]){
+      const img=el(id),url=shopMediaUrl(path);
+      img.hidden=!url;if(url)img.src=url;else img.removeAttribute('src');
+    }
+    el('distrib-location-address').value=q.address||'';
+    el('distrib-location-commune').value=q.commune||'';
+    el('distrib-location-wilaya').value=q.wilaya||'';
+    el('distrib-location-lat').value=q.latitude==null?'':q.latitude;
+    el('distrib-location-lon').value=q.longitude==null?'':q.longitude;
+    el('distrib-location-hours').value=q.opening_hours||'';
+    const nav=el('distrib-location-directions');
+    const coords=Number(q.latitude),lon=Number(q.longitude);
+    const valid=q.latitude!=null&&q.longitude!=null&&Number.isFinite(coords)&&Number.isFinite(lon);
+    nav.hidden=!valid;
+    if(valid)nav.href='https://www.google.com/maps/dir/?api=1&destination='+
+      encodeURIComponent(coords+','+lon);
+    else nav.removeAttribute('href');
+    const canEdit=['owner','manager'].includes(
+      companies.find(x=>x.id===companySelect.value)?.role);
+    for(const formId of ['distrib-shop-profile-form','distrib-shop-location-form']){
+      for(const control of el(formId).querySelectorAll('input,textarea,button,select'))
+        control.disabled=!canEdit;
+    }
+  }
+  function drawCustom(){
+    const target=el('distrib-custom-products');target.replaceChildren();
+    el('distrib-custom-empty').hidden=customProducts.length>0;
+    const role=companies.find(x=>x.id===companySelect.value)?.role;
+    const editable=['owner','manager','catalog_editor'].includes(role);
+    for(const item of customProducts){
+      const card=document.createElement('article');card.className='partner-custom-tile';
+      const image=shopMediaUrl(item.image_path);
+      if(image){const img=document.createElement('img');img.src=image;img.alt=item.name;img.loading='lazy';card.append(img)}
+      for(const text of [item.brand_name||'',item.name,item.packaging_label||'',
+        item.price_on_request?labels.onRequest:String(item.unit_price_dzd||'')+' DZD',
+        item.moderation_status||'draft']){
+        const p=document.createElement('p');p.textContent=text;card.append(p);
+      }
+      if(editable&&['draft','rejected'].includes(item.moderation_status)){
+        const button=document.createElement('button');button.type='button';
+        button.textContent=lang==='ar'?'تعديل':lang==='en'?'Edit':'Modifier';
+        button.addEventListener('click',()=>selectCustom(item));
+        card.append(button);
+      }
+      target.append(card);
+    }
+  }
+  function selectCustom(item){
+    el('distrib-custom-id').value=item.id;
+    el('distrib-custom-name').value=item.name||'';
+    el('distrib-custom-brand').value=item.brand_name||'';
+    el('distrib-custom-desc').value=item.description||'';
+    el('distrib-custom-pack').value=item.packaging_label||'';
+    el('distrib-custom-request').checked=item.price_on_request===true;
+    el('distrib-custom-price').disabled=item.price_on_request===true;
+    el('distrib-custom-price').value=item.unit_price_dzd??'';
+    el('distrib-custom-stock').value=item.stock_status||'on_request';
+    el('distrib-custom-qty').value=item.stock_quantity??'';
+    el('distrib-custom-min').value=item.minimum_quantity??1;
+    customImagePath=item.image_path||null;
+    el('distrib-custom-form').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  async function loadShopExtras(id){
+    shopReset();
+    const session=accessToken;
+    try{
+      const [info,items]=await Promise.all([
+        call('shop-profile?distributor_id='+encodeURIComponent(id),{auth:true}),
+        call('custom-products?distributor_id='+encodeURIComponent(id),{auth:true}),
+      ]);
+      if(session!==accessToken||id!==companySelect.value)return;
+      shopProfile=info.profile;shopPoint=info.point;
+      customProducts=items.products||[];
+      shopFill();drawCustom();
+      if(!el('distrib-store-preview').hidden)renderStorePreview();
+    }catch{
+      if(session!==accessToken||id!==companySelect.value)return;
+      shopStatus('distrib-shop-profile-status',labels.unavailable,true);
+      shopStatus('distrib-custom-status',labels.unavailable,true);
+    }
+  }
+  async function saveShopProfile(event){
+    event.preventDefault();
+    const id=companySelect.value,session=accessToken,button=el('distrib-shop-save');
+    button.disabled=true;
+    try{
+      const logo=el('distrib-shop-logo').files?.[0],cover=el('distrib-shop-cover').files?.[0];
+      if(logo)shopLogoPath=await shopUpload(logo,'logos');
+      if(cover)shopCoverPath=await shopUpload(cover,'covers');
+      const description=shopValue('distrib-shop-description');
+      const profile={
+        logoPath:shopLogoPath,coverPath:shopCoverPath,
+        descriptionFr:lang==='fr'?description:shopProfile?.description_fr||'',
+        descriptionAr:lang==='ar'?description:shopProfile?.description_ar||'',
+        descriptionEn:lang==='en'?description:shopProfile?.description_en||'',
+        contactPhone:shopValue('distrib-shop-phone'),
+        whatsappNumber:shopValue('distrib-shop-whatsapp'),
+        facebookUrl:shopValue('distrib-shop-facebook'),
+        websiteUrl:shopValue('distrib-shop-website'),
+        publicationRequested:el('distrib-shop-public-request').checked,
+      };
+      const result=await call('shop-profile',{method:'POST',auth:true,
+        body:{distributorId:id,profile,point:currentPointPayload()}});
+      if(session!==accessToken||id!==companySelect.value)return;
+      shopProfile=result.profile;shopPoint=result.point;shopFill();
+      shopStatus('distrib-shop-profile-status',lang==='fr'?'Profil enregistré en privé.':lang==='ar'?'تم حفظ الملف بشكل خاص.':'Private profile saved.');
+      if(!el('distrib-store-preview').hidden)renderStorePreview();
+    }catch{shopStatus('distrib-shop-profile-status',labels.failed,true)}
+    finally{button.disabled=false}
+  }
+  function currentPointPayload(){
+    const lat=shopValue('distrib-location-lat'),lon=shopValue('distrib-location-lon');
+    return {address:shopValue('distrib-location-address'),
+      commune:shopValue('distrib-location-commune'),wilaya:shopValue('distrib-location-wilaya'),
+      latitude:lat===''?null:Number(lat),longitude:lon===''?null:Number(lon),
+      openingHours:shopValue('distrib-location-hours')};
+  }
+  async function saveShopLocation(event){
+    event.preventDefault();
+    const id=companySelect.value,button=el('distrib-location-save'),session=accessToken;
+    button.disabled=true;
+    try{
+      const p=shopProfile||{};
+      const profile={
+        logoPath:shopLogoPath,coverPath:shopCoverPath,
+        descriptionFr:p.description_fr||'',descriptionAr:p.description_ar||'',descriptionEn:p.description_en||'',
+        contactPhone:p.contact_phone||'',whatsappNumber:p.whatsapp_number||'',
+        facebookUrl:p.facebook_url||'',websiteUrl:p.website_url||'',
+        publicationRequested:p.publication_requested===true,
+      };
+      const result=await call('shop-profile',{method:'POST',auth:true,
+        body:{distributorId:id,profile,point:currentPointPayload()}});
+      if(session!==accessToken||id!==companySelect.value)return;
+      shopProfile=result.profile;shopPoint=result.point;shopFill();
+      shopStatus('distrib-shop-location-status',lang==='fr'?'Magasin enregistré.':lang==='ar'?'تم حفظ المتجر.':'Store saved.');
+    }catch{shopStatus('distrib-shop-location-status',labels.failed,true)}
+    finally{button.disabled=false}
+  }
+  async function saveCustomProduct(event){
+    event.preventDefault();
+    const id=companySelect.value,button=el('distrib-custom-save'),session=accessToken;
+    button.disabled=true;
+    try{
+      const photo=el('distrib-custom-image').files?.[0];
+      if(photo)customImagePath=await shopUpload(photo,'products');
+      const onRequest=el('distrib-custom-request').checked;
+      const price=shopValue('distrib-custom-price'),qty=shopValue('distrib-custom-qty');
+      const state=el('distrib-custom-stock').value;
+      const result=await call('custom-products',{method:'POST',auth:true,body:{
+        distributorId:id,productId:el('distrib-custom-id').value||null,
+        name:shopValue('distrib-custom-name'),brand:shopValue('distrib-custom-brand'),
+        description:shopValue('distrib-custom-desc'),
+        packaging:shopValue('distrib-custom-pack'),imagePath:customImagePath,
+        priceOnRequest:onRequest,unitPriceDzd:onRequest?null:Number(price),
+        stockStatus:state,stockQuantity:qty===''?state==='out_of_stock'?0:null:Number(qty),
+        minimumQuantity:Number(shopValue('distrib-custom-min')),
+      }});
+      if(session!==accessToken||id!==companySelect.value)return;
+      const pos=customProducts.findIndex(p=>p.id===result.product.id);
+      if(pos<0)customProducts.unshift(result.product);else customProducts[pos]=result.product;
+      drawCustom();
+      el('distrib-custom-form').reset();el('distrib-custom-id').value='';customImagePath=null;
+      el('distrib-custom-price').disabled=true;
+      shopStatus('distrib-custom-status',lang==='fr'?'Produit tiers enregistré en brouillon privé.':lang==='ar'?'تم حفظ المنتج كمسودة خاصة.':'Third-party product saved as a private draft.');
+      if(!el('distrib-store-preview').hidden)renderStorePreview();
+    }catch{shopStatus('distrib-custom-status',labels.failed,true)}
+    finally{button.disabled=false}
+  }
+
   let loading = false;
   let verifying = false;
   let turnstileReady = false;
@@ -67,6 +284,7 @@
     accessToken = null;
     expiresAt = 0;
     companies = [];
+    shopReset();
     catalogueSkus = []; catalogueDrafts = []; catalogueEditor = false;
     closeStorePreview();
     el('distrib-preview-open').disabled=true;
@@ -173,7 +391,7 @@
     }
   }
   function openPanel(panel){
-    const allowed=['home','products','orders','company'];
+    const allowed=['home','products','custom','store','location','orders','company'];
     if(!allowed.includes(panel))return;
     for(const name of allowed){
       const section=el('distrib-panel-'+name);
@@ -601,6 +819,7 @@
     // Prevent a company switch from displaying the prior seller's private drafts.
     closeStorePreview();
     el('distrib-preview-open').disabled=true;
+    shopReset();
     const id = companySelect.value;
     const company = companies.find(x => x.id === id);
     if (!company) return;
@@ -638,6 +857,7 @@
     refreshSummary(company,offerList,orderList);
     status(labels.ready);
     void loadCatalogue(id);
+    void loadShopExtras(id);
   }
   async function loadDashboard() {
     const info = await call('me', { auth: true });
@@ -796,6 +1016,14 @@
     button.addEventListener('click',()=>openPanel(button.dataset.openPartner));
   });
   el('distrib-draft-form').addEventListener('submit',saveCatalogueDraft);
+  el('distrib-shop-profile-form').addEventListener('submit',saveShopProfile);
+  el('distrib-shop-location-form').addEventListener('submit',saveShopLocation);
+  el('distrib-custom-form').addEventListener('submit',saveCustomProduct);
+  el('distrib-custom-request').addEventListener('change',()=>{
+    const isRequest=el('distrib-custom-request').checked;
+    el('distrib-custom-price').disabled=isRequest;
+    if(isRequest)el('distrib-custom-price').value='';
+  });
   el('distrib-preview-open').addEventListener('click',openStorePreview);
   el('distrib-preview-close').addEventListener('click',()=>{
     closeStorePreview();
