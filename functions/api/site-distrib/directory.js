@@ -44,23 +44,28 @@ export async function onRequestGet({request,env}) {
         return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
       const profile=profileMap.get(row.id);
       const point=profile?pointMap.get(row.id):null;
-      distributors.push({
+      const entry={
         slug:clean(row.slug,90),name:clean(row.business_name,160),
         wilaya:clean(row.wilaya,120),commune:clean(row.commune,120),
         phone:clean(profile?.contact_phone||row.public_phone,40),
         email:clean(row.public_email,254),
-        logoUrl:imageUrl(profile?.logo_path),coverUrl:imageUrl(profile?.cover_path),
-        description:{fr:clean(profile?.description_fr,800),ar:clean(profile?.description_ar,800),
-          en:clean(profile?.description_en,800)},
-        facebook:clean(profile?.facebook_url,400),website:clean(profile?.website_url,400),
-        whatsapp:clean(profile?.whatsapp_number,40),
-        shop:point?{
-          address:clean(point.address,200),commune:clean(point.commune,120),
-          wilaya:clean(point.wilaya,120),
-          latitude:point.latitude,longitude:point.longitude,
-          hours:clean(point.opening_hours,250),
-        }:null,
-      });
+      };
+      if(profile){
+        Object.assign(entry,{
+          logoUrl:imageUrl(profile.logo_path),coverUrl:imageUrl(profile.cover_path),
+          description:{fr:clean(profile.description_fr,800),ar:clean(profile.description_ar,800),
+            en:clean(profile.description_en,800)},
+          facebook:clean(profile.facebook_url,400),website:clean(profile.website_url,400),
+          whatsapp:clean(profile.whatsapp_number,40),
+          shop:point?{
+            address:clean(point.address,200),commune:clean(point.commune,120),
+            wilaya:clean(point.wilaya,120),
+            latitude:point.latitude,longitude:point.longitude,
+            hours:clean(point.opening_hours,250),
+          }:null,
+        });
+      }
+      distributors.push(entry);
     }
     return reply(200,{ok:true,distributors});
   }catch{
