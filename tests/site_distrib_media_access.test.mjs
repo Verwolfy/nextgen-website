@@ -113,3 +113,82 @@ test('media proxy eliminates direct Storage URLs from UI read surfaces',()=>{
   assert.match(frontend,/URL\.revokeObjectURL/);
   assert.doesNotMatch(frontend,/\/storage\/v1\/object\/public\/site-distrib-media\//);
 });
+
+const authorizedToken='t'.repeat(90);
+const anotherSeller='00000000-0000-4000-8000-000000000076';
+const actor='00000000-0000-4000-8000-000000000099';
+function signedMedia(kind,visibility='member',sellerId=seller,productId=product){
+  return new Request(host+'/api/site-distrib/media?visibility='+visibility
+    +'&kind='+kind+'&seller='+sellerId
+    +(kind==='product'?'&id='+productId:''),{
+      headers:{authorization:'Bearer '+authorizedToken},
+    });
+}
+async function withSignedMediaMock({admin=false}={},work){
+  const original=globalThis.fetch;
+  const reads=[];
+  globalThis.fetch=async (url,options={})=>{
+    const u=new URL(url),path=u.pathname;
+    reads.push(path);
+    if(path==='/auth/v1/user')return json({id:actor,email:'merchant@example.invalid',
+      email_confirmed_at:'2026-12-10T00:00:00Z'});
+    if(path==='/rest/v1/site_distrib_membres')return json([
+      {distributor_id:seller,role:'owner',active:true}]);
+    if(path==='/rest/v1/site_distrib_admins')
+      return json(admin?[{user_id:actor,role:'network_viewer',active:true}]:[]);
+    if(path==='/rest/v1/site_distrib_distributeurs')
+      return json([{id:seller,status:'approved',visible:true}]);
+    if(path==='/rest/v1/site_distrib_profils_boutique'){
+      if(admin)assert.equal(options.headers.apikey,env.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY);
+      else assert.equal(options.headers.authorization,'Bearer '+authorizedToken);
+      return json([{logo_path:'logos/1e479279-f99b-40b8-aa09-48741ac262d9.jpg',
+        cover_path:'covers/d91e131b-3c32-400b-bd97-c833f8dc4266.jpg'}]);
+    }
+    if(path==='/rest/v1/site_distrib_produits_tiers')
+      return json([{image_path:obj}]);
+    if(path.startsWith('/storage/v1/object/site-distrib-media/')){
+      assert.equal(options.headers.apikey,env.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY);
+      return new Response(new Uint8Array([137,80,78,71,13,10,26,10,1,2,3,4]),{
+        status:200,headers:{'content-type':'image/png'},
+      });
+    }
+    throw Error('unexpected signed media request '+path);
+  };
+  try{await work(reads)}
+  finally{globalThis.fetch=original}
+}
+test('member with valid active seller membership can fetch their own private product photo',async()=>{
+  await withSignedMediaMock({},async reads=>{
+    const r=await onRequestGet({request:signedMedia('product'),env});
+    assert.equal(r.status,200);
+    assert.equal(r.headers.get('cache-control'),'private, no-store');
+    assert.ok(reads.some(x=>x.includes('/storage/v1/object/site-distrib-media/products/')));
+  });
+});
+test('cross-seller private product request is rejected before Storage access',async()=>{
+  await withSignedMediaMock({},async reads=>{
+    const r=await onRequestGet({request:signedMedia('product','member',anotherSeller),env});
+    assert.equal(r.status,404);
+    assert.equal(reads.some(x=>x.includes('/storage/v1/object/')),false);
+  });
+});
+test('authenticated network viewer can inspect a seller image without making it public',async()=>{
+  await withSignedMediaMock({admin:true},async reads=>{
+    const r=await onRequestGet({request:signedMedia('product','admin'),env});
+    assert.equal(r.status,200);
+    assert.ok(reads.some(x=>x.includes('/storage/v1/object/site-distrib-media/products/')));
+  });
+});
+test('private image UI cancels old downloads and tracks current request identity',()=>{
+  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+  const portal=read('public/scripts/site-distrib-portal.js');
+  const admin=read('public/scripts/site-distrib-admin.js');
+  assert.match(portal,/const privateMediaControllers=new Set\(\)/);
+  assert.match(portal,/const privateMediaRequests=new WeakMap\(\)/);
+  assert.match(portal,/for\(const controller of privateMediaControllers\)controller.abort\(\)/);
+  assert.match(portal,/privateMediaRequests.get\(img\)===requestId/);
+  assert.match(portal,/signal:controller.signal/);
+  assert.match(admin,/const adminReviewImageControllers=new Set\(\)/);
+  assert.match(admin,/for\(const controller of adminReviewImageControllers\)controller.abort\(\)/);
+  assert.match(admin,/\.finally\(\(\)=>adminReviewImageControllers.delete\(controller\)\)/);
+});
