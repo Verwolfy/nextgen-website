@@ -560,10 +560,14 @@
     if(!accessToken||!company)return closeStorePreview();
     el('distrib-preview-company').textContent=company.name||'NextGen';
     el('distrib-preview-wilaya').textContent=company.wilaya?catalogueWords.previewWilaya+' : '+company.wilaya:'';
-    el('distrib-preview-count').textContent=String(catalogueDrafts.length);
+    const logo=el('distrib-preview-logo'),logoUrl=shopMediaUrl(shopLogoPath);
+    logo.hidden=!logoUrl;
+    if(logoUrl){logo.src=logoUrl;logo.alt=company.name||''}
+    else logo.removeAttribute('src');
+    el('distrib-preview-count').textContent=String(catalogueDrafts.length+customProducts.length);
     const grid=el('distrib-preview-grid');
     grid.replaceChildren();
-    el('distrib-preview-empty').hidden=catalogueDrafts.length>0;
+    el('distrib-preview-empty').hidden=catalogueDrafts.length+customProducts.length>0;
     const lookup=new Map(catalogueSkus.map(sku=>[sku.skuId,sku]));
     const visuals=previewImageMap();
     for(const draft of catalogueDrafts){
@@ -596,6 +600,25 @@
         (catalogueWords[draft.stock_status]||catalogueWords.on_request));
       previewText(article,'p',catalogueWords.previewMinimum+': '+String(draft.minimum_quantity??1));
       previewText(article,'p',sku?.saleReady?catalogueWords.previewReady:catalogueWords.previewAwait,'partner-preview-review');
+      grid.append(article);
+    }
+    for(const product of customProducts){
+      const article=document.createElement('article');
+      article.className='partner-preview-product';
+      const photo=shopMediaUrl(product.image_path);
+      if(photo){
+        const media=document.createElement('div');media.className='partner-preview-image';
+        const img=document.createElement('img');img.src=photo;img.alt=product.name||'';
+        img.loading='lazy';img.decoding='async';media.append(img);article.append(media);
+      }
+      previewText(article,'span',product.brand_name||'Autres marques','partner-preview-range');
+      previewText(article,'h5',product.name||'');
+      previewText(article,'p',catalogueWords.previewPack+': '+(product.packaging_label||'—'));
+      previewText(article,'p',draftPrice(product),'partner-preview-price');
+      previewText(article,'p',catalogueWords.previewAvailability+': '+
+        (catalogueWords[product.stock_status]||catalogueWords.on_request));
+      previewText(article,'p',catalogueWords.previewMinimum+': '+String(product.minimum_quantity??1));
+      previewText(article,'p',catalogueWords.previewAwait,'partner-preview-review');
       grid.append(article);
     }
   }
