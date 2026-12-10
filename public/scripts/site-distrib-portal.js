@@ -58,7 +58,15 @@
     &&/^(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path);
   const privateMediaBlobs=new Set();
   const privateMediaByImg=new WeakMap();
+  const privateMediaRequests=new WeakMap();
+  const privateMediaControllers=new Set();
+  let privateMediaEpoch=0;
   function clearPrivateMediaBlobs(){
+    // Abort in-flight downloads before clearing object URLs on seller switch
+    // and logout. A stale response must never repaint the next seller's logo.
+    privateMediaEpoch+=1;
+    for(const controller of privateMediaControllers)controller.abort();
+    privateMediaControllers.clear();
     for(const url of privateMediaBlobs)URL.revokeObjectURL(url);
     privateMediaBlobs.clear();
   }
@@ -71,27 +79,34 @@
       +(kind==='product'?'&id='+encodeURIComponent(productId):'');
   }
   async function displayPrivateMedia(img,path,productId=null){
+    const requestId=Symbol('distributor-media');
+    privateMediaRequests.set(img,requestId);
     const url=shopMediaUrl(path,productId);
     const old=privateMediaByImg.get(img);
     if(old){URL.revokeObjectURL(old);privateMediaBlobs.delete(old);privateMediaByImg.delete(img)}
     img.hidden=true;img.removeAttribute('src');
     if(!url||!accessToken)return;
-    const session=accessToken,seller=companySelect.value;
+    const session=accessToken,seller=companySelect.value,epoch=privateMediaEpoch;
+    const controller=new AbortController();
+    privateMediaControllers.add(controller);
+    const stillCurrent=()=>privateMediaRequests.get(img)===requestId
+      &&epoch===privateMediaEpoch&&session===accessToken
+      &&seller===companySelect.value&&img.isConnected;
     try{
       const res=await fetch(url,{
         headers:{authorization:'Bearer '+session},cache:'no-store',credentials:'omit',
+        signal:controller.signal,
       });
       if(!res.ok||!['image/png','image/jpeg','image/webp'].includes(
         (res.headers.get('content-type')||'').split(';')[0]))return;
       const blob=await res.blob();
-      if(blob.size>5242880)return;
+      if(blob.size>5242880||!stillCurrent())return;
       const objectUrl=URL.createObjectURL(blob);
-      if(session!==accessToken||seller!==companySelect.value||!img.isConnected){
-        URL.revokeObjectURL(objectUrl);return;
-      }
+      if(!stillCurrent()){URL.revokeObjectURL(objectUrl);return}
       privateMediaBlobs.add(objectUrl);privateMediaByImg.set(img,objectUrl);
       img.src=objectUrl;img.hidden=false;
-    }catch{img.hidden=true}
+    }catch{if(stillCurrent())img.hidden=true}
+    finally{privateMediaControllers.delete(controller)}
   }
   function shopReset(){
     clearPrivateMediaBlobs();
