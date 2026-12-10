@@ -453,7 +453,10 @@
     }
   }
   const adminReviewImageBlobs=new Set();
+  const adminReviewImageControllers=new Set();
   function clearReviewImageBlobs(){
+    for(const controller of adminReviewImageControllers)controller.abort();
+    adminReviewImageControllers.clear();
     for(const url of adminReviewImageBlobs)URL.revokeObjectURL(url);
     adminReviewImageBlobs.clear();
   }
@@ -490,18 +493,20 @@
           img.alt=item.name||'';img.loading='lazy';img.hidden=true;
           img.style.cssText='display:block;width:180px;max-height:170px;object-fit:contain;margin:8px 0';
           row.append(img);
-          const bearer=token;
+          const bearer=token,controller=new AbortController();
+          adminReviewImageControllers.add(controller);
           void fetch(item.imageUrl,{headers:{authorization:'Bearer '+bearer},
-            cache:'no-store',credentials:'omit'})
+            cache:'no-store',credentials:'omit',signal:controller.signal})
             .then(async response=>{
               if(!response.ok||!['image/png','image/jpeg','image/webp'].includes(
                 (response.headers.get('content-type')||'').split(';')[0]))return;
               const blob=await response.blob();
-              if(blob.size>5242880||token!==bearer||!img.isConnected)return;
+              if(blob.size>5242880||token!==bearer||!img.isConnected||controller.signal.aborted)return;
               const url=URL.createObjectURL(blob);
               adminReviewImageBlobs.add(url);
               img.src=url;img.hidden=false;
-            }).catch(()=>{img.hidden=true});
+            }).catch(()=>{img.hidden=true})
+            .finally(()=>adminReviewImageControllers.delete(controller));
         }
         if(result.canDecide===true&&adminRole==='network_admin'){
           const actions=document.createElement('div');actions.className='ng-admin-shop-review-actions';
