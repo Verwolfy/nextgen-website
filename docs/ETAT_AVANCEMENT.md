@@ -1,3 +1,7 @@
+> **ÉTAT COURANT :** consultez d'abord [`REPRISE_PROJET_NEXTGEN.md`](REPRISE_PROJET_NEXTGEN.md) pour le statut du 10 décembre 2026, les données vérifiées et les prochaines tâches. Ce fichier constitue l'**historique chronologique**, susceptible de contenir des faits dépassés par les livraisons plus récentes. Chaque nouveau lot doit actualiser le document de reprise en priorité.
+
+---
+
 ## 2 novembre 2026 — Lot 24 : les 12 véritables emballages FENEK-FLOW sont sur main
 
 - [PR #19](https://github.com/Verwolfy/nextgen-website/pull/19), garde-fou des 24 assets, fusion `e2052945ce75e3a2227ab89791861951fc56a8c2`; [PR #20](https://github.com/Verwolfy/nextgen-website/pull/20), **24 fichiers binaires réellement transférés**, fusion `f1e0ca10f2a700bfb2a58434fe0c17ae9739d57e`.
