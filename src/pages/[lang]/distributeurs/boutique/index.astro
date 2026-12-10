@@ -16,13 +16,22 @@ const t={
   <section class="section" id="ng-public-shop" data-lang={lang}>
     <div class="container">
       <a href={`/${lang}/distributeurs/`} class="shop-return">← {t.back}</a>
+      <div id="ng-shop-cover" class="shop-cover"></div>
       <div class="shop-company">
+        <div id="ng-shop-brand" class="shop-brand"></div>
         <span class="shop-partner-label">{t.approved}</span>
         <h2 id="ng-shop-title">{t.title}</h2>
         <p id="ng-shop-location"></p>
+        <p id="ng-shop-description" class="shop-description"></p>
+        <p id="ng-shop-address"></p>
+        <p id="ng-shop-hours"></p>
+        <a id="ng-shop-directions" class="shop-directions" href="#" hidden target="_blank" rel="noopener noreferrer">{lang==='ar'?'الاتجاهات GPS':lang==='en'?'GPS directions':'Itinéraire GPS'}</a>
         <div class="shop-contact" id="ng-shop-contacts" aria-label={t.contact}></div>
       </div>
       <h2 class="shop-offers-heading">{t.offers}</h2>
+      <label class="shop-brand-filter" for="ng-shop-brand-filter">{lang==='ar'?'العلامة':lang==='en'?'Filter by brand':'Filtrer par marque'}
+        <select id="ng-shop-brand-filter"><option value="all">—</option></select>
+      </label>
       <div id="ng-shop-offers" class="shop-offers-grid"></div>
       <p id="ng-shop-status" role="status" aria-live="polite"></p>
     </div>
@@ -30,6 +39,15 @@ const t={
   <script is:inline src="/scripts/site-distrib-directory.js" defer></script>
 </Layout>
 <style>
+  .shop-cover:has(img){height:170px;border-radius:16px;overflow:hidden;margin-bottom:14px;background:#e7f1ef}
+  :global(.shop-cover-image){display:block;width:100%;height:100%;object-fit:cover}
+  .shop-brand{display:flex;margin-bottom:12px}
+  :global(.shop-brand-logo){width:88px;height:88px;object-fit:contain;background:white;padding:6px;border-radius:13px}
+  .shop-description{max-width:690px;white-space:pre-line}
+  .shop-directions{color:#b9ffdb;font-weight:760;text-decoration:underline}
+  .shop-brand-filter{display:block;max-width:270px;color:#235266;font-weight:750;margin:-6px 0 19px;font-size:.87rem}
+  .shop-brand-filter select{display:block;width:100%;border:1px solid #b1d1c3;background:#fff;color:#174354;border-radius:10px;padding:10px;margin-top:5px}
+  :global(.shop-product-image){display:block;width:100%;height:160px;object-fit:contain;margin-bottom:12px;background:#f5faf8;border-radius:9px}
   .shop-return{display:inline-block;color:#066846;font-weight:720;margin-bottom:20px;text-decoration:underline;text-underline-offset:4px}
   .shop-company{background:linear-gradient(120deg,#0b2b48,#145348);color:#fff;border-radius:18px;padding:clamp(24px,4vw,44px);margin-bottom:34px}
   .shop-company h2{font-size:clamp(1.5rem,3vw,2.3rem);margin:10px 0 8px;color:#fff}
