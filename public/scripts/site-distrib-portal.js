@@ -402,6 +402,20 @@
   async function loadCatalogue(companyId){
     resetDraftFilters();
     resetSkuFilters();
+    const select=el('distrib-draft-sku');
+    select.replaceChildren();
+    el('distrib-draft-price-request').checked=true;
+    el('distrib-draft-price').disabled=true;
+    el('distrib-draft-price').value='';
+    el('distrib-draft-stock-status').value='on_request';
+    el('distrib-draft-stock').value='';
+    el('distrib-draft-minimum').value='1';
+    el('distrib-draft-rows').replaceChildren();
+    el('distrib-draft-count').textContent='0';
+    el('distrib-draft-pulse').hidden=true;
+    el('distrib-draft-filters').hidden=true;
+    el('distrib-sku-tools').hidden=true;
+    draftMessage('');
     const tokenForLoad=accessToken;
     el('distrib-catalogue-summary').textContent=catalogueWords.loading;
     const form=el('distrib-draft-form');
