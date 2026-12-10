@@ -12,15 +12,15 @@ test('N-G members replaces the professional navigation link and opens both priva
   const widget=read('src/components/NGMembers.astro');
   assert.match(layout,/import NGMembers/);
   assert.match(layout,/<NGMembers lang=\{lang\} \/>/);
-  assert.match(layout,/<HeaderPreferences[\\s\\S]*?<NGMembers/);
+  assert.match(layout,/<HeaderPreferences[\s\S]*?<NGMembers/);
   assert.doesNotMatch(layout,/class="nav-professional"|class="mobile-professional"/);
   for(const code of ['fr:','ar:','en:'])assert.ok(widget.includes(code));
-  assert.match(widget,/ng-members-original\\.webp/);
-  assert.match(widget,/admin\\/reseau/);
+  assert.match(widget,/ng-members-original\.webp/);
+  assert.match(widget,/admin\/reseau/);
   assert.match(widget,/espace-distributeur/);
   assert.match(widget,/prefers-reduced-motion/);
-  assert.match(widget,/aria-label=\\{copy\\.open\\}/);
-  assert.match(widget,/event\\.key==='Escape'/);
+  assert.match(widget,/aria-label=\{copy\.open\}/);
+  assert.match(widget,/event\.key==='Escape'/);
 });
 test('the professional area is localized and routes to the live portals',()=>{
   assert.match(page,/languages\.map/);
