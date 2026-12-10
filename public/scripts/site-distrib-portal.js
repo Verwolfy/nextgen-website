@@ -354,7 +354,8 @@
       article.className='partner-preview-product';
       const path=sku?.productSlug&&Object.hasOwn(visuals,sku.productSlug)
         ?visuals[sku.productSlug]:null;
-      if(typeof path==='string'&&/^\\/images\\/illustrations\\/produits\\/[a-z0-9-]+\\.webp$/.test(path)){
+      if(typeof path==='string'&&path.startsWith('/images/illustrations/produits/')
+        &&/^[a-z0-9-]+[.]webp$/.test(path.slice('/images/illustrations/produits/'.length))){
         const media=document.createElement('div');
         media.className='partner-preview-image';
         const img=document.createElement('img');
