@@ -99,6 +99,7 @@ const copy = {
                 <button id="distrib-preview-close" type="button" class="btn btn-outline">{copy.previewClose}</button>
               </div>
               <div class="partner-preview-seller">
+                <img id="distrib-preview-logo" class="partner-preview-logo" alt="" hidden />
                 <span>{copy.previewSeller}</span>
                 <h4 id="distrib-preview-company"></h4>
                 <p id="distrib-preview-wilaya"></p>
@@ -309,6 +310,8 @@ const copy = {
   .partner-preview-watermark{display:inline-block;padding:5px 10px;border-radius:50px;background:#def3e9;color:#086548;font-size:.7rem;font-weight:850;letter-spacing:.04em}
   .partner-preview-seller{border-radius:14px;background:linear-gradient(115deg,#0b2b48,#145348);padding:clamp(18px,3vw,29px);color:#fff;margin-bottom:20px}
   .partner-preview-seller span{color:#a7e5c0;font-size:.82rem;font-weight:760}
+  .partner-preview-logo{width:90px;max-height:90px;object-fit:contain;background:#fff;padding:7px;border-radius:11px;margin-bottom:10px}
+  .partner-preview-logo[hidden]{display:none!important}
   .partner-preview-seller h4{font-size:clamp(1.35rem,2.8vw,2rem);color:#fff;margin:7px 0}
   .partner-preview-seller p{color:#e6f1f3;margin:0;font-size:.86rem}
   .partner-preview-section-title{font-size:1.22rem;color:#133d51;margin:0 0 15px}
