@@ -205,6 +205,7 @@ const copy = {
               <button class="btn" type="submit" id="distrib-shop-save">{copy.shop_save}</button>
             </form>
             <p class="partner-profile-note">{copy.shop_storeNote}</p>
+            <p id="distrib-shop-review-state" class="partner-shop-review-state" role="status" aria-live="polite"></p>
             <p id="distrib-shop-profile-status" role="status" aria-live="polite"></p>
           </section>
           <section class="partner-surface" id="distrib-panel-location" hidden>
@@ -281,6 +282,8 @@ const copy = {
   <script is:inline src="/scripts/site-distrib-portal.js?v=20261210-option-b-v1" defer></script>
 </Layout>
 <style>
+  .partner-shop-review-state{margin:12px 0;padding:11px 14px;border:1px solid #b4d7c8;border-radius:10px;background:#eff8f4;color:#16523f;font-size:.85rem;font-weight:760}
+  .partner-shop-review-state:empty{display:none}
   .partner-business-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
   .partner-business-form .full{grid-column:1/-1}
   .partner-business-form .partner-field{min-width:0}
