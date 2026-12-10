@@ -35,11 +35,13 @@ test('only approved visible sellers and their public details are returned',async
   ];
   await mockFetch(async(url,options)=>{
     const uri=new URL(url);
+    assert.equal(options.headers.apikey,secret);
+    assert.equal(options.headers.authorization,undefined);
+    if(uri.pathname==='/rest/v1/site_distrib_profils_boutique'
+      ||uri.pathname==='/rest/v1/site_distrib_points_vente')return json([]);
     assert.equal(uri.pathname,'/rest/v1/site_distrib_distributeurs');
     assert.equal(uri.searchParams.get('status'),'eq.approved');
     assert.equal(uri.searchParams.get('visible'),'eq.true');
-    assert.equal(options.headers.apikey,secret);
-    assert.equal(options.headers.authorization,undefined);
     return json(values);
   },async()=>{
     const response=await directory({request,env});
