@@ -14,14 +14,27 @@ export async function onRequestPost({request,env}){
   if(!['logos','covers','products'].includes(category))return reply(400,{ok:false,code:'INVALID_MEDIA_CATEGORY'});
   const ctx=await shopMember(request,env,id,category==='products'?allowedRoles:['owner','manager']);
   if(ctx.response)return ctx.response;
-  if(!request.headers.get('content-length')||!/^\d+$/.test(request.headers.get('content-length'))
-    ||Number(request.headers.get('content-length'))>3145728)
+  const length=request.headers.get('content-length');
+  if(length!==null&&(!/^\d+$/.test(length)||Number(length)>3145728))
     return reply(413,{ok:false,code:'MEDIA_TOO_LARGE'});
   const type=request.headers.get('content-type')||'';
   if(!Object.hasOwn(types,type))return reply(415,{ok:false,code:'UNSUPPORTED_IMAGE_TYPE'});
   try{
-    const buffer=new Uint8Array(await request.arrayBuffer());
-    if(buffer.length<32||buffer.length>3145728||!validMagic(buffer,type))
+    if(!request.body)return reply(400,{ok:false,code:'EMPTY_IMAGE'});
+    const reader=request.body.getReader();
+    const chunks=[];let size=0;
+    try{
+      for(;;){
+        const {value,done}=await reader.read();
+        if(done)break;
+        size+=value.byteLength;
+        if(size>3145728){await reader.cancel();return reply(413,{ok:false,code:'MEDIA_TOO_LARGE'})}
+        chunks.push(value);
+      }
+    }finally{reader.releaseLock()}
+    const buffer=new Uint8Array(size);
+    let offset=0;for(const chunk of chunks){buffer.set(chunk,offset);offset+=chunk.length}
+    if(buffer.length<32||!validMagic(buffer,type))
       return reply(400,{ok:false,code:'INVALID_IMAGE'});
     const secret=env.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY;
     if(typeof secret!=='string'||secret.length<40||secret===ctx.settings.key)
