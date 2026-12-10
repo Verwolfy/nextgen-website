@@ -45,6 +45,8 @@
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=false;
     const review=$('ng-admin-draft-table');
     if(review)review.replaceChildren();
+    const shopReviews=$('ng-admin-shop-reviews');
+    if(shopReviews)shopReviews.replaceChildren();
     $('ng-admin-panel').hidden=true;
     for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
   }
@@ -449,6 +451,52 @@
       entry(journal,event.action,date);
     }
   }
+  async function loadShopReviews(){
+    const panel=$('ng-admin-shop-reviews');
+    if(!panel)return;
+    const session=token;
+    panel.replaceChildren();
+    panel.textContent=translations.loading;
+    try{
+      const result=await request('admin/shop-review',{auth:true});
+      if(token!==session)return;
+      if(!Array.isArray(result.reviews)||result.reviews.length>1000)throw Error('INVALID_REVIEW');
+      panel.replaceChildren();
+      if(!result.reviews.length){panel.textContent=panel.dataset.empty||'';return;}
+      for(const item of result.reviews){
+        const row=document.createElement('div');row.className='ng-admin-shop-review-row';
+        const heading=document.createElement('strong');
+        heading.textContent=item.company||'—';row.append(heading);
+        const kind=item.type==='shop_profile'?panel.dataset.profile:panel.dataset.product;
+        const note=document.createElement('p');
+        note.textContent=kind+' · '+(item.name||'—')+' · '+item.reviewStatus;
+        row.append(note);
+        if(result.canDecide===true&&adminRole==='network_admin'){
+          const actions=document.createElement('div');actions.className='ng-admin-shop-review-actions';
+          for(const [decision,label] of [['approved',panel.dataset.approve],['rejected',panel.dataset.reject]]){
+            const button=document.createElement('button');
+            button.type='button';button.textContent=label;
+            button.addEventListener('click',async()=>{
+              if(!window.confirm(panel.dataset.confirm||'Confirm?'))return;
+              button.disabled=true;
+              try{
+                await request('admin/shop-review',{auth:true,method:'POST',
+                  body:{distributorId:item.distributorId,id:item.id,type:item.type,decision}});
+                await loadShopReviews();
+                status(translations.success);
+              }catch{status(translations.error,true);button.disabled=false}
+            });
+            actions.append(button);
+          }
+          row.append(actions);
+        }
+        panel.append(row);
+      }
+    }catch{
+      if(token===session)panel.textContent=panel.dataset.error||translations.error;
+    }
+  }
+
   function adminButtonsEnabled(value) {
     for(const id of ['ng-create-company','ng-status-approve','ng-status-suspend','ng-status-reject','ng-admin-invite-link','ng-admin-send-invite'])
       $(id).disabled=!value;
@@ -467,7 +515,7 @@
     $('ng-admin-login').hidden=true;
     const landing=$('ng-portal-landing'); if(landing)landing.hidden=true;
     $('ng-admin-panel').hidden=false;
-    await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadDraftReview(),loadErpClients()]);
+    await Promise.all([loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadDraftReview(),loadShopReviews(),loadErpClients()]);
   }
   function actionErrorMessage(path,code){
     if(code==='SESSION_EXPIRED')return translations.notActive;
@@ -618,7 +666,7 @@
   $('ng-admin-product-filter').addEventListener('change',renderCatalogueProducts);
   $('ng-admin-product-search').addEventListener('input',renderCatalogueProducts);
   $('ng-admin-refresh').addEventListener('click',()=>Promise.all([
-    loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadDraftReview(),loadErpClients(),
+    loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadDraftReview(),loadShopReviews(),loadErpClients(),
   ]).catch(()=>status(translations.error,true)));
   // The legal business name remains editable; only the URL identifier gets
   // a suggested slug, and manual changes are never overwritten.
