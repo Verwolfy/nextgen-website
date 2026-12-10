@@ -25,7 +25,7 @@ test('all new private seller endpoints require an authenticated member',async()=
   assert.equal((await profileGet({request:unauth('shop-profile?distributor_id='+company),env})).status,401);
   assert.equal((await customGet({request:unauth('custom-products?distributor_id='+company),env})).status,401);
   assert.equal((await profileWrite({request:unauth('shop-profile','POST'),env})).status,400);
-  assert.equal((await customWrite({request:unauth('custom-products','POST'),env})).status,400);
+  assert.equal((await customWrite({request:unauth('custom-products','POST'),env})).status,401);
   assert.equal((await publish({request:unauth('custom-publish','POST'),env})).status,400);
   assert.equal((await reviewGet({request:unauth('admin/shop-review'),env})).status,401);
   assert.equal((await reviewPost({request:unauth('admin/shop-review','POST'),env})).status,401);
