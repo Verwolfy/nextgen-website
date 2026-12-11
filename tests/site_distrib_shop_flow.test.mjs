@@ -70,14 +70,18 @@ async function withMock(handler,work,role='owner',memberId=company){
   finally{globalThis.fetch=old}
 }
 
-test('logged-in shop owner can save contacts and GPS as two private records',async()=>{
+test('logged-in shop owner saves profile and GPS together in one RLS transaction',async()=>{
   await withMock(({path,options})=>{
     if(path==='/rest/v1/site_distrib_profils_boutique'
-      ||path==='/rest/v1/site_distrib_points_vente'){
-      if(!options.method||options.method==='GET')return response([]);
-      const row={...JSON.parse(options.body),distributor_id:company,
-        review_status:'draft'};
-      return response([row]);
+      ||path==='/rest/v1/site_distrib_points_vente')return response([]);
+    if(path==='/rest/v1/rpc/site_distrib_save_storefront_v1'){
+      const args=JSON.parse(options.body);
+      assert.equal(options.headers.authorization,'Bearer '+token);
+      assert.equal(options.headers.apikey,env.NEXTGEN_DISTRIB_SUPABASE_PUBLISHABLE_KEY);
+      return response({
+        profile:{...args.p_profile,distributor_id:company,review_status:'draft'},
+        point:{...args.p_point,distributor_id:company},
+      });
     }
     throw Error('Unexpected '+path);
   },async(writes)=>{
@@ -89,11 +93,12 @@ test('logged-in shop owner can save contacts and GPS as two private records',asy
     const result=await r.json();
     assert.equal(result.publication,'not_published');
     assert.equal(result.profile.review_status,'draft');
-    assert.equal(writes.length,2);
+    assert.equal(writes.length,1);
     assert.equal(writes[0].method,'POST');
-    assert.equal(writes[0].body.publication_requested,true);
-    assert.equal(writes[1].body.latitude,36.19);
-    assert.equal(writes[1].body.longitude,5.41);
+    assert.equal(writes[0].path,'/rest/v1/rpc/site_distrib_save_storefront_v1');
+    assert.equal(writes[0].body.p_profile.publication_requested,true);
+    assert.equal(writes[0].body.p_point.latitude,36.19);
+    assert.equal(writes[0].body.p_point.longitude,5.41);
     assert.equal(writes.some(x=>x.path.endsWith('site_distrib_offres')),false);
   });
 });
@@ -256,5 +261,21 @@ test('existing pilot legacy photo may be retained when editing its original draf
     assert.equal(r.status,200);
     assert.equal(writes.length,1);
     assert.equal(writes[0].body.image_path,legacy);
+  });
+});
+
+test('atomic shop write failure does not fall back to separate profile/point writes',async()=>{
+  await withMock(({path,options})=>{
+    if(path==='/rest/v1/site_distrib_profils_boutique'
+      ||path==='/rest/v1/site_distrib_points_vente')return response([]);
+    if(path==='/rest/v1/rpc/site_distrib_save_storefront_v1')
+      return response({message:'location check failed'},400);
+    throw Error('Unexpected '+path);
+  },async(writes)=>{
+    const r=await saveProfile({request:post('shop-profile',profileBody),env});
+    assert.equal(r.status,503);
+    assert.equal((await r.json()).code,'PROFILE_SAVE_UNAVAILABLE');
+    assert.equal(writes.length,1);
+    assert.equal(writes[0].path,'/rest/v1/rpc/site_distrib_save_storefront_v1');
   });
 });
