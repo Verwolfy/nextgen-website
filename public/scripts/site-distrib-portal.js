@@ -296,14 +296,21 @@
   async function suggestCustomTranslations(){
     const id=companySelect.value,session=accessToken,button=el('distrib-custom-translate');
     const input=sourceValues(),source=activeCustomSource;
+    const productSnapshot=el('distrib-custom-id').value;
+    const translationSnapshot=Object.fromEntries(customLangs.map(code=>[
+      code,translationFields(code)]));
     if(input.name.length<2)return shopStatus('distrib-custom-translate-status',trWords.incomplete,true);
     button.disabled=true;
     shopStatus('distrib-custom-translate-status','');
     try{
       const result=await call('custom-translate',{auth:true,method:'POST',body:{
         distributorId:id,sourceLang:source,...input}});
+      // Never overwrite a seller's edits or a newly selected product when AI returns late.
       if(session!==accessToken||id!==companySelect.value||source!==activeCustomSource
-        ||Object.keys(input).some(key=>sourceValues()[key]!==input[key]))return;
+        ||productSnapshot!==el('distrib-custom-id').value
+        ||Object.keys(input).some(key=>sourceValues()[key]!==input[key])
+        ||customLangs.some(code=>Object.keys(customFields).some(key=>
+          translationFields(code)[key]!==translationSnapshot[code][key])))return;
       recordSourceFields();
       for(const code of customLangs.filter(code=>code!==source))
         writeTranslationFields(code,result.translations?.[code]);
