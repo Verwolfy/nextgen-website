@@ -1,4 +1,5 @@
 import {validMediaPath} from '../../../../src/server/site-distrib-media-paths.js';
+import {translationsReady} from '../../../../src/server/site-distrib-translations.js';
 import {
   adminContext,adminFetch,adminWriteGate,adminRpc,reply,readJsonLimited,uuid,objectKeysOnly
 } from '../../../../src/server/site-distrib-admin.js';
@@ -11,7 +12,7 @@ export async function onRequestGet({request,env}){
     const [sellers,profiles,products,locations]=await Promise.all([
       adminFetch(ctx,'site_distrib_distributeurs?select=id,business_name,status,visible&limit=501'),
       adminFetch(ctx,'site_distrib_profils_boutique?select=distributor_id,logo_path,cover_path,description_fr,facebook_url,website_url,contact_phone,publication_requested,review_status,updated_at&limit=501'),
-      adminFetch(ctx,'site_distrib_produits_tiers?select=id,distributor_id,name,brand_name,description,packaging_label,image_path,price_on_request,unit_price_dzd,stock_status,stock_quantity,minimum_quantity,moderation_status,updated_at&limit=501'),
+      adminFetch(ctx,'site_distrib_produits_tiers?select=id,distributor_id,name,brand_name,description,packaging_label,content_i18n,image_path,price_on_request,unit_price_dzd,stock_status,stock_quantity,minimum_quantity,moderation_status,updated_at&limit=501'),
       adminFetch(ctx,'site_distrib_points_vente?select=distributor_id,address,commune,wilaya,latitude,longitude,opening_hours,updated_at&limit=501'),
     ]);
     if(![sellers,profiles,products,locations].every(Array.isArray)
@@ -56,6 +57,11 @@ export async function onRequestGet({request,env}){
         company:statusText(companyMap.get(p.distributor_id)),
         name:statusText(p.name),brand:statusText(p.brand_name),
         description:statusText(p.description),packaging:statusText(p.packaging_label),
+        translations:p.content_i18n||{},
+        translationsReady:translationsReady(p.content_i18n)
+          &&p.content_i18n?.[p.content_i18n.source_lang]?.name===p.name
+          &&p.content_i18n?.[p.content_i18n.source_lang]?.description===(p.description||'')
+          &&p.content_i18n?.[p.content_i18n.source_lang]?.packaging===(p.packaging_label||''),
         imageUrl:media(p.image_path,'product',p.distributor_id,p.id),
         priceOnRequest:p.price_on_request===true,
         priceDzd:p.unit_price_dzd,
