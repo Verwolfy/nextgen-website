@@ -25,7 +25,8 @@ const t = {
     link:'Associer au distributeur',inviteEmail:'Envoyer une invitation',revoke:'Révoquer un collaborateur',
     team:'Collaborateurs',audit:'Journal d’audit',refresh:'Actualiser', choose:'Choisir un distributeur',
     adminDisabled:'Administration non activée.', empty:'Aucun distributeur enregistré. Créez une fiche ci-dessous, puis vérifiez les informations légales avant toute approbation.', catalogue:'État du catalogue FENEK',
-    shopModeration:'Validation des boutiques et marques externes',shopModerationLead:'Contrôle manuel des profils de boutique et des produits tiers. Une approbation ne publie aucune offre.',shopApprove:'Approuver',shopReject:'Refuser',shopReviewEmpty:'Aucune demande en attente.',shopReviewError:'Revue des boutiques momentanément indisponible.',shopReviewConfirm:'Confirmer cette décision commerciale ?',shopProfile:'Profil boutique',shopProduct:'Produit externe',shopPending:'À examiner'
+    shopModeration:'Validation des boutiques et marques externes',shopModerationLead:'Contrôle manuel des profils de boutique et des produits tiers. Une approbation ne publie aucune offre.',shopApprove:'Approuver',shopReject:'Refuser',shopReviewEmpty:'Aucune demande en attente.',shopReviewError:'Revue des boutiques momentanément indisponible.',shopReviewConfirm:'Confirmer cette décision commerciale ?',shopProfile:'Profil boutique',shopProduct:'Produit externe',shopPending:'À examiner',
+    shopLocation:"Adresse du magasin",shopHours:"Horaires d’ouverture",shopGPS:"Voir sur Google Maps",shopPhone:"Téléphone",shopFacebook:"Facebook",shopWebsite:"Site web",shopPrice:"Prix",shopOnRequest:"Sur demande",shopStock:"Stock",shopMinimum:"Commande minimale",shopBrand:"Marque",shopChanged:"La fiche a changé. Actualisez avant de décider.",shopPhoto:"Photo du produit",shopCover:"Couverture",shopNumber:"Quantité"
   },
   ar: {
     draftReview:'مسودات الموزعين · المراجعة الأولية',draftReviewLead:'قائمة خاصة للقراءة فقط. اكتمال التحقق لا يعني الإذن بالنشر.',draftReviewTotal:'المسودات الخاصة',draftReviewPending:'فحوصات غير مكتملة',draftReviewChecks:'فحوصات مكتملة',draftReviewEmpty:'لا توجد مسودات.',draftReviewCompany:'الموزع',draftReviewSku:'مرجع FENEK',draftReviewState:'الفحوصات',draftReviewUpdated:'آخر تعديل',draftReviewRequired:'بانتظار التحقق',draftReviewComplete:'الفحوصات مكتملة',draftReviewUnavailable:'تعذر مراجعة المسودات.',draftReviewNoPublish:'لا توجد موافقة أو نشر تلقائي.',
@@ -41,7 +42,8 @@ const t = {
     userId:'معرف مستخدم Supabase',role:'دور الموظف',link:'ربط بالموزع',inviteEmail:'إرسال الدعوة',revoke:'إلغاء عضوية الموظف',
     team:'الفريق',audit:'سجل التدقيق',refresh:'تحديث',choose:'اختر موزعًا',
     adminDisabled:'إدارة الشبكة غير مفعلة.',empty:'لا يوجد موزعون مسجلون. أنشئ ملف موزع أدناه، ثم تحقق من المعلومات القانونية قبل الموافقة.',catalogue:'جاهزية كتالوج FENEK',
-    shopModeration:'مراجعة المتاجر والماركات الخارجية',shopModerationLead:'مراجعة يدوية لملفات المتاجر والمنتجات الخارجية؛ لا تنشر الموافقة أي عرض تلقائياً.',shopApprove:'موافقة',shopReject:'رفض',shopReviewEmpty:'لا توجد طلبات معلقة.',shopReviewError:'تعذر تحميل المراجعات.',shopReviewConfirm:'تأكيد القرار التجاري؟',shopProfile:'ملف المتجر',shopProduct:'منتج خارجي',shopPending:'للمراجعة'
+    shopModeration:'مراجعة المتاجر والماركات الخارجية',shopModerationLead:'مراجعة يدوية لملفات المتاجر والمنتجات الخارجية؛ لا تنشر الموافقة أي عرض تلقائياً.',shopApprove:'موافقة',shopReject:'رفض',shopReviewEmpty:'لا توجد طلبات معلقة.',shopReviewError:'تعذر تحميل المراجعات.',shopReviewConfirm:'تأكيد القرار التجاري؟',shopProfile:'ملف المتجر',shopProduct:'منتج خارجي',shopPending:'للمراجعة',
+    shopLocation:"عنوان المتجر",shopHours:"ساعات العمل",shopGPS:"عرض على خرائط Google",shopPhone:"الهاتف",shopFacebook:"فيسبوك",shopWebsite:"الموقع الإلكتروني",shopPrice:"السعر",shopOnRequest:"عند الطلب",shopStock:"المخزون",shopMinimum:"الحد الأدنى للطلب",shopBrand:"العلامة",shopChanged:"تم تغيير المعلومات. حدّث الصفحة قبل اتخاذ القرار.",shopPhoto:"صورة المنتج",shopCover:"صورة الغلاف",shopNumber:"الكمية"
   },
   en: {
     draftReview:'Distributor drafts · preliminary review',draftReviewLead:'Confidential read-only list. Completed checks do not authorize publication.',draftReviewTotal:'Private drafts',draftReviewPending:'Checks required',draftReviewChecks:'Checks complete',draftReviewEmpty:'No private drafts found.',draftReviewCompany:'Distributor',draftReviewSku:'FENEK reference',draftReviewState:'Checks',draftReviewUpdated:'Last updated',draftReviewRequired:'Checks required',draftReviewComplete:'Checks complete',draftReviewUnavailable:'Private draft review unavailable.',draftReviewNoPublish:'No automatic approval or publication.',
@@ -58,7 +60,8 @@ const t = {
     revoke:'Revoke collaborator',team:'Team members',audit:'Audit log',refresh:'Refresh',
     choose:'Select a distributor',catalogue:'FENEK catalogue readiness',adminDisabled:'Network administration is not enabled.',
     empty:'No distributors registered. Create a distributor profile below and verify the legal information before approval.',
-    shopModeration:'Storefront and other-brand review',shopModerationLead:'Manually review seller profiles and third-party products. Approval never publishes an offer automatically.',shopApprove:'Approve',shopReject:'Reject',shopReviewEmpty:'No pending reviews.',shopReviewError:'Store review temporarily unavailable.',shopReviewConfirm:'Confirm this commercial decision?',shopProfile:'Storefront profile',shopProduct:'Third-party product',shopPending:'To review'
+    shopModeration:'Storefront and other-brand review',shopModerationLead:'Manually review seller profiles and third-party products. Approval never publishes an offer automatically.',shopApprove:'Approve',shopReject:'Reject',shopReviewEmpty:'No pending reviews.',shopReviewError:'Store review temporarily unavailable.',shopReviewConfirm:'Confirm this commercial decision?',shopProfile:'Storefront profile',shopProduct:'Third-party product',shopPending:'To review',
+    shopLocation:"Shop address",shopHours:"Opening hours",shopGPS:"View on Google Maps",shopPhone:"Phone",shopFacebook:"Facebook",shopWebsite:"Website",shopPrice:"Price",shopOnRequest:"On request",shopStock:"Stock",shopMinimum:"Minimum order",shopBrand:"Brand",shopChanged:"The record changed. Refresh before deciding.",shopPhoto:"Product image",shopCover:"Cover image",shopNumber:"Quantity"
   }
 }[lang];
 ---
@@ -111,7 +114,15 @@ const t = {
             data-approve={t.shopApprove} data-reject={t.shopReject}
             data-empty={t.shopReviewEmpty} data-error={t.shopReviewError}
             data-confirm={t.shopReviewConfirm} data-profile={t.shopProfile}
-            data-product={t.shopProduct} data-pending={t.shopPending}></div>
+            data-product={t.shopProduct} data-pending={t.shopPending}
+            data-location={t.shopLocation} data-hours={t.shopHours}
+            data-gps={t.shopGPS} data-phone={t.shopPhone}
+            data-facebook={t.shopFacebook} data-website={t.shopWebsite}
+            data-price={t.shopPrice} data-on-request={t.shopOnRequest}
+            data-stock={t.shopStock} data-minimum={t.shopMinimum}
+            data-brand={t.shopBrand} data-changed={t.shopChanged}
+            data-photo={t.shopPhoto} data-cover={t.shopCover}
+            data-number={t.shopNumber}></div>
         </section>
         <div class="admin-card">
           <div class="admin-toolbar"><h2>{t.company}</h2>
@@ -219,6 +230,14 @@ const t = {
   .admin-wrap{max-width:1200px}
   :global(.ng-admin-shop-review-row){border:1px solid #d1e4dc;border-radius:12px;background:#f5faf8;padding:14px;margin:10px 0}
   :global(.ng-admin-shop-review-row strong){color:#0f3b50}
+  :global(.ng-admin-shop-review-meta){display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 18px;margin:12px 0}
+  :global(.ng-admin-shop-review-meta p){padding:8px 10px;background:#fff;border:1px solid #dce8e2;border-radius:7px;font-size:.86rem;overflow-wrap:anywhere}
+  :global(.ng-admin-shop-review-link){color:#075b46;font-weight:720;text-underline-offset:3px}
+  :global(.ng-admin-shop-review-photos){display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+  :global(.ng-admin-shop-review-photo){display:block;max-width:min(100%,210px);max-height:160px;object-fit:contain;background:white;border:1px solid #dae8df;border-radius:8px}
+  :global(.ng-admin-shop-review-photo[hidden]){display:none!important}
+  :global(.ng-admin-shop-review-note){font-size:.8rem;color:#4a6674}
+
   :global(.ng-admin-shop-review-row p){margin:7px 0;color:#416070}
   :global(.ng-admin-shop-review-actions){display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   :global(.ng-admin-shop-review-actions button){padding:8px 13px;border-radius:9px;border:1px solid #1d8662;background:#e8f6ef;color:#095338;font-weight:800;cursor:pointer}
