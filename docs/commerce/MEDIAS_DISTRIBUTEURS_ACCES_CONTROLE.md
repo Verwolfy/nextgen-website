@@ -31,6 +31,16 @@ Cette API vérifie la session/l'approbation puis récupère l'objet depuis le bu
 - SQL en lecture seule : bucket privé ; 7 objets présents ; 0 offre publiée ; 2 brouillons FENEK préservés.
 - Suite de tests : `tests/site_distrib_media_access.test.mjs` ajoutée à `npm run test:distributors`. Les contrôles mockés ne remplacent pas une vraie session propriétaire/administrateur.
 
+## Évolution du 11 décembre 2026 — propriété des nouveaux objets
+
+Les anciens objets `logos/<uuid>.<ext>`, `covers/<uuid>.<ext>`, `products/<uuid>.<ext>` restent lisibles lorsque les enregistrements approuvés les référencent.
+
+**Nouveau contrat d'upload** : `logos|covers|products/<distributor_uuid>/<object_uuid>.<ext>` avec identifiants générés par le serveur. L'API de sauvegarde refuse toute image dont le préfixe distributeur est différent de l'entreprise authentifiée. Un ancien chemin plat ne peut plus être associé à une nouvelle fiche ; seul l'enregistrement qui possédait déjà exactement cette image peut la conserver sans la réimporter. Cette validation est centralisée dans `src/server/site-distrib-media-paths.js`.
+
+Les APIs publiques, privées et d'administration acceptent les **deux formats uniquement pour lire un objet déjà référencé**. Le bucket est toujours privé, sans réouverture d'URL Storage publique.
+
+Tests automatisés : upload tenant-scope, tentative d'association inter-entreprises, tentative d'injection d'un ancien chemin, compatibilité des photos historiques, et cas d'image privée approuvée non publiée. La recette connectée de l'upload reste à accomplir : voir `RECETTE_OPTION_B_2026_12_11.md`.
+
 ## Restant à faire
 
 1. **Recette avec des sessions réelles**, rôle propriétaire puis administrateur : afficher logo/couverture/photos après authentification ; importer une nouvelle photo, modifier une fiche, contrôler une photo en attente, puis vérifier qu'aucune photo non publiée n'est accessible anonymement.
