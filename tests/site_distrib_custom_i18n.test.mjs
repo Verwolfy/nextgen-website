@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validProductTranslations,translationsReady,localeProduct} from '../src/server/site-distrib-translations.js';
+import {onRequestPost as translate} from '../functions/api/site-distrib/custom-translate.js';
+import {onRequestPost as save} from '../functions/api/site-distrib/custom-products.js';
+
+const seller='00000000-0000-4000-8000-000000000075',actor='00000000-0000-4000-8000-000000000099',token='t'.repeat(90);
+const env={NEXTGEN_DISTRIB_ENABLED:'true',NEXTGEN_DISTRIB_EXPECTED_HOSTNAME:'nextgen-buildingsolutions.com',NEXTGEN_DISTRIB_SUPABASE_URL:'https://wenydirqtmkywbxbxfal.supabase.co',NEXTGEN_DISTRIB_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_'+'p'.repeat(40)};
+const original={name:'Mortier de réparation',description:'Réparation du béton',packaging:'Sac 25 kg'};
+const translations={source_lang:'fr',reviewed:true,fr:original,ar:{name:'مونة إصلاح',description:'إصلاح الخرسانة',packaging:'كيس 25 كغ'},en:{name:'Repair mortar',description:'Concrete repair',packaging:'25 kg bag'}};
+const request=(path,body,auth=true)=>new Request('https://nextgen-buildingsolutions.com/api/site-distrib/'+path,{method:'POST',headers:{origin:'https://nextgen-buildingsolutions.com','content-type':'application/json',...(auth?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+const res=value=>new Response(JSON.stringify(value),{headers:{'content-type':'application/json'}});
+async function withMember(fn){
+ const old=globalThis.fetch;
+ globalThis.fetch=async(u,opts={})=>{
+  const p=new URL(u).pathname;
+  if(p==='/auth/v1/user')return res({id:actor,email:'pilot@example.invalid'});
+  if(p==='/rest/v1/site_distrib_membres')return res([{distributor_id:seller,role:'owner',active:true}]);
+  if(p==='/rest/v1/site_distrib_distributeurs')return res([{id:seller,status:'approved',visible:true}]);
+  if(p==='/rest/v1/site_distrib_produits_tiers'&&opts.method==='POST')
+    return res([{id:'00000000-0000-4000-8000-000000000010',distributor_id:seller,moderation_status:'draft',...JSON.parse(opts.body)}]);
+  throw Error('Unexpected upstream '+p);
+ };
+ try{await fn()}finally{globalThis.fetch=old}
+}
+test('locale translations preserve original and existing legacy fallback',()=>{
+ assert.deepEqual(validProductTranslations(translations,'fr',original),translations);
+ assert.equal(translationsReady(translations),true);
+ assert.equal(translationsReady({...translations,reviewed:false}),false);
+ assert.equal(translationsReady({...translations,ar:{...translations.ar,name:''}}),false);
+ assert.equal(validProductTranslations({...translations,fr:{...original,name:'Modified'}},'fr',original),null);
+ assert.equal(localeProduct({name:original.name,description:original.description,packaging_label:original.packaging,content_i18n:translations},'ar').name,translations.ar.name);
+ assert.equal(localeProduct({name:'Legacy',description:'Original',content_i18n:{}},'en').description,'Original');
+});
+test('automatic translation is never available to anonymous users and fails closed when unconfigured',async()=>{
+ const body={distributorId:seller,sourceLang:'fr',...original};
+ assert.equal((await translate({request:request('custom-translate',body,false),env})).status,401);
+ await withMember(async()=>{
+  const r=await translate({request:request('custom-translate',body),env});
+  assert.equal(r.status,503);
+  assert.equal((await r.json()).code,'TRANSLATION_PROVIDER_NOT_CONFIGURED');
+ });
+});
+test('Workers AI suggestions never write to the database or approve a product',async()=>{
+ const jobs=[];
+ await withMember(async()=>{
+  const r=await translate({request:request('custom-translate',{distributorId:seller,sourceLang:'fr',...original}),
+    env:{...env,AI:{run:async(model,input)=>{jobs.push({model,input});return {translated_text:input.target_lang==='arabic'?'ترجمة مقترحة':'Suggested translation'}}}}});
+  assert.equal(r.status,200);
+  const b=await r.json();
+  assert.equal(b.translations.ar.name,'ترجمة مقترحة');
+  assert.equal(b.translations.en.name,'Suggested translation');
+  assert.equal(b.reviewed,false);
+  assert.equal(b.publication,'no_offer_created');
+  assert.equal(jobs.length,6);
+  assert.ok(jobs.every(j=>j.input.source_lang==='french'&&j.model==='@cf/meta/m2m100-1.2b'));
+ });
+});
+test('save trilingual content as draft, never publish on save',async()=>{
+ await withMember(async()=>{
+  const r=await save({request:request('custom-products',{distributorId:seller,productId:null,
+   name:original.name,description:original.description,packaging:original.packaging,brand:'Supplier',
+   sourceLang:'fr',translations,imagePath:null,priceOnRequest:true,unitPriceDzd:null,
+   stockStatus:'on_request',stockQuantity:null,minimumQuantity:1}),env});
+  assert.equal(r.status,200);
+  const b=await r.json();
+  assert.deepEqual(b.product.content_i18n,translations);
+  assert.equal(b.product.moderation_status,'draft');
+  assert.equal(b.publication,'private_draft');
+ });
+});
+test('public, admin, and distributor surfaces honor translations and moderated approval',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const page=read('src/pages/[lang]/espace-distributeur/index.astro');
+ const portal=read('public/scripts/site-distrib-portal.js');
+ const admin=read('public/scripts/site-distrib-admin.js');
+ const catalogue=read('functions/api/site-distrib/public-catalogue.js');
+ const store=read('public/scripts/site-distrib-directory.js');
+ const sql=read('commerce/spec/site_distrib_v9_product_i18n_approval.sql');
+ for(const id of ['distrib-custom-source','distrib-custom-reviewed','distrib-custom-translate'])
+  assert.ok(page.includes(id));
+ assert.match(page,/data-custom-translation/);
+ assert.match(portal,/function customTranslationObject/);
+ assert.match(portal,/call\('custom-translate'/);
+ assert.match(admin,/item.translationsReady!==true/);
+ assert.match(catalogue,/content_i18n/);
+ assert.match(store,/shop-product-description/);
+ assert.match(sql,/before insert or update on public.site_distrib_produits_tiers/);
+});
