@@ -13,5 +13,6 @@ export function onRequestGet({ request, env }) {
       env.NEXTGEN_DISTRIB_ADMIN_PASSWORD_LOGIN_ENABLED === 'true',
     distributorPasswordLoginAvailable:
       env.NEXTGEN_DISTRIB_PASSWORD_LOGIN_ENABLED === 'true',
+    translationAvailable:typeof env.AI?.run==='function',
   });
 }
