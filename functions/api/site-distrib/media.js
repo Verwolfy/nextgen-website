@@ -2,8 +2,8 @@ import {reply,requireConfig,uuid} from '../../../src/server/site-distrib-shared.
 import {shopMember,sellerGet} from '../../../src/server/site-distrib-shop.js';
 import {adminContext,adminFetch} from '../../../src/server/site-distrib-admin.js';
 
-const validPath=(path,category)=>typeof path==='string'
-  &&new RegExp('^'+category+'/[0-9a-f-]{36}[.](png|jpg|webp)$').test(path);
+import {validMediaPath} from '../../../src/server/site-distrib-media-paths.js';
+const validPath=validMediaPath;
 
 async function fetchRows(settings,secret,table,query){
   const r=await fetch(settings.dbUrl+'/rest/v1/'+table+'?'+query,{
