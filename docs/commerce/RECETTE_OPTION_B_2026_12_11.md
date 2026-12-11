@@ -18,8 +18,11 @@
 | Accès utilisateur non membre | **RLS réel** : UUID sans rattachement dans une transaction annulée | **OK** — 0 membre, profil, magasin, produit tiers, brouillon et offre visibles. |
 | Changement de localisation | **RLS propriétaire réel**, mise à jour de test dans transaction annulée | **OK** — la fiche passe automatiquement à `draft`, puis `ROLLBACK` restaure son approbation. |
 | Édition par le propriétaire d'un produit tiers déjà approuvé | **RLS réel**, tentative de modification annulée | **OK** — 0 ligne modifiable tant que le produit demeure approuvé. |
-| Photos privées / séparation entre distributeurs | Tests unitaires et d'intégration HTTP simulée ; noms d'objets attachables uniquement au distributeur | **OK côté code** — nouvelle structure `logos|covers|products/<distributor_uuid>/<object_uuid>.<ext>`. |
+| Photos privées / séparation entre distributeurs | Tests unitaires, **triggers SQL réels** et requêtes sous rôle propriétaire | **OK** — stockage privé, nouveaux chemins `logos|covers|products/<distributor_uuid>/<object_uuid>.<ext>` ; propriété du vendeur vérifiée en base (un autre vendeur est rejeté même sans passer par l'API). |
 | Images historiques (sans réimport) | Contrôle des anciens chemins et chargement sur le site public | **OK** — le logo approuvé se charge en `image/jpeg`, HTTP 200, depuis `/api/site-distrib/media`. |
+| Contrôle SQL des anciens et nouveaux chemins de médias | Migrations appliquées `site_distrib_v7_db_media_owner_guard.sql` et `site_distrib_v7b_media_path_constraints.sql`, tests dans transaction SQL annulée | **OK** — les nouvelles images sous-dossier vendeur sont acceptées ; tentative d'appropriation inter-entreprises rejetée, les anciens chemins déjà attribués restent utilisables. |
+| Enregistrement simultané « boutique + magasin » | Nouvelle RPC `site_distrib_save_storefront_v1` en `SECURITY INVOKER`, tests réels sous rôle propriétaire dans transaction SQL annulée | **OK** — une sauvegarde inchangée conserve l'approbation ; une modification des horaires demande une nouvelle validation ; une erreur de GPS annule aussi la modification du profil, sans écriture partielle. |
+| Appel de la RPC par un compte non membre | Contrôle de permission SQL réel avec identité sans rattachement | **OK** — appel refusé ; la fonction est exécutable par `authenticated` uniquement, pas par `anon`. |
 | Produit tiers approuvé sans offre publiée | Test HTTP public réel sur le produit pilote | **OK** — image HTTP 404, aucune offre visible. |
 | API membre/admin sans connexion | Tests HTTP publics réels | **OK** — HTTP 401. |
 | Catalogue public | Test HTTP sur la boutique anglaise | **OK** — HTTP 200 avec **0 offre**, aucun brouillon divulgué. |
@@ -42,6 +45,16 @@ Les fichiers restent dans le **bucket Supabase privé** `site-distrib-media`.
 - **Lecture privée** : jeton vérifié, RLS, téléchargement en `blob:` temporaire et révocation au changement de session ; l'ancien nom de stockage public ne suffit pas.
 
 Sources : `src/server/site-distrib-media-paths.js`, `functions/api/site-distrib/shop-media.js`, `shop-profile.js`, `custom-products.js`, `media.js`, `tests/site_distrib_media_access.test.mjs`, `tests/site_distrib_shop_flow.test.mjs`.
+
+## Correctifs techniques complémentaires du 11 décembre 2026
+
+**Sécurité du stockage renforcée dans PostgreSQL.** Le contrôle du nom de fichier n'est plus uniquement dans l'API du site : deux triggers `BEFORE INSERT OR UPDATE` sur `site_distrib_profils_boutique` et `site_distrib_produits_tiers` rejettent les images dont le préfixe ne correspond pas au distributeur. Les trois contraintes `CHECK` ont été adaptées pour accepter les nouveaux chemins à deux UUID, sans refuser les anciens chemins déjà en production. La compatibilité des photos historiques a été vérifiée.
+
+**Enregistrement atomique des coordonnées.** L'API `POST /api/site-distrib/shop-profile` appelle maintenant `rpc/site_distrib_save_storefront_v1` avec le JWT du distributeur, sans clé privilégiée. La fonction conserve les politiques RLS et enregistre le profil commercial et le point de vente dans une **unique transaction**. Une erreur dans l'adresse/GPS empêche aussi l'enregistrement du profil. L'état d'approbation retourné est relu **après** la mise à jour du magasin pour refléter une éventuelle remise en validation.
+
+Les essais sur l'entreprise pilote ont été exécutés dans des transactions `BEGIN … ROLLBACK`, sans modifier son profil approuvé. Les nouvelles règles ne certifient pas encore la recette navigateur en session authentifiée.
+
+Fichiers sources à utiliser pour la reprise : `commerce/spec/site_distrib_v7_db_media_owner_guard.sql`, `commerce/spec/site_distrib_v7b_media_path_constraints.sql`, `commerce/spec/site_distrib_v8_atomic_shop_save.sql`, `functions/api/site-distrib/shop-profile.js`, `tests/site_distrib_shop_flow.test.mjs`, `tests/site_distrib_media_access.test.mjs`.
 
 ## Recette connectée à réaliser avec deux sessions réelles
 
