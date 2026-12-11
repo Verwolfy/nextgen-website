@@ -229,6 +229,7 @@
   }
   const customLangs=['fr','ar','en'];
   let activeCustomSource=lang;
+  let automaticTranslationAvailable=false;
   const trWords={
     fr:{complete:'Traductions proposées : relisez les trois langues avant de confirmer.',missing:'Traduction automatique indisponible. Complétez les langues manuellement.',incomplete:'Brouillon sauvegardé. Complétez et vérifiez les trois traductions avant approbation NextGen.'},
     ar:{complete:'تم اقتراح الترجمات. راجع النصوص الثلاثة قبل التأكيد.',missing:'الترجمة الآلية غير متاحة. أكمل الترجمات يدوياً.',incomplete:'تم حفظ المسودة. أكمل وراجع اللغات الثلاث قبل موافقة NextGen.'},
@@ -283,7 +284,8 @@
     activeCustomSource=lang;
     for(const code of customLangs)writeTranslationFields(code,{});
     el('distrib-custom-reviewed').checked=false;
-    shopStatus('distrib-custom-translate-status','');
+    shopStatus('distrib-custom-translate-status',
+      automaticTranslationAvailable?'':trWords.missing,!automaticTranslationAvailable);
     updateSourcePanel(activeCustomSource);
   }
   async function suggestCustomTranslations(){
@@ -1204,6 +1206,10 @@
     submit.disabled=false;
     try{
       const cfg=await call('config');
+      automaticTranslationAvailable=cfg.translationAvailable===true;
+      el('distrib-custom-translate').disabled=!automaticTranslationAvailable;
+      shopStatus('distrib-custom-translate-status',
+        automaticTranslationAvailable?'':trWords.missing,!automaticTranslationAvailable);
       distributorPasswordLogin=cfg.distributorPasswordLoginAvailable===true;
       if(distributorPasswordLogin){
         // A separate production flag enables the server's rate-limited,
