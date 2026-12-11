@@ -2,17 +2,15 @@
 import Layout from '../../layouts/Layout.astro';
 import ContactChannels from '../../components/ContactChannels.astro';
 import {contactCopy} from '../../data/contact-channels';
-import RangeOverview from '../../components/RangeOverview.astro';
 import ResourcesHub from '../../components/ResourcesHub.astro';
 import AboutStory from '../../components/AboutStory.astro';
 import AboutVideo from '../../components/AboutVideo.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import {brand,brandLocation,languages,messages,sections,rangeName,type Lang,type Section} from '../../data/site';
-import {products} from '../../lib/products';
+import {brand,brandLocation,languages,messages,sections,type Lang,type Section} from '../../data/site';
 import ConceptCatalogue from '../../components/ConceptCatalogue.astro';
 import {catalogueCopy} from '../../data/catalogue-content';
-export function getStaticPaths(){return languages.flatMap(lang=>sections.map(section=>({params:{lang,section}})))}
+export function getStaticPaths(){return languages.flatMap(lang=>sections.filter(section=>section!=='gammes').map(section=>({params:{lang,section}})))}
 const lang=Astro.params.lang as Lang;
 const section=Astro.params.section as Section;
 const t=messages[lang];
@@ -43,7 +41,6 @@ const portalLinks={
 )}
 {section!=='a-propos' && <div class="page-head"><div class="container"><span class="eyebrow">NextGen Building Solutions</span><h1>{heading}</h1><p>{description}</p></div></div>}
 <div class="section"><div class="container">
-{section==='gammes'&&<RangeOverview lang={lang} />}
 {section==='catalogue'&&<ConceptCatalogue lang={lang} />}
 {section==='distributeurs'&&<>
   <section id="ng-public-distributors" class="directory-public" data-lang={lang} aria-labelledby="ng-directory-heading">
