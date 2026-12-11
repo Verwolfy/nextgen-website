@@ -64,9 +64,12 @@ export async function onRequestGet({request,env}) {
     const sellerMap=new Map(sellers.filter(s=>s.status==='approved'&&s.visible===true).map(s=>[s.id,s]));
     const fenekMap=new Map(products.filter(permittedFenek).map(p=>[p.pf_id,p]));
     const allowedProducts=new Set(productPermissions.filter(p=>p.sale_authorized===true).map(p=>p.source_pf_id));
-    const activeSkus=new Set(skus.filter(s=>typeof s.actif==='string'&&s.actif.toUpperCase()==='OUI').map(s=>s.sku_id));
-    const skuMap=new Map(skuPermissions.filter(s=>s.sale_authorized===true&&activeSkus.has(s.source_sku_id))
-      .filter(s=>skus.some(k=>k.sku_id===s.source_sku_id&&k.pf_id===s.source_pf_id))
+    // One SKU lookup replaces repeated O(SKU_count * permissions_count)
+    // scans, while still requiring an active SKU belonging to its parent PF.
+    const activeSkus=new Map(skus.filter(s=>typeof s.actif==='string'&&s.actif.toUpperCase()==='OUI')
+      .map(s=>[s.sku_id,s.pf_id]));
+    const skuMap=new Map(skuPermissions.filter(s=>s.sale_authorized===true
+      &&activeSkus.get(s.source_sku_id)===s.source_pf_id)
       .map(s=>[s.source_sku_id,s.source_pf_id]));
     const customMap=new Map(customProducts.filter(p=>p.moderation_status==='approved').map(p=>[p.id,p]));
     const visible=[];
