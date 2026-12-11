@@ -121,6 +121,7 @@
     el('distrib-custom-products').replaceChildren();
     el('distrib-custom-form').reset();
     el('distrib-custom-id').value='';
+    resetCustomTranslations();
     for(const id of ['distrib-shop-profile-form','distrib-shop-location-form','distrib-custom-form'])
       el(id).reset();
     el('distrib-custom-price').disabled=true;
@@ -225,12 +226,82 @@
       target.append(card);
     }
   }
+  const customLangs=['fr','ar','en'];
+  let activeCustomSource=lang;
+  const trWords={
+    fr:{complete:'Traductions proposées : relisez les trois langues avant de confirmer.',missing:'Traduction automatique indisponible. Complétez les langues manuellement.',incomplete:'Brouillon sauvegardé. Complétez et vérifiez les trois traductions avant approbation NextGen.'},
+    ar:{complete:'تم اقتراح الترجمات. راجع النصوص الثلاثة قبل التأكيد.',missing:'الترجمة الآلية غير متاحة. أكمل الترجمات يدوياً.',incomplete:'تم حفظ المسودة. أكمل وراجع اللغات الثلاث قبل موافقة NextGen.'},
+    en:{complete:'Translation suggestions are ready. Review all three versions before confirming.',missing:'Automatic translation is unavailable. Enter the translations manually.',incomplete:'Draft saved. Complete and review all three languages before NextGen approval.'},
+  }[lang];
+  const customFields={name:'name',description:'desc',packaging:'pack'};
+  const customFieldIds={name:'distrib-custom-name',description:'distrib-custom-desc',packaging:'distrib-custom-pack'};
+  function translationFields(code){
+    return Object.fromEntries(Object.entries(customFields).map(([key,suffix])=>[
+      key,shopValue('distrib-custom-'+code+'-'+suffix)]));
+  }
+  function writeTranslationFields(code,fields){
+    for(const [key,suffix]of Object.entries(customFields))
+      el('distrib-custom-'+code+'-'+suffix).value=fields?.[key]||'';
+  }
+  function sourceValues(){
+    return Object.fromEntries(Object.entries(customFieldIds).map(([key,id])=>[key,shopValue(id)]));
+  }
+  function recordSourceFields(){
+    writeTranslationFields(activeCustomSource,sourceValues());
+  }
+  function customTranslationObject(){
+    recordSourceFields();
+    return {source_lang:activeCustomSource,
+      reviewed:el('distrib-custom-reviewed').checked,
+      ...Object.fromEntries(customLangs.map(code=>[code,translationFields(code)]))};
+  }
+  function updateSourcePanel(code){
+    for(const field of document.querySelectorAll('[data-custom-translation]'))
+      field.hidden=field.dataset.customTranslation===code;
+    el('distrib-custom-source').value=code;
+    for(const [key,id]of Object.entries(customFieldIds))
+      el(id).value=translationFields(code)[key]||'';
+  }
+  function resetCustomTranslations(){
+    activeCustomSource=lang;
+    for(const code of customLangs)writeTranslationFields(code,{});
+    el('distrib-custom-reviewed').checked=false;
+    shopStatus('distrib-custom-translate-status','');
+    updateSourcePanel(activeCustomSource);
+  }
+  async function suggestCustomTranslations(){
+    const id=companySelect.value,session=accessToken,button=el('distrib-custom-translate');
+    const input=sourceValues(),source=activeCustomSource;
+    if(input.name.length<2)return shopStatus('distrib-custom-translate-status',trWords.incomplete,true);
+    button.disabled=true;
+    shopStatus('distrib-custom-translate-status','');
+    try{
+      const result=await call('custom-translate',{auth:true,method:'POST',body:{
+        distributorId:id,sourceLang:source,...input}});
+      if(session!==accessToken||id!==companySelect.value||source!==activeCustomSource
+        ||Object.keys(input).some(key=>sourceValues()[key]!==input[key]))return;
+      recordSourceFields();
+      for(const code of customLangs.filter(code=>code!==source))
+        writeTranslationFields(code,result.translations?.[code]);
+      el('distrib-custom-reviewed').checked=false;
+      shopStatus('distrib-custom-translate-status',trWords.complete);
+    }catch{
+      if(session===accessToken&&id===companySelect.value)
+        shopStatus('distrib-custom-translate-status',trWords.missing,true);
+    }finally{button.disabled=false}
+  }
   function selectCustom(item){
     el('distrib-custom-id').value=item.id;
-    el('distrib-custom-name').value=item.name||'';
     el('distrib-custom-brand').value=item.brand_name||'';
-    el('distrib-custom-desc').value=item.description||'';
-    el('distrib-custom-pack').value=item.packaging_label||'';
+    resetCustomTranslations();
+    const content=item.content_i18n||{};
+    activeCustomSource=customLangs.includes(content.source_lang)?content.source_lang:'fr';
+    for(const code of customLangs)writeTranslationFields(code,content[code]||{});
+    if(!content[activeCustomSource]?.name)
+      writeTranslationFields(activeCustomSource,{name:item.name||'',
+        description:item.description||'',packaging:item.packaging_label||''});
+    updateSourcePanel(activeCustomSource);
+    el('distrib-custom-reviewed').checked=content.reviewed===true;
     el('distrib-custom-request').checked=item.price_on_request===true;
     el('distrib-custom-price').disabled=item.price_on_request===true;
     el('distrib-custom-price').value=item.unit_price_dzd??'';
@@ -326,11 +397,14 @@
       const onRequest=el('distrib-custom-request').checked;
       const price=shopValue('distrib-custom-price'),qty=shopValue('distrib-custom-qty');
       const state=el('distrib-custom-stock').value;
+      const translations=customTranslationObject();
       const result=await call('custom-products',{method:'POST',auth:true,body:{
         distributorId:id,productId:el('distrib-custom-id').value||null,
         name:shopValue('distrib-custom-name'),brand:shopValue('distrib-custom-brand'),
         description:shopValue('distrib-custom-desc'),
-        packaging:shopValue('distrib-custom-pack'),imagePath:customImagePath,
+        packaging:shopValue('distrib-custom-pack'),
+        sourceLang:activeCustomSource,translations,
+        imagePath:customImagePath,
         priceOnRequest:onRequest,unitPriceDzd:onRequest?null:Number(price),
         stockStatus:state,stockQuantity:qty===''?state==='out_of_stock'?0:null:Number(qty),
         minimumQuantity:Number(shopValue('distrib-custom-min')),
@@ -340,8 +414,11 @@
       if(pos<0)customProducts.unshift(result.product);else customProducts[pos]=result.product;
       drawCustom();
       el('distrib-custom-form').reset();el('distrib-custom-id').value='';customImagePath=null;
+      resetCustomTranslations();
       el('distrib-custom-price').disabled=true;
-      shopStatus('distrib-custom-status',lang==='fr'?'Produit tiers enregistré en brouillon privé.':lang==='ar'?'تم حفظ المنتج كمسودة خاصة.':'Third-party product saved as a private draft.');
+      shopStatus('distrib-custom-status',translations.reviewed
+        ?lang==='fr'?'Produit multilingue enregistré en brouillon privé.':lang==='ar'?'تم حفظ المنتج متعدد اللغات كمسودة خاصة.':'Multilingual product saved as a private draft.'
+        :trWords.incomplete);
       if(!el('distrib-store-preview').hidden)renderStorePreview();
     }catch{shopStatus('distrib-custom-status',labels.failed,true)}
     finally{button.disabled=false}
@@ -1161,6 +1238,18 @@
   el('distrib-shop-profile-form').addEventListener('submit',saveShopProfile);
   el('distrib-shop-location-form').addEventListener('submit',saveShopLocation);
   el('distrib-custom-form').addEventListener('submit',saveCustomProduct);
+  el('distrib-custom-source').addEventListener('change',()=>{
+    recordSourceFields();
+    activeCustomSource=el('distrib-custom-source').value;
+    updateSourcePanel(activeCustomSource);
+    el('distrib-custom-reviewed').checked=false;
+  });
+  for(const id of [...Object.values(customFieldIds),
+    ...customLangs.flatMap(code=>Object.values(customFields)
+      .map(field=>'distrib-custom-'+code+'-'+field))]){
+    el(id).addEventListener('input',()=>{el('distrib-custom-reviewed').checked=false});
+  }
+  el('distrib-custom-translate').addEventListener('click',()=>{void suggestCustomTranslations()});
   el('distrib-custom-request').addEventListener('change',()=>{
     const isRequest=el('distrib-custom-request').checked;
     el('distrib-custom-price').disabled=isRequest;
