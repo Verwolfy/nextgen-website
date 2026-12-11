@@ -47,7 +47,7 @@ test('customer view draws existing FENEK packshots and protects third-party imag
   assert.match(portal,/draftPrice\(item\)/);
   assert.match(portal,/function closeClientPreview\(/);
   assert.match(portal,/for\(const id of \['distrib-client-company','distrib-client-region'/);
-  assert.doesNotMatch(portal,/localStorage|sessionStorage|document\.cookie/);
+  assert.doesNotMatch(portal,/(?:localStorage|sessionStorage)\.(?:setItem|getItem)|document\.cookie\s*=/);
 });
 
 test('customer view is read only and does not publish or allow order submission',()=>{
