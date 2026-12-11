@@ -17,6 +17,7 @@ test('buyer-view action is in dashboard home and localized FR AR EN',()=>{
     'distrib-client-logo','distrib-client-cover-image','distrib-client-close'])
     assert.ok(page.includes('id="'+id+'"'),id);
   assert.match(page,/aria-haspopup="dialog"/);
+  assert.match(page,/id="distrib-client-open-catalogue"/);
   assert.match(page,/dir=\{lang==='ar'\?'rtl':'ltr'\}/);
   assert.match(page,/partner-client-dialog::backdrop/);
   assert.match(page,/minmax\(min\(100%,220px\),1fr\)/);
@@ -31,7 +32,8 @@ test('customer simulation uses only authenticated session data, no public draft 
   assert.match(portal,/clientShopReady=true;updateClientPreviewAvailability\(\)/);
   assert.match(portal,/clientCatalogueReady=false;clientShopReady=false;updateClientPreviewAvailability\(\)/);
   assert.match(portal,/closeClientPreview\(\)/);
-  assert.match(portal,/el\('distrib-client-open'\)\.addEventListener\('click',openClientPreview\)/);
+  assert.match(portal,/for\(const id of \['distrib-client-open','distrib-client-open-catalogue'\]\)/);
+  assert.match(portal,/el\(id\)\.addEventListener\('click',openClientPreview\)/);
   assert.doesNotMatch(portal,/public-catalogue\?preview|visibility=public&kind=product/);
 });
 
