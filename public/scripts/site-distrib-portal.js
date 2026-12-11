@@ -55,7 +55,7 @@
   const shopValue=id=>el(id).value.trim();
   const shopStatus=(id,message,error=false)=>{const node=el(id);node.textContent=message;node.dataset.error=String(error);};
   const validShopMediaPath=path=>typeof path==='string'
-    &&/^(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path);
+    &&/^(logos|covers|products)\/(?:[0-9a-f-]{36}\/)?[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path);
   const privateMediaBlobs=new Set();
   const privateMediaByImg=new WeakMap();
   const privateMediaRequests=new WeakMap();
