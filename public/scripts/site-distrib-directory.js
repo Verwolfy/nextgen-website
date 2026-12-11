@@ -273,12 +273,31 @@
             &&(x.product.brand||translations.other)===choice.slice(6));
         for(const item of visible){
         const product=item.product||{};
+        const i18n=product.i18n||{};
+        const localized=i18n[lang]||i18n[i18n.source_lang]||{};
+        const localizedText=(key,fallback)=>typeof localized?.[key]==='string'
+          &&localized[key].trim()?localized[key].trim():fallback||'';
         const card=el('article',undefined,'shop-offer-card');
-        const label=product.type==='fenek'?product.reference:product.name||product.reference;
+        const label=product.type==='fenek'?product.reference
+          :localizedText('name',product.name)||product.reference;
         const productImage=trustedImage(product.imageUrl);
         if(productImage)card.append(publicMedia(productImage,'shop-product-image',label||''));
         card.append(el('h3',label||'FENEK'));
         if(product.range)card.append(el('p','FENEK '+product.range,'shop-product-range'));
+        if(product.type==='third_party'){
+          const packaging=localizedText('packaging',product.packaging);
+          if(packaging)card.append(el('p',packaging,'shop-product-packaging'));
+          const description=localizedText('description',product.description);
+          if(description){
+            const details=el('details',undefined,'shop-product-details');
+            const summary=el('summary',lang==='ar'?'وصف المنتج':lang==='en'?'Product description':'Description du produit');
+            const content=el('p',description,'shop-product-description');
+            const actualLanguage=typeof localized.description==='string'&&localized.description.trim()
+              ?lang:(i18n.source_lang||'fr');
+            content.lang=actualLanguage;content.dir=actualLanguage==='ar'?'rtl':'ltr';
+            details.append(summary,content);card.append(details);
+          }
+        }
         const money=Number(item.unitPriceDzd);
         const priced=!item.priceOnRequest&&item.unitPriceDzd!==null&&
           Number.isFinite(money)&&money>=0;
