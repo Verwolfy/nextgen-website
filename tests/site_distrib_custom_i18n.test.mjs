@@ -51,7 +51,7 @@ test('Workers AI generates both languages in one carefully parsed request, never
     env:{...env,AI:{run:async(model,input)=>{
       jobs.push({model,input});
       return {choices:[{finish_reason:'stop',
-        message:{content:'```json\\n'+JSON.stringify(provider)+'\\n```'}}]};
+        message:{content:'```json'+String.fromCharCode(10)+JSON.stringify(provider)+String.fromCharCode(10)+'```'}}]};
     }}}});
   assert.equal(r.status,200);
   const b=await r.json();
