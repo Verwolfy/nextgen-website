@@ -13,7 +13,7 @@ const previews=projectsByRange(slug).slice(0,3);
 <Layout lang={lang} title={rangeName[slug]} description={t.ranges[slug]}>
 <div class="page-head"><div class="container"><span class="eyebrow">FENEK / {slug.toUpperCase()}</span><h1><bdi dir="ltr">{rangeName[slug]}</bdi></h1><p>{t.ranges[slug]}</p></div></div>
 <section class="section"><div class="container">
-  <div class="breadcrumbs"><a href={'/'+lang+'/gammes/'}>{edit.rangeBack}</a> / <bdi dir="ltr">{rangeName[slug]}</bdi></div>
+  <div class="breadcrumbs"><a href={'/'+lang+'/catalogue/#catalogue-'+slug}>{t.menu.catalogue}</a> / <bdi dir="ltr">{rangeName[slug]}</bdi></div>
   <div class="range-detail" style={'--range-color:'+rangeColor[slug]}>
     <div class="range-detail-copy">
       <span class="range-detail-eyebrow">FENEK / {slug.toUpperCase()}</span>
