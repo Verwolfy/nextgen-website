@@ -15,7 +15,7 @@ async function withMember(fn){
  const old=globalThis.fetch;
  globalThis.fetch=async(u,opts={})=>{
   const p=new URL(u).pathname;
-  if(p==='/auth/v1/user')return res({id:actor,email:'pilot@example.invalid'});
+  if(p==='/auth/v1/user')return res({id:actor,email:'pilot@example.invalid',email_confirmed_at:'2026-12-11T00:00:00Z'});
   if(p==='/rest/v1/site_distrib_membres')return res([{distributor_id:seller,role:'owner',active:true}]);
   if(p==='/rest/v1/site_distrib_distributeurs')return res([{id:seller,status:'approved',visible:true}]);
   if(p==='/rest/v1/site_distrib_produits_tiers'&&opts.method==='POST')
