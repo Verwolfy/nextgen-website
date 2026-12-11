@@ -1,3 +1,4 @@
+import {validMediaPath} from '../../../../src/server/site-distrib-media-paths.js';
 import {
   adminContext,adminFetch,adminWriteGate,adminRpc,reply,readJsonLimited,uuid,objectKeysOnly
 } from '../../../../src/server/site-distrib-admin.js';
@@ -23,8 +24,7 @@ export async function onRequestGet({request,env}){
       &&Number(n)>=-90&&Number(n)<=90?Number(n):null;
     const safeLongitude=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))
       &&Number(n)>=-180&&Number(n)<=180?Number(n):null;
-    const media=(path,kind,seller,id)=>typeof path==='string'
-      &&/^(logos|covers|products)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
+    const media=(path,kind,seller,id)=>validMediaPath(path,kind==='logo'?'logos':kind==='cover'?'covers':'products')
       ?'/api/site-distrib/media?visibility=admin&kind='+kind+'&seller='+encodeURIComponent(seller)
         +(kind==='product'?'&id='+encodeURIComponent(id):''):null;
     const profileItems=profiles.filter(p=>companyMap.has(p.distributor_id)
