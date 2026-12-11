@@ -491,7 +491,9 @@
       if(section)section.hidden=!active;
     }
     for(const tab of document.querySelectorAll('[data-partner-tab]')){
-      tab.setAttribute('aria-selected',String(tab.dataset.partnerTab===panel));
+      const active=tab.dataset.partnerTab===panel;
+      tab.setAttribute('aria-selected',String(active));
+      tab.tabIndex=active?0:-1;
     }
   }
   function refreshSummary(company,offers,orders){
@@ -1129,11 +1131,31 @@
       if(event.key==='Enter'){event.preventDefault();submit.click();}
     });
   }
-  document.querySelectorAll('[data-partner-tab]').forEach(tab=>{
+  const partnerTabs=Array.from(document.querySelectorAll('[data-partner-tab]'));
+  for(const [i,tab]of partnerTabs.entries()){
     tab.addEventListener('click',()=>openPanel(tab.dataset.partnerTab));
-  });
+    tab.addEventListener('keydown',event=>{
+      let target=-1;
+      const rtl=getComputedStyle(el('distrib-tabs')).direction==='rtl';
+      if(event.key==='Home')target=0;
+      else if(event.key==='End')target=partnerTabs.length-1;
+      else if(event.key==='ArrowRight')target=(i+(rtl?-1:1)+partnerTabs.length)%partnerTabs.length;
+      else if(event.key==='ArrowLeft')target=(i+(rtl?1:-1)+partnerTabs.length)%partnerTabs.length;
+      if(target<0)return;
+      event.preventDefault();
+      const nextTab=partnerTabs[target];
+      openPanel(nextTab.dataset.partnerTab);
+      nextTab.focus();
+    });
+  }
   document.querySelectorAll('[data-open-partner]').forEach(button=>{
-    button.addEventListener('click',()=>openPanel(button.dataset.openPartner));
+    button.addEventListener('click',()=>{
+      const section=button.dataset.openPartner;
+      openPanel(section);
+      // Shortcuts are outside the tab list: bring keyboard and screen-reader
+      // users directly to the newly exposed section.
+      el('distrib-panel-'+section)?.focus();
+    });
   });
   el('distrib-draft-form').addEventListener('submit',saveCatalogueDraft);
   el('distrib-shop-profile-form').addEventListener('submit',saveShopProfile);
