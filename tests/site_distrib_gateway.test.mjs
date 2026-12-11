@@ -94,7 +94,7 @@ test('wrong production hostname or project fails before hitting Supabase', async
 test('config only exposes captcha site key and sends no-store', async () => {
   const result = await cfg({request:makeRequest('/api/site-distrib/config'),env:ENV});
   assert.equal(result.status,200);
-  assert.deepEqual(await result.json(),{ok:true,turnstileSiteKey:ENV.NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY,adminPasswordLoginAvailable:false,distributorPasswordLoginAvailable:false});
+  assert.deepEqual(await result.json(),{ok:true,turnstileSiteKey:ENV.NEXTGEN_DISTRIB_TURNSTILE_SITE_KEY,adminPasswordLoginAvailable:false,distributorPasswordLoginAvailable:false,translationAvailable:false});
   assert.match(result.headers.get('cache-control'),/no-store/);
 });
 test('all data APIs refuse missing bearer tokens', async () => {
