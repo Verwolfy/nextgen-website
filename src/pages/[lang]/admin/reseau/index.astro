@@ -230,7 +230,7 @@ const t = {
   .admin-wrap{max-width:1200px}
   :global(.ng-admin-shop-review-row){border:1px solid #d1e4dc;border-radius:12px;background:#f5faf8;padding:14px;margin:10px 0}
   :global(.ng-admin-shop-review-row strong){color:#0f3b50}
-  :global(.ng-admin-shop-review-meta){display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 18px;margin:12px 0}
+  :global(.ng-admin-shop-review-meta){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 18px;margin:12px 0}
   :global(.ng-admin-shop-review-meta p){padding:8px 10px;background:#fff;border:1px solid #dce8e2;border-radius:7px;font-size:.86rem;overflow-wrap:anywhere}
   :global(.ng-admin-shop-review-link){color:#075b46;font-weight:720;text-underline-offset:3px}
   :global(.ng-admin-shop-review-photos){display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
@@ -290,7 +290,18 @@ const t = {
   .admin-inline{display:flex!important;gap:12px;align-items:center}
   .admin-inline input{width:18px;height:18px}
   .admin-list{display:grid;gap:10px}
-  .admin-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e4ebee;border-radius:8px}
+  .admin-list,.admin-card,.admin-grid>*{min-width:0}
+  :global(.ng-admin-shop-review-row){min-width:0;overflow-wrap:anywhere}
+  :global(.ng-admin-shop-review-actions button){min-height:44px;margin-top:0}
+  :global(.ng-admin-shop-review-actions button:focus-visible){outline:3px solid #0a8263;outline-offset:3px}
+  .admin-audit-table-shell{overscroll-behavior-inline:contain}
+  @media(max-width:420px){
+    .admin-card{padding:16px}
+    .admin-actions{justify-content:stretch}
+    .admin-actions>.btn{flex:1 1 min(100%,140px)}
+    :global(.ng-admin-shop-review-actions button){flex:1 1 min(100%,145px)}
+  }
+  .admin-entry{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0;gap:12px;padding:12px;border:1px solid #e4ebee;border-radius:8px}
   .admin-entry button{margin:0}
   .admin-entry small{display:block;color:#566b7e}
   .admin-feedback{font-weight:690;min-height:24px}
