@@ -19,7 +19,7 @@ export async function onRequestGet({request,env}){
 }
 export async function onRequestPost({request,env}){
   if(!sameOriginPost(request))return reply(403,{ok:false,code:'ORIGIN_REJECTED'});
-  const body=await readJsonLimited(request,4500);
+  const body=await readJsonLimited(request,11000);
   if(!body||typeof body!=='object'||Array.isArray(body)
      ||Object.keys(body).some(k=>!['distributorId','productId','name','brand','description','packaging','imagePath','priceOnRequest','unitPriceDzd','stockStatus','stockQuantity','minimumQuantity','sourceLang','translations'].includes(k)))
     return reply(400,{ok:false,code:'INVALID_PRODUCT'});
