@@ -114,3 +114,58 @@ test('SKU deactivation or an invalid product mapping hides FENEK offers immediat
     });
   }
 });
+
+
+test('zero published offers performs one database read, with no stale catalogue cache',async()=>{
+  const empty=upstream({site_distrib_offres:[]});
+  await withFetch(empty.fetch,async()=>{
+    const r=await catalogue({request:new Request(url),env});
+    assert.equal(r.status,200);
+    assert.deepEqual((await r.json()).offers,[]);
+    assert.deepEqual(empty.paths,['site_distrib_offres']);
+    assert.match(r.headers.get('cache-control'),/no-store/);
+  });
+  // A newly published offer must become visible immediately on the next GET.
+  const available=upstream({site_distrib_offres:[offers[3]]});
+  await withFetch(available.fetch,async()=>{
+    const r=await catalogue({request:new Request(url),env});
+    assert.equal(r.status,200);
+    assert.deepEqual((await r.json()).offers.map(x=>x.offerId),['custom']);
+    assert.deepEqual(available.paths.sort(),
+      ['site_distrib_offres','site_distrib_distributeurs','site_distrib_produits_tiers'].sort());
+  });
+});
+
+test('published third-party offers do not read unrelated ERP or FENEK authorizations',async()=>{
+  const s=upstream({site_distrib_offres:[offers[3]]});
+  await withFetch(s.fetch,async()=>{
+    const r=await catalogue({request:new Request(url),env});
+    assert.equal(r.status,200);
+    assert.deepEqual((await r.json()).offers.map(x=>x.offerId),['custom']);
+    assert.deepEqual(s.paths.sort(),
+      ['site_distrib_offres','site_distrib_distributeurs','site_distrib_produits_tiers'].sort());
+  });
+});
+
+test('FENEK-only offers skip unrelated third-party product records',async()=>{
+  const s=upstream({site_distrib_offres:[offers[0]]});
+  await withFetch(s.fetch,async()=>{
+    const r=await catalogue({request:new Request(url),env});
+    assert.equal(r.status,200);
+    assert.deepEqual((await r.json()).offers.map(x=>x.offerId),['approved']);
+    assert.equal(s.paths.length,6);
+    assert.equal(s.paths.includes('site_distrib_produits_tiers'),false);
+  });
+});
+
+test('after revocation of every offer the next request stops before seller data',async()=>{
+  const first=upstream({site_distrib_offres:[offers[3]]});
+  await withFetch(first.fetch,async()=>assert.equal(
+    (await catalogue({request:new Request(url),env})).status,200));
+  const revoked=upstream({site_distrib_offres:[]});
+  await withFetch(revoked.fetch,async()=>{
+    const result=await catalogue({request:new Request(url),env});
+    assert.deepEqual((await result.json()).offers,[]);
+    assert.deepEqual(revoked.paths,['site_distrib_offres']);
+  });
+});
