@@ -1,3 +1,4 @@
+import {validMediaPath} from '../../../src/server/site-distrib-media-paths.js';
 import {reply,requireConfig} from '../../../src/server/site-distrib-shared.js';
 
 // Public directory only. The ERP customer database and unapproved partners are
@@ -32,7 +33,7 @@ export async function onRequestGet({request,env}) {
       throw Error('Incomplete store data');
     const profileMap=new Map(profiles.filter(p=>p.review_status==='approved'&&p.publication_requested===true).map(p=>[p.distributor_id,p]));
     const pointMap=new Map(points.map(p=>[p.distributor_id,p]));
-    const imageUrl=(path,kind,seller)=>typeof path==='string'&&/^(logos|covers)\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(path)
+    const imageUrl=(path,kind,seller)=>validMediaPath(path,kind==='logo'?'logos':'covers')
       ?'/api/site-distrib/media?visibility=public&kind='+kind+'&seller='+encodeURIComponent(seller):null;
     if(!Array.isArray(rows)||rows.length>500)
       return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
