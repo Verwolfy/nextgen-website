@@ -69,7 +69,7 @@ test('seller-created products must be moderated before any explicit publication'
   assert.match(publishApi,/product\.moderation_status!=='approved'/);
   assert.match(publishApi,/body\.action==='publish'/);
   assert.match(publishApi,/NEXTGEN_APPROVAL_REQUIRED/);
-  assert.match(reviewApi,/adminRpc\(ctx,'site_distrib_admin_review_asset'/);
+  assert.match(reviewApi,/adminRpc\(ctx,'site_distrib_admin_review_asset_revision'/);
   assert.match(customApi,/PRODUCT_LOCKED_FOR_REVIEW/);
   assert.match(customApi,/publication:'private_draft'/);
   assert.match(publicApi,/p\.moderation_status==='approved'/);
