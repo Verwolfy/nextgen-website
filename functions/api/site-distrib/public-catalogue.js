@@ -35,7 +35,7 @@ export async function onRequestGet({request,env}) {
       fetchRows(settings,secret,'site_produits?select=pf_id,slug,gamme,produit_reel_confirme,publie,statut_technique,statut_commercial,fiche_technique_validee,fds_validee&limit=501'),
       fetchRows(settings,secret,'site_distrib_autorisations_fenek?select=source_pf_id,sale_authorized&limit=501'),
       fetchRows(settings,secret,'site_distrib_autorisations_sku?select=source_sku_id,source_pf_id,sale_authorized&limit=2001'),
-      fetchRows(settings,secret,'site_distrib_produits_tiers?select=id,distributor_id,name,brand_name,packaging_label,image_path,moderation_status&limit=501'),
+      fetchRows(settings,secret,'site_distrib_produits_tiers?select=id,distributor_id,name,brand_name,description,packaging_label,content_i18n,image_path,moderation_status&limit=501'),
       fetchRows(settings,secret,'sku_conditionnement?select=sku_id,pf_id,actif&limit=2001'),
     ]);
     if(sellers.length>500||offers.length>500||products.length>500
@@ -69,7 +69,9 @@ export async function onRequestGet({request,env}) {
         const p=customMap.get(offer.custom_product_id);
         if(!p||p.distributor_id!==seller.id)continue;
         product={type:'third_party',reference:p.id,name:p.name,brand:p.brand_name,
-          packaging:p.packaging_label,
+          description:p.description,packaging:p.packaging_label,
+          i18n:p.content_i18n&&typeof p.content_i18n==='object'&&!Array.isArray(p.content_i18n)
+            ?p.content_i18n:{},
           imageUrl:validMediaPath(p.image_path,'products')
             ?'/api/site-distrib/media?visibility=public&kind=product&seller='
               +encodeURIComponent(seller.id)+'&id='+encodeURIComponent(p.id):null};
