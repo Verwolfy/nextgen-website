@@ -197,7 +197,7 @@ const t = {
       <p id="ng-admin-dashboard-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
     </div></div>
   </section>
-  <script is:inline src="/scripts/site-distrib-admin.js?v=20261211-revision-safe-admin" defer></script>
+  <script is:inline src="/scripts/site-distrib-admin.js?v=20261211-trilingual-review" defer></script>
 </Layout>
 <style>
   .admin-hero{background:linear-gradient(115deg,#0b2442,#133954 75%,#075b4d);color:#fff;padding:38px 0}
@@ -231,6 +231,13 @@ const t = {
   :global(.ng-admin-shop-review-row){border:1px solid #d1e4dc;border-radius:12px;background:#f5faf8;padding:14px;margin:10px 0}
   :global(.ng-admin-shop-review-row strong){color:#0f3b50}
   :global(.ng-admin-shop-review-meta){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 18px;margin:12px 0}
+  :global(.ng-admin-i18n-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
+  :global(.ng-admin-i18n-card){border:1px solid #d3e4dc;border-radius:9px;background:#fff;padding:12px;min-width:0;overflow-wrap:anywhere}
+  :global(.ng-admin-i18n-card strong){color:#085940}
+  :global(.ng-admin-i18n-card p){white-space:pre-line;font-size:.83rem;line-height:1.5}
+  :global(.ng-admin-translation-warning){color:#8f4b18;font-weight:750;padding:10px;background:#fff7ea;border-radius:8px}
+  :global(.ng-admin-shop-review-actions button[disabled]){opacity:.55;cursor:not-allowed}
+
   :global(.ng-admin-shop-review-meta p){padding:8px 10px;background:#fff;border:1px solid #dce8e2;border-radius:7px;font-size:.86rem;overflow-wrap:anywhere}
   :global(.ng-admin-shop-review-link){color:#075b46;font-weight:720;text-underline-offset:3px}
   :global(.ng-admin-shop-review-photos){display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
