@@ -1,8 +1,9 @@
 import {shopMember,reply,readJsonLimited,sameOriginPost,uuid,validText,cleanText} from '../../../src/server/site-distrib-shop.js';
 import {requestSupabase} from '../../../src/server/site-distrib-shared.js';
 import {validMediaPath,canAttachMedia} from '../../../src/server/site-distrib-media-paths.js';
+import {validProductTranslations} from '../../../src/server/site-distrib-translations.js';
 const editors=['owner','manager','catalog_editor'];
-const fields='id,distributor_id,name,brand_name,description,packaging_label,image_path,price_on_request,unit_price_dzd,stock_status,stock_quantity,minimum_quantity,moderation_status,updated_at';
+const fields='id,distributor_id,name,brand_name,description,packaging_label,content_i18n,image_path,price_on_request,unit_price_dzd,stock_status,stock_quantity,minimum_quantity,moderation_status,updated_at';
 const statuses=['in_stock','on_request','out_of_stock'];
 const imagePath=v=>v===null||validMediaPath(v,'products');
 const url=id=>'/rest/v1/site_distrib_produits_tiers?select='+fields+'&distributor_id=eq.'+encodeURIComponent(id)+'&order=created_at.desc&limit=101';
@@ -20,7 +21,7 @@ export async function onRequestPost({request,env}){
   if(!sameOriginPost(request))return reply(403,{ok:false,code:'ORIGIN_REJECTED'});
   const body=await readJsonLimited(request,4500);
   if(!body||typeof body!=='object'||Array.isArray(body)
-     ||Object.keys(body).some(k=>!['distributorId','productId','name','brand','description','packaging','imagePath','priceOnRequest','unitPriceDzd','stockStatus','stockQuantity','minimumQuantity'].includes(k)))
+     ||Object.keys(body).some(k=>!['distributorId','productId','name','brand','description','packaging','imagePath','priceOnRequest','unitPriceDzd','stockStatus','stockQuantity','minimumQuantity','sourceLang','translations'].includes(k)))
     return reply(400,{ok:false,code:'INVALID_PRODUCT'});
   const id=body.distributorId;
   const ctx=await shopMember(request,env,id,editors);
@@ -37,6 +38,12 @@ export async function onRequestPost({request,env}){
     ||(body.stockStatus==='in_stock'&&!(body.stockQuantity>0))
     ||(body.stockStatus==='out_of_stock'&&body.stockQuantity!==0))
     return reply(400,{ok:false,code:'INVALID_PRODUCT_FIELDS'});
+  const sourceLang=body.sourceLang;
+  const content=body.translations===undefined&&sourceLang===undefined?{}:
+    validProductTranslations(body.translations,sourceLang,{
+      name:body.name,description:body.description,packaging:body.packaging,
+    });
+  if(content===null)return reply(400,{ok:false,code:'INVALID_PRODUCT_TRANSLATIONS'});
   try{
     let previousImage=null;
     if(body.productId){
@@ -55,6 +62,7 @@ export async function onRequestPost({request,env}){
       name:cleanText(body.name,140),brand_name:cleanText(body.brand,100)||null,
       description:cleanText(body.description,1200),
       packaging_label:cleanText(body.packaging,100)||null,
+      content_i18n:content,
       image_path:body.imagePath,
       price_on_request:body.priceOnRequest,
       unit_price_dzd:body.priceOnRequest?null:Math.round(body.unitPriceDzd*100)/100,
