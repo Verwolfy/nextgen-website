@@ -1,9 +1,10 @@
 import {shopMember,sellerGet,sellerWrite,reply,readJsonLimited,sameOriginPost,validText,cleanText,allowUrl}
  from '../../../src/server/site-distrib-shop.js';
+import {validMediaPath,canAttachMedia} from '../../../src/server/site-distrib-media-paths.js';
 const allowed=['owner','manager'];
 const profileFields='distributor_id,logo_path,cover_path,description_fr,description_ar,description_en,contact_phone,facebook_url,website_url,whatsapp_number,publication_requested,review_status';
 const pointFields='distributor_id,address,commune,wilaya,latitude,longitude,opening_hours';
-const pathCheck=(v,dir)=>v===null||(typeof v==='string'&&new RegExp('^'+dir+'/[0-9a-f-]{36}[.](png|jpg|webp)$').test(v));
+const pathCheck=(v,dir)=>v===null||validMediaPath(v,dir);
 async function readCurrent(ctx,id){
   const [profiles,points]=await Promise.all([
     sellerGet(ctx,'site_distrib_profils_boutique',id,profileFields),
@@ -54,6 +55,11 @@ export async function onRequestPost({request,env}){
     return reply(400,{ok:false,code:'INVALID_CONTACT'});
   try{
     const current=await readCurrent(ctx,id);
+    // Existing flat paths are grandfathered only for this seller's own
+    // previously recorded image. A new upload must be tenant-scoped.
+    if(!canAttachMedia(p.logoPath,'logos',id,current.profile?.logo_path)
+      ||!canAttachMedia(p.coverPath,'covers',id,current.profile?.cover_path))
+      return reply(403,{ok:false,code:'MEDIA_NOT_OWNED_BY_DISTRIBUTOR'});
     // Edits to an approved profile are allowed, but the database trigger
     // immediately resets review_status to draft before returning the row.
     // Public projections hide it again until NextGen explicitly reapproves.
