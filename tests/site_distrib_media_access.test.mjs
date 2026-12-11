@@ -212,3 +212,16 @@ test('media path contract enforces seller prefix and never permits legacy object
   assert.equal(canAttachMedia(oldPath,'products',mine,oldPath),true);
   assert.equal(canAttachMedia(null,'products',mine),true);
 });
+
+test('database RLS tables enforce media ownership on direct writes and allow nested paths',()=>{
+  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+  const guard=read('commerce/spec/site_distrib_v7_db_media_owner_guard.sql');
+  const constraints=read('commerce/spec/site_distrib_v7b_media_path_constraints.sql');
+  assert.match(guard,/before insert or update on public\.site_distrib_profils_boutique/);
+  assert.match(guard,/before insert or update on public\.site_distrib_produits_tiers/);
+  assert.match(guard,/p_owner::text/);
+  assert.match(guard,/coalesce\(p_previous = p_path,false\)/);
+  for(const field of ['shop_logo_path','shop_cover_path','custom_draft_image_path'])
+    assert.ok(constraints.includes('constraint '+field+' check'));
+  assert.match(constraints,/\[1-8\]\[0-9a-f\]\{3\}/);
+});
