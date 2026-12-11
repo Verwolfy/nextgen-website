@@ -152,6 +152,9 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
     :global(.header .mobile-trigger-label){display:none}
   }
   @media(max-width:360px){
+    /* Reserve four extra pixels on both sides for English labels at 320px.
+       Do not shrink the mobile navigation hit target or clip RTL menus. */
+    :global(.header .container.header-row){padding-inline:6px}
     .brand-search{gap:2px}
     .ng-header-tools{gap:2px}
     :global(.header .brand-search .ng-brand-media){width:68px}
