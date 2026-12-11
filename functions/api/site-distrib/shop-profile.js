@@ -1,4 +1,4 @@
-import {shopMember,sellerGet,sellerWrite,reply,readJsonLimited,sameOriginPost,validText,cleanText,allowUrl}
+import {shopMember,sellerGet,reply,readJsonLimited,sameOriginPost,validText,cleanText,allowUrl}
  from '../../../src/server/site-distrib-shop.js';
 import {validMediaPath,canAttachMedia} from '../../../src/server/site-distrib-media-paths.js';
 const allowed=['owner','manager'];
@@ -76,9 +76,21 @@ export async function onRequestPost({request,env}){
     const point={address:cleanText(q.address,200),commune:cleanText(q.commune,120),
       wilaya:cleanText(q.wilaya,120),latitude:q.latitude,longitude:q.longitude,
       opening_hours:cleanText(q.openingHours,250)};
-    // Both records remain private until a separate administrative review.
-    const savedProfile=await sellerWrite(ctx,'site_distrib_profils_boutique',id,profile,!!current.profile);
-    const savedPoint=await sellerWrite(ctx,'site_distrib_points_vente',id,point,!!current.point);
-    return reply(200,{ok:true,profile:savedProfile,point:savedPoint,publication:'not_published'});
+    // Both private records commit together. Any invalid GPS, SQL constraint,
+    // or media-owner failure rolls back the profile and the location.
+    // SECURITY INVOKER keeps membership RLS active; no privileged key is used.
+    const saved=await fetch(ctx.settings.dbUrl+'/rest/v1/rpc/site_distrib_save_storefront_v1',{
+      method:'POST',
+      headers:{apikey:ctx.settings.key,authorization:'Bearer '+ctx.token,
+        accept:'application/json','content-type':'application/json'},
+      body:JSON.stringify({p_distributor:id,p_profile:profile,p_point:point}),
+      signal:AbortSignal.timeout(7500),
+    });
+    if(!saved.ok)throw Error('Atomic storefront save rejected');
+    const data=await saved.json();
+    if(data?.profile?.distributor_id!==id||data?.point?.distributor_id!==id)
+      throw Error('Atomic storefront save unconfirmed');
+    return reply(200,{ok:true,profile:data.profile,point:data.point,
+      publication:'not_published'});
   }catch{return reply(503,{ok:false,code:'PROFILE_SAVE_UNAVAILABLE'})}
 }
