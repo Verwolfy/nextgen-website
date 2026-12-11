@@ -48,6 +48,8 @@ const copy = {
     challenge:'Security verification',notConfigured:'Partner access is reserved for activated accounts.',previewButton:'Preview my store',previewTitle:'Private store preview',previewIntro:'An indicative buyer-facing view of your catalogue. Drafts are not published, and orders cannot be placed.',previewClose:'Close preview',previewEmpty:'Add a draft under My catalogue to preview your storefront.',previewPrivate:'PRIVATE PREVIEW · NOT PUBLISHED',previewSeller:'NextGen partner distributor',previewProducts:'Prepared references',previewPack:'Packaging',previewMinimum:'Minimum order',previewStock:'Availability',previewNoBuy:'Orders disabled',previewAwait:'Awaiting NextGen approval',previewReady:'Product checks complete · publication disabled',shop_shop:"My storefront",shop_location:"My shop",shop_others:"Other brands",shop_shopLead:"Customize your storefront. Details and images remain private until NextGen approves them.",shop_logo:"Distributor logo",shop_cover:"Cover photo",shop_desc:"Company description",shop_phone:"Public telephone",shop_whatsapp:"Business WhatsApp",shop_facebook:"Facebook page",shop_website:"Website",shop_save:"Save changes",shop_publishRequest:"Request publication after NextGen review",shop_address:"Store address",shop_commune:"Town",shop_wilaya:"Wilaya",shop_lat:"GPS latitude",shop_lon:"GPS longitude",shop_hours:"Opening hours",shop_gps:"GPS directions (preview)",shop_customLead:"Add products from other brands. They remain private until reviewed by NextGen.",shop_thirdName:"Product name",shop_thirdBrand:"Brand",shop_thirdDesc:"Description",shop_thirdPack:"Packaging",shop_thirdImage:"Product photo",shop_thirdPrice:"Price DZD",shop_thirdAsk:"Price on request",shop_thirdStock:"Stock status",shop_thirdQty:"Quantity",shop_thirdMin:"Minimum order",shop_thirdDrafts:"Saved third-party products",shop_status:"Status",shop_edit:"Edit",shop_none:"No other products yet.",shop_storeLabel:"Logo and identity",shop_storeNote:"Private storefront · no automatic publication"
   },
 }[lang];
+const tr={"fr":{"source":"Langue du texte original","intro":"Saisissez le texte original, puis générez ou corrigez les versions traduites. La marque reste inchangée.","auto":"Proposer des traductions automatiques","review":"Je confirme avoir vérifié les trois versions et leurs données techniques.","warning":"Traductions indicatives : vérifiez les usages et performances avant validation.","translations":"Versions traduites à vérifier","language":{"fr":"Français","ar":"Arabe","en":"Anglais"}},"ar":{"source":"لغة النص الأصلي","intro":"أدخل النص الأصلي، ثم أنشئ الترجمات أو صححها. يبقى اسم العلامة دون تغيير.","auto":"اقتراح الترجمات آلياً","review":"أؤكد أنني راجعت النصوص الثلاثة والمعلومات التقنية.","warning":"الترجمة الآلية مقترح فقط؛ تحقق من المعلومات التقنية.","translations":"الترجمات المطلوب مراجعتها","language":{"fr":"الفرنسية","ar":"العربية","en":"الإنجليزية"}},"en":{"source":"Original text language","intro":"Enter the original text, then generate or edit the translations. The brand stays unchanged.","auto":"Suggest automatic translations","review":"I confirm I have checked the three versions and technical information.","warning":"Machine translations are suggestions; check technical claims before approval.","translations":"Translations to review","language":{"fr":"French","ar":"Arabic","en":"English"}}}[lang];
+const localeCodes=['fr','ar','en'] as const;
 ---
 <Layout lang={lang} title={copy.title} description={copy.lead}>
   <section id="distrib-portal" data-lang={lang}>
@@ -226,10 +228,25 @@ const copy = {
             <h3>{copy.shop_others}</h3><p>{copy.shop_customLead}</p>
             <form id="distrib-custom-form" class="partner-business-form">
               <input type="hidden" id="distrib-custom-id"/>
+              <div class="partner-field full"><label for="distrib-custom-source">{tr.source}</label>
+                <select id="distrib-custom-source">{localeCodes.map(code=><option value={code} selected={code===lang}>{tr.language[code]}</option>)}</select>
+                <p class="partner-i18n-help">{tr.intro}</p>
+              </div>
               <div class="partner-field"><label for="distrib-custom-name">{copy.shop_thirdName}</label><input id="distrib-custom-name" maxlength="140" required/></div>
               <div class="partner-field"><label for="distrib-custom-brand">{copy.shop_thirdBrand}</label><input id="distrib-custom-brand" maxlength="100"/></div>
               <div class="partner-field full"><label for="distrib-custom-desc">{copy.shop_thirdDesc}</label><textarea id="distrib-custom-desc" maxlength="1200" rows="3"></textarea></div>
               <div class="partner-field"><label for="distrib-custom-pack">{copy.shop_thirdPack}</label><input id="distrib-custom-pack" maxlength="100"/></div>
+              <div class="partner-field full partner-i18n-editor" id="distrib-custom-i18n">
+                <div class="partner-i18n-head"><strong>{tr.translations}</strong><button type="button" class="btn btn-outline" id="distrib-custom-translate">{tr.auto}</button></div>
+                <p class="partner-i18n-help">{tr.warning}</p><p id="distrib-custom-translate-status" role="status" aria-live="polite"></p>
+                <div class="partner-i18n-grid">{localeCodes.map(code=><fieldset class="partner-i18n-card" data-custom-translation={code} hidden={code===lang}>
+                  <legend lang={code} dir={code==='ar'?'rtl':'ltr'}>{tr.language[code]}</legend>
+                  <label for={`distrib-custom-${code}-name`}>{copy.shop_thirdName}</label><input id={`distrib-custom-${code}-name`} maxlength="140" lang={code} dir={code==='ar'?'rtl':'ltr'}/>
+                  <label for={`distrib-custom-${code}-desc`}>{copy.shop_thirdDesc}</label><textarea id={`distrib-custom-${code}-desc`} maxlength="1200" rows="3" lang={code} dir={code==='ar'?'rtl':'ltr'}></textarea>
+                  <label for={`distrib-custom-${code}-pack`}>{copy.shop_thirdPack}</label><input id={`distrib-custom-${code}-pack`} maxlength="100" lang={code} dir={code==='ar'?'rtl':'ltr'}/>
+                </fieldset>)}</div>
+                <label class="partner-checkbox" for="distrib-custom-reviewed"><input id="distrib-custom-reviewed" type="checkbox" />{tr.review}</label>
+              </div>
               <div class="partner-field"><label for="distrib-custom-image">{copy.shop_thirdImage}</label><input id="distrib-custom-image" type="file" accept="image/png,image/jpeg,image/webp"/></div>
               <label class="partner-checkbox" for="distrib-custom-request"><input id="distrib-custom-request" type="checkbox" checked />{copy.shop_thirdAsk}</label>
               <div class="partner-field"><label for="distrib-custom-price">{copy.shop_thirdPrice}</label><input id="distrib-custom-price" type="number" min="0.01" max="1000000000" step="0.01" disabled/></div>
@@ -292,6 +309,15 @@ const copy = {
   .partner-business-form input[type=file]{font-size:.8rem;min-width:0}
   .partner-upload-preview{display:block;max-width:180px;max-height:120px;object-fit:contain;margin-top:8px}
   .partner-upload-preview[hidden]{display:none!important}
+  .partner-i18n-editor{border:1px solid #bdd8cc;background:#f5faf8;border-radius:12px;padding:15px;min-width:0}
+  .partner-i18n-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .partner-i18n-head button{min-height:43px}.partner-i18n-help{font-size:.83rem;color:#486472;line-height:1.5;margin:6px 0 10px}
+  .partner-i18n-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+  .partner-i18n-card{min-width:0;padding:12px;border:1px solid #cee3db;border-radius:10px;background:#fff}
+  .partner-i18n-card[hidden]{display:none!important}.partner-i18n-card legend{padding-inline:5px;font-weight:780;color:#0d644e}
+  .partner-i18n-card label{margin:9px 0 4px}.partner-i18n-card :is(input,textarea){width:100%;min-width:0}
+  #distrib-custom-translate-status{font-size:.83rem;font-weight:650;overflow-wrap:anywhere}
+  #distrib-custom-translate-status[data-error="true"]{color:#a92e3e}
   .partner-custom-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
   :global(.partner-custom-tile){border:1px solid #d1e4da;border-radius:12px;padding:14px;background:#f6faf8;display:flex;flex-direction:column;gap:8px}
   :global(.partner-custom-tile img){width:100%;max-height:135px;object-fit:contain}
