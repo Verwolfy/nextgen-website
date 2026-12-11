@@ -148,6 +148,15 @@
         [s.name,locationOf(s)].join(' ').toLocaleLowerCase().includes(query)));
       for(const seller of filtered){
         const card=el('article',undefined,'directory-card');
+        // Only the approved public cover URL is eligible for the decorative watermark.
+        // A missing or revoked cover leaves the readable neutral card intact.
+        const coverUrl=trustedImage(seller.coverUrl);
+        if(coverUrl){
+          const cover=publicMedia(coverUrl,'directory-card-cover','');
+          cover.setAttribute('aria-hidden','true');
+          cover.fetchPriority='low';
+          card.append(cover);
+        }
         const top=el('div',undefined,'directory-card-head');
         const logo=el('span',undefined,'directory-store-icon');
         logo.setAttribute('aria-hidden','true');logo.textContent='▦';
