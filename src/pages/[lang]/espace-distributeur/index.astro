@@ -237,7 +237,7 @@ const localeCodes=['fr','ar','en'] as const;
               <div class="partner-field full"><label for="distrib-custom-desc">{copy.shop_thirdDesc}</label><textarea id="distrib-custom-desc" maxlength="1200" rows="3"></textarea></div>
               <div class="partner-field"><label for="distrib-custom-pack">{copy.shop_thirdPack}</label><input id="distrib-custom-pack" maxlength="100"/></div>
               <div class="partner-field full partner-i18n-editor" id="distrib-custom-i18n">
-                <div class="partner-i18n-head"><strong>{tr.translations}</strong><button type="button" class="btn btn-outline" id="distrib-custom-translate">{tr.auto}</button></div>
+                <div class="partner-i18n-head"><strong>{tr.translations}</strong><button type="button" class="btn btn-outline" id="distrib-custom-translate" disabled>{tr.auto}</button></div>
                 <p class="partner-i18n-help">{tr.warning}</p><p id="distrib-custom-translate-status" role="status" aria-live="polite"></p>
                 <div class="partner-i18n-grid">{localeCodes.map(code=><fieldset class="partner-i18n-card" data-custom-translation={code} hidden={code===lang}>
                   <legend lang={code} dir={code==='ar'?'rtl':'ltr'}>{tr.language[code]}</legend>
