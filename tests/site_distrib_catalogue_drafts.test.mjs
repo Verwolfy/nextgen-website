@@ -255,7 +255,7 @@ test('edit buttons for private drafts show legible localized text and reopen the
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:hover\)/);
   assert.match(page,/:global\(#distrib-draft-rows \.partner-draft-edit:focus-visible\)/);
   assert.match(page,/background:#edf8f3;color:#07533e/);
-  assert.match(page,/v=20261211-reviewed-i18n-ui/);
+  assert.match(page,/v=20261211-customer-preview/);
 });
 
 test('private catalogue draft filters stay local, localized and never mutate commercial offers',()=>{
