@@ -54,6 +54,16 @@ Tests automatisés `tests/site_distrib_custom_i18n.test.mjs` : textes FR/AR/EN, 
 
 **Restant :** essai du bouton depuis une **vraie session distributeur**, qualité des six directions FR/AR/EN sur des produits de construction réels, révision humaine, revue administrateur et test mobile FR/AR RTL/EN. **Liaison Production `AI` active, redéploiement `914d0334-43ff-4c6a-a319-ca4a0fee08ea` réussi et `translationAvailable:true` confirmé par HTTP 200.** Le nouveau moteur Gemma a été testé depuis l'API du compte Cloudflare et des tests de l'API NextGen avec modèle simulé ; une vraie requête authentifiée du navigateur à la passerelle Pages reste à réceptionner. Aucune publication automatique. **Suivre le quota gratuit Workers AI et les erreurs 503 du moteur.**
 
+## Lot de fiabilisation — 11 décembre 2026, 14 h 35–14 h 40 UTC
+
+- **Essai réel Cloudflare Workers AI, sans données client :** trois appels directs au modèle Gemma 4, en partant du français, de l'arabe et de l'anglais. Chacun a fourni les deux langues cibles : **six sens de traduction** vérifiés sur une fiche fictive de mortier de réparation pour béton. Nom, description, épaisseur **5 à 10 mm**, restriction **5 °C** et emballage **25 kg** conservés dans ces six résultats. Ces essais valident le moteur mais **pas** le bouton en session distributeur ni la correction de toutes les fiches techniques.
+- **Contrôle automatique de fidélité ajouté** à `functions/api/site-distrib/custom-translate.js` : comparer les valeurs numériques par champ (dont décimales FR/EN, chiffres arabes/occidentaux et température négative) ainsi que les codes techniques alphanumériques comme `C2TE` et `S1` avant de retourner les suggestions. Réponse incohérente → erreur contrôlée, **aucune sauvegarde en base**. Cela ne remplace pas la relecture des normes, des restrictions et du vocabulaire.
+- **Protection des corrections humaines :** le portail mémorise l'identifiant du produit en cours et le contenu des trois langues lors de l'appel. Une réponse tardive ne remplace pas la fiche d'un autre produit ni les corrections effectuées pendant la génération.
+- **Tests de régression :** scénarios ajoutés dans `tests/site_distrib_custom_i18n.test.mjs` pour nombres, décimales, chiffres arabes, températures négatives, classes techniques, et protection des modifications saisies. Déploiement CI Cloudflare déclenché sur `main` ; vérifier le statut final de son commit avant de déclarer la recette complète.
+- **Supabase, lecture seule :** 1 produit tiers, 2 brouillons FENEK, **0 offre** ; aucune donnée commerciale modifiée lors de ce lot.
+
+**Limites restantes :** erreur d'unités sémantiques, contresens malgré des nombres identiques, normes et emplois interdits nécessitent une relecture humaine ; session réelle distributeur + revue administrateur non testées. Pas d'approbation ou publication automatique.
+
 ## Code principal
 
 `src/server/site-distrib-translations.js`, `functions/api/site-distrib/custom-translate.js`, `functions/api/site-distrib/custom-products.js`, `functions/api/site-distrib/public-catalogue.js`, `functions/api/site-distrib/admin/shop-review.js`, `public/scripts/site-distrib-portal.js`, `public/scripts/site-distrib-directory.js`, `public/scripts/site-distrib-admin.js`, `src/pages/[lang]/espace-distributeur/index.astro`.
