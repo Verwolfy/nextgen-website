@@ -124,7 +124,10 @@ const localeCodes=['fr','ar','en'] as const;
           <section class="partner-surface" id="distrib-panel-products" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-products" hidden>
             <div class="partner-catalogue-heading">
               <h3 id="distrib-products-title">{copy.products}</h3>
-              <button id="distrib-preview-open" class="btn partner-preview-open" type="button" disabled aria-controls="distrib-store-preview" aria-expanded="false">{copy.previewButton}</button>
+              <div class="partner-preview-actions">
+                <button id="distrib-preview-open" class="btn partner-preview-open" type="button" disabled aria-controls="distrib-store-preview" aria-expanded="false">{copy.previewButton}</button>
+                <button id="distrib-client-open-catalogue" class="btn partner-client-open" type="button" disabled aria-haspopup="dialog" aria-controls="distrib-client-dialog">{copy.clientButton}</button>
+              </div>
             </div>
             <section id="distrib-store-preview" class="partner-preview" aria-label={copy.previewTitle} hidden>
               <div class="partner-preview-top">
@@ -359,6 +362,8 @@ const localeCodes=['fr','ar','en'] as const;
   @media(max-width:620px){.partner-business-form{grid-template-columns:1fr}}
   .partner-catalogue-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
   .partner-catalogue-heading h3{margin:0}
+  .partner-preview-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .partner-preview-actions .partner-client-open{margin-top:0}
   .partner-client-open{display:inline-flex;align-items:center;justify-content:center;margin-top:20px;min-height:46px;padding:12px 20px;background:#087454;color:#fff;border:1px solid #087454;border-radius:10px;font-weight:780;cursor:pointer}
   .partner-client-open:disabled{opacity:.58;cursor:not-allowed}
   .partner-client-open:focus-visible,.partner-client-close:focus-visible{outline:3px solid #2aa780;outline-offset:3px}
@@ -395,6 +400,8 @@ const localeCodes=['fr','ar','en'] as const;
   .partner-client-grid :global(.partner-client-image){height:190px;background:#f2f8f5;border:1px solid #e1eee9;border-radius:11px;display:grid;place-items:center;overflow:hidden}
   .partner-client-grid :global(.partner-client-image img){width:100%;height:100%;max-width:100%;object-fit:contain}
   .partner-client-grid :global(.partner-client-image img[hidden]){display:none!important}
+  :global(.partner-image-fallback){display:grid;place-items:center;text-align:center;color:#526f66;font-size:.84rem;font-weight:700;padding:12px}
+  :global(.partner-image-fallback[hidden]){display:none!important}
   .partner-client-grid :global(.partner-client-image-placeholder){display:grid;place-items:center;color:#54766c;font-weight:700;font-size:.85rem;text-align:center;padding:15px}
   .partner-client-grid :global(.partner-client-image-placeholder[hidden]){display:none!important}
   .partner-client-grid :global(.partner-client-card details){border-top:1px solid #e4ece8;margin-top:10px;padding-top:10px}
