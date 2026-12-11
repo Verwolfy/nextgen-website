@@ -3,6 +3,7 @@ import {ranges,rangeName,rangeColor,messages,type Lang} from '../data/site';
 import {catalogueProjects,projectsByRange,conceptPackshot,packagingLabelFor} from '../lib/catalogue-projets';
 import {catalogueCopy} from '../data/catalogue-content';
 import {editorialCopy} from '../data/editorial';
+import RangeOverview from './RangeOverview.astro';
 interface Props { lang:Lang }
 const {lang}=Astro.props;
 const t=catalogueCopy[lang];
@@ -31,6 +32,7 @@ const filters = {
 }[lang];
 ---
 <section class="catalogue-projects" aria-labelledby="catalogue-count">
+  <RangeOverview lang={lang} integrated />
   <div class="concepts-lead">
     <div><span class="eyebrow">{t.concept}</span><h2 id="catalogue-count">{t.title}</h2><p>{t.intro}</p></div>
     <span class="concept-count">{catalogueProjects.length} <small>{t.count}</small></span>
