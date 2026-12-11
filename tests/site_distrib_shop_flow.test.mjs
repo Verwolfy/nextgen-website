@@ -279,3 +279,18 @@ test('atomic shop write failure does not fall back to separate profile/point wri
     assert.equal(writes[0].path,'/rest/v1/rpc/site_distrib_save_storefront_v1');
   });
 });
+
+test('storefront API preserves a single invoker-RLS transaction for profile plus location',()=>{
+  const api=readFileSync(new URL('../functions/api/site-distrib/shop-profile.js',import.meta.url),'utf8');
+  const schema=readFileSync(new URL('../commerce/spec/site_distrib_v8_atomic_shop_save.sql',import.meta.url),'utf8');
+  assert.match(api,/\/rest\/v1\/rpc\/site_distrib_save_storefront_v1/);
+  assert.doesNotMatch(api,/sellerWrite\(/);
+  assert.match(api,/authorization:'Bearer '\+ctx\.token/);
+  assert.match(schema,/language plpgsql security invoker/);
+  assert.match(schema,/public\.site_distrib_membres m/);
+  assert.match(schema,/update public\.site_distrib_profils_boutique/);
+  assert.match(schema,/update public\.site_distrib_points_vente/);
+  assert.match(schema,/select \* into strict profile_row/);
+  assert.doesNotMatch(schema,/set review_status=/);
+  assert.match(schema,/grant execute on function public\.site_distrib_save_storefront_v1/);
+});
