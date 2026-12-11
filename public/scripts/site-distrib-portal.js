@@ -185,12 +185,13 @@
     const role=companies.find(x=>x.id===companySelect.value)?.role;
     const editable=['owner','manager','catalog_editor'].includes(role);
     for(const item of customProducts){
+      const display=productDisplay(item);
       const card=document.createElement('article');card.className='partner-custom-tile';
       if(validShopMediaPath(item.image_path)){
         const img=document.createElement('img');img.alt=item.name;img.loading='lazy';card.append(img);
         void displayPrivateMedia(img,item.image_path,item.id);
       }
-      for(const text of [item.brand_name||'',item.name,item.packaging_label||'',
+      for(const text of [item.brand_name||'',display.name,display.packaging||'',
         item.price_on_request?labels.onRequest:String(item.unit_price_dzd||'')+' DZD',
         item.moderation_status==='approved'
           ?(customOfferStatus.get(item.id)==='published'?shopReviewWords.productPublished
@@ -251,9 +252,25 @@
   }
   function customTranslationObject(){
     recordSourceFields();
-    return {source_lang:activeCustomSource,
+    const content={source_lang:activeCustomSource,
       reviewed:el('distrib-custom-reviewed').checked,
       ...Object.fromEntries(customLangs.map(code=>[code,translationFields(code)]))};
+    const source=content[activeCustomSource];
+    const complete=customLangs.every(code=>{
+      const current=content[code];
+      return current.name.length>=2
+        &&(!source.description||!!current.description)
+        &&(!source.packaging||!!current.packaging);
+    });
+    if(!complete)content.reviewed=false;
+    return content;
+  }
+  function productDisplay(product){
+    const content=product.content_i18n||{};
+    const localized=content[lang]||content[content.source_lang]||{};
+    return {name:localized.name||product.name||'',
+      description:localized.description||product.description||'',
+      packaging:localized.packaging||product.packaging_label||''};
   }
   function updateSourcePanel(code){
     for(const field of document.querySelectorAll('[data-custom-translation]'))
@@ -773,6 +790,7 @@
       grid.append(article);
     }
     for(const product of customProducts){
+      const translated=productDisplay(product);
       const article=document.createElement('article');
       article.className='partner-preview-product';
       if(validShopMediaPath(product.image_path)){
@@ -782,8 +800,9 @@
         void displayPrivateMedia(img,product.image_path,product.id);
       }
       previewText(article,'span',product.brand_name||'Autres marques','partner-preview-range');
-      previewText(article,'h5',product.name||'');
-      previewText(article,'p',catalogueWords.previewPack+': '+(product.packaging_label||'—'));
+      previewText(article,'h5',translated.name);
+      previewText(article,'p',catalogueWords.previewPack+': '+(translated.packaging||'—'));
+      if(translated.description)previewText(article,'p',translated.description);
       previewText(article,'p',draftPrice(product),'partner-preview-price');
       previewText(article,'p',catalogueWords.previewAvailability+': '+
         (catalogueWords[product.stock_status]||catalogueWords.on_request));
