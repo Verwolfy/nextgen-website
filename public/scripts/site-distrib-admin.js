@@ -531,6 +531,35 @@
           detail(panel.dataset.photo,item.packaging);
         }
         if(meta.childElementCount)row.append(meta);
+        if(item.type==='third_party_product'){
+          const wording=lang==='ar'
+            ?{header:'الترجمات ومراجعة المحتوى التقني',pending:'يجب مراجعة النصوص الثلاثة قبل الموافقة.',name:'المنتج',description:'الوصف',packaging:'التعبئة'}
+            :lang==='en'
+              ?{header:'Translations and technical review',pending:'Review all three language versions before approval.',name:'Product',description:'Description',packaging:'Packaging'}
+              :{header:'Traductions et revue technique',pending:'Les trois versions doivent être vérifiées avant approbation.',name:'Produit',description:'Description',packaging:'Conditionnement'};
+          const heading=document.createElement('h4');heading.textContent=wording.header;row.append(heading);
+          const translations=item.translations||{};
+          if(item.translationsReady!==true){
+            const warning=document.createElement('p');
+            warning.className='ng-admin-translation-warning';warning.textContent=wording.pending;
+            row.append(warning);
+          }
+          const languages=document.createElement('div');languages.className='ng-admin-i18n-grid';
+          for(const code of ['fr','ar','en']){
+            const fields=translations[code];
+            const box=document.createElement('section');box.className='ng-admin-i18n-card';
+            box.lang=code;box.dir=code==='ar'?'rtl':'ltr';
+            const head=document.createElement('strong');
+            head.textContent={fr:'Français',ar:'العربية',en:'English'}[code];
+            box.append(head);
+            for(const [field,label]of [['name',wording.name],['description',wording.description],['packaging',wording.packaging]]){
+              const line=document.createElement('p');
+              line.textContent=label+': '+(fields?.[field]||'—');box.append(line);
+            }
+            languages.append(box);
+          }
+          row.append(languages);
+        }
         const photos=document.createElement('div');
         photos.className='ng-admin-shop-review-photos';
         const attachMedia=(mediaUrl,alt)=>{
@@ -562,6 +591,12 @@
           for(const [decision,label] of [['approved',panel.dataset.approve],['rejected',panel.dataset.reject]]){
             const button=document.createElement('button');
             button.type='button';button.textContent=label;
+            if(item.type==='third_party_product'&&decision==='approved'
+              &&item.translationsReady!==true){
+              button.disabled=true;
+              button.title=lang==='ar'?'الترجمات غير مكتملة':lang==='en'
+                ?'Translations require review':'Traductions à compléter et vérifier';
+            }
             button.addEventListener('click',async()=>{
               if(!window.confirm(panel.dataset.confirm||'Confirm?'))return;
               button.disabled=true;
