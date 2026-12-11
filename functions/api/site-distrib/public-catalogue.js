@@ -29,16 +29,35 @@ export async function onRequestGet({request,env}) {
   if(typeof secret!=='string'||secret.length<40||secret===settings.key)
     return reply(503,{ok:false,code:'PUBLIC_CATALOGUE_SECRET_MISSING'});
   try {
-    const [sellers,offers,products,productPermissions,skuPermissions,customProducts,skus]=await Promise.all([
+    // Read the public sale offers *first*: when nothing is published, do not
+    // request seller identities, private vendor metadata, ERP products, SKU
+    // authorizations, or third-party product records. This is the dominant
+    // case before commerce is launched (1 Supabase request instead of 7).
+    //
+    // Do not cache results: withdrawing an offer, suspending a seller or
+    // revoking an authorization must take effect on the next request.
+    const offers=await fetchRows(settings,secret,
+      'site_distrib_offres?select=id,distributor_id,fenek_sku_id,custom_product_id,unit_price_dzd,price_on_request,stock_status,minimum_quantity,publication_status&publication_status=eq.published&limit=501');
+    if(offers.length>500)
+      return reply(503,{ok:false,code:'PUBLIC_CATALOGUE_INCOMPLETE'});
+    if(offers.length===0)
+      return reply(200,{ok:true,offers:[]});
+
+    // Request only the data families used by the current published offers.
+    // Third-party-only catalogue: 3 reads. FENEK-only: 6 reads.
+    // Mixed catalogue: 7 reads. Existing fail-closed checks remain intact.
+    const needsFenek=offers.some(o=>typeof o.fenek_sku_id==='string'&&o.fenek_sku_id.length>0);
+    const needsCustom=offers.some(o=>typeof o.custom_product_id==='string'&&o.custom_product_id.length>0);
+    const readIf=(needed,path)=>needed?fetchRows(settings,secret,path):Promise.resolve([]);
+    const [sellers,products,productPermissions,skuPermissions,customProducts,skus]=await Promise.all([
       fetchRows(settings,secret,'site_distrib_distributeurs?select=id,slug,business_name,wilaya,status,visible&limit=501'),
-      fetchRows(settings,secret,'site_distrib_offres?select=id,distributor_id,fenek_sku_id,custom_product_id,unit_price_dzd,price_on_request,stock_status,minimum_quantity,publication_status&publication_status=eq.published&limit=501'),
-      fetchRows(settings,secret,'site_produits?select=pf_id,slug,gamme,produit_reel_confirme,publie,statut_technique,statut_commercial,fiche_technique_validee,fds_validee&limit=501'),
-      fetchRows(settings,secret,'site_distrib_autorisations_fenek?select=source_pf_id,sale_authorized&limit=501'),
-      fetchRows(settings,secret,'site_distrib_autorisations_sku?select=source_sku_id,source_pf_id,sale_authorized&limit=2001'),
-      fetchRows(settings,secret,'site_distrib_produits_tiers?select=id,distributor_id,name,brand_name,description,packaging_label,content_i18n,image_path,moderation_status&limit=501'),
-      fetchRows(settings,secret,'sku_conditionnement?select=sku_id,pf_id,actif&limit=2001'),
+      readIf(needsFenek,'site_produits?select=pf_id,slug,gamme,produit_reel_confirme,publie,statut_technique,statut_commercial,fiche_technique_validee,fds_validee&limit=501'),
+      readIf(needsFenek,'site_distrib_autorisations_fenek?select=source_pf_id,sale_authorized&limit=501'),
+      readIf(needsFenek,'site_distrib_autorisations_sku?select=source_sku_id,source_pf_id,sale_authorized&limit=2001'),
+      readIf(needsCustom,'site_distrib_produits_tiers?select=id,distributor_id,name,brand_name,description,packaging_label,content_i18n,image_path,moderation_status&limit=501'),
+      readIf(needsFenek,'sku_conditionnement?select=sku_id,pf_id,actif&limit=2001'),
     ]);
-    if(sellers.length>500||offers.length>500||products.length>500
+    if(sellers.length>500||products.length>500
       ||productPermissions.length>500||skuPermissions.length>2000
       ||customProducts.length>500||skus.length>2000)
       return reply(503,{ok:false,code:'PUBLIC_CATALOGUE_INCOMPLETE'});
