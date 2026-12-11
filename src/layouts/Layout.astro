@@ -65,7 +65,19 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
       <SiteSearch lang={lang} />
     </div>
     <nav aria-label={t.navigationLabel} class="nav">
-      {navSections.map(s=><a href={`/${lang}/${s}/`} aria-current={Astro.url.pathname===`/${lang}/${s}/`?'page':undefined}>{t.menu[s]}</a>)}
+      {navSections.map(s=><a href={`/${lang}/${s}/`} aria-current={Astro.url.pathname===`/${lang}/${s}/`?'page':undefined}
+        class={s==='distributeurs'?'nav-shop-icon':undefined}
+        aria-label={s==='distributeurs'?t.menu[s]:undefined}
+        title={s==='distributeurs'?t.menu[s]:undefined}>
+        {s==='distributeurs'
+          ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 9 4.5 3h15L21 9" />
+              <path d="M3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9" />
+              <path d="M5 15v6h14v-6M9 21v-6h6v6" />
+            </svg>
+          : t.menu[s]}
+      </a>)}
     </nav>
     <div class="ng-header-tools">
       <HeaderPreferences lang={lang} suffix={suffix} languageLabel={t.languageLabel} />
@@ -75,7 +87,16 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
     <details class="mobile-nav">
       <summary class="mobile-trigger" aria-label={t.mobileMenu}><span aria-hidden="true">☰</span><span class="mobile-trigger-label">{t.mobileMenu}</span></summary>
       <nav class="mobile-links" aria-label={t.navigationLabel}>
-        {navSections.map(s=><a href={`/${lang}/${s}/`} aria-current={Astro.url.pathname===`/${lang}/${s}/`?'page':undefined}>{t.menu[s]}</a>)}
+        {navSections.map(s=><a href={`/${lang}/${s}/`} aria-current={Astro.url.pathname===`/${lang}/${s}/`?'page':undefined}>
+          {s==='distributeurs'
+            ? <span class="mobile-shop-label"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M3 9 4.5 3h15L21 9"/>
+                <path d="M3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9"/>
+                <path d="M5 15v6h14v-6M9 21v-6h6v6"/>
+              </svg><span>{t.menu[s]}</span></span>
+            : t.menu[s]}
+        </a>)}
       </nav>
     </details>
    </div>
@@ -93,6 +114,15 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
   :global(.header .container.header-row){
     max-width:1440px;padding-inline:clamp(14px,2.2vw,30px);gap:clamp(10px,1.1vw,18px)
   }
+  /* Distinct, compact network entry in the existing Catalogue / Resources slot. */
+  :global(.header .nav a.nav-shop-icon){width:44px;min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#07684e;background:#eaf5f0;border:1px solid #bbddcf;border-radius:11px;align-self:center;vertical-align:middle}
+  :global(.header .nav a.nav-shop-icon:hover){color:#064b39;background:#d6eee2;border-color:#82bda4;text-decoration:none}
+  :global(.header .nav a.nav-shop-icon[aria-current=page]){color:#fff;background:#087251;border-color:#087251}
+  :global(.header .nav a.nav-shop-icon[aria-current=page]::after){display:none}
+  :global(.header .nav a.nav-shop-icon:focus-visible){outline:3px solid #1e9b75;outline-offset:3px}
+  :global(.header .mobile-shop-label){display:inline-flex;align-items:center;gap:9px}
+  :global(html[data-theme='dark'] .header .nav a.nav-shop-icon){background:#183d35;border-color:#376c5d;color:#b5eacf}
+  :global(html[data-theme='dark'] .header .nav a.nav-shop-icon[aria-current=page]){background:#15664c;color:#fff}
   /* Six desktop destinations share the header with the N-G members selector. */
   :global(.header .header-row .nav){flex-wrap:nowrap;white-space:nowrap;min-width:0;gap:clamp(4px,.62vw,9px);font-size:clamp(.72rem,.84vw,.82rem)}
   :global(.header .header-row .nav a){flex:0 0 auto}
