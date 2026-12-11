@@ -105,7 +105,7 @@ test('public boutique uses store location and a clear empty-catalogue state with
   assert.match(js,/brandSelect\.closest\('label'\)\.hidden=items\.length===0/);
   assert.match(js,/status\.classList\.toggle\('shop-empty-state',visible\.length===0\)/);
   assert.match(storefront,/\.shop-brand-filter\[hidden\]\{display:none!important\}/);
-  assert.match(storefront,/v=20261211-directory-cover/);
+  assert.match(storefront,/v=20261211-third-party-i18n/);
 });
 
 test('approved store logo and actual store region appear consistently in directory and wilaya search',()=>{
