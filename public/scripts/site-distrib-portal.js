@@ -39,6 +39,7 @@
   let catalogueEditor = false;
   let catalogueBusy = false;
   let clientCatalogueReady = false,clientShopReady = false;
+  let clientPreviewOpener = null;
   let shopProfile=null,shopPoint=null,customProducts=[];
   let customOfferStatus=new Map();
   let shopLogoPath=null,shopCoverPath=null,customImagePath=null;
@@ -820,9 +821,14 @@
       article.className='partner-preview-product';
       if(validShopMediaPath(product.image_path)){
         const media=document.createElement('div');media.className='partner-preview-image';
+        const fallback=previewText(media,'span',clientWords.photo,'partner-image-fallback');
         const img=document.createElement('img');img.alt=product.name||'';
-        img.loading='lazy';img.decoding='async';media.append(img);article.append(media);
-        void displayPrivateMedia(img,product.image_path,product.id);
+        img.loading='lazy';img.decoding='async';
+        img.addEventListener('error',()=>{img.hidden=true;fallback.hidden=false;});
+        media.append(img);article.append(media);
+        void displayPrivateMedia(img,product.image_path,product.id).then(()=>{
+          fallback.hidden=!img.hidden;
+        });
       }
       previewText(article,'span',product.brand_name||'Autres marques','partner-preview-range');
       previewText(article,'h5',translated.name);
@@ -845,8 +851,10 @@
     en:{all:'All brands',fenek:'FENEK',other:'Other brands',photo:'Photo not added',pack:'Packaging',stock:'Availability',minimum:'Minimum order',description:'Product description',phone:'Phone',whatsapp:'WhatsApp',facebook:'Facebook',website:'Website',address:'Address',hours:'Opening hours',draft:'Private draft · unpublished'},
   }[lang];
   function updateClientPreviewAvailability(){
-    const button=el('distrib-client-open');
-    if(button)button.disabled=!(accessToken&&clientCatalogueReady&&clientShopReady);
+    for(const id of ['distrib-client-open','distrib-client-open-catalogue']){
+      const button=el(id);
+      if(button)button.disabled=!(accessToken&&clientCatalogueReady&&clientShopReady);
+    }
   }
   function closeClientPreview(){
     const modal=el('distrib-client-dialog');
@@ -968,8 +976,9 @@
     brand.value=[...brand.options].some(opt=>opt.value===saved)?saved:'all';
     renderClientOffers();
   }
-  function openClientPreview(){
+  function openClientPreview(event){
     if(!accessToken||!clientCatalogueReady||!clientShopReady)return;
+    clientPreviewOpener=event?.currentTarget||el('distrib-client-open');
     const modal=el('distrib-client-dialog');
     renderClientPreview();
     if(!modal.open)modal.showModal();
@@ -1448,11 +1457,13 @@
     el('distrib-custom-price').disabled=isRequest;
     if(isRequest)el('distrib-custom-price').value='';
   });
-  el('distrib-client-open').addEventListener('click',openClientPreview);
+  for(const id of ['distrib-client-open','distrib-client-open-catalogue'])
+    el(id).addEventListener('click',openClientPreview);
   el('distrib-client-brand').addEventListener('change',renderClientOffers);
   el('distrib-client-close').addEventListener('click',closeClientPreview);
   el('distrib-client-dialog').addEventListener('close',()=>{
-    if(accessToken&&!el('distrib-client-open').disabled)el('distrib-client-open').focus();
+    const opener=clientPreviewOpener;clientPreviewOpener=null;
+    if(accessToken&&opener&&!opener.disabled)opener.focus();
   });
   el('distrib-preview-open').addEventListener('click',openStorePreview);
   el('distrib-preview-close').addEventListener('click',()=>{
