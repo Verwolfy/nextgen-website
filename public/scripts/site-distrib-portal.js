@@ -200,6 +200,11 @@
           :shopReviewWords.draft]){
         const p=document.createElement('p');p.textContent=text;card.append(p);
       }
+      if(item.moderation_status!=='approved'&&item.content_i18n?.reviewed!==true){
+        const hint=document.createElement('p');
+        hint.className='partner-custom-translation-hint';
+        hint.textContent=trWords.incomplete;card.append(hint);
+      }
       if(item.moderation_status==='approved'&&['owner','manager'].includes(role)){
         const offerStatus=customOfferStatus.get(item.id);
         const active=offerStatus==='published';
