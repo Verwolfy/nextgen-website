@@ -9,7 +9,7 @@ const text=value=>typeof value==='string'?value.trim():'';
 const valid=(value,max)=>typeof value==='string'&&value.length<=max;
 export async function onRequestPost({request,env}){
   if(!sameOriginPost(request))return reply(403,{ok:false,code:'ORIGIN_REJECTED'});
-  const body=await readJsonLimited(request,3200);
+  const body=await readJsonLimited(request,7000);
   if(!body||typeof body!=='object'||Array.isArray(body)
     ||Object.keys(body).some(k=>!['distributorId','sourceLang','name','description','packaging'].includes(k))
     ||!productLocales.includes(body.sourceLang)
