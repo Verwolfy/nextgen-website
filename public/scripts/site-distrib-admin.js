@@ -484,18 +484,64 @@
         if(typeof item.description==='string'&&item.description){
           const desc=document.createElement('p');desc.textContent=item.description;row.append(desc);
         }
-        if(typeof item.packaging==='string'&&item.packaging){
-          const pack=document.createElement('p');pack.textContent=item.packaging;row.append(pack);
+        const meta=document.createElement('div');
+        meta.className='ng-admin-shop-review-meta';
+        const detail=(label,value)=>{
+          if(value===null||value===undefined||String(value).trim()==='')return;
+          const text=document.createElement('p');
+          text.textContent=label+': '+String(value);
+          meta.append(text);
+        };
+        const external=(label,url)=>{
+          if(typeof url!=='string')return;
+          let verified;
+          try{verified=new URL(url)}catch{return}
+          if(verified.protocol!=='https:'||verified.username||verified.password)return;
+          const link=document.createElement('a');
+          link.className='ng-admin-shop-review-link';
+          link.href=verified.href;link.target='_blank';
+          link.rel='noopener noreferrer';link.textContent=label;
+          const line=document.createElement('p');line.append(link);meta.append(line);
+        };
+        if(item.type==='shop_profile'){
+          const shop=item.shop||{};
+          const address=[shop.address,shop.commune,shop.wilaya]
+            .filter(x=>typeof x==='string'&&x.trim()).join(' · ');
+          detail(panel.dataset.location,address);
+          detail(panel.dataset.hours,shop.hours);
+          detail(panel.dataset.phone,item.contact);
+          external(panel.dataset.facebook,item.facebook);
+          external(panel.dataset.website,item.website);
+          const lat=Number(shop.latitude),lng=Number(shop.longitude);
+          if(shop.latitude!==null&&shop.latitude!==undefined
+            &&shop.longitude!==null&&shop.longitude!==undefined
+            &&Number.isFinite(lat)&&Number.isFinite(lng)
+            &&lat>=-90&&lat<=90&&lng>=-180&&lng<=180){
+            external(panel.dataset.gps,'https://www.google.com/maps/search/?api=1&query='
+              +encodeURIComponent(lat+','+lng));
+          }
+        }else{
+          detail(panel.dataset.brand,item.brand);
+          detail(panel.dataset.price,item.priceOnRequest===true
+            ?panel.dataset.onRequest
+            :item.priceDzd==null?'':String(item.priceDzd)+' DZD');
+          detail(panel.dataset.stock,item.stockStatus);
+          detail(panel.dataset.number,item.stockQuantity);
+          detail(panel.dataset.minimum,item.minimumQuantity);
+          detail(panel.dataset.photo,item.packaging);
         }
-        if(typeof item.imageUrl==='string'&&item.imageUrl.startsWith(
-          '/api/site-distrib/media?visibility=admin&')){
+        if(meta.childElementCount)row.append(meta);
+        const photos=document.createElement('div');
+        photos.className='ng-admin-shop-review-photos';
+        const attachMedia=(mediaUrl,alt)=>{
+          if(typeof mediaUrl!=='string'||!mediaUrl.startsWith(
+            '/api/site-distrib/media?visibility=admin&'))return;
           const img=document.createElement('img');
-          img.alt=item.name||'';img.loading='lazy';img.hidden=true;
-          img.style.cssText='display:block;width:180px;max-height:170px;object-fit:contain;margin:8px 0';
-          row.append(img);
+          img.className='ng-admin-shop-review-photo';
+          img.alt=alt;img.loading='lazy';img.hidden=true;photos.append(img);
           const bearer=token,controller=new AbortController();
           adminReviewImageControllers.add(controller);
-          void fetch(item.imageUrl,{headers:{authorization:'Bearer '+bearer},
+          void fetch(mediaUrl,{headers:{authorization:'Bearer '+bearer},
             cache:'no-store',credentials:'omit',signal:controller.signal})
             .then(async response=>{
               if(!response.ok||!['image/png','image/jpeg','image/webp'].includes(
@@ -507,7 +553,10 @@
               img.src=url;img.hidden=false;
             }).catch(()=>{img.hidden=true})
             .finally(()=>adminReviewImageControllers.delete(controller));
-        }
+        };
+        attachMedia(item.imageUrl,item.name||panel.dataset.photo);
+        if(item.type==='shop_profile')attachMedia(item.coverUrl,panel.dataset.cover);
+        if(photos.childElementCount)row.append(photos);
         if(result.canDecide===true&&adminRole==='network_admin'){
           const actions=document.createElement('div');actions.className='ng-admin-shop-review-actions';
           for(const [decision,label] of [['approved',panel.dataset.approve],['rejected',panel.dataset.reject]]){
@@ -518,10 +567,15 @@
               button.disabled=true;
               try{
                 await request('admin/shop-review',{auth:true,method:'POST',
-                  body:{distributorId:item.distributorId,id:item.id,type:item.type,decision}});
+                  body:{distributorId:item.distributorId,id:item.id,type:item.type,decision,
+                    updatedAt:item.updatedAt,
+                    locationUpdatedAt:item.locationUpdatedAt??null}});
                 await loadShopReviews();
                 status(translations.success);
-              }catch{status(translations.error,true);button.disabled=false}
+              }catch{
+                status(panel.dataset.changed||translations.error,true);
+                await loadShopReviews();
+              }
             });
             actions.append(button);
           }
