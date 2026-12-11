@@ -1,21 +1,50 @@
 ---
 import { ranges, rangeName, rangeColor, messages, type Lang } from '../data/site';
 import { editorialCopy } from '../data/editorial';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; integrated?: boolean }
+const { lang, integrated = false } = Astro.props;
 const t = messages[lang];
 const edit = editorialCopy[lang];
+const actions = {
+  fr: {products:'Voir les produits',details:'Présentation de la gamme'},
+  ar: {products:'عرض المنتجات',details:'تعرف على المجموعة'},
+  en: {products:'View products',details:'About this range'},
+}[lang];
 ---
-<section aria-labelledby="ranges-intro">
+<section class={integrated?'range-overview-integrated':undefined} aria-labelledby="ranges-intro">
   <div class="section-head"><h2 id="ranges-intro">{t.ourRanges}</h2><p>{edit.rangesLead}</p></div>
   <div class="range-overview">
-    {ranges.map((range, index) => <a class="range-overview-card" href={'/'+lang+'/gammes/'+range+'/'} style={'--range-color:'+rangeColor[range]}>
-      <span class="range-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
-      <span class="bar" aria-hidden="true"></span>
-      <h3><bdi dir="ltr">{rangeName[range]}</bdi></h3><p>{t.ranges[range]}</p>
-      <span class="range-topics">{edit.rangeTopics[range].map(topic => <span class="range-topic">{topic}</span>)}</span>
-      <span class="range-more">{edit.topicsHeading}<span aria-hidden="true"> ↗</span></span>
-    </a>)}
+    {ranges.map((range, index) => integrated
+      ? <article class="range-overview-card" style={'--range-color:'+rangeColor[range]}>
+          <span class="range-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+          <span class="bar" aria-hidden="true"></span>
+          <h3><bdi dir="ltr">{rangeName[range]}</bdi></h3>
+          <p>{t.ranges[range]}</p>
+          <span class="range-topics">{edit.rangeTopics[range].map(topic => <span class="range-topic">{topic}</span>)}</span>
+          <div class="range-integrated-actions">
+            <a href={'#catalogue-'+range} data-catalogue-nav={range} class="range-select-products">{actions.products}<span aria-hidden="true"> ↘</span></a>
+            <a href={'/'+lang+'/gammes/'+range+'/'} class="range-read-more">{actions.details}<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </article>
+      : <a class="range-overview-card" href={'/'+lang+'/gammes/'+range+'/'} style={'--range-color:'+rangeColor[range]}>
+          <span class="range-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+          <span class="bar" aria-hidden="true"></span>
+          <h3><bdi dir="ltr">{rangeName[range]}</bdi></h3><p>{t.ranges[range]}</p>
+          <span class="range-topics">{edit.rangeTopics[range].map(topic => <span class="range-topic">{topic}</span>)}</span>
+          <span class="range-more">{edit.topicsHeading}<span aria-hidden="true"> ↗</span></span>
+        </a>)}
   </div>
   <p class="editorial-caution" role="note">{edit.rangeDisclaimer}</p>
 </section>
+<style>
+  .range-overview-integrated{margin-bottom:clamp(32px,5vw,62px)}
+  .range-integrated-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:auto}
+  .range-integrated-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border-radius:9px;font-size:.86rem;font-weight:750;text-decoration:none;line-height:1.35}
+  .range-integrated-actions .range-select-products{background:#08714e;color:#fff}
+  .range-integrated-actions .range-select-products:hover{background:#005f41;color:#fff}
+  .range-integrated-actions .range-read-more{background:#f2f8f5;border:1px solid #c4dcd2;color:#08654b}
+  .range-integrated-actions .range-read-more:hover{background:#e6f2ec;color:#074936}
+  .range-integrated-actions a:focus-visible{outline:3px solid #18a578;outline-offset:3px}
+  :global(html[data-theme='dark']) .range-integrated-actions .range-read-more{background:#1c3c43;border-color:#468575;color:#c2f3df}
+  @media(max-width:580px){.range-integrated-actions{gap:8px}.range-integrated-actions a{flex:1 1 auto}}
+</style>
