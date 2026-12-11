@@ -63,16 +63,16 @@ const copy = {
               <button id="distrib-logout" class="btn btn-outline" type="button">{copy.logout}</button>
             </div>
           </div>
-          <nav class="partner-tabs" aria-label={copy.dashboard} id="distrib-tabs">
-            <button type="button" class="partner-tab" data-partner-tab="home" aria-selected="true">{copy.home}</button>
-            <button type="button" class="partner-tab" data-partner-tab="products" aria-selected="false">{copy.products}</button>
-            <button type="button" class="partner-tab" data-partner-tab="custom" aria-selected="false">{copy.shop_others}</button>
-            <button type="button" class="partner-tab" data-partner-tab="store" aria-selected="false">{copy.shop_shop}</button>
-            <button type="button" class="partner-tab" data-partner-tab="location" aria-selected="false">{copy.shop_location}</button>
-            <button type="button" class="partner-tab" data-partner-tab="orders" aria-selected="false">{copy.orders}</button>
-            <button type="button" class="partner-tab" data-partner-tab="company" aria-selected="false">{copy.company}</button>
+          <nav class="partner-tabs" role="tablist" aria-label={copy.dashboard} id="distrib-tabs">
+            <button type="button" class="partner-tab" id="distrib-tab-home" role="tab" data-partner-tab="home" aria-controls="distrib-panel-home" aria-selected="true" tabindex="0">{copy.home}</button>
+            <button type="button" class="partner-tab" id="distrib-tab-products" role="tab" data-partner-tab="products" aria-controls="distrib-panel-products" aria-selected="false" tabindex="-1">{copy.products}</button>
+            <button type="button" class="partner-tab" id="distrib-tab-custom" role="tab" data-partner-tab="custom" aria-controls="distrib-panel-custom" aria-selected="false" tabindex="-1">{copy.shop_others}</button>
+            <button type="button" class="partner-tab" id="distrib-tab-store" role="tab" data-partner-tab="store" aria-controls="distrib-panel-store" aria-selected="false" tabindex="-1">{copy.shop_shop}</button>
+            <button type="button" class="partner-tab" id="distrib-tab-location" role="tab" data-partner-tab="location" aria-controls="distrib-panel-location" aria-selected="false" tabindex="-1">{copy.shop_location}</button>
+            <button type="button" class="partner-tab" id="distrib-tab-orders" role="tab" data-partner-tab="orders" aria-controls="distrib-panel-orders" aria-selected="false" tabindex="-1">{copy.orders}</button>
+            <button type="button" class="partner-tab" id="distrib-tab-company" role="tab" data-partner-tab="company" aria-controls="distrib-panel-company" aria-selected="false" tabindex="-1">{copy.company}</button>
           </nav>
-          <section class="partner-surface partner-home" id="distrib-panel-home" aria-labelledby="distrib-overview-title">
+          <section class="partner-surface partner-home" id="distrib-panel-home" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-home">
             <h3 id="distrib-overview-title">{copy.overview}</h3>
             <div class="partner-stats">
               <div class="partner-stat"><span>{copy.activeOffers}</span><strong id="distrib-stat-products">—</strong></div>
@@ -86,7 +86,7 @@ const copy = {
               <button type="button" class="partner-shortcut" data-open-partner="company">{copy.company} <span aria-hidden="true">›</span></button>
             </div>
           </section>
-          <section class="partner-surface" id="distrib-panel-products" aria-labelledby="distrib-products-title" hidden>
+          <section class="partner-surface" id="distrib-panel-products" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-products" hidden>
             <div class="partner-catalogue-heading">
               <h3 id="distrib-products-title">{copy.products}</h3>
               <button id="distrib-preview-open" class="btn partner-preview-open" type="button" disabled aria-controls="distrib-store-preview" aria-expanded="false">{copy.previewButton}</button>
@@ -189,7 +189,7 @@ const copy = {
             </tr></thead><tbody id="distrib-offer-rows"></tbody></table></div>
             <p id="distrib-no-offers" hidden>{copy.emptyProducts}</p>
           </section>
-          <section class="partner-surface" id="distrib-panel-store" hidden>
+          <section class="partner-surface" id="distrib-panel-store" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-store" hidden>
             <h3>{copy.shop_shop}</h3><p>{copy.shop_shopLead}</p>
             <form id="distrib-shop-profile-form" class="partner-business-form">
               <div class="partner-field"><label for="distrib-shop-logo">{copy.shop_logo}</label><input id="distrib-shop-logo" type="file" accept="image/png,image/jpeg,image/webp" />
@@ -208,7 +208,7 @@ const copy = {
             <p id="distrib-shop-review-state" class="partner-shop-review-state" role="status" aria-live="polite"></p>
             <p id="distrib-shop-profile-status" role="status" aria-live="polite"></p>
           </section>
-          <section class="partner-surface" id="distrib-panel-location" hidden>
+          <section class="partner-surface" id="distrib-panel-location" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-location" hidden>
             <h3>{copy.shop_location}</h3>
             <form id="distrib-shop-location-form" class="partner-business-form">
               <div class="partner-field full"><label for="distrib-location-address">{copy.shop_address}</label><input id="distrib-location-address" maxlength="200"/></div>
@@ -222,7 +222,7 @@ const copy = {
             </form>
             <p id="distrib-shop-location-status" role="status" aria-live="polite"></p>
           </section>
-          <section class="partner-surface" id="distrib-panel-custom" hidden>
+          <section class="partner-surface" id="distrib-panel-custom" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-custom" hidden>
             <h3>{copy.shop_others}</h3><p>{copy.shop_customLead}</p>
             <form id="distrib-custom-form" class="partner-business-form">
               <input type="hidden" id="distrib-custom-id"/>
@@ -245,7 +245,7 @@ const copy = {
             <div id="distrib-custom-products" class="partner-custom-products"></div>
             <p id="distrib-custom-empty">{copy.shop_none}</p>
           </section>
-          <section class="partner-surface" id="distrib-panel-orders" aria-labelledby="distrib-orders-title" hidden>
+          <section class="partner-surface" id="distrib-panel-orders" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-orders" hidden>
             <h3 id="distrib-orders-title">{copy.orders}</h3>
             <div class="partner-scroll"><table><thead><tr>
               <th>{copy.order}</th><th>{copy.state}</th><th>{copy.date}</th>
@@ -256,7 +256,7 @@ const copy = {
               <div id="distrib-order-detail-content"></div>
             </div>
           </section>
-          <section class="partner-surface" id="distrib-panel-company" aria-labelledby="distrib-company-title" hidden>
+          <section class="partner-surface" id="distrib-panel-company" role="tabpanel" tabindex="0" aria-labelledby="distrib-tab-company" hidden>
             <h3 id="distrib-company-title">{copy.company}</h3>
             <dl class="partner-profile">
               <div><dt>{copy.partner}</dt><dd id="distrib-profile-name">—</dd></div>
@@ -389,6 +389,13 @@ const copy = {
   .partner-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin:0 0 18px;direction:inherit}
   .partner-tab{font:inherit;padding:13px 8px;border:1px solid #d1e1dc;background:#f3f8f6;color:#154e4b;font-weight:730;border-radius:10px;cursor:pointer;min-height:48px}
   .partner-tab[aria-selected=true]{background:#0b6951;border-color:#0b6951;color:#fff}
+  /* One roving tab-stop, visible focus and a reliably reachable panel on small screens. */
+  .partner-tabs{min-width:0}
+  .partner-tab{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+  .partner-tab:focus-visible,[role="tabpanel"]:focus-visible{outline:3px solid #20a478;outline-offset:3px}
+  .partner-surface[role="tabpanel"]{min-width:0}
+  @media(prefers-reduced-motion:reduce){.partner-tab{scroll-behavior:auto}}
+
   .partner-tab:focus-visible,.partner-shortcut:focus-visible{outline:3px solid #20a478;outline-offset:3px}
   .partner-home h4{margin:24px 0 12px;color:#123b50;font-size:1.02rem}
   .partner-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
