@@ -126,7 +126,7 @@ test('store image upload uses authenticated and size-restricted random object pa
       storedPath=path;
       assert.equal(options.headers.apikey,env.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY);
       assert.equal(options.headers.authorization,undefined);
-      assert.match(path,new RegExp('/logos/'+company+'/[0-9a-f-]{36}[.]png'+'
+      assert.match(path,new RegExp('/logos/'+company+'/[0-9a-f-]{36}[.]png'));
       return response({Key:path});
     }
     throw Error('Unexpected '+path);
