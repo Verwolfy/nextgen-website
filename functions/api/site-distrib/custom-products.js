@@ -1,9 +1,10 @@
 import {shopMember,reply,readJsonLimited,sameOriginPost,uuid,validText,cleanText} from '../../../src/server/site-distrib-shop.js';
 import {requestSupabase} from '../../../src/server/site-distrib-shared.js';
+import {validMediaPath,canAttachMedia} from '../../../src/server/site-distrib-media-paths.js';
 const editors=['owner','manager','catalog_editor'];
 const fields='id,distributor_id,name,brand_name,description,packaging_label,image_path,price_on_request,unit_price_dzd,stock_status,stock_quantity,minimum_quantity,moderation_status,updated_at';
 const statuses=['in_stock','on_request','out_of_stock'];
-const imagePath=v=>v===null||(typeof v==='string'&&/^products\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(v));
+const imagePath=v=>v===null||validMediaPath(v,'products');
 const url=id=>'/rest/v1/site_distrib_produits_tiers?select='+fields+'&distributor_id=eq.'+encodeURIComponent(id)+'&order=created_at.desc&limit=101';
 export async function onRequestGet({request,env}){
   const id=new URL(request.url).searchParams.get('distributor_id');
@@ -37,13 +38,19 @@ export async function onRequestPost({request,env}){
     ||(body.stockStatus==='out_of_stock'&&body.stockQuantity!==0))
     return reply(400,{ok:false,code:'INVALID_PRODUCT_FIELDS'});
   try{
+    let previousImage=null;
     if(body.productId){
-      const existing=await requestSupabase('/rest/v1/site_distrib_produits_tiers?select=id,moderation_status'
+      const existing=await requestSupabase('/rest/v1/site_distrib_produits_tiers?select=id,moderation_status,image_path'
         +'&id=eq.'+body.productId+'&distributor_id=eq.'+id+'&limit=1',ctx.settings,ctx.token);
       if(!Array.isArray(existing)||existing.length!==1)return reply(404,{ok:false,code:'PRODUCT_NOT_FOUND'});
       if(!['draft','rejected'].includes(existing[0].moderation_status))
         return reply(409,{ok:false,code:'PRODUCT_LOCKED_FOR_REVIEW'});
+      previousImage=existing[0].image_path;
     }
+    // A legacy flat path cannot be attached to a different product; newly
+    // uploaded media must carry this distributor's UUID in the object path.
+    if(!canAttachMedia(body.imagePath,'products',id,previousImage))
+      return reply(403,{ok:false,code:'MEDIA_NOT_OWNED_BY_DISTRIBUTOR'});
     const product={
       name:cleanText(body.name,140),brand_name:cleanText(body.brand,100)||null,
       description:cleanText(body.description,1200),
