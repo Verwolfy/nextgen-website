@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validProductTranslations,translationsReady,localeProduct} from '../src/server/site-distrib-translations.js';
-import {onRequestPost as translate} from '../functions/api/site-distrib/custom-translate.js';
+import {onRequestPost as translate,parseProductTranslation} from '../functions/api/site-distrib/custom-translate.js';
 import {onRequestPost as save} from '../functions/api/site-distrib/custom-products.js';
 
 const seller='00000000-0000-4000-8000-000000000075',actor='00000000-0000-4000-8000-000000000099',token='t'.repeat(90);
@@ -42,21 +42,55 @@ test('automatic translation is never available to anonymous users and fails clos
   assert.equal((await r.json()).code,'TRANSLATION_PROVIDER_NOT_CONFIGURED');
  });
 });
-test('Workers AI suggestions never write to the database or approve a product',async()=>{
+test('Workers AI generates both languages in one carefully parsed request, never publishing',async()=>{
  const jobs=[];
+ const provider={ar:{name:'مونة إصلاح',description:'إصلاح الخرسانة',packaging:'كيس 25 كغ'},
+   en:{name:'Repair mortar',description:'Concrete repair',packaging:'25 kg bag'}};
  await withMember(async()=>{
   const r=await translate({request:request('custom-translate',{distributorId:seller,sourceLang:'fr',...original}),
-    env:{...env,AI:{run:async(model,input)=>{jobs.push({model,input});return {translated_text:input.target_lang==='arabic'?'ترجمة مقترحة':'Suggested translation'}}}}});
+    env:{...env,AI:{run:async(model,input)=>{
+      jobs.push({model,input});
+      return {choices:[{finish_reason:'stop',
+        message:{content:'```json\\n'+JSON.stringify(provider)+'\\n```'}}]};
+    }}}});
   assert.equal(r.status,200);
   const b=await r.json();
-  assert.equal(b.translations.ar.name,'ترجمة مقترحة');
-  assert.equal(b.translations.en.name,'Suggested translation');
+  assert.deepEqual(b.translations,provider);
   assert.equal(b.reviewed,false);
   assert.equal(b.publication,'no_offer_created');
-  assert.equal(jobs.length,6);
-  assert.ok(jobs.every(j=>j.input.source_lang==='french'&&j.model==='@cf/meta/m2m100-1.2b'));
+  assert.equal(jobs.length,1);
+  assert.equal(jobs[0].model,'@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(jobs[0].input.chat_template_kwargs.enable_thinking,false);
+  assert.match(jobs[0].input.messages[0].content,/mortier de réparation = مونة إصلاح/);
+  assert.match(jobs[0].input.messages[1].content,/French/);
  });
 });
+test('invalid AI responses fail closed; never invent a translation for empty source fields',()=>{
+ const values={name:'Repair mortar',description:'',packaging:'Bag'};
+ const targets=['ar','en'];
+ const valid={ar:{name:'مونة إصلاح',description:'fabricated claim',packaging:'كيس'},
+   en:{name:'Repair mortar',description:'fabricated claim',packaging:'Bag'}};
+ const parsed=parseProductTranslation({choices:[{finish_reason:'stop',
+   message:{content:JSON.stringify(valid)}}]},targets,values);
+ assert.equal(parsed.ar.description,'');
+ assert.equal(parsed.en.description,'');
+ assert.throws(()=>parseProductTranslation({choices:[{finish_reason:'length',
+   message:{content:JSON.stringify(valid)}}]},targets,values));
+ assert.throws(()=>parseProductTranslation({response:'not-json'},targets,values));
+ assert.throws(()=>parseProductTranslation({response:JSON.stringify({ar:valid.ar})},targets,values));
+ assert.throws(()=>parseProductTranslation({response:JSON.stringify({
+   ...valid,en:{name:'',description:'x',packaging:'Bag'}})},targets,values));
+});
+test('provider returns 503 for a malformed suggestion, without saving it',async()=>{
+ await withMember(async()=>{
+  const r=await translate({request:request('custom-translate',{distributorId:seller,sourceLang:'fr',...original}),
+    env:{...env,AI:{run:async()=>({choices:[{finish_reason:'stop',
+      message:{content:'not-json'}}]})}}});
+  assert.equal(r.status,503);
+  assert.equal((await r.json()).code,'TRANSLATION_PROVIDER_UNAVAILABLE');
+ });
+});
+
 test('save trilingual content as draft, never publish on save',async()=>{
  await withMember(async()=>{
   const r=await save({request:request('custom-products',{distributorId:seller,productId:null,
