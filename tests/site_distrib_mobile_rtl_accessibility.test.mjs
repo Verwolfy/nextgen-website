@@ -41,7 +41,7 @@ test('mobile partner and administrator layouts preserve narrow-screen contrast a
   assert.match(partner,/\.partner-tab\{min-width:0;overflow-wrap:anywhere/);
   assert.match(partner,/\[role="tabpanel"\]:focus-visible/);
   assert.match(admin,/minmax\(min\(100%,180px\),1fr\)/);
-  assert.match(admin,/\.admin-entry\{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap/);
+  assert.match(admin,/:global\(\.admin-entry\)\{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap/);
   assert.match(admin,/\.admin-audit-table-shell\{overflow-x:auto/);
   assert.match(admin,/@media\(max-width:420px\)/);
   assert.match(admin,/\.ng-admin-shop-review-actions button:focus-visible/);
