@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {onRequestGet} from '../functions/api/site-distrib/media.js';
+import {validMediaPath,canAttachMedia,newMediaPath} from '../src/server/site-distrib-media-paths.js';
 
 const host='https://nextgen-buildingsolutions.com';
 const seller='8701a077-37c9-486a-8cd9-6026b7a75ce5';
@@ -191,4 +192,23 @@ test('private image UI cancels old downloads and tracks current request identity
   assert.match(admin,/const adminReviewImageControllers=new Set\(\)/);
   assert.match(admin,/for\(const controller of adminReviewImageControllers\)controller.abort\(\)/);
   assert.match(admin,/\.finally\(\(\)=>adminReviewImageControllers.delete\(controller\)\)/);
+});
+
+test('media path contract enforces seller prefix and never permits legacy object reuse by another tenant',()=>{
+  const mine='00000000-0000-4000-8000-000000000075';
+  const other='00000000-0000-4000-8000-000000000076';
+  const file='00000000-0000-4000-8000-000000000044';
+  const minePath=newMediaPath('products',mine,file,'png');
+  const foreignPath=newMediaPath('products',other,file,'png');
+  const oldPath='products/'+file+'.png';
+  assert.equal(minePath,'products/'+mine+'/'+file+'.png');
+  assert.equal(validMediaPath(minePath,'products'),true);
+  assert.equal(validMediaPath(oldPath,'products'),true);
+  assert.equal(validMediaPath(minePath,'covers'),false);
+  assert.equal(validMediaPath('products/../../logos/'+file+'.png','products'),false);
+  assert.equal(canAttachMedia(minePath,'products',mine),true);
+  assert.equal(canAttachMedia(foreignPath,'products',mine),false);
+  assert.equal(canAttachMedia(oldPath,'products',mine),false);
+  assert.equal(canAttachMedia(oldPath,'products',mine,oldPath),true);
+  assert.equal(canAttachMedia(null,'products',mine),true);
 });
