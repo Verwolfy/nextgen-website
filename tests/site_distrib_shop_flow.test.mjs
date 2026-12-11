@@ -188,69 +188,6 @@ test('shop and external product status labels distinguish draft, approval, and p
     assert.ok(js.includes(phrase),phrase);
   }
 });
-));
-      return response({Key:path});
-    }
-    throw Error('Unexpected '+path);
-  },async()=>{
-    const bytes=new Uint8Array(80);
-    bytes.set([137,80,78,71,13,10,26,10],0);
-    const req=new Request(host+'/api/site-distrib/shop-media?category=logos&distributor_id='+company,{
-      method:'POST',headers:{origin:host,authorization:'Bearer '+token,'content-type':'image/png'},
-      body:bytes,
-    });
-    const r=await uploadImage({request:req,env});
-    assert.equal(r.status,200);
-    assert.equal((await r.json()).path,storedPath.split('site-distrib-media/')[1]);
-  });
-});
-
-test('no cross-tenant profile or product access even with a valid membership',async()=>{
-  await withMock(({path})=>{throw Error('Unexpected '+path)},async(writes)=>{
-    const r=await getProfile({request:get('shop-profile',other),env});
-    assert.equal(r.status,404);
-    assert.equal(writes.length,0);
-  });
-});
-
-test('viewer role cannot save seller profile or external brands',async()=>{
-  await withMock(({path})=>{throw Error('Unexpected '+path)},async()=>{
-    const p=await saveProfile({request:post('shop-profile',profileBody),env});
-    assert.equal(p.status,403);
-    const c=await saveCustom({request:post('custom-products',customBody),env});
-    assert.equal(c.status,403);
-  },'viewer');
-});
-
-test('explicit publish action refuses unapproved product even for the owner',async()=>{
-  await withMock(({path})=>{
-    if(path==='/rest/v1/site_distrib_produits_tiers')return response([
-      {id:product,distributor_id:company,moderation_status:'draft'}]);
-    throw Error('No offer may be inserted '+path);
-  },async(writes)=>{
-    const r=await toggleOffer({request:post('custom-publish',{
-      action:'publish',distributorId:company,productId:product,
-    }),env});
-    assert.equal(r.status,409);
-    assert.equal((await r.json()).code,'NEXTGEN_APPROVAL_REQUIRED');
-    assert.equal(writes.length,0);
-  });
-});
-
-test('shop and external product status labels distinguish draft, approval, and publication in three languages',()=>{
-  const page=readFileSync(new URL('../src/pages/[lang]/espace-distributeur/index.astro',import.meta.url),'utf8');
-  const js=readFileSync(new URL('../public/scripts/site-distrib-portal.js',import.meta.url),'utf8');
-  assert.match(page,/id="distrib-shop-review-state"/);
-  assert.match(js,/shopReviewWords\.requested/);
-  assert.match(js,/shopReviewWords\.approved/);
-  assert.match(js,/shopReviewWords\.rejected/);
-  assert.match(js,/shopReviewWords\.productPublished/);
-  assert.match(js,/shopReviewWords\.productApproved/);
-  for(const phrase of ['Demande de validation NextGen enregistrée','تم إرسال طلب مراجعة NextGen','NextGen review requested']){
-    assert.ok(js.includes(phrase),phrase);
-  }
-});
-
 test('seller profile cannot attach a foreign tenant image or an unowned legacy photo',async()=>{
   await withMock(({path,options})=>{
     if(path==='/rest/v1/site_distrib_profils_boutique'||path==='/rest/v1/site_distrib_points_vente')
