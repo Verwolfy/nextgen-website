@@ -25,6 +25,8 @@
 | Catalogue public | Test HTTP sur la boutique anglaise | **OK** — HTTP 200 avec **0 offre**, aucun brouillon divulgué. |
 | Mobile / arabe RTL | Navigateurs Cloudflare sur les pages sans session, 320 et 390 px ; navigation des onglets simulée dans le DOM | **OK dans ce périmètre** — pas de défilement horizontal ; flèche en RTL sélectionne la rubrique correcte. |
 | Boutique en anglais, largeur 390 px | Test réel du navigateur Cloudflare | **OK** — `scrollWidth` = 390 px. |
+| Espace distributeur français à 320 px | Test du navigateur de production sans connexion, tableau de bord exposé seulement dans la session éphémère d'audit | **OK** — 7 onglets, End active Entreprise, focus correct, une seule zone sélectionnée, aucun débordement horizontal. |
+| Administration anglaise à 390 px | Test de navigateur sans session, structure et ligne factice uniquement insérées côté navigateur pour mesurer la mise en page | **OK** — grille et zone de modération présentent 0 débordement ; langue LTR correcte. |
 | Téléversement d'une photo depuis une **vraie session** propriétaire | Écran connecté réel requis | **Non vérifié avec un vrai jeton utilisateur**. |
 | Consultation des photos en **vraie session** distributeur et admin | Écrans connectés réels requis | **Non vérifié avec un vrai jeton utilisateur**. |
 | Modération par le vrai administrateur, puis publication et suspension par le vendeur | Deux sessions connectées, décision humaine nécessaire | **Non effectuée**. Aucun objet commercial n'est publié pour faciliter la recette. |
