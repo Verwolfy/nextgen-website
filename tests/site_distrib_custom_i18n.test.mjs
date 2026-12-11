@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validProductTranslations,translationsReady,localeProduct} from '../src/server/site-distrib-translations.js';
-import {onRequestPost as translate,parseProductTranslation} from '../functions/api/site-distrib/custom-translate.js';
+import {onRequestPost as translate,parseProductTranslation,translationPreservesFacts} from '../functions/api/site-distrib/custom-translate.js';
 import {onRequestPost as save} from '../functions/api/site-distrib/custom-products.js';
 
 const seller='00000000-0000-4000-8000-000000000075',actor='00000000-0000-4000-8000-000000000099',token='t'.repeat(90);
@@ -81,6 +81,40 @@ test('invalid AI responses fail closed; never invent a translation for empty sou
  assert.throws(()=>parseProductTranslation({response:JSON.stringify({
    ...valid,en:{name:'',description:'x',packaging:'Bag'}})},targets,values));
 });
+test('AI translation preserves technical quantities, negative temperatures and class codes',()=>{
+  assert.equal(translationPreservesFacts('Couche de 5 à 10 mm, sac de 25 kg',
+    'طبقة بسماكة من ٥ إلى ١٠ مم، كيس ٢٥ كغ'),true);
+  assert.equal(translationPreservesFacts('Dose de 0,5 à 1,5 L',
+    'Dosage from 0.5 to 1.5 L'),true);
+  assert.equal(translationPreservesFacts('Mortier C2TE S1, sac 25 kg',
+    'مونة C2TE S1، كيس 25 كجم'),true);
+  assert.equal(translationPreservesFacts('Sac 25 kg','Bag 20 kg'),false);
+  assert.equal(translationPreservesFacts('À utiliser au-dessus de -5 °C',
+    'Use above 5 °C'),false);
+  assert.equal(translationPreservesFacts('Mortier C2TE S1',
+    'مونة C2TE S2'),false);
+  const requestFields={name:'Mortier C2TE S1',description:'Couche 5 à 10 mm',
+    packaging:'Sac 25 kg'};
+  const correct={ar:{name:'مونة C2TE S1',description:'طبقة 5 إلى 10 مم',packaging:'كيس 25 كغ'},
+    en:{name:'Mortar C2TE S1',description:'Layer 5 to 10 mm',packaging:'25 kg bag'}};
+  const response=(payload)=>({choices:[{finish_reason:'stop',
+    message:{content:JSON.stringify(payload)}}]});
+  assert.deepEqual(parseProductTranslation(response(correct),['ar','en'],
+    requestFields),correct);
+  assert.throws(()=>parseProductTranslation(response({...correct,
+    ar:{...correct.ar,packaging:'كيس 20 كغ'}}),['ar','en'],requestFields),
+    /TRANSLATION_FACTS_CHANGED/);
+  assert.throws(()=>parseProductTranslation(response({...correct,
+    en:{...correct.en,name:'Mortar C2TE S2'}}),['ar','en'],requestFields),
+    /TRANSLATION_FACTS_CHANGED/);
+});
+test('stale AI suggestions cannot overwrite edits or another selected seller product',()=>{
+  const script=readFileSync(new URL('../public/scripts/site-distrib-portal.js',
+    import.meta.url),'utf8');
+  assert.match(script,/productSnapshot!==el\('distrib-custom-id'\)\.value/);
+  assert.match(script,/translationFields\(code\)\[key\]!==translationSnapshot\[code\]\[key\]/);
+});
+
 test('provider returns 503 for a malformed suggestion, without saving it',async()=>{
  await withMember(async()=>{
   const r=await translate({request:request('custom-translate',{distributorId:seller,sourceLang:'fr',...original}),
