@@ -1,4 +1,5 @@
 import {shopMember,reply,sameOriginPost} from '../../../src/server/site-distrib-shop.js';
+import {newMediaPath} from '../../../src/server/site-distrib-media-paths.js';
 const allowedRoles=['owner','manager','catalog_editor'];
 const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
 function validMagic(bytes,type){
@@ -40,7 +41,7 @@ export async function onRequestPost({request,env}){
     if(typeof secret!=='string'||secret.length<40||secret===ctx.settings.key)
       return reply(503,{ok:false,code:'MEDIA_STORAGE_DISABLED'});
     // Separate randomized object identifiers prevent names/paths supplied by clients.
-    const path=category+'/'+crypto.randomUUID()+'.'+types[type];
+    const path=newMediaPath(category,id,crypto.randomUUID(),types[type]);
     const storage=await fetch(ctx.settings.dbUrl+'/storage/v1/object/site-distrib-media/'+path,{
       method:'POST',
       headers:{apikey:secret,'content-type':type,'x-upsert':'false'},
