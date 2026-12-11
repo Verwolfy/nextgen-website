@@ -41,6 +41,17 @@ Les APIs publiques, privées et d'administration acceptent les **deux formats un
 
 Tests automatisés : upload tenant-scope, tentative d'association inter-entreprises, tentative d'injection d'un ancien chemin, compatibilité des photos historiques, et cas d'image privée approuvée non publiée. La recette connectée de l'upload reste à accomplir : voir `RECETTE_OPTION_B_2026_12_11.md`.
 
+## Défense en profondeur : contrôle PostgreSQL direct (11 décembre 2026)
+
+Le contrôle `canAttachMedia` côté API ne suffit pas, car un membre autorisé pourrait également tenter une écriture PostgREST directe sur les tables RLS. Pour empêcher l'association transversale d'images privées, la base contient désormais :
+
+- **`site_distrib_enforce_media_owner`**, déclenchée `BEFORE INSERT OR UPDATE` sur les profils de boutique et sur les produits tiers : vérifie le nom du distributeur dans chaque nouvel objet image.
+- **Compatibilité historique contrôlée** : un chemin plat d'origine reste autorisé uniquement si **la même ligne** le contenait déjà avant l'écriture. Un chemin plat provenant d'une autre fiche ne peut pas être réutilisé.
+- **Contraintes `CHECK` adaptées** pour logos, couvertures et photos : prise en charge de l'ancien chemin historique et du nouveau chemin incluant le UUID vendeur, tout en gardant un format strict.
+- **Vérification en base réelle** sous rôle `authenticated` et en transaction annulée : chemin vendeur accepté, chemin étranger rejeté, approbation initiale du pilote préservée. Un contrôle de produit approuvé a également confirmé l'acceptation de son nouveau format de chemin et le refus d'une autre entreprise.
+
+SQL de référence dans `commerce/spec/site_distrib_v7_db_media_owner_guard.sql` et `commerce/spec/site_distrib_v7b_media_path_constraints.sql`. Les migrations ont été appliquées en production **sans migration ni suppression d'objets Storage**.
+
 ## Restant à faire
 
 1. **Recette avec des sessions réelles**, rôle propriétaire puis administrateur : afficher logo/couverture/photos après authentification ; importer une nouvelle photo, modifier une fiche, contrôler une photo en attente, puis vérifier qu'aucune photo non publiée n'est accessible anonymement.
