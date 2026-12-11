@@ -22,9 +22,9 @@ const description=section==='catalogue'?catalogueCopy[lang].lead:section==='dist
 const aboutVideoReady=section==='a-propos' && existsSync(join(process.cwd(),'public/videos/nextgen-about-v4.mp4'));
 const aboutVideoLabel:Record<Lang,string>={fr:'Présentation vidéo de NextGen',ar:'فيديو تعريفي عن NextGen',en:'NextGen video introduction'};
 const portalLinks={
-  fr:{title:'Réseau de distributeurs NextGen',lead:'Trouvez un partenaire agréé, consultez ses offres et contactez-le directement.',search:'Rechercher un distributeur ou une commune',region:'Filtrer par wilaya',all:'Toutes les wilayas',partner:'Accès à mon espace distributeur',partnerLead:'Vous êtes déjà partenaire ? Retrouvez votre catalogue, vos commandes et vos livraisons.',contact:'Devenir partenaire NextGen',directory:'Nos partenaires agréés',directoryLead:'Seules les entreprises approuvées par NextGen apparaissent dans cet annuaire.',back:'Voir notre catalogue FENEK'},
-  ar:{title:'شبكة موزعي NextGen',lead:'ابحث عن شريك معتمد وتصفح عروضه وتواصل معه مباشرة.',search:'ابحث عن موزع أو بلدية',region:'حسب الولاية',all:'كل الولايات',partner:'الدخول إلى مساحة الموزع',partnerLead:'هل أنت موزع شريك؟ يمكنك إدارة الكتالوج والطلبات والتسليمات.',contact:'كن شريكاً لـ NextGen',directory:'شركاؤنا المعتمدون',directoryLead:'يظهر في هذا الدليل الموزعون الذين وافقت عليهم NextGen فقط.',back:'كتالوج FENEK'},
-  en:{title:'NextGen distribution network',lead:'Find an approved partner, view its offers and contact the seller directly.',search:'Search distributor or city',region:'Filter by wilaya',all:'All wilayas',partner:'Open distributor workspace',partnerLead:'Already a partner? Manage your catalogue, orders and deliveries.',contact:'Become a NextGen partner',directory:'Our approved partners',directoryLead:'Only distributors approved by NextGen appear in this directory.',back:'Explore FENEK products'}
+  fr:{title:'Réseau de distributeurs NextGen',lead:'Trouvez un partenaire agréé, consultez ses offres et contactez-le directement.',search:'Rechercher un distributeur ou une commune',region:'Filtrer par wilaya',all:'Toutes les wilayas',directory:'Nos partenaires agréés',directoryLead:'Seules les entreprises approuvées par NextGen apparaissent dans cet annuaire.',back:'Voir notre catalogue FENEK'},
+  ar:{title:'شبكة موزعي NextGen',lead:'ابحث عن شريك معتمد وتصفح عروضه وتواصل معه مباشرة.',search:'ابحث عن موزع أو بلدية',region:'حسب الولاية',all:'كل الولايات',directory:'شركاؤنا المعتمدون',directoryLead:'يظهر في هذا الدليل الموزعون الذين وافقت عليهم NextGen فقط.',back:'كتالوج FENEK'},
+  en:{title:'NextGen distribution network',lead:'Find an approved partner, view its offers and contact the seller directly.',search:'Search distributor or city',region:'Filter by wilaya',all:'All wilayas',directory:'Our approved partners',directoryLead:'Only distributors approved by NextGen appear in this directory.',back:'Explore FENEK products'}
 
 }[lang];
 ---
@@ -68,16 +68,8 @@ const portalLinks={
     <div id="ng-directory-list" class="directory-grid"></div>
     <p id="ng-directory-status" class="directory-status" role="status" aria-live="polite"></p>
   </section>
-  <section class="pro-entry" aria-labelledby="pro-entry-heading">
-    <h2 id="pro-entry-heading">{portalLinks.partner}</h2>
-    <p>{portalLinks.partnerLead}</p>
-    <div class="pro-entry-links">
-      <a class="btn" href={`/${lang}/espace-distributeur/`}>{portalLinks.partner}</a>
-      <a href="#contact-direct">{portalLinks.contact}</a>
-    </div>
-  </section>
   <ContactChannels lang={lang} />
-  <script is:inline src="/scripts/site-distrib-directory.js?v=20261211-third-party-i18n" defer></script>
+  <script is:inline src="/scripts/site-distrib-directory.js?v=20261211-directory-cover" defer></script>
 </>}
 {section==='ressources'&&<ResourcesHub lang={lang} />}
 {section==='a-propos'&&<AboutStory lang={lang} />}
@@ -98,6 +90,9 @@ const portalLinks={
   .directory-heading{font-size:1.45rem;color:#123a51;margin:0 0 5px}
   .directory-subtitle{font-size:.92rem;color:#516678;margin:0 0 18px}
   .directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:16px}
+  :global(.directory-card){position:relative;isolation:isolate;overflow:hidden}
+  :global(.directory-card-cover){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.16;filter:saturate(.75);pointer-events:none;z-index:0}
+  :global(.directory-card > :not(.directory-card-cover)){position:relative;z-index:1}
   :global(.directory-card){background:#fff;border:1px solid #d9e5e8;border-radius:15px;padding:23px;box-shadow:0 5px 18px #143c510a;display:flex;flex-direction:column;gap:16px}
   :global(.directory-card-head){display:flex;gap:12px;align-items:center}
   :global(.directory-store-icon){display:grid;place-items:center;background:#edf6f2;color:#0b6850;border-radius:10px;width:52px;height:52px;font-size:1.7rem;flex:none}
@@ -117,11 +112,6 @@ const portalLinks={
 
   .directory-status{font-size:1rem;color:#425d70;min-height:24px;padding:10px 0}
   @media(max-width:650px){.directory-filters{grid-template-columns:1fr}.directory-intro{align-items:flex-start}.directory-top-link{width:100%;text-align:center}}
-  .pro-entry{border:1px solid #b7d6cc;background:linear-gradient(120deg,#f8fcfb,#e7f4ec);border-radius:16px;padding:clamp(20px,3vw,34px);margin-bottom:24px}
-  .pro-entry h2{color:#0d3154;font-size:clamp(1.4rem,2.5vw,2rem);margin:0 0 8px}
-  .pro-entry p{max-width:780px;color:#486376}
-  .pro-entry-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px}
-  .pro-entry-links>a:not(.btn){font-weight:700;color:#087b43;text-underline-offset:4px}
   .about-video-intro{padding:clamp(20px,3.2vw,42px) 0 clamp(28px,4vw,48px);background:radial-gradient(circle at 80% 0%,#176e70 0,transparent 52%),linear-gradient(120deg,#0b2741,#0a3c47 65%,#0b2741);overflow:hidden}
   .about-video-intro-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(15px,2.3vw,26px)}
   .about-video-title{margin:0;text-align:center;color:#fff;font-size:clamp(1.9rem,4.2vw,3.65rem);line-height:1.25}
