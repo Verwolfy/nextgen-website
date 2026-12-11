@@ -29,11 +29,17 @@ test('the professional area is localized and routes to the live portals',()=>{
   assert.match(page,/espace-distributeur/);
   assert.doesNotMatch(page,/<form|site-distrib-login|site-distrib-admin\.js|site-distrib-portal\.js/);
 });
-test('distributors directory links directly to partner workspace and a public store',()=>{
+test('directory is public, removes redundant private login block, and keeps partner stores',()=>{
   assert.match(distributor,/section==='distributeurs'/);
   assert.match(distributor,/ng-public-distributors/);
   assert.match(distributor,/portalLinks/);
-  assert.match(distributor,/\$\{lang\}\/espace-distributeur/);
+  assert.doesNotMatch(distributor,/pro-entry-heading|class="pro-entry"|espace-distributeur\//);
+  assert.match(distributor,/ng-directory-list/);
+  assert.match(layout,/class=\{s==='distributeurs'\?'nav-shop-icon':undefined\}/);
+  assert.match(layout,/aria-label=\{s==='distributeurs'\?t\.menu\[s\]:undefined\}/);
+  assert.match(layout,/class="mobile-shop-label"/);
+  assert.match(layout,/class="nav"/);
+  assert.match(layout,/class="mobile-links"/);
   assert.match(distributor,/site-distrib-directory\.js/);
 });
 test('secure endpoints retain their build flags and production builds enable them',()=>{
