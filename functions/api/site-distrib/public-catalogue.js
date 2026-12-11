@@ -1,3 +1,4 @@
+import {validMediaPath} from '../../../src/server/site-distrib-media-paths.js';
 import {reply,requireConfig} from '../../../src/server/site-distrib-shared.js';
 
 // Public *read-only* projection. Never grant anonymous SELECT on the underlying
@@ -69,7 +70,7 @@ export async function onRequestGet({request,env}) {
         if(!p||p.distributor_id!==seller.id)continue;
         product={type:'third_party',reference:p.id,name:p.name,brand:p.brand_name,
           packaging:p.packaging_label,
-          imageUrl:typeof p.image_path==='string'&&/^products\/[0-9a-f-]{36}[.](png|jpg|webp)$/.test(p.image_path)
+          imageUrl:validMediaPath(p.image_path,'products')
             ?'/api/site-distrib/media?visibility=public&kind=product&seller='
               +encodeURIComponent(seller.id)+'&id='+encodeURIComponent(p.id):null};
       }
