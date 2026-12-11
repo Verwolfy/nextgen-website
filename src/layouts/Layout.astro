@@ -20,7 +20,7 @@ const translate=(next:Lang)=>`/${next}${suffix}`.replace(/\/+/g,'/');
 const publicOrigin=Astro.site?.origin ?? 'https://nextgen-buildingsolutions.com';
 const canonical=publicOrigin+Astro.url.pathname;
 const whats=`https://wa.me/${brand.whatsapp}`;
-const navSections = ['a-propos','gammes','catalogue','distributeurs','ressources','contact'] as const;
+const navSections = ['a-propos','catalogue','ressources','contact','distributeurs'] as const;
 const professionalLabel:Record<Lang,string>={fr:'Espace pro',ar:'الفضاء المهني',en:'Pro area'};
 const professionalHref=`/${lang}/espace-pro/`;
 // The tiny Nexo/Geno poster is the first-frame visual only on localized homepages.
@@ -123,7 +123,7 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
   :global(.header .mobile-shop-label){display:inline-flex;align-items:center;gap:9px}
   :global(html[data-theme='dark'] .header .nav a.nav-shop-icon){background:#183d35;border-color:#376c5d;color:#b5eacf}
   :global(html[data-theme='dark'] .header .nav a.nav-shop-icon[aria-current=page]){background:#15664c;color:#fff}
-  /* Six desktop destinations share the header with the N-G members selector. */
+  /* Five public destinations after merging ranges into the FENEK catalogue; the shop icon is last. */
   :global(.header .header-row .nav){flex-wrap:nowrap;white-space:nowrap;min-width:0;gap:clamp(4px,.62vw,9px);font-size:clamp(.72rem,.84vw,.82rem)}
   :global(.header .header-row .nav a){flex:0 0 auto}
   .brand-search{display:flex;align-items:center;gap:9px;flex-shrink:0;min-width:0}
