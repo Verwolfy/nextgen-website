@@ -1,0 +1,53 @@
+# Boutiques indépendantes des distributeurs — lot V1 (12 décembre 2026)
+
+## Objectif
+
+Fournir à chaque distributeur **une vitrine publique visuellement autonome** : le visiteur doit reconnaître la marque et le magasin du vendeur, pas une page institutionnelle NextGen. NextGen continue d'héberger la solution et les données centralisées Supabase ; le distributeur vend/facture/livre pour son propre compte.
+
+## Parcours désormais implémenté
+
+1. La page autonome trilingue `/[fr|ar|en]/boutique/?vendeur=<slug>` utilise `src/pages/[lang]/boutique/index.astro`, sans `Layout.astro` institutionnel et donc sans menu NextGen, N-G Membres, barre de recherche NextGen ni pied de page institutionnel. Elle présente un en-tête portant le nom et le logo approuvés du vendeur, une couverture photographique, son texte, ses contacts et coordonnées réels, et un petit crédit technique NextGen en pied de page.
+2. Les liens d'annuaire `public/scripts/site-distrib-directory.js` ouvrent la vitrine autonome. L'ancienne boutique `/[lang]/distributeurs/boutique/?vendeur=<slug>` est **toujours accessible**, sans rupture des liens historiques.
+3. FR, AR RTL, EN sont disponibles via un sélecteur trilingue qui conserve la référence du vendeur. Le design est responsive et les images publiques sont toujours chargées depuis l'API média existante.
+4. L'identité (nom, photos, description, liens, horaires, GPS) passe **uniquement** par l'API publique `/api/site-distrib/directory`, qui ne retourne que les distributeurs actifs, approuvés, visibles, avec les éléments de boutique autorisés et approuvés. Le navigateur vérifie les paramètres `vendeur` (slug). Aucune clé Supabase ni donnée privée n'est utilisée par la page.
+5. Les articles proviennent uniquement de `/api/site-distrib/public-catalogue` : offres **published** dont le vendeur et le produit sont encore autorisés. Un vendeur n'a pas accès aux brouillons, à une vente automatique ou à des commandes créées par cette vitrine. Pour les références FENEK commercialement autorisées, les visuels WebP sont ceux déjà validés dans `src/lib/catalogue-projets.ts` / `public/images/illustrations/produits/` ; les photos des marques tierces proviennent du stockage privé via l'API qui vérifie l'approbation et la publication. Aucun mélange de packshots.
+6. Le vendeur connecté trouve sous **Ma boutique → Mon lien de boutique** le lien canonique public, un bouton copier, un lien ouvrir, un lien de partage WhatsApp volontaire et un **QR code SVG local** généré à partir de la librairie MIT `src/lib/qrcodegen.ts` sans transmission à un fournisseur tiers. Le QR est téléchargeable. Le partage n'est activé que quand `review_status='approved'` et `publication_requested=true`, avec slug vérifié. Changer de société ou se déconnecter vide immédiatement le lien et le QR.
+7. L'ancien aperçu privé « Voir ma boutique comme un client », avec brouillons FENEK et produits tiers non publiés, reste distinct de la vitrine partageable ; aucune donnée privée n'est intégrée dans l'URL du QR.
+
+## Garanties et limites
+
+- La nouvelle boutique **ne publie aucun produit**. Elle affiche l'état public réel. Au 11/12, la boutique pilote est autorisée, mais elle n'a aucune offre publiée : la vitrine affiche donc un message de préparation.
+- Le titre SEO vendeur est modifié à l'exécution côté navigateur ; les métadonnées d'une route Astro statique restent génériques. Le site est toujours bloqué à l'indexation via robots.txt, X-Robots-Tag et méta noindex, conformément au maintien délibéré en pré-lancement. **Ne pas retirer ces protections sans accord SEO/juridique.** Pour une indexation des vitrines, les méta, canonical, OpenGraph et hreflang doivent être générés côté serveur pour chaque vendeur et chaque domaine.
+- Les couleurs du lot V1 reprennent l'univers graphique professionnel bleu-vert NextGen, mais **l'identité est bien celle du marchand** : son logo et sa couverture approuvés apparaissent en premier. La sélection de palettes personnalisées vendeur n'est pas encore enregistrée dans Supabase ; cela exigera un nouveau schéma, un contrôle de contraste et une approbation de design.
+- L'achat/paiement/commande, la facturation et la livraison ne sont pas activés par ce lot. L'activation commerciale nécessite d'abord le chantier distinct de publication des offres et de commande de bout en bout, sous responsabilité du vendeur.
+- **Aucun nouveau domaine DNS, sous-domaine wildcard, certificat ou table Supabase de mapping de domaines n'a été créé automatiquement.** Aucun nom de domaine appartenant à un commerçant n'est connu/vérifié à ce jour.
+
+## Parcours pour un vrai domaine marchand (lot V2, non activé)
+
+On recommande une architecture multi-boutiques avec **une seule application** et une table future dédiée `site_distrib_domaines_boutique` : `distributor_id`, `hostname` unique normalisé, `verification_status`, `dns_challenge_hash`, `ssl_status`, `approved_at`, `disabled_at`, dates d'audit. L'API serveur doit résoudre l'en-tête Host seulement contre les **domaines explicitement validés et approuvés** ; ne jamais faire confiance à un paramètre fourni par le visiteur pour choisir une boutique hors du contrôle public. Refuser en 404 tout domaine inconnu ou retiré. RLS/admin séparent les distributeurs et la gestion DNS. Le service domaines est soumis à vérification de propriété DNS/TXT et à certificat TLS actif avant la publication du lien. Cloudflare for SaaS/custom hostnames peut être évalué suivant le nombre de vendeurs et les coûts réels ; pour une petite phase pilote, une configuration explicite de domaine côté Pages/Worker peut suffire, après étude.
+ 
+**Séquence V2 à approuver :** distributeur soumet son domaine → NextGen vérifie DNS et propriété → émet HTTPS → active host->seller approuvé → teste URL publique et partage → remplace les canoniques/QR → prépare SEO localisé → garantit une désactivation immédiate. Au changement de domaine, prévoir redirection de l'ancienne URL publique et éventuelle réémission des QR commerciaux.
+
+## Recette et critères d'acceptation V1
+
+- [ ] FR/AR/EN répondent 200 pour la boutique approuvée ; logo/couverture/contact correspondent aux données approuvées, sans éléments de navigation institutionnels.
+- [ ] Toutes les langues conservent le bon vendeur ; aucun débordement 320/390px, RTL arabe correct.
+- [ ] Ancien lien ouvre toujours l'ancienne boutique et nouvel annuaire mène à la nouvelle vitrine.
+- [ ] Sans `vendeur`, avec slug invalide ou vendeur suspendu, aucun profil ni produit privé affiché.
+- [ ] Avec 0 offre publiée, message de préparation ; avec offre publiée, prix et visuels strictement autorisés ; statut d'offre révoqué invisible dès le prochain chargement.
+- [ ] Le distributeur voit le lien/QR seulement après approbation, et jamais pour les brouillons ; QR testé au scan ; copie et partage WhatsApp testés en HTTPS.
+- [ ] Un compte distributeur A ne peut pas accéder aux données privées du vendeur B ; l'annuaire public n'expose pas les données ERP.
+
+Tests unitaires `tests/site_distrib_brand_store.test.mjs` et tests préexistants `npm run test:distributors`. Le **test navigateur anonyme** ne remplace pas la recette réelle du partage sous session distributeur.
+
+## Fichiers du lot
+
+- `src/pages/[lang]/boutique/index.astro` — page autonome trilingue.
+- `public/scripts/site-distrib-directory.js` — projection publique réutilisée, changements de langue, identité vendeur et visuels FENEK.
+- `src/pages/[lang]/espace-distributeur/index.astro` — partage, QR SVG local, lien WhatsApp.
+- `public/scripts/site-distrib-portal.js` — lien conditionné à la publication approuvée, copie et nettoyage de session.
+- `tests/site_distrib_brand_store.test.mjs`, suite existante et `package.json`.
+
+## Restant et sécurité des données
+
+Les développements de marque blanche n'ont pas besoin de recopier les profils Supabase ni le catalogue NextGen. Tous les appels lisent la projection publique filtrée. Préserver l'absence de publication automatique et ne pas inventer de logo ou de conditions commerciales. Une personnalisation couleur persistante, un domaine propre et les commandes réelles seront des lots ultérieurs soumis à la disponibilité de données et validations métier.
