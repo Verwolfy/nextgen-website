@@ -188,11 +188,11 @@ function setupCalculator(){
       mode:{surface:'Surface à traiter',thickness:'Surface et épaisseur',grout:'Joints de carrelage',linear:'Joint linéaire',admixture:'Adjuvant pour béton',unsupported:'Étude technique requise'},
       measure:{label:'Méthode de mesure',direct:'Surface connue (m²)',rectangle:'Longueur × largeur (m)'},
       thicknessMethod:{label:'Mode de calcul',layer:'Surface et épaisseur',volume:'Volume connu en m³'},
-      fields:{bulkVolume:'Volume à remplir (m³)',volRate:'Consommation déclarée (kg/m³)',area:'Surface nette (m²)',areaLength:'Longueur (m)',areaWidth:'Largeur (m)',rateKg:'Consommation déclarée (kg/m² par couche)',
-        rateL:'Consommation déclarée (L/m² par couche)',rateThickness:'Consommation déclarée (kg/m²/mm)',
+      fields:{bulkVolume:'Volume à remplir (m³)',volRate:'Consommation utilisée (kg/m³)',area:'Surface nette (m²)',areaLength:'Longueur (m)',areaWidth:'Largeur (m)',rateKg:'Consommation utilisée (kg/m² par couche)',
+        rateL:'Consommation utilisée (L/m² par couche)',rateThickness:'Consommation utilisée (kg/m²/mm)',
         coats:'Nombre de couches',thickness:'Épaisseur (mm)',tileLength:'Longueur du carreau (mm)',
         tileWidth:'Largeur du carreau (mm)',gap:'Largeur du joint (mm)',
-        depth:'Profondeur du joint (mm)',density:'Masse volumique déclarée (kg/L)',
+        depth:'Profondeur du joint (mm)',density:'Masse volumique utilisée (kg/L)',
         length:'Longueur totale des joints (m)',concrete:'Volume de béton (m³)',
         binder:'Dosage ciment/liant (kg/m³)',dose:'Dose déclarée du produit (L/100 kg de liant)',
         waste:'Marge chantier (%)'},
@@ -211,11 +211,11 @@ function setupCalculator(){
       mode:{surface:'المساحة',thickness:'المساحة والسماكة',grout:'فواصل البلاط',linear:'الفواصل الطولية',admixture:'مضافات الخرسانة',unsupported:'تحتاج دراسة تقنية'},
       measure:{label:'طريقة قياس المساحة',direct:'المساحة المعروفة (م²)',rectangle:'الطول × العرض (م)'},
       thicknessMethod:{label:'طريقة الحساب',layer:'المساحة والسماكة',volume:'الحجم المعروف (م³)'},
-      fields:{bulkVolume:'الحجم المطلوب ملؤه (م³)',volRate:'الاستهلاك المدخل (كغ/م³)',area:'المساحة الصافية (م²)',areaLength:'الطول (م)',areaWidth:'العرض (م)',rateKg:'معدل افتراضي (كغ/م² لكل طبقة)',
-        rateL:'معدل افتراضي (لتر/م² لكل طبقة)',rateThickness:'معدل افتراضي (كغ/م²/مم)',
+      fields:{bulkVolume:'الحجم المطلوب ملؤه (م³)',volRate:'معدل الاستهلاك المستخدم (كغ/م³)',area:'المساحة الصافية (م²)',areaLength:'الطول (م)',areaWidth:'العرض (م)',rateKg:'معدل الاستهلاك المستخدم (كغ/م² لكل طبقة)',
+        rateL:'معدل الاستهلاك المستخدم (لتر/م² لكل طبقة)',rateThickness:'معدل الاستهلاك المستخدم (كغ/م²/مم)',
         coats:'عدد الطبقات',thickness:'السماكة (مم)',tileLength:'طول البلاطة (مم)',
         tileWidth:'عرض البلاطة (مم)',gap:'عرض الفاصل (مم)',
-        depth:'عمق الفاصل (مم)',density:'الكثافة المدخلة (كغ/لتر)',
+        depth:'عمق الفاصل (مم)',density:'الكثافة المستخدمة (كغ/لتر)',
         length:'طول الفواصل الكلي (م)',concrete:'حجم الخرسانة (م³)',
         binder:'كمية الإسمنت/الرابط (كغ/م³)',dose:'جرعة المنتج المدخلة (لتر/100 كغ رابط)',
         waste:'هامش المشروع (%)'},
@@ -234,10 +234,10 @@ function setupCalculator(){
       mode:{surface:'Surface',thickness:'Surface and thickness',grout:'Tile grout joints',linear:'Linear sealant joint',admixture:'Concrete admixture',unsupported:'Technical assessment'},
       measure:{label:'Area measurement',direct:'Known area (m²)',rectangle:'Length × width (m)'},
       thicknessMethod:{label:'Calculation method',layer:'Area and thickness',volume:'Known volume (m³)'},
-      fields:{bulkVolume:'Volume to fill (m³)',volRate:'Entered consumption (kg/m³)',area:'Net area (m²)',areaLength:'Length (m)',areaWidth:'Width (m)',rateKg:'Entered consumption (kg/m² per coat)',rateL:'Entered consumption (L/m² per coat)',
-        rateThickness:'Entered consumption (kg/m²/mm)',coats:'Number of coats',thickness:'Thickness (mm)',
+      fields:{bulkVolume:'Volume to fill (m³)',volRate:'Consumption used (kg/m³)',area:'Net area (m²)',areaLength:'Length (m)',areaWidth:'Width (m)',rateKg:'Consumption used (kg/m² per coat)',rateL:'Consumption used (L/m² per coat)',
+        rateThickness:'Consumption used (kg/m²/mm)',coats:'Number of coats',thickness:'Thickness (mm)',
         tileLength:'Tile length (mm)',tileWidth:'Tile width (mm)',gap:'Joint width (mm)',
-        depth:'Joint depth (mm)',density:'Entered density (kg/L)',
+        depth:'Joint depth (mm)',density:'Density used (kg/L)',
         length:'Total joint length (m)',concrete:'Concrete volume (m³)',
         binder:'Binder content (kg/m³)',dose:'Entered product dose (L/100 kg binder)',
         waste:'Site allowance (%)'},
@@ -297,6 +297,7 @@ function setupCalculator(){
   }
   function showMode(){
     result.hidden=true;feedback.textContent='';
+    one('#fenek-calc-result-source').hidden=true;
     const p=products.find(p=>p.slug===select.value);
     panel.replaceChildren();
     photo.hidden=true;
@@ -432,6 +433,10 @@ function setupCalculator(){
       one('#fenek-calc-pack-title').textContent=t.pack;
       summary.textContent=p.name+' · '+fmt(calculation.quantity)+' '+calculation.unit
         +' · '+packing.items.map(x=>x.count+' × '+x.format).join(' + ');
+      const benchmark=comparableFor(p);
+      const resultReference=one('#fenek-calc-result-source');
+      resultReference.hidden=!benchmark;
+      if(benchmark)resultReference.textContent=t.reference+': '+benchmark.product+' · '+benchmark.method;
       one('#fenek-calc-optimal-note').hidden=packing.optimized;
       one('#fenek-calc-optimal-note').textContent=t.notOptimal;
       result.hidden=false;status.textContent=t.help;
