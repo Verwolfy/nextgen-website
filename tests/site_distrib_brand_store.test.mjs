@@ -90,7 +90,9 @@ test('dashboard shares only approved published storefront URL with QR locally re
  'distrib-shop-share-qr-area','distrib-shop-share-qr',
  'distrib-shop-share-qr-download'])
    assert.ok(page.includes('id="'+id+'"'),id);
- assert.match(js,/shopProfile\?\.review_status==='approved'/);
+ assert.match(js,/shopPublicVersionAvailable===true/);
+ assert.match(js,/shopPublicVersionAvailable=info\.publicVersionAvailable===true/);
+ assert.match(js,/shopReviewWords\.pendingLive/);
  assert.match(js,/shopProfile\?\.publication_requested===true/);
  assert.match(js,/updateShopShare\(\)/);
  assert.match(js,/shopLogoPath=null;shopCoverPath=null;customImagePath=null;\n    updateShopShare\(\)/);
