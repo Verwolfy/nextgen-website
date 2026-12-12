@@ -6,7 +6,7 @@ PIPELINE=json.loads((ROOT/"package.json").read_text("utf-8"))["scripts"]["build"
 GUARD=(ROOT/"scripts/verify_fenek_deployment.mjs").read_text("utf-8")
 class CloudflareFenekGate(unittest.TestCase):
     def test_release_gate_precedes_marker(self):
-        self.assertIn("astro build && node scripts/verify_fenek_deployment.mjs &&",PIPELINE)
+        self.assertIn("astro build && node scripts/generate_sitemap.mjs && node scripts/verify_fenek_deployment.mjs &&",PIPELINE)
         self.assertLess(PIPELINE.index("verify_fenek_deployment.mjs"),PIPELINE.index("write_release_marker.mjs"))
     def test_verify_50_guides_and_62_images(self):
         for marker in ("catalog.length===50","manuals.length===50","sprites.length===50",
