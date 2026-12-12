@@ -251,6 +251,7 @@ function setupCalculator(){
     products=data.filter(p=>p&&typeof p.slug==='string'&&typeof p.code==='string'&&Array.isArray(p.packages));
   }catch{status.textContent=t.offline;return;}
   const fromUrl=new URL(location.href).searchParams.get('produit')||'';
+  let selectionHint=fromUrl; // The product-page deep link wins on first render.
   const fmt=n=>new Intl.NumberFormat(lang==='ar'?'ar-DZ':lang==='en'?'en-US':'fr-FR',
     {maximumFractionDigits:2}).format(n);
   const field=(key,label,props={})=>{
@@ -265,7 +266,8 @@ function setupCalculator(){
     div.append(inp);return div;
   };
   function showProducts(){
-    const selected=select.value||fromUrl;
+    const selected=selectionHint||select.value;
+    selectionHint='';
     select.replaceChildren();
     for(const p of products.filter(p=>!range.value||p.range===range.value)){
       const opt=document.createElement('option');opt.value=p.slug;
