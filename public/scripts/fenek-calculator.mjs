@@ -1,0 +1,371 @@
+/* NextGen / FENEK — browser-only, deterministic construction estimate.
+ * All consumption/dosage numbers are entered by the visitor. No measured or
+ * manufacturer-approved FENEK rate is inferred from comparable products.
+ * Static package presentations are provisional, not proof of availability.
+ */
+export const rangeModes=Object.freeze({
+  bond:'surface',proof:'surface',flow:'admixture',paint:'surface'
+});
+const finitePositive=(value,max=1e8)=>typeof value==='number'&&Number.isFinite(value)&&value>0&&value<=max;
+const bounded=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
+export function modeForProduct(product){
+  const code=String(product?.code||'');
+  if(/^BOND-CG[12]/.test(code))return 'grout';
+  if(/^BOND-/.test(code)&&!/^BOND-C(?:1|2|T)/.test(code))return 'thickness';
+  if(code==='PROOF-PU-SEAL')return 'linear';
+  if(/^PROOF-(EP|PU)-/.test(code)&&code!=='PROOF-PU-1K')return 'unsupported';
+  if(code==='PROOF-CM-O2P')return 'unsupported';
+  if(/^PAINT-(ENT|TXT)-/.test(code))return 'thickness';
+  if(code==='FLOW-CURE')return 'surface';
+  return rangeModes[product?.range]||'unsupported';
+}
+export function unitForProduct(product,mode=modeForProduct(product)){
+  if(mode==='linear')return 'mL';
+  if(mode==='admixture'||product?.range==='flow')return 'L';
+  return 'kg';
+}
+/* Every input is a dimension or a visitor-entered consumption coefficient.
+ * Waste is applied once, at the end, never separately per coat. */
+export function calculateDemand(mode,values){
+  const v=values||{};
+  const waste=Number(v.waste??0);
+  if(!bounded(waste,0,50))throw Error('INVALID_WASTE');
+  const area=Number(v.area),rate=Number(v.rate);
+  let quantity,unit;
+  if(mode==='surface'){
+    const coats=Number(v.coats??1);
+    if(!finitePositive(area,1e7)||!finitePositive(rate,1e5)
+      ||!Number.isInteger(coats)||coats<1||coats>10)throw Error('INVALID_DIMENSIONS');
+    quantity=area*rate*coats;
+    unit=v.unit==='L'?'L':'kg';
+  }else if(mode==='thickness'){
+    const thickness=Number(v.thickness);
+    if(!finitePositive(area,1e7)||!finitePositive(thickness,1000)||!finitePositive(rate,1e5))
+      throw Error('INVALID_DIMENSIONS');
+    quantity=area*thickness*rate;unit='kg';
+  }else if(mode==='grout'){
+    const tileLength=Number(v.tileLength),tileWidth=Number(v.tileWidth);
+    const gap=Number(v.gap),depth=Number(v.depth),density=Number(v.density);
+    if(!finitePositive(area,1e7)||![tileLength,tileWidth].every(x=>finitePositive(x,10000))
+      ||!finitePositive(gap,100)||!finitePositive(depth,100)
+      ||!finitePositive(density,10))throw Error('INVALID_DIMENSIONS');
+    // Dimensions in mm: joints volume in L/m² =
+    // (L+W)/(L*W) * jointWidth * jointDepth.
+    // Multiply by user-entered grout density (kg/L).
+    quantity=area*((tileLength+tileWidth)/(tileLength*tileWidth))*gap*depth*density;
+    unit='kg';
+  }else if(mode==='linear'){
+    const length=Number(v.length),gap=Number(v.gap),depth=Number(v.depth);
+    if(!finitePositive(length,1e6)||!finitePositive(gap,1000)||!finitePositive(depth,1000))
+      throw Error('INVALID_DIMENSIONS');
+    // m * mm * mm yields mL after the mm³ and m conversions cancel.
+    quantity=length*gap*depth;unit='mL';
+  }else if(mode==='admixture'){
+    const concrete=Number(v.concrete),binder=Number(v.binder),dose=Number(v.dose);
+    if(!finitePositive(concrete,1e6)||!finitePositive(binder,1500)
+      ||!finitePositive(dose,1000))throw Error('INVALID_DIMENSIONS');
+    // Volume concrete [m³] * binder [kg/m³] * L per 100 kg binder.
+    quantity=concrete*binder*dose/100;unit='L';
+  }else throw Error('UNSUPPORTED_MODE');
+  if(!finitePositive(quantity,1e9))throw Error('OUT_OF_RANGE');
+  const withWaste=quantity*(1+waste/100);
+  if(!finitePositive(withWaste,1e9))throw Error('OUT_OF_RANGE');
+  return {base:quantity,quantity:withWaste,unit,waste};
+}
+export function packageOptions(product){
+  const options=[];
+  for(const item of product?.packages||[]){
+    const format=String(item?.format||'');
+    const mass=Number(item?.netWeight);
+    let unit=null,capacity=null;
+    // A resin kit is indivisible and its total usable yield/ratiometry has
+    // not yet been qualified. Do NOT guess from component labels.
+    if(/^(Kit|طقم)/i.test(format)||item?.type==='KIT')continue;
+    if(Number.isFinite(mass)&&mass>0&&mass<100000){
+      unit='kg';capacity=mass;
+    }else if(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i.test(format)){
+      const m=format.match(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i);
+      unit='L';capacity=Number(m[1].replace(',','.'));
+    }else if(/\bcartouche\b/i.test(format)){
+      const matches=[...format.matchAll(/(\d+(?:[.,]\d+)?)\s*mL\b/gi)];
+      if(matches.length){unit='mL';capacity=Math.max(...matches.map(m=>Number(m[1].replace(',','.'))));}
+    }
+    if(!unit||!finitePositive(capacity,1e6))continue;
+    options.push({format,unit,capacity});
+  }
+  return options;
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+/* Minimize surplus, then number of complete containers. Dynamic programming
+ * on integer package increments; defensive cap keeps huge estimates safe.
+ * Tie-break favors larger containers when both metrics are equal. */
+export function planPackages(quantity,unit,options){
+  if(!finitePositive(quantity,1e9))throw Error('INVALID_QUANTITY');
+  const list=(options||[]).filter(p=>p.unit===unit&&finitePositive(p.capacity,1e7))
+    .map(p=>({...p,scaled:Math.round(p.capacity*1000)}))
+    .filter(p=>p.scaled>0&&Math.abs(p.scaled/1000-p.capacity)<0.000001)
+    .sort((a,b)=>b.capacity-a.capacity);
+  if(!list.length)return null;
+  const step=list.map(p=>p.scaled).reduce((a,b)=>gcd(a,b));
+  const demand=Math.ceil(quantity*1000/step-1e-10);
+  const packs=list.map(p=>p.scaled/step);
+  const maxPack=Math.max(...packs);
+  const searchLimit=demand+maxPack;
+  if(searchLimit>80000){
+    // Very large projects still get a mathematically safe single-format
+    // recommendation. Do not make an unverified optimality claim.
+    let best=null;
+    for(let i=0;i<list.length;i++){
+      const count=Math.ceil(quantity/list[i].capacity-1e-12);
+      const total=count*list[i].capacity;
+      if(!best||total<best.total-1e-8||
+        (Math.abs(total-best.total)<1e-8&&count<best.count))
+        best={total,count,items:[{format:list[i].format,capacity:list[i].capacity,count}],optimized:false};
+    }
+    return {...best,unit,surplus:Math.max(0,best.total-quantity)};
+  }
+  const cost=new Int32Array(searchLimit+1);cost.fill(2147483647);
+  const prev=new Int32Array(searchLimit+1);prev.fill(-1);
+  cost[0]=0;
+  for(let n=1;n<=searchLimit;n++){
+    for(let i=0;i<list.length;i++){
+      const from=n-packs[i];
+      if(from>=0&&cost[from]<2147483647&&cost[from]+1<cost[n]){
+        cost[n]=cost[from]+1;prev[n]=i;
+      }
+    }
+  }
+  let chosen=-1;
+  for(let n=demand;n<=searchLimit;n++){
+    if(prev[n]!==-1){chosen=n;break;}
+  }
+  if(chosen<0)throw Error('NO_PACKAGE_SOLUTION');
+  let cursor=chosen;
+  const counts=new Array(list.length).fill(0);
+  while(cursor>0){
+    const idx=prev[cursor];
+    if(idx<0)throw Error('BROKEN_PACKAGE_PLAN');
+    counts[idx]++;cursor-=packs[idx];
+  }
+  const total=chosen*step/1000;
+  return {
+    total,unit,surplus:Math.max(0,total-quantity),count:counts.reduce((a,b)=>a+b,0),
+    optimized:true,
+    items:list.map((p,i)=>({format:p.format,capacity:p.capacity,count:counts[i]}))
+      .filter(p=>p.count>0)
+  };
+}
+/* The DOM layer is intentionally not run during Node.js mathematical tests. */
+if(typeof document!=='undefined')setupCalculator();
+
+function setupCalculator(){
+  const root=document.querySelector('[data-fenek-calculator]');
+  if(!root)return;
+  const lang=root.dataset.lang||'fr';
+  const copy={
+    fr:{choose:'Choisissez une référence',unsupported:'Cette référence nécessite une étude technique : aucun conditionnement calculable sans validation de son rendement ou de son système.',
+      noPack:'Aucun conditionnement compatible et quantifié pour cette unité. Un avis technique est nécessaire.',
+      enter:'Indiquez les mesures et votre propre consommation hypothétique pour voir une estimation.',
+      invalid:'Vérifiez les mesures : elles doivent être positives, cohérentes et renseignées.',
+      result:'Estimation personnelle, non validée pour FENEK',base:'Quantité théorique',
+      required:'Avec marge',pack:'Conditionnements indicatifs',units:'unités',surplus:'Surplus théorique',
+      offline:'Le catalogue de présentation n’a pas pu être chargé.',none:'Aucun produit dans cette gamme',
+      mode:{surface:'Surface à traiter',thickness:'Surface et épaisseur',grout:'Joints de carrelage',linear:'Joint linéaire',admixture:'Adjuvant pour béton',unsupported:'Étude technique requise'},
+      fields:{area:'Surface nette (m²)',rateKg:'Consommation déclarée (kg/m² par couche)',
+        rateL:'Consommation déclarée (L/m² par couche)',rateThickness:'Consommation déclarée (kg/m²/mm)',
+        coats:'Nombre de couches',thickness:'Épaisseur (mm)',tileLength:'Longueur du carreau (mm)',
+        tileWidth:'Largeur du carreau (mm)',gap:'Largeur du joint (mm)',
+        depth:'Profondeur du joint (mm)',density:'Masse volumique déclarée (kg/L)',
+        length:'Longueur totale des joints (m)',concrete:'Volume de béton (m³)',
+        binder:'Dosage ciment/liant (kg/m³)',dose:'Dose déclarée du produit (L/100 kg de liant)',
+        waste:'Marge chantier (%)'},
+      help:'Les taux et doses sont saisis par le visiteur, pas par NextGen. Les conditionnements sont des présentations de catalogue à confirmer. Résultat indicatif, pas une prescription ni une offre.',
+      quote:'Demander une étude / un devis',detail:'Voir la fiche du produit',copy:'Copier l’estimation',
+      copied:'Estimation copiée',copyError:'Copie indisponible dans ce navigateur.',all:'Toutes les gammes',
+      export:'Imprimer / PDF',notOptimal:'Grand projet : suggestion de conditionnement simple, sans optimisation exhaustive.'},
+    ar:{choose:'اختر مرجعًا',unsupported:'يتطلب هذا المرجع دراسة تقنية. لا يمكن حساب العبوات دون اعتماد المردود أو النظام.',
+      noPack:'لا توجد عبوة قابلة للحساب لهذه الوحدة؛ يلزم رأي تقني.',
+      enter:'أدخل القياسات ومعدل الاستهلاك الافتراضي الخاص بك لعرض تقدير.',
+      invalid:'تحقق من القياسات وأدخل أعدادًا موجبة ومتناسقة.',
+      result:'تقدير أدخله المستخدم، غير معتمد لمنتجات FENEK',base:'الكمية النظرية',
+      required:'مع الهامش',pack:'عبوات إرشادية',units:'عبوات',surplus:'الفائض النظري',
+      offline:'تعذّر تحميل الكتالوج.',none:'لا توجد منتجات في هذه المجموعة',
+      mode:{surface:'المساحة',thickness:'المساحة والسماكة',grout:'فواصل البلاط',linear:'الفواصل الطولية',admixture:'مضافات الخرسانة',unsupported:'تحتاج دراسة تقنية'},
+      fields:{area:'المساحة الصافية (م²)',rateKg:'معدل افتراضي (كغ/م² لكل طبقة)',
+        rateL:'معدل افتراضي (لتر/م² لكل طبقة)',rateThickness:'معدل افتراضي (كغ/م²/مم)',
+        coats:'عدد الطبقات',thickness:'السماكة (مم)',tileLength:'طول البلاطة (مم)',
+        tileWidth:'عرض البلاطة (مم)',gap:'عرض الفاصل (مم)',
+        depth:'عمق الفاصل (مم)',density:'الكثافة المدخلة (كغ/لتر)',
+        length:'طول الفواصل الكلي (م)',concrete:'حجم الخرسانة (م³)',
+        binder:'كمية الإسمنت/الرابط (كغ/م³)',dose:'جرعة المنتج المدخلة (لتر/100 كغ رابط)',
+        waste:'هامش المشروع (%)'},
+      help:'معدلات الاستهلاك يحددها الزائر وليست معتمدة من NextGen. العبوات المعروضة مبدئية ويجب تأكيدها. التقدير ليس وصفة عمل أو عرض بيع.',
+      quote:'طلب دراسة أو عرض سعر',detail:'عرض تفاصيل المنتج',copy:'نسخ التقدير',
+      copied:'تم نسخ التقدير',copyError:'النسخ غير متاح.',all:'جميع المجموعات',
+      export:'طباعة / PDF',notOptimal:'مشروع كبير: اقتراح عبوة واحدة دون تحسين شامل.'},
+    en:{choose:'Choose a reference',unsupported:'This reference needs a technical assessment: no trustworthy pack calculation without an approved yield or system.',
+      noPack:'No compatible, quantified pack for this unit. Technical advice is required.',
+      enter:'Enter dimensions and your own hypothetical consumption rate to preview an estimate.',
+      invalid:'Check the measurements; enter valid, positive numbers.',
+      result:'Visitor-supplied scenario, not validated for FENEK',base:'Theoretical material',
+      required:'Including allowance',pack:'Indicative packaging',units:'packs',surplus:'Theoretical remainder',
+      offline:'Presentation catalogue could not be loaded.',none:'No references in this range',
+      mode:{surface:'Surface',thickness:'Surface and thickness',grout:'Tile grout joints',linear:'Linear sealant joint',admixture:'Concrete admixture',unsupported:'Technical assessment'},
+      fields:{area:'Net area (m²)',rateKg:'Entered consumption (kg/m² per coat)',rateL:'Entered consumption (L/m² per coat)',
+        rateThickness:'Entered consumption (kg/m²/mm)',coats:'Number of coats',thickness:'Thickness (mm)',
+        tileLength:'Tile length (mm)',tileWidth:'Tile width (mm)',gap:'Joint width (mm)',
+        depth:'Joint depth (mm)',density:'Entered density (kg/L)',
+        length:'Total joint length (m)',concrete:'Concrete volume (m³)',
+        binder:'Binder content (kg/m³)',dose:'Entered product dose (L/100 kg binder)',
+        waste:'Site allowance (%)'},
+      help:'Consumption and dosage rates are entered by the visitor, not certified by NextGen. Pack sizes are catalogue presentations requiring confirmation. This is not a site instruction or a sales offer.',
+      quote:'Request technical advice / quotation',detail:'View product details',copy:'Copy estimate',
+      copied:'Estimate copied',copyError:'Clipboard unavailable in this browser.',all:'All ranges',
+      export:'Print / PDF',notOptimal:'Large project: simple pack suggestion, not a globally optimized mix.'}
+  };
+  const t=copy[lang]||copy.fr;
+  const one=(s)=>root.querySelector(s);
+  const select=one('#fenek-calc-product'),range=one('#fenek-calc-range');
+  const panel=one('#fenek-calc-fields'),status=one('#fenek-calc-status');
+  const result=one('#fenek-calc-result'),summary=one('#fenek-calc-summary');
+  const photo=one('#fenek-calc-photo'),detail=one('#fenek-calc-detail');
+  const feedback=one('#fenek-calc-feedback'),copyButton=one('#fenek-calc-copy');
+  const shareText=()=>[root.dataset.title,select.selectedOptions[0]?.textContent,
+    summary.innerText,t.help].filter(Boolean).join('\n');
+  let products=[];
+  try{
+    const data=JSON.parse(one('#fenek-calc-data').textContent);
+    if(!Array.isArray(data)||data.length!==50)throw Error('CATALOGUE_INCOMPLETE');
+    products=data.filter(p=>p&&typeof p.slug==='string'&&typeof p.code==='string'&&Array.isArray(p.packages));
+  }catch{status.textContent=t.offline;return;}
+  const fromUrl=new URL(location.href).searchParams.get('produit')||'';
+  const fmt=n=>new Intl.NumberFormat(lang==='ar'?'ar-DZ':lang==='en'?'en-US':'fr-FR',
+    {maximumFractionDigits:2}).format(n);
+  const field=(key,label,props={})=>{
+    const div=document.createElement('label');div.className='fenek-calc-field';
+    const text=document.createElement('span');text.textContent=label;div.append(text);
+    const inp=document.createElement('input');
+    inp.type='number';inp.inputMode='decimal';
+    inp.min=String(props.min??0.001);inp.max=String(props.max??10000000);
+    inp.step=String(props.step??'any');inp.placeholder='—';
+    inp.required=true;inp.dataset.field=key;
+    if(props.value!==undefined)inp.value=String(props.value);
+    div.append(inp);return div;
+  };
+  function showProducts(){
+    const selected=select.value||fromUrl;
+    select.replaceChildren();
+    for(const p of products.filter(p=>!range.value||p.range===range.value)){
+      const opt=document.createElement('option');opt.value=p.slug;
+      opt.textContent=p.name;select.append(opt);
+    }
+    if(products.some(p=>p.slug===selected&&(!range.value||range.value===p.range)))select.value=selected;
+    if(!select.value&&select.options.length)select.selectedIndex=0;
+    showMode();
+  }
+  function showMode(){
+    result.hidden=true;feedback.textContent='';
+    const p=products.find(p=>p.slug===select.value);
+    panel.replaceChildren();
+    photo.hidden=true;
+    if(!p){status.textContent=t.none;detail.hidden=true;return;}
+    const mode=modeForProduct(p),unit=unitForProduct(p,mode);
+    detail.hidden=false;detail.href='/'+lang+'/catalogue/'+encodeURIComponent(p.slug)+'/';
+    if(/^\/images\/illustrations\/produits\/[a-z0-9-]+\.webp$/.test(p.image)){
+      photo.src=p.image;photo.alt=p.name;photo.hidden=false;
+    }
+    one('#fenek-calc-mode').textContent=t.mode[mode];
+    status.textContent=mode==='unsupported'?t.unsupported:t.enter;
+    if(mode==='unsupported')return;
+    const fields=[];
+    if(['surface','thickness','grout'].includes(mode))fields.push(field('area',t.fields.area,{max:1e7}));
+    if(mode==='surface'){
+      fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,{max:1e5}));
+      fields.push(field('coats',t.fields.coats,{min:1,max:10,step:1,value:1}));
+    }else if(mode==='thickness'){
+      fields.push(field('thickness',t.fields.thickness,{max:1000}));
+      fields.push(field('rate',t.fields.rateThickness,{max:1e5}));
+    }else if(mode==='grout'){
+      fields.push(field('tileLength',t.fields.tileLength,{max:10000}));
+      fields.push(field('tileWidth',t.fields.tileWidth,{max:10000}));
+      fields.push(field('gap',t.fields.gap,{max:100}));
+      fields.push(field('depth',t.fields.depth,{max:100}));
+      fields.push(field('density',t.fields.density,{max:10}));
+    }else if(mode==='linear'){
+      fields.push(field('length',t.fields.length,{max:1e6}));
+      fields.push(field('gap',t.fields.gap,{max:1000}));
+      fields.push(field('depth',t.fields.depth,{max:1000}));
+    }else if(mode==='admixture'){
+      fields.push(field('concrete',t.fields.concrete,{max:1e6}));
+      fields.push(field('binder',t.fields.binder,{max:1500}));
+      fields.push(field('dose',t.fields.dose,{max:1000}));
+    }
+    fields.push(field('waste',t.fields.waste,{min:0,max:50,step:1,value:0}));
+    panel.append(...fields);
+    one('#fenek-calc-form').hidden=false;
+    calculate();
+  }
+  function calculate(){
+    const p=products.find(p=>p.slug===select.value);
+    result.hidden=true;
+    feedback.textContent='';
+    if(!p)return;
+    const mode=modeForProduct(p);
+    if(mode==='unsupported'){status.textContent=t.unsupported;return;}
+    const data={unit:unitForProduct(p,mode)};
+    let ready=true;
+    for(const inp of panel.querySelectorAll('input[data-field]')){
+      const n=Number(inp.value);
+      if(!inp.value.trim()||!Number.isFinite(n)){ready=false;break;}
+      data[inp.dataset.field]=n;
+    }
+    if(!ready){status.textContent=t.enter;return;}
+    try{
+      const calculation=calculateDemand(mode,data);
+      const packing=planPackages(calculation.quantity,calculation.unit,packageOptions(p));
+      if(!packing){status.textContent=t.noPack;return;}
+      const grid=one('#fenek-calc-metrics');
+      grid.replaceChildren();
+      const metric=(label,value)=>{
+        const box=document.createElement('div');box.className='fenek-calc-metric';
+        const cap=document.createElement('small');cap.textContent=label;
+        const valueText=document.createElement('strong');valueText.textContent=value;
+        box.append(cap,valueText);grid.append(box);
+      };
+      metric(t.base,fmt(calculation.base)+' '+calculation.unit);
+      metric(t.required,fmt(calculation.quantity)+' '+calculation.unit);
+      metric(t.surplus,fmt(packing.surplus)+' '+packing.unit);
+      const packList=one('#fenek-calc-packages');packList.replaceChildren();
+      for(const item of packing.items){
+        const li=document.createElement('li');
+        const name=document.createElement('span');name.textContent=item.format;
+        const count=document.createElement('strong');count.textContent=String(item.count)+' ×';
+        li.append(count,name);packList.append(li);
+      }
+      one('#fenek-calc-count').textContent=String(packing.count);
+      one('#fenek-calc-unit-label').textContent=t.units;
+      one('#fenek-calc-result-title').textContent=t.result;
+      one('#fenek-calc-pack-title').textContent=t.pack;
+      summary.textContent=p.name+' · '+fmt(calculation.quantity)+' '+calculation.unit
+        +' · '+packing.items.map(x=>x.count+' × '+x.format).join(' + ');
+      one('#fenek-calc-optimal-note').hidden=packing.optimized;
+      one('#fenek-calc-optimal-note').textContent=t.notOptimal;
+      result.hidden=false;status.textContent=t.help;
+    }catch{status.textContent=t.invalid;}
+  }
+  range.addEventListener('change',showProducts);
+  select.addEventListener('change',()=>{
+    const url=new URL(location.href);url.searchParams.set('produit',select.value);
+    history.replaceState(null,'',url.pathname+url.search);
+    showMode();
+  });
+  panel.addEventListener('input',calculate);
+  copyButton.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(shareText());feedback.textContent=t.copied;}
+    catch{feedback.textContent=t.copyError;}
+  });
+  one('#fenek-calc-print').addEventListener('click',()=>window.print());
+  const requested=products.find(p=>p.slug===fromUrl);
+  if(requested)range.value=requested.range;
+  showProducts();
+}
