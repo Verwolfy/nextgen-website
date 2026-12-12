@@ -8,7 +8,7 @@ const dict={
   fr:{
     title:'Calculateur de chantier',meta:'Estimez les quantités et conditionnements des références FENEK à partir de vos propres paramètres de chantier. Simulations non contractuelles.',
     eyebrow:'OUTIL DE DIMENSIONNEMENT',hero:'Calculez votre besoin en matériaux',
-    lead:'Choisissez votre référence et les dimensions du chantier. Le calculateur propose des consommations issues de produits comparables lorsqu’une source technique est disponible.',
+    lead:'Choisissez votre référence et les dimensions du chantier. Le calculateur propose des consommations en fonction des sources techniques disponibles.',
     step1:'01 · Votre produit',step2:'02 · Vos dimensions',step3:'03 · Votre estimation',
     range:'Gamme FENEK',product:'Référence',preview:'Conditionnement de présentation',
     dimensionIntro:'Les champs s’adaptent au produit. Les consommations de référence sont préremplies pour les usages documentés et restent ajustables.',
@@ -25,7 +25,7 @@ const dict={
   ar:{
     title:'حاسبة كميات مواد البناء',meta:'احسب كميات المواد والعبوات بصورة إرشادية باستخدام قياساتك وافتراضات الاستهلاك التي تدخلها.',
     eyebrow:'أداة تقدير الكميات',hero:'احسب كميات المواد اللازمة لمشروعك',
-    lead:'اختر مرجع FENEK وأبعاد المشروع. توفر الحاسبة معدلات استهلاك مرجعية من منتجات مشابهة عندما توجد مصادر تقنية.',
+    lead:'اختر المرجع وأبعاد موقع العمل. تقترح الحاسبة معدلات استهلاك وفقًا للمصادر التقنية المتاحة.',
     step1:'01 · اختيار المنتج',step2:'02 · قياسات المشروع',step3:'03 · النتيجة',
     range:'مجموعة FENEK',product:'المرجع',preview:'عبوة توضيحية',
     dimensionIntro:'تتغير الحقول حسب نوع المنتج. معدلات الاستهلاك المرجعية معبأة تلقائياً عند توفر مصادر ويمكن تعديلها.',
@@ -42,7 +42,7 @@ const dict={
   en:{
     title:'Construction material calculator',meta:'Estimate FENEK material and pack quantities using site dimensions and your own consumption assumptions; non-contractual scenario.',
     eyebrow:'PROJECT ESTIMATOR',hero:'Estimate your construction materials',
-    lead:'Choose a FENEK reference and site dimensions. Documented consumption benchmarks from comparable products are offered where available.',
+    lead:'Choose your product reference and site dimensions. The calculator suggests consumption rates based on available technical sources.',
     step1:'01 · Your product',step2:'02 · Site dimensions',step3:'03 · Your estimate',
     range:'FENEK range',product:'Reference',preview:'Illustrative pack',
     dimensionIntro:'Fields adapt to the product. Reference consumption values are prefilled for documented applications and remain editable.',
@@ -75,7 +75,6 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
         <span class="fenek-calc-eyebrow"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h10M7 12h3m4 0h3M7 17h3m4 0h3"/></svg>{dict.eyebrow}</span>
         <h1>{dict.hero}</h1>
         <p>{dict.lead}</p>
-        <div class="fenek-calc-hero-meta"><span>FENEK</span><span>{dict.products}</span><span>FR · AR · EN</span></div>
       </div>
     </section>
     <div class="container fenek-calc-content">
@@ -177,8 +176,6 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
   .fenek-calc-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#b1f0d6;font-size:.83rem;font-weight:840;letter-spacing:.09em}
   .fenek-calc-hero h1{font-size:clamp(2rem,4.1vw,3.55rem);line-height:1.15;max-width:850px;margin:16px 0}
   .fenek-calc-hero p{color:#e6f6f1;max-width:740px;line-height:1.7;font-size:clamp(1rem,1.5vw,1.13rem)}
-  .fenek-calc-hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
-  .fenek-calc-hero-meta span{font-size:.79rem;font-weight:770;color:#c6f7e0;border:1px solid #8dceb687;background:#ffffff10;padding:7px 12px;border-radius:20px}
   .fenek-calc-content{padding-block:clamp(24px,4vw,55px)}
   .fenek-calc-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:clamp(14px,2.4vw,28px);align-items:start}
   .fenek-calc-workflow{display:grid;gap:18px;min-width:0}
@@ -235,7 +232,7 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
   .fenek-calc-method span{color:#128363;font-weight:830}
   .fenek-calc-method strong{font-size:.81rem;line-height:1.4;color:#2d5056}
   @media(max-width:900px){.fenek-calc-layout{grid-template-columns:1fr}.fenek-calc-methods{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:580px){.fenek-calc-choice,.fenek-calc-inputs{grid-template-columns:1fr}.fenek-calc-hero-meta span{font-size:.73rem}.fenek-calc-card{padding:18px}.fenek-calc-methods{grid-template-columns:1fr 1fr}.fenek-calc-method{padding:12px 9px}}
+  @media(max-width:580px){.fenek-calc-choice,.fenek-calc-inputs{grid-template-columns:1fr}.fenek-calc-card{padding:18px}.fenek-calc-methods{grid-template-columns:1fr 1fr}.fenek-calc-method{padding:12px 9px}}
   @media(max-width:360px){.fenek-calc-methods{grid-template-columns:1fr}.fenek-calc-current{gap:10px}.fenek-calc-product-visual{width:80px;height:80px}.fenek-calc-product-visual img{width:74px;height:74px}}
   @media print{
     :global(.header),:global(.footer),.fenek-calc-hero,.fenek-calc-workflow,.fenek-calc-explainer,.fenek-calc-advice,.fenek-calc-actions{display:none!important}
