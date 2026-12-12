@@ -91,6 +91,21 @@
 /fr/avant-premiere/lot187-proof/ /fr/catalogue/ 301
 /fr/avant-premiere/audit-50-illustrations/ /fr/catalogue/ 301
 
+# Pages vendeurs independantes (produits/magasin), avant la route generique.
+# Chaque URL conserve le slug marchand dans la barre d'adresse.
+/fr/boutique/:vendeur/produits/ /fr/boutique/produits/ 200
+/fr/boutique/:vendeur/produits /fr/boutique/produits/ 200
+/fr/boutique/:vendeur/magasin/ /fr/boutique/magasin/ 200
+/fr/boutique/:vendeur/magasin /fr/boutique/magasin/ 200
+/ar/boutique/:vendeur/produits/ /ar/boutique/produits/ 200
+/ar/boutique/:vendeur/produits /ar/boutique/produits/ 200
+/ar/boutique/:vendeur/magasin/ /ar/boutique/magasin/ 200
+/ar/boutique/:vendeur/magasin /ar/boutique/magasin/ 200
+/en/boutique/:vendeur/produits/ /en/boutique/produits/ 200
+/en/boutique/:vendeur/produits /en/boutique/produits/ 200
+/en/boutique/:vendeur/magasin/ /en/boutique/magasin/ 200
+/en/boutique/:vendeur/magasin /en/boutique/magasin/ 200
+
 # Vitrines individuelles : proxy interne 200 vers la page partagee.
 # Le navigateur conserve /<lang>/boutique/<slug>/, le script lit le slug dans le chemin.
 # Les liens historiques avec ?vendeur= continuent de fonctionner.
