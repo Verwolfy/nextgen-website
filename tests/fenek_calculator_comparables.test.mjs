@@ -17,7 +17,7 @@ const model=code=>{
 test('market consumption benchmarks always declare the external manufacturer product and source',()=>{
   const codes=Object.keys(comparableConsumption);
   assert.equal(codes.length,23);
-  assert.equal(new Set(codes).size,21);
+  assert.equal(new Set(codes).size,23);
   for(const code of codes){
     const row=comparableConsumption[code];
     assert.equal(comparableFor(model(code)),row);
