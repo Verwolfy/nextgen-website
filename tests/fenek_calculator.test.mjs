@@ -104,9 +104,9 @@ test('invalid, huge, negative and missing values never generate quantities',()=>
   assert.throws(()=>planPackages(0,'kg',[{unit:'kg',capacity:25,format:'Sac'}]));
 });
 test('large project safe fallback does not claim global optimization',()=>{
-  const result=planPackages(1000000,'kg',[{format:'Sac 25 kg',capacity:25,unit:'kg'}]);
-  assert.equal(result.count,40000);
-  assert.equal(result.total,1000000);
+  const result=planPackages(3000000,'kg',[{format:'Sac 25 kg',capacity:25,unit:'kg'}]);
+  assert.equal(result.count,120000);
+  assert.equal(result.total,3000000);
   assert.equal(result.optimized,false);
 });
 test('trilingual route and zero Supabase calls for client-side computations',()=>{
@@ -119,7 +119,7 @@ test('trilingual route and zero Supabase calls for client-side computations',()=
   assert.match(route,/languages\.map/);
   assert.match(route,/50 références de présentation/);
   assert.match(route,/العبوات المعروضة/);
-  assert.match(route,/function/=== 'none'? /unreachable/:/calculateur/);
+  assert.match(route,/data-fenek-calculator/);
   assert.match(route,/fenek-calc-data/);
   assert.match(route,/replace\(\/<\/g/);
   assert.match(layout,/nav-calculator-icon/);
