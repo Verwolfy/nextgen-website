@@ -35,8 +35,8 @@ test('directory is public, removes redundant private login block, and keeps part
   assert.match(distributor,/portalLinks/);
   assert.doesNotMatch(distributor,/pro-entry-heading|class="pro-entry"|espace-distributeur\//);
   assert.match(distributor,/ng-directory-list/);
-  assert.match(layout,/class=\{s==='distributeurs'\?'nav-shop-icon':undefined\}/);
-  assert.match(layout,/aria-label=\{s==='distributeurs'\?t\.menu\[s\]:undefined\}/);
+  assert.match(layout,/class=\{s==='distributeurs'\?'nav-shop-icon':s==='calculateur'\?'nav-calculator-icon':undefined\}/);
+  assert.match(layout,/aria-label=\{s==='distributeurs'\|\|s==='calculateur'\?navText\(s\):undefined\}/);
   assert.match(layout,/class="mobile-shop-label"/);
   assert.match(layout,/class="nav"/);
   assert.match(layout,/class="mobile-links"/);
