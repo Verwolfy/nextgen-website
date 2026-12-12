@@ -55,8 +55,8 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
             <p id="ng-shop-description" class="merchant-description"></p>
             <p id="ng-shop-location" class="merchant-region"></p>
             <div class="merchant-hero-actions">
-              <a class="merchant-cta" href="#shop-products">{text.discover}<span aria-hidden="true"> ↓</span></a>
-              <a class="merchant-cta merchant-cta-outline" href="#shop-contact">{text.contactNow}</a>
+              <a id="ng-shop-primary-action" class="merchant-cta" href="#shop-products">{text.discover}<span aria-hidden="true"> ↓</span></a>
+              <a id="ng-shop-secondary-action" class="merchant-cta merchant-cta-outline" href="#shop-contact">{text.contactNow}</a>
               <button id="ng-shop-share" class="merchant-share" type="button" disabled>{text.share}</button>
             </div>
             <p id="ng-shop-share-feedback" class="merchant-share-feedback" role="status" aria-live="polite"></p>
