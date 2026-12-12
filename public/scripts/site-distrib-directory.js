@@ -5,6 +5,7 @@
   'use strict';
   const directory=document.getElementById('ng-public-distributors');
   const shop=document.getElementById('ng-public-shop');
+  const standalone=shop?.dataset.standaloneShop==='true';
   if(!directory&&!shop)return;
   const root=directory||shop;
   const lang=['fr','ar','en'].includes(root.dataset.lang)?root.dataset.lang:'fr';
@@ -62,7 +63,7 @@
     return shopLocation||[s.commune,s.wilaya].filter(Boolean).join(' · ');
   };
   const regionOf=s=>s.shop?.wilaya||s.wilaya||'';
-  const storeUrl=s=>'/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(s);
+  const storeUrl=s=>'/'+lang+'/boutique/?vendeur='+encodeURIComponent(s);
   function link(label,href,css){
     const a=el('a',label,css);a.href=href;return a;
   }
@@ -218,6 +219,17 @@
         status.textContent=translations.storeMissing;return;
       }
       name.textContent=seller.name;
+      if(standalone){
+        // Seller branding is projected from the approved directory only.
+        const topName=$('ng-shop-top-name'),operator=$('ng-shop-operator');
+        if(topName)topName.textContent=seller.name;
+        if(operator)operator.textContent=seller.name;
+        for(const a of document.querySelectorAll('[data-shop-lang]')){
+          const language=a.dataset.shopLang;
+          if(['fr','ar','en'].includes(language))
+            a.href='/'+language+'/boutique/?vendeur='+encodeURIComponent(seller.slug);
+        }
+      }
       const place=seller.shop||{};
       // Prefer the published store location over the legacy administrative
       // wilaya code. Do not show contradicting locations in the same header.
@@ -226,7 +238,13 @@
       const logoUrl=trustedImage(seller.logoUrl),coverUrl=trustedImage(seller.coverUrl);
       const brand=$('ng-shop-brand');
       brand.replaceChildren();
-      if(logoUrl)brand.append(publicMedia(logoUrl,'shop-brand-logo',seller.name));
+      if(logoUrl){
+        brand.append(publicMedia(logoUrl,'shop-brand-logo',seller.name));
+        if(standalone){
+          const topLogo=$('ng-shop-top-logo');
+          if(topLogo)topLogo.replaceChildren(publicMedia(logoUrl,'shop-top-logo-image',''));
+        }
+      }
       const cover=$('ng-shop-cover');
       cover.replaceChildren();
       if(coverUrl)cover.append(publicMedia(coverUrl,'shop-cover-image',seller.name));
@@ -260,13 +278,25 @@
       directions.hidden=!coords;
       if(coords)directions.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords);
       else directions.removeAttribute('href');
-      document.title=seller.name+' · NextGen Building Solutions';
+      document.title=standalone
+        ?seller.name+' · '+(lang==='ar'?'المتجر':lang==='en'?'Official store':'Boutique')
+        :seller.name+' · NextGen Building Solutions';
       let items;
       try{
         const data=await dataFrom('public-catalogue');
         if(!Array.isArray(data.offers))throw Error('Unavailable');
         items=data.offers.filter(x=>x.seller?.slug===slug);
       }catch{status.textContent=translations.catalogueUnavailable;return;}
+      // The static FENEK packshot map is generated from the very same
+      // reviewed assets as the NextGen catalogue. Never substitute a packshot
+      // from an unrelated brand or an unapproved user upload.
+      let fenekPackshots={};
+      try{
+        const node=document.getElementById('ng-shop-fenek-visuals');
+        const mapping=node?JSON.parse(node.textContent||'{}'):{};
+        if(mapping&&typeof mapping==='object'&&!Array.isArray(mapping))
+          fenekPackshots=mapping;
+      }catch{/* A broken map must not block the public storefront. */}
       const brandSelect=$('ng-shop-brand-filter');
       brandSelect.closest('label').hidden=items.length===0;
       brandSelect.replaceChildren();
@@ -291,6 +321,17 @@
           :localizedText('name',product.name)||product.reference;
         const productImage=trustedImage(product.imageUrl);
         if(productImage)card.append(publicMedia(productImage,'shop-product-image',label||''));
+        else if(product.type==='fenek'&&typeof product.productSlug==='string'
+          &&Object.hasOwn(fenekPackshots,product.productSlug)){
+          const path=fenekPackshots[product.productSlug];
+          if(typeof path==='string'&&path.startsWith('/images/illustrations/produits/')
+            &&/^[a-z0-9-]+[.]webp$/.test(path.slice('/images/illustrations/produits/'.length))){
+            const img=el('img',undefined,'shop-product-image');
+            img.src=path;img.alt=label||'';img.loading='lazy';img.decoding='async';
+            img.addEventListener('error',()=>img.remove(),{once:true});
+            card.append(img);
+          }
+        }
         card.append(el('h3',label||'FENEK'));
         if(product.range)card.append(el('p','FENEK '+product.range,'shop-product-range'));
         if(product.type==='third_party'){
