@@ -1,6 +1,7 @@
+import {comparableFor} from './fenek-comparables.mjs';
 /* NextGen / FENEK — browser-only, deterministic construction estimate.
- * All consumption/dosage numbers are entered by the visitor. No measured or
- * manufacturer-approved FENEK rate is inferred from comparable products.
+ * Comparable-product benchmark rates may prefill the input, with an explicit
+ * linked manufacturer source. These are NOT measured FENEK rates.
  * Static package presentations are provisional, not proof of availability.
  */
 export const rangeModes=Object.freeze({
@@ -11,11 +12,11 @@ const bounded=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 export function modeForProduct(product){
   const code=String(product?.code||'');
   if(/^BOND-CG[12]/.test(code))return 'grout';
-  if(/^BOND-/.test(code)&&!/^BOND-C(?:1|2|T)/.test(code))return 'thickness';
+  if(/^BOND-/.test(code)&&!/^BOND-C[12]/.test(code))return 'thickness';
   if(code==='PROOF-PU-SEAL')return 'linear';
   if(/^PROOF-(EP|PU)-/.test(code)&&code!=='PROOF-PU-1K')return 'unsupported';
   if(code==='PROOF-CM-O2P')return 'unsupported';
-  if(/^PAINT-(ENT|TXT)-/.test(code))return 'thickness';
+  if(/^PAINT-ENT-/.test(code))return 'thickness';
   if(code==='FLOW-CURE')return 'surface';
   return rangeModes[product?.range]||'unsupported';
 }
@@ -179,9 +180,9 @@ function setupCalculator(){
   const copy={
     fr:{choose:'Choisissez une référence',unsupported:'Cette référence nécessite une étude technique : aucun conditionnement calculable sans validation de son rendement ou de son système.',
       noPack:'Aucun conditionnement compatible et quantifié pour cette unité. Un avis technique est nécessaire.',
-      enter:'Indiquez les mesures et votre propre consommation hypothétique pour voir une estimation.',
+      enter:'Renseignez vos dimensions. La consommation de référence reste modifiable.',
       invalid:'Vérifiez les mesures : elles doivent être positives, cohérentes et renseignées.',
-      result:'Estimation personnelle, non validée pour FENEK',base:'Quantité théorique',
+      result:'Estimation de chantier',base:'Quantité théorique',
       required:'Avec marge',pack:'Conditionnements indicatifs',units:'unités',surplus:'Surplus théorique',
       offline:'Le catalogue de présentation n’a pas pu être chargé.',none:'Aucun produit dans cette gamme',
       mode:{surface:'Surface à traiter',thickness:'Surface et épaisseur',grout:'Joints de carrelage',linear:'Joint linéaire',admixture:'Adjuvant pour béton',unsupported:'Étude technique requise'},
@@ -195,15 +196,16 @@ function setupCalculator(){
         length:'Longueur totale des joints (m)',concrete:'Volume de béton (m³)',
         binder:'Dosage ciment/liant (kg/m³)',dose:'Dose déclarée du produit (L/100 kg de liant)',
         waste:'Marge chantier (%)'},
-      help:'Les taux et doses sont saisis par le visiteur, pas par NextGen. Les conditionnements sont des présentations de catalogue à confirmer. Résultat indicatif, pas une prescription ni une offre.',
+      reference:'Consommation de référence · produit comparable',openSource:'Voir la source fabricant',
+      help:'Estimation établie d’après les dimensions et les paramètres affichés. Les conditionnements dépendent des formats indiqués au catalogue.',
       quote:'Demander une étude / un devis',detail:'Voir la fiche du produit',copy:'Copier l’estimation',
       copied:'Estimation copiée',copyError:'Copie indisponible dans ce navigateur.',all:'Toutes les gammes',
       export:'Imprimer / PDF',notOptimal:'Grand projet : suggestion de conditionnement simple, sans optimisation exhaustive.'},
     ar:{choose:'اختر مرجعًا',unsupported:'يتطلب هذا المرجع دراسة تقنية. لا يمكن حساب العبوات دون اعتماد المردود أو النظام.',
       noPack:'لا توجد عبوة قابلة للحساب لهذه الوحدة؛ يلزم رأي تقني.',
-      enter:'أدخل القياسات ومعدل الاستهلاك الافتراضي الخاص بك لعرض تقدير.',
+      enter:'أدخل القياسات. يمكنك تعديل الاستهلاك المرجعي.',
       invalid:'تحقق من القياسات وأدخل أعدادًا موجبة ومتناسقة.',
-      result:'تقدير أدخله المستخدم، غير معتمد لمنتجات FENEK',base:'الكمية النظرية',
+      result:'تقدير كميات المشروع',base:'الكمية النظرية',
       required:'مع الهامش',pack:'عبوات إرشادية',units:'عبوات',surplus:'الفائض النظري',
       offline:'تعذّر تحميل الكتالوج.',none:'لا توجد منتجات في هذه المجموعة',
       mode:{surface:'المساحة',thickness:'المساحة والسماكة',grout:'فواصل البلاط',linear:'الفواصل الطولية',admixture:'مضافات الخرسانة',unsupported:'تحتاج دراسة تقنية'},
@@ -217,15 +219,16 @@ function setupCalculator(){
         length:'طول الفواصل الكلي (م)',concrete:'حجم الخرسانة (م³)',
         binder:'كمية الإسمنت/الرابط (كغ/م³)',dose:'جرعة المنتج المدخلة (لتر/100 كغ رابط)',
         waste:'هامش المشروع (%)'},
-      help:'معدلات الاستهلاك يحددها الزائر وليست معتمدة من NextGen. العبوات المعروضة مبدئية ويجب تأكيدها. التقدير ليس وصفة عمل أو عرض بيع.',
+      reference:'معدل استهلاك مرجعي · منتج مماثل',openSource:'المصدر التقني للشركة المصنعة',
+      help:'التقدير مبني على القياسات والمعايير المعروضة. العبوات حسب الصيغ الواردة في الكتالوج.',
       quote:'طلب دراسة أو عرض سعر',detail:'عرض تفاصيل المنتج',copy:'نسخ التقدير',
       copied:'تم نسخ التقدير',copyError:'النسخ غير متاح.',all:'جميع المجموعات',
       export:'طباعة / PDF',notOptimal:'مشروع كبير: اقتراح عبوة واحدة دون تحسين شامل.'},
     en:{choose:'Choose a reference',unsupported:'This reference needs a technical assessment: no trustworthy pack calculation without an approved yield or system.',
       noPack:'No compatible, quantified pack for this unit. Technical advice is required.',
-      enter:'Enter dimensions and your own hypothetical consumption rate to preview an estimate.',
+      enter:'Enter dimensions. The reference consumption can be adjusted.',
       invalid:'Check the measurements; enter valid, positive numbers.',
-      result:'Visitor-supplied scenario, not validated for FENEK',base:'Theoretical material',
+      result:'Project quantity estimate',base:'Theoretical material',
       required:'Including allowance',pack:'Indicative packaging',units:'packs',surplus:'Theoretical remainder',
       offline:'Presentation catalogue could not be loaded.',none:'No references in this range',
       mode:{surface:'Surface',thickness:'Surface and thickness',grout:'Tile grout joints',linear:'Linear sealant joint',admixture:'Concrete admixture',unsupported:'Technical assessment'},
@@ -238,7 +241,8 @@ function setupCalculator(){
         length:'Total joint length (m)',concrete:'Concrete volume (m³)',
         binder:'Binder content (kg/m³)',dose:'Entered product dose (L/100 kg binder)',
         waste:'Site allowance (%)'},
-      help:'Consumption and dosage rates are entered by the visitor, not certified by NextGen. Pack sizes are catalogue presentations requiring confirmation. This is not a site instruction or a sales offer.',
+      reference:'Reference consumption · comparable product',openSource:'Manufacturer source',
+      help:'Estimate based on the displayed site dimensions and parameters. Packs correspond to listed catalogue formats.',
       quote:'Request technical advice / quotation',detail:'View product details',copy:'Copy estimate',
       copied:'Estimate copied',copyError:'Clipboard unavailable in this browser.',all:'All ranges',
       export:'Print / PDF',notOptimal:'Large project: simple pack suggestion, not a globally optimized mix.'}
@@ -250,8 +254,12 @@ function setupCalculator(){
   const result=one('#fenek-calc-result'),summary=one('#fenek-calc-summary');
   const photo=one('#fenek-calc-photo'),detail=one('#fenek-calc-detail');
   const feedback=one('#fenek-calc-feedback'),copyButton=one('#fenek-calc-copy');
+  const sourceBox=one('#fenek-calc-source'),sourceLink=one('#fenek-calc-source-link');
+  const sourceName=one('#fenek-calc-source-name'),sourceMethod=one('#fenek-calc-source-method');
+  const currentBenchmark=()=>comparableFor(products.find(p=>p.slug===select.value));
   const shareText=()=>[root.dataset.title,select.selectedOptions[0]?.textContent,
-    summary.innerText,t.help].filter(Boolean).join('\n');
+    summary.innerText,...(currentBenchmark()?[t.reference+': '+currentBenchmark().product,
+      currentBenchmark().method,currentBenchmark().source]:[]),t.help].filter(Boolean).join('\n');
   let products=[];
   let areaVariant='direct';
   let thicknessVariant='layer';
@@ -294,6 +302,17 @@ function setupCalculator(){
     photo.hidden=true;
     if(!p){status.textContent=t.none;detail.hidden=true;return;}
     const mode=modeForProduct(p),unit=unitForProduct(p,mode);
+    const benchmark=comparableFor(p);
+    sourceBox.hidden=!benchmark||mode==='unsupported';
+    if(benchmark&&mode!=='unsupported'){
+      sourceName.textContent=t.reference+': '+benchmark.product;
+      sourceMethod.textContent=benchmark.method;
+      sourceLink.href=benchmark.source;
+      sourceLink.textContent=t.openSource;
+    }else{
+      sourceLink.removeAttribute('href');
+      sourceName.textContent='';sourceMethod.textContent='';
+    }
     detail.hidden=false;detail.href='/'+lang+'/catalogue/'+encodeURIComponent(p.slug)+'/';
     if(/^\/images\/illustrations\/produits\/[a-z0-9-]+\.webp$/.test(p.image)){
       photo.src=p.image;photo.alt=p.name;photo.hidden=false;
@@ -334,22 +353,24 @@ function setupCalculator(){
       }else fields.push(field('area',t.fields.area,{max:1e7}));
     }
     if(mode==='surface'){
-      fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,{max:1e5}));
-      fields.push(field('coats',t.fields.coats,{min:1,max:10,step:1,value:1}));
+      fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,
+        {max:1e5,value:benchmark?.rate}));
+      const coats=benchmark&&['PROOF-ACR-RF','PAINT-FAC-EL','PAINT-FAC-M'].includes(p.code)?2:1;
+      fields.push(field('coats',t.fields.coats,{min:1,max:10,step:1,value:coats}));
     }else if(mode==='thickness'){
       if(thicknessVariant==='volume'){
         fields.push(field('bulkVolume',t.fields.bulkVolume,{max:1e6}));
-        fields.push(field('volRate',t.fields.volRate,{max:1e5}));
+        fields.push(field('volRate',t.fields.volRate,{max:1e5,value:benchmark?.volRate}));
       }else{
         fields.push(field('thickness',t.fields.thickness,{max:1000}));
-        fields.push(field('rate',t.fields.rateThickness,{max:1e5}));
+        fields.push(field('rate',t.fields.rateThickness,{max:1e5,value:benchmark?.rate}));
       }
     }else if(mode==='grout'){
       fields.push(field('tileLength',t.fields.tileLength,{max:10000}));
       fields.push(field('tileWidth',t.fields.tileWidth,{max:10000}));
       fields.push(field('gap',t.fields.gap,{max:100}));
       fields.push(field('depth',t.fields.depth,{max:100}));
-      fields.push(field('density',t.fields.density,{max:10}));
+      fields.push(field('density',t.fields.density,{max:10,value:benchmark?.density}));
     }else if(mode==='linear'){
       fields.push(field('length',t.fields.length,{max:1e6}));
       fields.push(field('gap',t.fields.gap,{max:1000}));
