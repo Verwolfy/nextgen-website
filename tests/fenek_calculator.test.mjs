@@ -61,6 +61,7 @@ test('direct mortar volume in cubic metres uses a separately declared kg/m3 rate
   const js=src('public/scripts/fenek-calculator.mjs');
   assert.match(js,/id='fenek-calc-thickness-method'/);
   assert.match(js,/const effectiveMode=mode==='thickness'&&thicknessVariant==='volume'\?'volume':mode/);
+  assert.match(js,/t\.thicknessMethod\.volume:t\.mode\[mode\]/);
 });
 
 test('tile grout calculation with mm geometry and user-provided density',()=>{
