@@ -88,7 +88,7 @@ export function packageOptions(product){
       const m=rawFormat.match(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i);
       unit='L';capacity=Number(m[1].replace(',','.'));
     }else if(/\bcartouche\b/i.test(rawFormat)){
-      const matches=[...format.matchAll(/(\d+(?:[.,]\d+)?)\s*mL\b/gi)];
+      const matches=[...rawFormat.matchAll(/(\d+(?:[.,]\d+)?)\s*mL\b/gi)];
       if(matches.length){unit='mL';capacity=Math.max(...matches.map(m=>Number(m[1].replace(',','.'))));}
     }
     if(!unit||!finitePositive(capacity,1e6))continue;
