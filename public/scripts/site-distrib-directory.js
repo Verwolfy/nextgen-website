@@ -76,6 +76,8 @@
   };
   const regionOf=s=>s.shop?.wilaya||s.wilaya||'';
   const storeUrl=s=>'/'+lang+'/boutique/'+encodeURIComponent(s)+'/';
+  const storeSubpath=view=>view==='products'?'produits/':view==='contact'?'magasin/':'';
+  const storePageUrl=(seller,view)=>storeUrl(seller)+storeSubpath(view);
   function link(label,href,css){
     const a=el('a',label,css);a.href=href;return a;
   }
@@ -218,10 +220,29 @@
     init();
   }
   if(shop){
-    const routeSlug=location.pathname.match(/^\/(?:fr|ar|en)\/boutique\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/)?.[1];
+    const routeSlug=location.pathname.match(/^\/(?:fr|ar|en)\/boutique\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/(?:produits|magasin))?\/?$/)?.[1];
+    const view=standalone&&['home','products','contact'].includes(shop.dataset.shopView)
+      ?shop.dataset.shopView:'home';
+    const updateMerchantLinks=sellerSlug=>{
+      if(!standalone)return;
+      for(const anchor of shop.querySelectorAll('[data-shop-nav]')){
+        const page=anchor.dataset.shopNav;
+        if(['home','products','contact'].includes(page))
+          anchor.href=storePageUrl(sellerSlug,page);
+      }
+      for(const a of document.querySelectorAll('[data-shop-lang]')){
+        const language=a.dataset.shopLang;
+        if(['fr','ar','en'].includes(language))
+          a.href='/'+language+'/boutique/'+encodeURIComponent(sellerSlug)+'/'+storeSubpath(view);
+      }
+      const canonical=document.querySelector('link[rel="canonical"]');
+      if(canonical)canonical.href=location.origin+storePageUrl(sellerSlug,view);
+    };
     // The clean URL is authoritative: a conflicting query string cannot make
     // one seller's branded address render another seller's identity.
     const slug=routeSlug||new URL(window.location.href).searchParams.get('vendeur')||'';
+    if(standalone&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&slug.length<=90)
+      updateMerchantLinks(slug);
     // Historical URLs remain valid but lead to the merchant's own storefront,
     // not to the former NextGen-branded buyer template.
     if(!standalone&&/^\/(?:fr|ar|en)\/distributeurs\/boutique\/?$/.test(location.pathname)
@@ -253,15 +274,12 @@
       if(standalone)shop.dataset.state='ready';
       name.textContent=seller.name;
       if(standalone){
-        // Seller branding is projected from the approved directory only.
+        // Seller branding and local navigation are built only from a verified
+        // approved public seller projection; private drafts are never loaded.
+        updateMerchantLinks(seller.slug);
         const topName=$('ng-shop-top-name'),operator=$('ng-shop-operator');
         if(topName)topName.textContent=seller.name;
         if(operator)operator.textContent=seller.name;
-        for(const a of document.querySelectorAll('[data-shop-lang]')){
-          const language=a.dataset.shopLang;
-          if(['fr','ar','en'].includes(language))
-            a.href='/'+language+'/boutique/'+encodeURIComponent(seller.slug)+'/';
-        }
       }
       const place=seller.shop||{};
       // Prefer the published store location over the legacy administrative
@@ -350,8 +368,14 @@
         }
       }
       document.title=standalone
-        ?seller.name+' · '+(lang==='ar'?'المتجر':lang==='en'?'Official store':'Boutique')
+        ?seller.name+' · '+(view==='products'
+          ?(lang==='ar'?'منتجاتنا':lang==='en'?'Our products':'Nos produits')
+          :view==='contact'?(lang==='ar'?'متجرنا':lang==='en'?'Our store':'Notre magasin')
+            :(lang==='ar'?'المتجر':lang==='en'?'Official store':'Boutique'))
         :seller.name+' · NextGen Building Solutions';
+      // The home and contact pages need only approved directory data.
+      // Do not query all offers unless the visitor opens Our products.
+      if(standalone&&view!=='products')return;
       let items;
       try{
         const data=await dataFrom('public-catalogue?seller='+encodeURIComponent(slug));
@@ -373,7 +397,7 @@
         emptyHelp=$('ng-shop-empty-help');
       if(standalone&&items.length===0){
         const primary=$('ng-shop-primary-action'),secondary=$('ng-shop-secondary-action');
-        if(primary){primary.textContent=translations.contactNow;primary.href='#shop-contact'}
+        if(primary){primary.textContent=translations.contactNow;primary.href=storePageUrl(slug,'contact')}
         if(secondary)secondary.hidden=true;
       }
       if(tools)tools.hidden=items.length===0;
