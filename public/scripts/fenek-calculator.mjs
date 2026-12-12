@@ -356,7 +356,7 @@ function setupCalculator(){
     if(mode==='surface'){
       fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,
         {max:1e5,value:benchmark?.rate}));
-      const coats=benchmark&&['PROOF-ACR-RF','PAINT-FAC-EL','PAINT-FAC-M'].includes(p.code)?2:1;
+      const coats=benchmark&&['PROOF-ACR-RF','PROOF-CM-O1P','PAINT-FAC-EL','PAINT-FAC-M','PAINT-INT-M'].includes(p.code)?2:1;
       fields.push(field('coats',t.fields.coats,{min:1,max:10,step:1,value:coats}));
     }else if(mode==='thickness'){
       if(thicknessVariant==='volume'){
