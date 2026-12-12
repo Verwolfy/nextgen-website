@@ -25,15 +25,19 @@ test('seller storefront is independent from institutional NextGen Layout and tri
 test('buyers can always return to the NextGen homepage from merchant navigation and footer',()=>{
  const page=read('src/pages/[lang]/boutique/index.astro');
  for(const [language,label] of [
-   ['fr', "nextgenReturn:'Site NextGen'"],
-   ['ar', "nextgenReturn:'موقع NextGen'"],
-   ['en', "nextgenReturn:'NextGen site'"]
+   ['fr', "nextgenReturn:'Retour NextGen'"],
+   ['ar', "nextgenReturn:'العودة إلى NextGen'"],
+   ['en', "nextgenReturn:'Back to NextGen'"]
  ])assert.ok(page.includes(label),language);
  assert.match(page,/class="merchant-return-nextgen" href=\{'\/'\+lang\+'\/'\}/);
  assert.match(page,/aria-label=\{text\.nextgenReturnLabel\}/);
  assert.match(page,/href=\{'\/'\+lang\+'\/'\} aria-label=\{text\.nextgenReturnLabel\}/);
  assert.match(page,/\.merchant-nav \.merchant-return-nextgen\{display:inline-flex/);
- assert.match(page,/@media\(max-width:355px\).*\.merchant-nav \.merchant-return-nextgen/);
+ assert.match(page,/@media\(max-width:620px\)\{/);
+ assert.match(page,/\.merchant-nav\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(page,/\.merchant-nav \.merchant-return-nextgen\{min-height:42px/);
+ assert.match(page,/scroll-margin-top:195px/);
+ assert.match(page,/@media\(max-width:355px\)\{/);
  assert.doesNotMatch(page,/target="_blank"[^>]*merchant-return-nextgen/);
 });
 test('directory links to white-label page but old buyer URL stays available',()=>{
