@@ -140,7 +140,7 @@ def validate_html(raw: bytes, lang: str, kind: str = "page") -> None:
     assert html.inputs[0].get("type") == "search", (lang, "search input")
     assert LABELS[lang] in html.labels, (lang, "localized capsule", html.labels)
     assert "ng-search-signal" in text, (lang, "signature signal")
-    assert html.robots.startswith("noindex"), (lang, "SEO guard")
+    assert html.robots == "index,follow", (lang, "public SEO guard", html.robots)
     assert html.form_count == 0, (lang, "no lead collection")
     assert "SUPABASE_SERVICE_ROLE_KEY" not in text, (lang, "no secret exposure")
 
@@ -156,7 +156,7 @@ def verify_content(origin: str, timeout: float) -> None:
                 raise AssertionError(f"/{lang}/: missing animated logo asset {asset}")
         if "data-header-brand" not in text or "data-header-brand-video" not in text:
             raise AssertionError(f"/{lang}/: missing accessible animated header logo")
-        print(f"PASS /{lang}/ : local search, animated brand, Pagefind scope, noindex")
+        print(f"PASS /{lang}/ : local search, animated brand, Pagefind scope, indexable")
         for kind, suffix in CATEGORY_ROUTES.items():
             validate_html(fetch(origin, f"/{lang}/{suffix}", timeout), lang, kind)
         print(f"PASS /{lang}/ : product, application and sheet routes")
@@ -171,7 +171,7 @@ def verify_content(origin: str, timeout: float) -> None:
                 raise AssertionError(f"/{lang}/a-propos/: missing final About media {asset}")
         if 'data-about-video-version="v4"' not in page:
             raise AssertionError(f"/{lang}/a-propos/: interim About video still in use")
-    print("PASS About video v4 in FR/AR/EN, safe initial noindex")
+    print("PASS About video v4 in FR/AR/EN, public indexation")
 
     for asset, digest in ABOUT_MEDIA.items():
         public_bytes = fetch(origin, asset, timeout)
@@ -224,8 +224,8 @@ def verify_content(origin: str, timeout: float) -> None:
     products = json.loads(fetch(origin, "/data/products.json", timeout))
     assert products == [], "Unpublished product data unexpectedly accessible"
     robots = fetch(origin, "/robots.txt", timeout).decode("utf-8")
-    assert "Disallow: /" in robots, "robots.txt publication guard changed"
-    print("PASS privacy guards (no products, noindex)")
+    assert "Allow: /" in robots, "Public robots.txt must allow indexation"\n    for lang in LANGS:\n        for private in ("admin","espace-distributeur","espace-pro"):\n            assert f"Disallow: /{lang}/{private}/" in robots, (lang, private, "private robots guard")
+    print("PASS privacy guards (no unpublished products; private routes disallowed)")
 
 
 def main() -> int:
