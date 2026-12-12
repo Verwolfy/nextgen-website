@@ -32,15 +32,17 @@ On recommande une architecture multi-boutiques avec **une seule application** et
 
 ## Recette et critères d'acceptation V1
 
-- [ ] FR/AR/EN répondent 200 pour la boutique approuvée ; logo/couverture/contact correspondent aux données approuvées, sans éléments de navigation institutionnels.
-- [ ] Toutes les langues conservent le bon vendeur ; aucun débordement 320/390px, RTL arabe correct.
-- [ ] Ancien lien ouvre toujours l'ancienne boutique et nouvel annuaire mène à la nouvelle vitrine.
-- [ ] Sans `vendeur`, avec slug invalide ou vendeur suspendu, aucun profil ni produit privé affiché.
-- [ ] Avec 0 offre publiée, message de préparation ; avec offre publiée, prix et visuels strictement autorisés ; statut d'offre révoqué invisible dès le prochain chargement.
-- [ ] Le distributeur voit le lien/QR seulement après approbation, et jamais pour les brouillons ; QR testé au scan ; copie et partage WhatsApp testés en HTTPS.
+- [x] FR/AR/EN HTTP 200 pour la boutique approuvée ; nom vendeur et contacts publics corrects, logo/couverture chargés (test image complete + naturalWidth), sans menu institutionnel NextGen.
+- [x] FR/AR/EN conservent le même vendeur ; tests réels 320/390px sans débordement ni erreur JS, arabe RTL correct.
+- [x] Ancienne boutique répond HTTP 200 et le nouvel annuaire pointe vers `/fr/boutique/ets-benamara-fils/` ; proxy 200 fonctionne et préserve la barre d'adresse.
+- [ ] Test du vendeur introuvable : aucune identité ni offre privée exposée (vérifié) ; compléter plus tard les cas de suspension et retrait avec deux vrais comptes.
+- [ ] Avec 0 offre publiée, état vide confirmé en production (vérifié). Offres publiées/révoquées : tests API simulés réussis, recette commerciale réelle à faire.
+- [ ] QR SVG généré localement et bouton de téléchargement activé dans le navigateur (événement de test vérifié). Reste à tester l'affichage conditionné à une vraie session vendeur, la copie, WhatsApp et le scan du QR sur téléphone.
 - [ ] Un compte distributeur A ne peut pas accéder aux données privées du vendeur B ; l'annuaire public n'expose pas les données ERP.
 
 Tests unitaires `tests/site_distrib_brand_store.test.mjs` et tests préexistants `npm run test:distributors`. Le **test navigateur anonyme** ne remplace pas la recette réelle du partage sous session distributeur.
+
+**Livraison contrôlée au 12/12/2026 :** code déployé Cloudflare Pages avec succès au commit `da747dd6f1244c4dd67b9244213a4956c3e9c01f` (déploiement `bd11c299-0df0-4c49-9f67-9757df8f99ff`). Playwright réel : trois langues × 320/390px, titre/nom/logo/couverture du vendeur approuvé, média complet (logo largeur 513px, couverture largeur 1568px), barre institutionnelle absente, zéro offre publiée, annuaire + ancien lien, QR SVG local dans le portail sans authentification simulée. **Aucun domaine tiers, aucune offre ni commande activés.**
 
 ## Fichiers du lot
 
