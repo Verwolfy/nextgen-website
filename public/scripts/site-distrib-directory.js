@@ -63,7 +63,7 @@
     return shopLocation||[s.commune,s.wilaya].filter(Boolean).join(' · ');
   };
   const regionOf=s=>s.shop?.wilaya||s.wilaya||'';
-  const storeUrl=s=>'/'+lang+'/boutique/?vendeur='+encodeURIComponent(s);
+  const storeUrl=s=>'/'+lang+'/boutique/'+encodeURIComponent(s)+'/';
   function link(label,href,css){
     const a=el('a',label,css);a.href=href;return a;
   }
@@ -201,7 +201,8 @@
     init();
   }
   if(shop){
-    const slug=new URL(window.location.href).searchParams.get('vendeur')||'';
+    const routeSlug=location.pathname.match(/^\/(?:fr|ar|en)\/boutique\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/)?.[1];
+    const slug=new URL(window.location.href).searchParams.get('vendeur')||routeSlug||'';
     const name=$('ng-shop-title'),region=$('ng-shop-location'),
       contacts=$('ng-shop-contacts'),list=$('ng-shop-offers'),
       status=$('ng-shop-status');
@@ -227,7 +228,7 @@
         for(const a of document.querySelectorAll('[data-shop-lang]')){
           const language=a.dataset.shopLang;
           if(['fr','ar','en'].includes(language))
-            a.href='/'+language+'/boutique/?vendeur='+encodeURIComponent(seller.slug);
+            a.href='/'+language+'/boutique/'+encodeURIComponent(seller.slug)+'/';
         }
       }
       const place=seller.shop||{};
