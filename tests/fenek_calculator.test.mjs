@@ -138,5 +138,8 @@ test('trilingual route and zero Supabase calls for client-side computations',()=
   assert.match(home,/home-calculator-title/);
   assert.match(detail,/calculateur\/\?produit=/);
   assert.match(script,/if\(typeof document!=='undefined'\)setupCalculator\(\)/);
+  assert.match(script,/let selectionHint=fromUrl/);
+  assert.match(script,/const selected=selectionHint\|\|select\.value/);
+  assert.match(script,/selectionHint=''/);
   assert.doesNotMatch(script,/supabase|https?:\/\/.*api\//i);
 });
