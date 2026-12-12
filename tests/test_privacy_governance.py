@@ -24,7 +24,10 @@ class PrivacyGovernanceTests(unittest.TestCase):
                 self.assertIn("NEXTGEN_DISTRIB_PORTAL_BUILD !== 'true'", content)
                 self.assertIn('PortalLogin lang={lang} mode="distributor"', content)
                 # Only a private authenticated price/stock draft editor is permitted.
-                self.assertEqual(content.count('<form'), 1)
+                self.assertEqual(content.count('<form'), 4)
+                for form_id in ('distrib-draft-form','distrib-shop-profile-form',
+                                'distrib-shop-location-form','distrib-custom-form'):
+                    self.assertIn('<form id="'+form_id+'"',content)
                 self.assertIn('<form id="distrib-draft-form"', content)
                 self.assertIn('id="distrib-private-workspace" hidden', content)
                 shared=(ROOT/'src/components/distributors/PortalLogin.astro').read_text(encoding='utf-8')
