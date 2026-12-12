@@ -1,7 +1,7 @@
 -- NextGen distributor media lifecycle - READ ONLY (run in Supabase SQL Editor).
 -- No deletion occurs. Never delete from storage.objects with SQL: actual
 -- object bytes are removed only through the official Supabase Storage API.
--- This report checks *current* references; media in historic moderation
+-- This report checks active drafts AND last approved public snapshots; media in historic moderation
 -- snapshots, pending edits or off-site backups may still need preservation.
 -- For current assets, this inventory is designed to remain read-only.
 --
@@ -18,6 +18,15 @@ with referenced_paths as (
   union all
   select cover_path from public.site_distrib_profils_boutique
   where cover_path is not null
+  union all
+  -- Public snapshots may still reference a previous approved image while
+  -- the seller is editing their profile. Treat these as ACTIVE references.
+  union all
+  select profile->>'logo_path' from public.site_distrib_boutiques_versions_publiques
+  where profile->>'logo_path' is not null
+  union all
+  select profile->>'cover_path' from public.site_distrib_boutiques_versions_publiques
+  where profile->>'cover_path' is not null
   union all
   select image_path from public.site_distrib_produits_tiers
   where image_path is not null
