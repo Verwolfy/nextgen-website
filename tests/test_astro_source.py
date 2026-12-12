@@ -11,7 +11,9 @@ class TestAstroScaffold(unittest.TestCase):
         p=json.loads((BASE/'package.json').read_text())
         self.assertEqual(p['dependencies']['astro'],'6.4.6')
         build = p['scripts']['build']
-        self.assertTrue(build.startswith('npm run test:artwork-cleanup && npm run test:distributors && npm run check:illustrations &&'))
+        self.assertIn('npm run test:calculator &&',build)
+        self.assertIn('npm run test:artwork-cleanup && npm run test:distributors && npm run check:illustrations &&',build)
+        self.assertIn('node scripts/generate_sitemap.mjs',build)
         self.assertIn('node scripts/copy_public_assets.mjs', build)
         self.assertLess(build.index('npm run check:illustrations'), build.index('node scripts/copy_public_assets.mjs'))
     def test_i18n_paths_exist(self):
@@ -40,10 +42,19 @@ class TestAstroScaffold(unittest.TestCase):
                 portal_component=(BASE/'src/components/distributors/PortalLogin.astro').read_text()
                 self.assertIn("distrib-login-form", portal_component)
                 continue
+            if p.relative_to(BASE).as_posix() == 'src/pages/[lang]/calculateur/index.astro':
+                self.assertEqual(content.count('<form'),1)
+                self.assertIn('<form id="fenek-calc-form" novalidate>',content)
+                self.assertNotIn('action=',content)
+                continue
             self.assertNotIn('<form', content, str(p))
     def test_non_indexing_until_public_go(self):
-        self.assertIn('Disallow: /',(BASE/'public/robots.txt').read_text())
-        self.assertIn('noindex,nofollow',(BASE/'src/layouts/Layout.astro').read_text())
+        robots=(BASE/'public/robots.txt').read_text()
+        self.assertIn('Allow: /',robots)
+        self.assertIn('Disallow: /fr/admin/',robots)
+        layout=(BASE/'src/layouts/Layout.astro').read_text()
+        self.assertIn("privateShell?",layout)
+        self.assertIn('index,follow',layout)
     def test_sync_guard_requires_explicit_configuration(self):
         self.assertIn("vars.NEXTGEN_SYNC_ENABLED == 'true'",(BASE/'.github/workflows/sync-site.yml').read_text())
     def test_logo_file_unchanged(self):
