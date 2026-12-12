@@ -224,7 +224,10 @@ def verify_content(origin: str, timeout: float) -> None:
     products = json.loads(fetch(origin, "/data/products.json", timeout))
     assert products == [], "Unpublished product data unexpectedly accessible"
     robots = fetch(origin, "/robots.txt", timeout).decode("utf-8")
-    assert "Allow: /" in robots, "Public robots.txt must allow indexation"\n    for lang in LANGS:\n        for private in ("admin","espace-distributeur","espace-pro"):\n            assert f"Disallow: /{lang}/{private}/" in robots, (lang, private, "private robots guard")
+    assert "Allow: /" in robots, "Public robots.txt must allow indexation"
+    for lang in LANGS:
+        for private in ("admin", "espace-distributeur", "espace-pro"):
+            assert f"Disallow: /{lang}/{private}/" in robots, (lang, private, "private robots guard")
     print("PASS privacy guards (no unpublished products; private routes disallowed)")
 
 
