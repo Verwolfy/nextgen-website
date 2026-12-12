@@ -61,7 +61,7 @@ const data=catalogueProjects.map(p=>({
   code:p.code,slug:p.slug,name:p.nom,range:p.gamme,
   description:p.code==='BOND-C1T'
     ?({fr:'Mortier-colle cimentaire de désignation C1T. Repères techniques pour la pose courante de carrelage sur supports minéraux préparés.',ar:'ملاط لاصق إسمنتي بتصنيف C1T. معلومات تقنية لتركيب البلاط بالطريقة المعتادة على الأسطح المعدنية المجهزة.',en:'C1T cementitious tile adhesive. Technical guidance for conventional tiling on prepared mineral substrates.'}[lang])
-    :[p.contenu?.[lang]?.accroche,p.contenu?.[lang]?.usages?.[0]].filter(Boolean).join('. ').replace(/\\.\\s*\\./g,'.'),
+    :[p.contenu?.[lang]?.accroche,p.contenu?.[lang]?.usages?.[0]].filter(Boolean).join(' — '),
   image:conceptPackshot(p,'card'),
   packages:p.conditionnements.map(c=>({
     rawFormat:c.format,format:packagingLabelFor(c.format,lang),
