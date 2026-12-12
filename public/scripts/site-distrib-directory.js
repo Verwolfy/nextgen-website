@@ -157,6 +157,14 @@
     const list=$('ng-directory-list'),status=$('ng-directory-status');
     const search=$('ng-directory-search'),wilaya=$('ng-directory-wilaya');
     let sellers=[];
+    // A local quote draft is shared only when the visitor explicitly chooses a seller.
+    // No quote is posted to Supabase, no sale or stock is assumed.
+    let calculatorDraft='';
+    try{
+      if(new URLSearchParams(location.search).get('origine')==='calculateur')
+        calculatorDraft=(sessionStorage.getItem('ng_calculator_quote_v1')||'').slice(0,9000);
+    }catch{}
+    const quoteLabel=lang==='fr'?'Envoyer mon estimation':lang==='ar'?'إرسال تقدير الكميات':'Send my estimate';
     const render=()=>{
       list.replaceChildren();
       const query=search.value.trim().toLocaleLowerCase();
@@ -195,6 +203,19 @@
           actions.append(link(translations.view,storeUrl(seller.slug),'btn'));
         contactLinks(actions,seller);
         addPublicContactActions(actions,seller);
+        if(calculatorDraft){
+          const phone=String(seller.whatsapp||'').replace(/[^0-9]/g,'');
+          const email=String(seller.email||'');
+          let url='';
+          if(phone.length>=8&&phone.length<=15)
+            url='https://wa.me/'+phone+'?text='+encodeURIComponent(calculatorDraft);
+          else if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))
+            url='mailto:'+email+'?subject='+encodeURIComponent('Estimation de chantier NextGen')+'&body='+encodeURIComponent(calculatorDraft);
+          if(url){
+            const action=link(quoteLabel,url,'btn');
+            action.target='_blank';action.rel='noopener noreferrer';actions.append(action);
+          }
+        }
         card.append(actions);
         list.append(card);
       }
