@@ -34,7 +34,7 @@ class LiveProductionContract(unittest.TestCase):
         for lang, direction in (("fr", "ltr"), ("ar", "rtl"), ("en", "ltr")):
             label = live.LABELS[lang]
             html = f'''<!doctype html><html lang="{lang}" dir="{direction}">
-<head><meta name="robots" content="noindex,nofollow"></head><body>
+<head><meta name="robots" content="index,follow"></head><body>
 <main id="main" data-pagefind-body data-pagefind-filter="kind:page">
 <button data-search-trigger aria-expanded="false">
 <span class="ng-search-trigger-label">{label}</span><span class="ng-search-signal"></span>
@@ -44,7 +44,7 @@ class LiveProductionContract(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 live.validate_html(html.replace(b"kind:page", b"kind:product"), lang, "page")
             with self.assertRaises(AssertionError):
-                live.validate_html(html.replace(b"noindex", b"index"), lang, "page")
+                live.validate_html(html.replace(b"index,follow", b"noindex,nofollow"), lang, "page")
 
     def test_marker_and_workflow_have_no_privileged_secrets(self):
         node = (ROOT / "scripts/write_release_marker.mjs").read_text(encoding="utf-8")
