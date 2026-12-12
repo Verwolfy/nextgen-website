@@ -30,7 +30,7 @@ def summarize(paths: list[Path]) -> dict:
             "scores_0_to_100": {
                 key: round(100 * categories[key]["score"])
                 if categories.get(key) and categories[key].get("score") is not None else None
-                for key in ("performance", "accessibility", "best-practices")
+                for key in ("performance", "accessibility", "best-practices", "seo")
             },
             "lab_metrics": {
                 label: audits.get(name, {}).get("numericValue")
@@ -82,22 +82,22 @@ def summarize(paths: list[Path]) -> dict:
 
 def main() -> int:
     paths = sorted(REPORT_DIR.glob("lighthouse-*.json"))
-    if len(paths) != 4:
-        raise RuntimeError(f"Expected four Lighthouse reports, found {len(paths)}")
+    if len(paths) != 6:
+        raise RuntimeError(f"Expected six Lighthouse reports (4 mobile + 2 desktop), found {len(paths)}")
     result = summarize(paths)
     SUMMARY.write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write("\n## Lots 98–99 — Lighthouse sur build local (indicateur)\n\n")
-            out.write("| Page | Performance | Accessibilité | Bonnes pratiques | LCP labo (ms) | CLS labo |\n")
-            out.write("|---|---:|---:|---:|---:|---:|\n")
+            out.write("| Page et profil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP labo (ms) | CLS labo |\n")
+            out.write("|---|---:|---:|---:|---:|---:|---:|\n")
             for r in result["scenarios"]:
                 scores = r["scores_0_to_100"]
                 values = r["lab_metrics"]
                 out.write(
                     f"| {r['scenario']} | {scores['performance']} | {scores['accessibility']} | "
-                    f"{scores['best-practices']} | {values['lcp_ms']} | {values['cls']} |\n")
+                    f"{scores['best-practices']} | {scores['seo']} | {values['lcp_ms']} | {values['cls']} |\n")
             for scenario in result["scenarios"]:
                 for issue in scenario["best_practices_issues"]:
                     out.write(f"- {scenario['scenario']}: {issue['id']} — {issue['title']}\\n")
