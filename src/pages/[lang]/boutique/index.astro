@@ -1,0 +1,175 @@
+---
+import {languages,type Lang} from '../../../data/site';
+import '../../../styles/site.css';
+
+export function getStaticPaths(){return languages.map(lang=>({params:{lang}}))}
+const lang=Astro.params.lang as Lang;
+const text={
+  fr:{title:'Ma boutique',subtitle:'Un espace de vente géré directement par votre distributeur.',home:'Accueil',products:'Nos produits',contact:'Notre magasin',brands:'Filtrer par marque',all:'Toutes les marques',approved:'Distributeur partenaire agréé',discover:'Découvrir nos produits',location:'Notre adresse',hours:'Horaires',contactTitle:'Contacter notre magasin',empty:'Les offres de ce magasin sont en cours de préparation. Contactez-nous pour connaître les disponibilités.',back:'Annuaire des distributeurs',powered:'Technologie fournie par NextGen Building Solutions',seller:'Boutique exploitée directement par',legal:'Le vendeur assure directement les informations commerciales, la facturation et la livraison.',language:'Choisir une langue',gps:'Itinéraire GPS',skip:'Aller aux produits'},
+  ar:{title:'متجري',subtitle:'متجر يديره الموزع مباشرة.',home:'الرئيسية',products:'منتجاتنا',contact:'متجرنا',brands:'تصفية حسب العلامة',all:'جميع العلامات',approved:'موزع شريك معتمد',discover:'اكتشف المنتجات',location:'عنوان المتجر',hours:'ساعات العمل',contactTitle:'التواصل مع متجرنا',empty:'يجري إعداد عروض هذا المتجر. تواصل معنا لمعرفة التوفر.',back:'دليل الموزعين',powered:'تقنية مقدمة من NextGen Building Solutions',seller:'يدير هذا المتجر مباشرة',legal:'يتولى البائع المعلومات التجارية والفواتير والتسليم مباشرة.',language:'اختر اللغة',gps:'مسار GPS',skip:'الانتقال إلى المنتجات'},
+  en:{title:'My store',subtitle:'A storefront run directly by your distributor.',home:'Home',products:'Our products',contact:'Our store',brands:'Filter by brand',all:'All brands',approved:'Approved distributor partner',discover:'Browse our products',location:'Our address',hours:'Opening hours',contactTitle:'Contact our store',empty:'This store is preparing its offers. Contact the seller for availability.',back:'Distributor directory',powered:'Technology provided by NextGen Building Solutions',seller:'Store operated directly by',legal:'The seller handles commercial information, invoicing and deliveries directly.',language:'Choose language',gps:'GPS directions',skip:'Skip to products'},
+}[lang];
+const base='https://nextgen-buildingsolutions.com';
+---
+<!doctype html>
+<html lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="description" content={text.subtitle}/>
+    <meta name="robots" content="noindex,nofollow"/>
+    <meta name="theme-color" content="#113e49"/>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+    <link rel="canonical" href={base+'/'+lang+'/boutique/'}/>
+    <title>{text.title}</title>
+  </head>
+  <body>
+    <a class="merchant-skip" href="#ng-shop-offers">{text.skip}</a>
+    <div class="merchant-shell" id="ng-public-shop" data-lang={lang} data-standalone-shop="true">
+      <header class="merchant-header">
+        <div class="merchant-width merchant-header-inner">
+          <a class="merchant-identity" href="#shop-accueil" aria-label={text.home}>
+            <span class="merchant-top-logo" id="ng-shop-top-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m3 10 1.4-6h15.2L21 10v11H3V10Z"/><path d="M3 10h18M9 21v-8h6v8"/></svg></span>
+            <span class="merchant-top-name" id="ng-shop-top-name">{text.title}</span>
+          </a>
+          <nav class="merchant-nav" aria-label={text.home}>
+            <a href="#shop-accueil">{text.home}</a>
+            <a href="#ng-shop-offers">{text.products}</a>
+            <a href="#shop-contact">{text.contact}</a>
+          </nav>
+          <div class="merchant-locales" aria-label={text.language}>
+            {languages.map(l=><a data-shop-lang={l} href={'/'+l+'/boutique/'} lang={l} aria-current={l===lang?'page':undefined}>{l.toUpperCase()}</a>)}
+          </div>
+        </div>
+      </header>
+      <main>
+        <section id="shop-accueil" class="merchant-hero" aria-labelledby="ng-shop-title">
+          <div id="ng-shop-cover" class="merchant-cover" aria-hidden="true"></div>
+          <div class="merchant-hero-shade"></div>
+          <div class="merchant-width merchant-hero-content">
+            <div id="ng-shop-brand" class="merchant-brand" aria-hidden="true"></div>
+            <span class="merchant-partner-label">{text.approved}</span>
+            <h1 id="ng-shop-title">{text.title}</h1>
+            <p id="ng-shop-description" class="merchant-description"></p>
+            <p id="ng-shop-location" class="merchant-region"></p>
+            <a class="merchant-cta" href="#ng-shop-offers">{text.discover}<span aria-hidden="true"> ↓</span></a>
+          </div>
+        </section>
+        <section id="ng-shop-offers" class="merchant-section merchant-width" aria-labelledby="merchant-products-heading">
+          <div class="merchant-section-head">
+            <div>
+              <span class="merchant-eyebrow">{text.products}</span>
+              <h2 id="merchant-products-heading">{text.products}</h2>
+            </div>
+            <label class="shop-brand-filter" for="ng-shop-brand-filter">{text.brands}
+              <select id="ng-shop-brand-filter"><option value="all">{text.all}</option></select>
+            </label>
+          </div>
+          <div id="ng-shop-offers" class="shop-offers-grid"></div>
+          <p id="ng-shop-status" class="merchant-status" role="status" aria-live="polite"></p>
+        </section>
+        <section id="shop-contact" class="merchant-contact" aria-labelledby="merchant-contact-title">
+          <div class="merchant-width merchant-contact-grid">
+            <div>
+              <span class="merchant-eyebrow">{text.contact}</span>
+              <h2 id="merchant-contact-title">{text.contactTitle}</h2>
+              <p id="ng-shop-address" class="merchant-address"></p>
+              <p id="ng-shop-hours"></p>
+              <a id="ng-shop-directions" class="shop-directions" href="#" hidden target="_blank" rel="noopener noreferrer">{text.gps}</a>
+            </div>
+            <div class="merchant-contact-actions">
+              <h3>{text.contact}</h3>
+              <div id="ng-shop-contacts" class="shop-contact"></div>
+              <p class="merchant-commercial-note">{text.legal}</p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="merchant-footer">
+        <div class="merchant-width merchant-footer-inner">
+          <p>{text.seller} <strong id="ng-shop-operator">{text.title}</strong></p>
+          <a href={'/'+lang+'/distributeurs/'}>{text.back}</a>
+          <small>{text.powered}</small>
+        </div>
+      </footer>
+    </div>
+    <script is:inline src="/scripts/site-distrib-directory.js?v=20261212-brand-independent" defer></script>
+  </body>
+</html>
+<style>
+  :global(html){scroll-behavior:smooth}
+  :global(body){margin:0;background:#f5f8f7;color:#143949;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  :global(* ){box-sizing:border-box}
+  .merchant-shell{min-height:100svh;overflow-x:clip}
+  .merchant-width{width:min(100% - 36px,1150px);margin-inline:auto}
+  .merchant-skip{position:absolute;left:-300vw;top:0;background:#fff;color:#173a45;z-index:99;padding:12px;border-radius:6px}
+  .merchant-skip:focus{left:12px}
+  :global(html[dir="rtl"] .merchant-skip){left:auto;right:-300vw}
+  :global(html[dir="rtl"] .merchant-skip:focus){right:12px}
+  .merchant-header{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(15px);border-bottom:1px solid #d9e9df;box-shadow:0 3px 18px #092c300d}
+  .merchant-header-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:72px}
+  .merchant-identity{display:flex;gap:11px;align-items:center;color:#143f40;text-decoration:none;min-width:0;flex:1 1 240px}
+  .merchant-top-logo{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:12px;background:#e4f3ea;color:#0e7052;overflow:hidden}
+  :global(.merchant-top-logo img){width:100%;height:100%;object-fit:contain;padding:3px;background:#fff}
+  .merchant-top-name{font-size:clamp(.94rem,1.8vw,1.18rem);font-weight:820;max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .merchant-nav{display:flex;gap:clamp(10px,2vw,26px);align-items:center}
+  .merchant-nav a{font-weight:750;font-size:.9rem;color:#315b5b;text-decoration:none;white-space:nowrap}
+  .merchant-nav a:hover{color:#047b52}
+  .merchant-locales{display:flex;gap:4px;direction:ltr}
+  .merchant-locales a{padding:6px 7px;border-radius:7px;font-size:.73rem;font-weight:750;color:#42625c;text-decoration:none}
+  .merchant-locales a[aria-current=page]{color:#fff;background:#0a7153}
+  .merchant-hero{position:relative;isolation:isolate;min-height:clamp(395px,50vw,520px);display:grid;align-items:center;overflow:hidden;background:linear-gradient(120deg,#092c42,#09604d)}
+  .merchant-cover,.merchant-hero-shade{position:absolute;inset:0;pointer-events:none}
+  :global(.merchant-cover img){height:100%;width:100%;object-fit:cover;object-position:center 38%;display:block}
+  .merchant-hero-shade{background:linear-gradient(90deg,#092b42ef 0%,#103f47c8 53%,#06383672 100%)}
+  :global(html[dir="rtl"] .merchant-hero-shade){transform:scaleX(-1)}
+  .merchant-hero-content{position:relative;z-index:1;padding-block:54px;color:#fff}
+  .merchant-brand{width:90px;min-height:90px;display:grid;place-items:center;background:#fff;border-radius:14px;overflow:hidden;margin-bottom:20px;box-shadow:0 8px 30px #081d254d}
+  :global(.merchant-brand .shop-brand-logo){width:90px;height:90px;object-fit:contain;padding:6px}
+  .merchant-partner-label{color:#a7ebc9;font-size:.8rem;font-weight:780;text-transform:uppercase;letter-spacing:.07em}
+  .merchant-hero h1{color:#fff;max-width:830px;font-size:clamp(2rem,5vw,3.5rem);line-height:1.15;margin:12px 0}
+  .merchant-description{color:#e4f6f1;line-height:1.55;font-size:clamp(.96rem,2vw,1.2rem);max-width:690px;white-space:pre-line;margin:10px 0}
+  .merchant-region{color:#bdebdc;font-weight:740}
+  .merchant-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 20px;margin-top:15px;border-radius:10px;background:#fff;color:#0c5d49;text-decoration:none;font-weight:790;box-shadow:0 5px 18px #0b2b3544}
+  .merchant-cta:hover{background:#eaf8ef;color:#084f3b}
+  .merchant-section{padding-block:clamp(46px,6vw,76px)}
+  .merchant-section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:25px}
+  .merchant-section-head h2{font-size:clamp(1.6rem,3vw,2.4rem);color:#123d48;margin:5px 0}
+  .merchant-eyebrow{font-size:.75rem;color:#0d7b58;font-weight:810;letter-spacing:.08em;text-transform:uppercase}
+  .shop-brand-filter{display:flex;flex-direction:column;gap:5px;font-size:.83rem;font-weight:780;color:#31585a}
+  .shop-brand-filter select{background:#fff;color:#154147;border:1px solid #b7d7c7;padding:10px 12px;border-radius:9px;min-width:210px}
+  .shop-brand-filter[hidden]{display:none!important}
+  .shop-offers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:18px}
+  :global(.shop-offer-card){min-width:0;background:#fff;border:1px solid #d9e7df;border-radius:16px;padding:22px;box-shadow:0 5px 23px #123d2a0d}
+  :global(.shop-offer-card h3){font-size:1.06rem;margin:12px 0;color:#123d48;overflow-wrap:anywhere}
+  :global(.shop-offer-card p){color:#496b67;font-size:.9rem;line-height:1.52;margin:9px 0;overflow-wrap:anywhere}
+  :global(.shop-product-image){display:block;width:100%;height:185px;object-fit:contain;background:#f1f8f5;border-radius:10px;margin-bottom:12px}
+  :global(.shop-product-range){color:#0a7856!important;font-weight:740}
+  :global(.shop-product-packaging){font-weight:760;color:#08684e!important}
+  :global(.shop-product-details){border-top:1px solid #e0ebe5;margin-top:12px;padding-top:10px}
+  :global(.shop-product-details summary){cursor:pointer;min-height:35px;font-size:.88rem;font-weight:760;color:#0a7956}
+  :global(.shop-product-description){white-space:pre-line;overflow-wrap:anywhere}
+  :global(.shop-product-link){display:inline-block;color:#06734f;text-decoration:underline;font-weight:780;text-underline-offset:3px}
+  .merchant-status{min-height:25px;color:#46625d;margin:17px 0}
+  .merchant-status.shop-empty-state{background:#eaf4ef;border:1px solid #cee1d5;border-radius:12px;padding:20px;line-height:1.6;color:#215340}
+  .merchant-contact{background:linear-gradient(120deg,#123e49,#0f554a);color:#fff}
+  .merchant-contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,80px);padding-block:clamp(45px,6vw,75px)}
+  .merchant-contact h2,.merchant-contact h3{color:#fff}
+  .merchant-contact p{color:#e7f4f0;white-space:pre-line;overflow-wrap:anywhere}
+  .merchant-contact .merchant-eyebrow{color:#a5eec6}
+  .merchant-address{font-weight:750;font-size:1.1rem}
+  .shop-directions{display:inline-flex;color:#b3f4d6;text-decoration:underline;text-underline-offset:3px;font-weight:780}
+  .shop-directions[hidden]{display:none}
+  .shop-contact{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+  :global(.shop-contact .directory-contact){color:#d7fff0;font-weight:750;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+  .merchant-commercial-note{font-size:.81rem;line-height:1.6;border-top:1px solid #ffffff29;margin-top:23px;padding-top:15px}
+  .merchant-footer{background:#0b2838;color:#cadfd7;padding:20px 0}
+  .merchant-footer-inner{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+  .merchant-footer p{margin:0}
+  .merchant-footer a{font-size:.8rem;color:#d8eae4}
+  .merchant-footer small{font-size:.73rem;color:#a9c4bd}
+  .merchant-nav a:focus-visible,.merchant-locales a:focus-visible,.merchant-identity:focus-visible,.merchant-cta:focus-visible,:global(.shop-contact a:focus-visible){outline:3px solid #31c998;outline-offset:3px}
+  @media(max-width:700px){.merchant-header-inner{flex-wrap:wrap;gap:6px 12px;padding-block:10px}.merchant-identity{flex:1 1 56%;min-width:0}.merchant-nav{order:3;flex:1 0 100%;justify-content:space-around;padding-top:8px;border-top:1px solid #dcebe2}.merchant-hero{min-height:420px}.merchant-hero-shade{background:linear-gradient(0deg,#0a3546f4,#103f47b8)}.merchant-contact-grid{grid-template-columns:1fr;gap:22px}.merchant-footer-inner{align-items:flex-start;flex-direction:column}}
+  @media(max-width:355px){.merchant-width{width:min(100% - 24px,1150px)}.merchant-top-name{max-width:170px}.merchant-locales a{padding:6px 4px}.merchant-identity{gap:7px}}
+  @media(prefers-reduced-motion:reduce){:global(html){scroll-behavior:auto}}
+</style>
