@@ -103,6 +103,27 @@ test('logged-in shop owner saves profile and GPS together in one RLS transaction
   });
 });
 
+test('seller receives published version availability even when current profile is a pending draft',async()=>{
+  await withMock(({path})=>{
+    if(path==='/rest/v1/site_distrib_profils_boutique')
+      return response([{distributor_id:company,review_status:'draft',
+        publication_requested:true,description_fr:'Nouvelle description en attente'}]);
+    if(path==='/rest/v1/site_distrib_points_vente')return response([{
+      distributor_id:company,address:'Nouvelle adresse en attente',
+    }]);
+    if(path==='/rest/v1/site_distrib_boutiques_versions_publiques')
+      return response([{distributor_id:company}]);
+    throw Error('Unexpected '+path);
+  },async(writes)=>{
+    const r=await getProfile({request:get('shop-profile'),env});
+    assert.equal(r.status,200);
+    const data=await r.json();
+    assert.equal(data.publicVersionAvailable,true);
+    assert.equal(data.profile.review_status,'draft');
+    assert.equal(writes.length,0);
+  });
+});
+
 test('other-brand catalogue creates only a moderated draft and never a sellable offer',async()=>{
   await withMock(({path,options})=>{
     if(path==='/rest/v1/site_distrib_produits_tiers'){
