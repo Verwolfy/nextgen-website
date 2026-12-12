@@ -18,6 +18,15 @@ La nouvelle règle est : **un changement non encore approuvé ne remplace jamais
 6. `shop-profile` GET/POST retourne aux seuls membres autorisés le booléen `publicVersionAvailable` sans exposer le contenu interne du snapshot. Le portail garde `Mon lien de boutique`, les boutons WhatsApp et le QR code visibles tant qu'il existe une version publique approuvée **et** que le commerçant demande toujours sa publication, même si les nouvelles modifications sont en révision ou rejetées. Le tableau de bord ne propose plus un lien de magasin non approuvé. Les messages FR/AR/EN distinguent modifications en attente et modifications refusées.
 7. Le rapport de conservation `scripts/audit_site_distrib_media.sql` inclut explicitement les photos/logo des snapshots dans les références **actives** : ne jamais supprimer un média public approuvé lors du nettoyage des brouillons ou doublons. Aucune suppression n'a été effectuée.
 
+### Verrou commun des offres et des médias (V10b)
+
+La migration Supabase `commerce/spec/site_distrib_v10b_eligible_public_sellers.sql` installe la fonction STABLE, `SECURITY INVOKER`, **réservée à `service_role`** `site_distrib_eligible_public_sellers_v1()`. Elle sélectionne les distributeurs seulement si les **quatre conditions simultanées** sont réunies : statut réseau `approved`, `visible=true`, demande de publication toujours active, et existence d'une version de boutique déjà approuvée.
+
+- L'API `public-catalogue` appelle cette projection au lieu de l'ancienne lecture de tous les distributeurs, **sans augmenter le nombre de requêtes** : 1 si aucune offre publiée, puis 3 pour produits tiers seuls, 6 pour FENEK seuls, 7 en mode mixte. Un magasin retiré n'expose plus aucune offre via l'API, même si son catalogue avait antérieurement des offres en état `published`. Ces offres ne sont pas supprimées en base ; une réactivation reste soumise au circuit normal.
+- L'API média publique utilise la même projection, puis la version approuvée du logo/de la couverture ou les règles de modération/publication des produits tiers. Un retrait coupe donc également l'accès aux médias publics, sans charger le profil éditable en supplément. Le stockage privé reste privé.
+- `anon` et `authenticated` n'ont **aucun droit d'exécution** sur la fonction ; elle est consultée uniquement depuis les Functions serveur à l'aide de la clé secrète déjà stockée dans Cloudflare.
+- Tests de catalogue (`tests/site_distrib_public_catalogue.test.mjs`) : vendeur retiré = réponse vide, `no-store` ; médias (`tests/site_distrib_media_access.test.mjs`) : média bloqué si vendeur non éligible ; tests de devis (`tests/site_distrib_quote_preview.test.mjs`) adaptés au vendeur autorisé. Le **parcours de commande** reste explicitement désactivé au public.
+
 ## Sécurité et comportements
 
 | Situation | Affichage public | Espace vendeur |
@@ -35,7 +44,7 @@ La nouvelle règle est : **un changement non encore approuvé ne remplace jamais
 ## Recette
 
 - [x] Migration Supabase installée et listée ; **1** snapshot initial pour **1** profil approuvé ; comparaison du logo, de la couverture et de l'adresse au profil approuvé : **1 correspondance**, aucune donnée de boutique pilote modifiée.
-- [x] Sécurité SQL : **0** privilège de lecture `anon/authenticated`, lecture service côté backend autorisée, 2 triggers de contrôle/photographie présents.
+- [x] Sécurité SQL : **0** privilège de lecture `anon/authenticated`, lecture service côté backend autorisée, 2 triggers de contrôle/photographie présents. Fonction V10b éligibilité confirmée en base : 1 vendeur, exécution interdite pour `anon` et `authenticated`, autorisée pour `service_role`.
 - [x] Tests du dépôt : `tests/site_distrib_directory.test.mjs` vérifie qu'un brouillon avec nouvelles coordonnées ne modifie pas les données publiques ; `tests/site_distrib_media_access.test.mjs` vérifie snapshot manquant, média public conservé et arrêt immédiat lorsque la publication est désactivée ; `tests/site_distrib_shop_flow.test.mjs` vérifie le booléen de version publique pendant une révision privée ; `tests/site_distrib_brand_store.test.mjs` couvre RLS/trigger/projection/portail ; build Pages déployé.
 - [x] Navigateur anonyme : boutique pilote FR/AR RTL/EN × 320/390/1280 px HTTP 200, nom, logo, couverture et message client corrects, 0 débordement, 0 erreur JavaScript. `directory?seller=ets-benamara-fils` HTTP 200 / 1, vendeur inconnu HTTP 200 / 0, slug malformé HTTP 400.
 - [ ] Recette réelle **connectée** : enregistrer une modification de la fiche pilote par son propriétaire puis la revoir comme admin, vérifier avant/après sur deux navigateurs ; **non réalisée** pour éviter de modifier sans autorisation les données de production.
