@@ -28,6 +28,8 @@ jobs:
         run: node --test tests/lead_endpoint.test.mjs
       - name: Install locked Astro dependencies
         run: npm ci --no-audit --no-fund
+      - name: Audit production dependency vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
       - name: Compile static trilingual site
         run: npm run build
       - name: Measure V3 payload and enforce original media budgets
