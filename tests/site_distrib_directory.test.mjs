@@ -143,3 +143,58 @@ test('public directory exposes only valid seller contact channels and directions
   assert.match(js,/cover\.setAttribute\('aria-hidden','true'\)/);
   assert.match(page,/v=20261211-directory-cover/);
 });
+
+
+test('seller-scoped directory checks slug server-side and reads only one approved store',async()=>{
+  const wanted='partner-bouira',paths=[];
+  const merchant={id:'merchant-1',slug:wanted,business_name:'Partner Bouira',
+    wilaya:'Bouira',commune:'Lakhdaria',status:'approved',visible:true,
+    public_email:'seller@example.invalid',public_phone:'0123456789'};
+  await mockFetch(async(url)=>{
+    const u=new URL(url),table=u.pathname.split('/').pop();paths.push(u.toString());
+    if(table==='site_distrib_distributeurs'){
+      assert.equal(u.searchParams.get('slug'),'eq.'+wanted);
+      return json([merchant]);
+    }
+    assert.equal(u.searchParams.get('distributor_id'),'eq.merchant-1');
+    if(table==='site_distrib_profils_boutique')return json([{
+      distributor_id:'merchant-1',review_status:'approved',publication_requested:true,
+      contact_phone:'0212345678',description_fr:'Magasin agréé',
+    }]);
+    if(table==='site_distrib_points_vente')return json([{
+      distributor_id:'merchant-1',address:'Adresse magasin',commune:'Lakhdaria',wilaya:'Bouira',
+    }]);
+    throw Error('Unexpected table');
+  },async()=>{
+    const response=await directory({request:new Request(host+'/api/site-distrib/directory?seller='+wanted),env});
+    assert.equal(response.status,200);
+    const data=await response.json();
+    assert.equal(data.distributors.length,1);
+    assert.equal(data.distributors[0].slug,wanted);
+    assert.equal(data.distributors[0].shop.address,'Adresse magasin');
+    assert.equal(data.distributors[0].phone,'0212345678');
+    assert.equal(paths.length,3);
+  });
+});
+
+test('seller slug is strictly validated before any public Supabase request',async()=>{
+  await mockFetch(async()=>{throw Error('invalid slug must not reach database');},async()=>{
+    for(const slug of ['bad%20slug','%2e%2e','%5Bany%5D','a'.repeat(91),'']){
+      const response=await directory({
+        request:new Request(host+'/api/site-distrib/directory?seller='+slug),env});
+      assert.equal(response.status,400,slug);
+      assert.equal((await response.json()).code,'INVALID_SELLER');
+    }
+  });
+});
+
+test('missing selected seller returns empty directory without requesting private shop tables',async()=>{
+  const paths=[];
+  await mockFetch(async(url)=>{paths.push(new URL(url).pathname.split('/').pop());return json([]);},async()=>{
+    const response=await directory({
+      request:new Request(host+'/api/site-distrib/directory?seller=unlisted'),env});
+    assert.equal(response.status,200);
+    assert.deepEqual((await response.json()).distributors,[]);
+    assert.deepEqual(paths,['site_distrib_distributeurs']);
+  });
+});
