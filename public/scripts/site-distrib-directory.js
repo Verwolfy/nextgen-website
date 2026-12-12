@@ -209,7 +209,7 @@
           let url='';
           if(phone.length>=8&&phone.length<=15)
             url='https://wa.me/'+phone+'?text='+encodeURIComponent(calculatorDraft);
-          else if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))
+          else if(email.length<255&&email.includes('@')&&email.includes('.'))
             url='mailto:'+email+'?subject='+encodeURIComponent('Estimation de chantier NextGen')+'&body='+encodeURIComponent(calculatorDraft);
           if(url){
             const action=link(quoteLabel,url,'btn');
