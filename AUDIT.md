@@ -139,3 +139,23 @@ Source : GitHub Actions [run 49031620259](https://github.com/Verwolfy/nextgen-we
 - Workflow `site-check.yml` : vérification syntaxique `node --check` sur les modules JavaScript Cloudflare et public, `python -m compileall` sur scripts/tests, et `npm audit --omit=dev --audit-level=high` toujours bloquant pour failles élevées. Ces contrôles **ne remplacent pas** un véritable lint ESLint, une vérification TypeScript ni les parcours navigateur.
 - Test navigateur préversion (run `49031620205`) a échoué initialement à cause de cinq assertions `noindex,nofollow` encore présentes sur les pages publiques après correction SEO ; assertions mises à jour en `index,follow` dans `scripts/check_browser_pages.py`. Il faut obtenir un verdict complet sur la nouvelle version.
 - Dernier commit code/audit répertorié avant cette mise à jour : `aa0aba05ea54`. Production Cloudflare confirmée par lecture API sur `main`, déploiement canonique `4077f8a7-b6fc-41e7-94bf-2f8d57a5affc` depuis commit `b6ab4d925e7e`, **pas de modification de production liée à l'audit**.
+
+
+## 11. Seconde passe Lighthouse et SQL de performance
+
+Deuxième mesure de laboratoire réussie, source GitHub Actions [run 49032016131](https://github.com/Verwolfy/nextgen-website/actions/runs/49032016131), commit `a9072450e15e` contenant la correction de contraste, même méthodologie Lighthouse 13.6.0 sous Ubuntu 24.04.
+
+| Scénario | Profil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP ms | CLS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| /fr/ | mobile | 99 | 100 | 100 | 100 | 1955.46 | 0 |
+| /ar/ | mobile | 98 | 100 | 100 | 100 | 2101.88 | 0 |
+| /fr/catalogue/ | mobile | 96 | **100** | 100 | 100 | 2253.27 | 0 |
+| /en/catalogue/fenek-proof-ep-anc/ | mobile | 100 | 100 | 100 | 100 | 1502.20 | 0 |
+| /fr/ | desktop | 100 | 100 | 100 | 100 | 570.00 | 0 |
+| /fr/catalogue/ | desktop | 100 | **100** | 100 | 100 | 492.97 | 0 |
+
+**Gains mesurés** : accessibilité catalogue FR mobile et desktop **96 → 100**, après changement du contraste `.range-number`. Deux passes consécutives de laboratoire sur les six scénarios sont toutes >=95 pour quatre catégories, LCP de laboratoire <2,5 s, CLS <0,1. **Ne pas assimiler à Core Web Vitals réels, ni au 100% de toutes les routes et interactions : aucune mesure INP sur trafic utilisateur.**
+
+SQL production **lecture seule** sur `pg_stat_statements` : extension disponible, reset de statistiques le 19/08/2026. Cumul observé : **3 442 signatures de requêtes**, **181 176 appels**, **603 096,6 ms de temps d'exécution cumulé**, valeur moyenne maximale d'une signature **1298,9 ms**. Filtre des seules requêtes textuelles contenant `site_distrib_` et au moins 5 appels : parmi les 12 plus coûteuses en temps total, la plus coûteuse a **48 appels, moyenne 1,37 ms, total 65,8 ms, maximum 12 ms** ; la plus appelée dans ce groupe a 191 appels. **Ce sont des statistiques SQL agrégées sur plusieurs mois, ni des latences HTTP ni des tests de charge ; elles ne justifient pas la création aveugle des 45 index signalés par conseiller.** Aucun SQL de requête individuel, identifiant personnel ou donnée client n'a été committé.
+
+**Statut d'arrêt :** deux passes Lighthouse de laboratoire satisfont les seuils de scores pour six scénarios ; autres critères non atteints : faille critique/élevée Astro, absence de sauvegarde restaurable, pas de test mobile complet validé ni INP terrain, pas de preuve zéro erreur dans tous les parcours. Donc **NE PAS marquer audit terminé ni fusionner**.
