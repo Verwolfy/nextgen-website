@@ -72,7 +72,10 @@ const packshotAlt = editorialPilot ? product.nom+' — '+rangeName[product.gamme
         </div>
         {!editorialPilot && <p class="concept-detail-note">{product.gamme==='paint'?t.paintConceptNote:hasProductPackshot(product)?t.packshotNote:t.pictureNote}</p>}
         <div class="actions">
-          <a class="btn" href={'/'+lang+'/contact/'}>{t.quote}</a>
+          <a class="btn" href={'/'+lang+'/calculateur/?produit='+encodeURIComponent(product.slug)}>
+            {{fr:'Calculer une quantité',ar:'حساب الكمية',en:'Estimate quantity'}[lang]}
+          </a>
+          <a class="btn btn-muted" href={'/'+lang+'/contact/'}>{t.quote}</a>
           <a class="btn btn-muted" href={directEmail}>{directEmailLabel}</a>
            <a class="btn btn-muted" href={productWhatsappHref(lang,product)} target="_blank" rel="noopener noreferrer">{messages[lang].whatsapp}</a>
         </div>
