@@ -30,6 +30,11 @@ class PrivacyGovernanceTests(unittest.TestCase):
                 shared=(ROOT/'src/components/distributors/PortalLogin.astro').read_text(encoding='utf-8')
                 self.assertIn('distrib-login-form', shared)
                 continue
+            if path.relative_to(ROOT).as_posix() == 'src/pages/[lang]/calculateur/index.astro':
+                self.assertEqual(content.count('<form'),1)
+                self.assertIn('<form id="fenek-calc-form" novalidate>',content)
+                self.assertNotIn('action=',content)
+                continue
             self.assertNotIn('<form', content, str(path))
 
     def test_backend_requires_explicit_activation(self):
