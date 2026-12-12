@@ -19,12 +19,16 @@ const publicImage=(kind,id,seller,settings,secret)=>async()=>{
     'select=id,status,visible&id=eq.'+seller+'&limit=1');
   if(companies.length!==1||companies[0].status!=='approved'||companies[0].visible!==true)return null;
   if(kind==='logo'||kind==='cover'){
-    const profile=await fetchRows(settings,secret,'site_distrib_profils_boutique',
-      'select=logo_path,cover_path,review_status,publication_requested'
+    const profiles=await fetchRows(settings,secret,'site_distrib_profils_boutique',
+      'select=publication_requested'
       +'&distributor_id=eq.'+seller+'&limit=1');
-    if(profile.length!==1||profile[0].review_status!=='approved'
-      ||profile[0].publication_requested!==true)return null;
-    return profile[0][kind==='logo'?'logo_path':'cover_path'];
+    if(profiles.length!==1||profiles[0].publication_requested!==true)return null;
+    // Never resolve the media object from an unapproved replacement draft.
+    const versions=await fetchRows(settings,secret,'site_distrib_boutiques_versions_publiques',
+      'select=profile&distributor_id=eq.'+seller+'&limit=1');
+    if(versions.length!==1||!versions[0].profile
+      ||typeof versions[0].profile!=='object')return null;
+    return versions[0].profile[kind==='logo'?'logo_path':'cover_path'];
   }
   const products=await fetchRows(settings,secret,'site_distrib_produits_tiers',
     'select=id,image_path,moderation_status,distributor_id&id=eq.'+id
