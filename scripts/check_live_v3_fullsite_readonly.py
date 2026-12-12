@@ -34,13 +34,13 @@ def inspect_page(lang:str,section:str,marker:str,expected_count:int)->dict:
     content=html.unescape(body.decode("utf-8",errors="replace")) if meta["status"]==200 else ""
     count=content.count(marker)
     favicon=FAVICON_LINK in content
-    noindex='noindex,nofollow' in content
+    indexable='name="robots" content="index,follow"' in content
     no_form="<form" not in content
     good=(meta["status"]==200 and not meta.get("oversized") and
-          count==expected_count and favicon and noindex and no_form)
+          count==expected_count and favicon and indexable and no_form)
     return {"lang":lang,"section":section,"url":url,
             "http":meta["status"],"matching_elements":count,"expected":expected_count,
-            "favicon_declared":favicon,"noindex":noindex,"no_form":no_form,
+            "favicon_declared":favicon,"indexable":indexable,"no_form":no_form,
             "visible_and_consistent":good}
 
 def check_once()->dict:
