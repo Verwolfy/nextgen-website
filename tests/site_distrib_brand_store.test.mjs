@@ -35,7 +35,7 @@ test('directory links to white-label page but old buyer URL stays available',()=
  assert.match(js,/dataFrom\('directory'\)/);
  assert.match(js,/dataFrom\('public-catalogue\?seller='\+encodeURIComponent\(slug\)\)/);
  assert.match(js,/items=data\.offers\.filter\(x=>x\.seller\?\.slug===slug\)/);
- assert.match(js,/if\(!seller\)throw Error\('Unknown seller'\)/);
+ assert.match(js,/if\(!seller\|\|!Object\.hasOwn\(seller,'description'\)\)throw Error\('Unknown seller'\)/);
  assert.match(js,/name\.textContent=seller\.name/);
  assert.match(js,/topName\.textContent=seller\.name/);
  assert.ok(js.includes("a.href='/'+language+'/boutique/'+encodeURIComponent(seller.slug)+'/'"));
@@ -77,6 +77,7 @@ test('public merchant experience exposes only safe share, search and contact aff
  assert.match(js,/noMatchProducts/);
  assert.match(page,/merchant-quick-actions-inner/);
  assert.match(page,/aria-live="polite"/);
+ assert.match(js,/if\(Object\.hasOwn\(seller,'description'\)\)/);
 });
 test('dashboard shares only approved published storefront URL with QR locally rendered',()=>{
  const page=read('src/pages/[lang]/espace-distributeur/index.astro');
