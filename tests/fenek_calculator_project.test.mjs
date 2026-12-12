@@ -57,3 +57,20 @@ test('UI and seller handoff remain opt-in and never assert a completed order',()
   assert.match(sellers,/encodeURIComponent\(calculatorDraft\)/);
   assert.match(html,/Compatibilité|compatibilité/);
 });
+
+test('product note follows the chosen catalogue reference in FR AR EN',()=>{
+  const page=read('src/pages/[lang]/calculateur/index.astro');
+  const js=read('public/scripts/fenek-calculator.mjs');
+  const catalogue=JSON.parse(read('src/data/catalogue-projets.json'));
+  assert.equal(catalogue.length,50);
+  for(const p of catalogue){
+    for(const locale of ['fr','ar','en']){
+      assert.ok(p.contenu[locale].accroche&&p.contenu[locale].usages.length,p.code+' '+locale);
+    }
+  }
+  assert.match(page,/description:p\.code==='BOND-C1T'/);
+  assert.match(page,/Mortier-colle cimentaire de désignation C1T/);
+  assert.match(page,/p\.contenu\?\.\[lang\]\?\.accroche/);
+  assert.match(js,/fenek-calc-product-note'\)\.textContent=p\.description/);
+  assert.doesNotMatch(page,/<p id="fenek-calc-product-note"[^>]*>\{dict\.help\}/);
+});
