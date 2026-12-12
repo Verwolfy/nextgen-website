@@ -23,9 +23,15 @@ def check_release(root:Path=ROOT)->dict:
     assert json.loads((dist/"data/products.json").read_text(encoding="utf-8"))==[], (
         "No unapproved products may be published"
     )
-    assert "Disallow: /" in (dist/"robots.txt").read_text(encoding="utf-8")
+    robots=(dist/"robots.txt").read_text(encoding="utf-8")
+    assert "Allow: /" in robots and "Disallow: /\\n" not in robots
+    assert (dist/"sitemap.xml").is_file(), "Missing public sitemap"
     headers=(dist/"_headers").read_text(encoding="utf-8")
-    assert "X-Robots-Tag: noindex, nofollow, noarchive" in headers
+    assert "/*\\n  X-Content-Type-Options: nosniff" in headers
+    for lang in ("fr","ar","en"):
+        for area in ("admin","espace-distributeur","espace-pro"):
+            assert f"/{lang}/{area}/*" in headers
+    assert "Cache-Control: private, no-store" in headers
     from html.parser import HTMLParser
     class FormParser(HTMLParser):
         def __init__(self):
