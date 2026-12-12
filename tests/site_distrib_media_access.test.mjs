@@ -41,8 +41,9 @@ async function mockData({offer=false,productApproved=true,hasPublicVersion=true,
         status:200,headers:{'content-type':'image/png'},
       });
     }
-    if(table==='site_distrib_distributeurs')
-      return json([{id:seller,status:'approved',visible:true}]);
+    if(table==='site_distrib_eligible_public_sellers_v1')
+      return json(hasPublicVersion&&publicationRequested
+        ?[{id:seller,status:'approved',visible:true}]:[]);
     if(table==='site_distrib_profils_boutique')
       return json([{publication_requested:publicationRequested}]);
     if(table==='site_distrib_boutiques_versions_publiques')
