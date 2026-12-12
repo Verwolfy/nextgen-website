@@ -22,7 +22,7 @@ def markup(code: str, lang: str, steps: int, illustrations: bool) -> bytes:
         for i in range(1, steps + 1)
     )
     return (f'''<!doctype html><html lang="{lang}" dir="{dir_}">
-<head><meta name="robots" content="noindex,nofollow"></head><body>
+<head><meta name="robots" content="index,follow"></head><body>
 <button data-search-trigger aria-expanded="false"><span class="ng-search-trigger-label">{label}</span>
 <span class="ng-search-signal"></span></button><div data-search-panel hidden></div>
 <input data-search-input type="search" />
@@ -59,7 +59,7 @@ class PublicIllustrationContracts(unittest.TestCase):
             html.replace(b'data-reference="BOND-C1T"', b'data-reference="BAD"'),
             html.replace(b'class="fenek-application-visual-attention"', b'class="missing"'),
             html.replace(b'aria-label="Etape 1"', b'aria-label=""'),
-            html.replace(b'noindex,nofollow', b'index,follow'),
+            html.replace(b'index,follow', b'noindex,nofollow'),
         ):
             with self.assertRaises(AssertionError):
                 live.validate_guide(broken, "fr", {"code": "BOND-C1T"})
