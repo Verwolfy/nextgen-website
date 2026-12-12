@@ -49,7 +49,7 @@ h1,h2,h3,.page-head p{overflow-wrap:anywhere;min-width:0}
 .range-overview-card:hover{transform:translateY(-3px);box-shadow:0 18px 38px #10264819;text-decoration:none}
 .range-overview-card:focus-visible,.resource-card a:focus-visible,.range-detail a:focus-visible,.about-feature a:focus-visible{outline:3px solid #087b53;outline-offset:4px}
 .range-overview-card .bar{display:block;width:66px;height:5px;border-radius:3px;background:var(--range-color);margin:12px 0 17px}
-.range-number{position:absolute;top:20px;inset-inline-end:25px;color:#7d91a1;font-weight:780;font-size:.9rem}
+.range-number{position:absolute;top:20px;inset-inline-end:25px;color:#4e6878;font-weight:780;font-size:.9rem}
 .range-overview-card h3{font-size:clamp(1.3rem,2.3vw,1.8rem);margin:0 0 7px}
 .range-overview-card p{margin:0 0 20px;color:#516678}
 .range-topics{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;margin-bottom:18px}
