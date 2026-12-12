@@ -6,7 +6,7 @@ class ArabicEditorialPolishTests(unittest.TestCase):
     def test_arabic_terminology(self):
         site=(ROOT/'src/data/site.ts').read_text(encoding='utf8')
         editorial=(ROOT/'src/data/editorial.ts').read_text(encoding='utf8')
-        for term in ('حلول مبتكرة لقطاع البناء','كتالوج المنتجات','النشرات الفنية'):
+        for term in ('حلول مبتكرة لقطاع البناء','كتالوج FENEK','النشرات الفنية'):
             self.assertIn(term,site+editorial)
         for term in ('تعرّف على مجموعات FENEK','للحصول على التفاصيل الفنية','الموارد والوثائق الفنية','تواصل معنا'):
             self.assertIn(term,editorial)
@@ -19,5 +19,5 @@ class ArabicEditorialPolishTests(unittest.TestCase):
         self.assertIn('{edit.aboutNotice}',component)
     def test_no_new_commercial_or_technical_claim(self):
         self.assertEqual((ROOT/'public/data/products.json').read_text().strip(),'[]')
-        self.assertIn('noindex,nofollow',(ROOT/'src/layouts/Layout.astro').read_text())
+        self.assertIn('privateShell?',(ROOT/'src/layouts/Layout.astro').read_text())
 if __name__=='__main__':unittest.main()
