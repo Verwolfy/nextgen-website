@@ -136,6 +136,16 @@ test('zero published offers performs one database read, with no stale catalogue 
   });
 });
 
+test('publication opt-out or missing approved storefront hides all offers instantly',async()=>{
+  const deactivated=upstream({site_distrib_eligible_public_sellers_v1:[]});
+  await withFetch(deactivated.fetch,async()=>{
+    const response=await catalogue({request:new Request(url+'?seller=s1'),env});
+    assert.equal(response.status,200);
+    assert.deepEqual((await response.json()).offers,[]);
+    assert.match(response.headers.get('cache-control'),/no-store/);
+  });
+});
+
 test('published third-party offers do not read unrelated ERP or FENEK authorizations',async()=>{
   const s=upstream({site_distrib_offres:[offers[3]]});
   await withFetch(s.fetch,async()=>{
