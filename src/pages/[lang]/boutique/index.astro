@@ -1,5 +1,6 @@
 ---
 import {languages,type Lang} from '../../../data/site';
+import {catalogueProjects,conceptPackshot} from '../../../lib/catalogue-projets';
 import '../../../styles/site.css';
 
 export function getStaticPaths(){return languages.map(lang=>({params:{lang}}))}
@@ -10,6 +11,7 @@ const text={
   en:{title:'My store',subtitle:'A storefront run directly by your distributor.',home:'Home',products:'Our products',contact:'Our store',brands:'Filter by brand',all:'All brands',approved:'Approved distributor partner',discover:'Browse our products',location:'Our address',hours:'Opening hours',contactTitle:'Contact our store',empty:'This store is preparing its offers. Contact the seller for availability.',back:'Distributor directory',powered:'Technology provided by NextGen Building Solutions',seller:'Store operated directly by',legal:'The seller handles commercial information, invoicing and deliveries directly.',language:'Choose language',gps:'GPS directions',skip:'Skip to products'},
 }[lang];
 const base='https://nextgen-buildingsolutions.com';
+const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPackshot(p,'card')]));
 ---
 <!doctype html>
 <html lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
@@ -93,13 +95,14 @@ const base='https://nextgen-buildingsolutions.com';
         </div>
       </footer>
     </div>
+    <script id="ng-shop-fenek-visuals" type="application/json" set:html={JSON.stringify(fenekVisuals)}></script>
     <script is:inline src="/scripts/site-distrib-directory.js?v=20261212-brand-independent" defer></script>
   </body>
 </html>
 <style>
   :global(html){scroll-behavior:smooth}
   :global(body){margin:0;background:#f5f8f7;color:#143949;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-  :global(* ){box-sizing:border-box}
+  :global(*){box-sizing:border-box}
   .merchant-shell{min-height:100svh;overflow-x:clip}
   .merchant-width{width:min(100% - 36px,1150px);margin-inline:auto}
   .merchant-skip{position:absolute;left:-300vw;top:0;background:#fff;color:#173a45;z-index:99;padding:12px;border-radius:6px}
