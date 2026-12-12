@@ -125,7 +125,7 @@
     // Canonical URL only; do not generate links to an unapproved profile,
     // seller draft data, a preview hostname, or arbitrary customer domains.
     const url=approved?'https://nextgen-buildingsolutions.com/'+lang+
-      '/boutique/?vendeur='+encodeURIComponent(slug):'';
+      '/boutique/'+encodeURIComponent(slug)+'/':'';
     const field=el('distrib-shop-share-url');
     field.value=url;
     el('distrib-shop-share-copy').disabled=!url;
@@ -679,7 +679,7 @@
     el('distrib-profile-role').textContent=company.role||'—';
     const link=el('distrib-public-store');
     if(typeof company.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company.slug)){
-      link.href='/'+lang+'/boutique/?vendeur='+encodeURIComponent(company.slug);
+      link.href='/'+lang+'/boutique/'+encodeURIComponent(company.slug)+'/';
       link.hidden=false;
     }else{
       link.removeAttribute('href');
