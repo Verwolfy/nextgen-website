@@ -26,8 +26,11 @@ test('directory links to white-label page but old buyer URL stays available',()=
  const js=read('public/scripts/site-distrib-directory.js');
  const old=read('src/pages/[lang]/distributeurs/boutique/index.astro');
  const page=read('src/pages/[lang]/boutique/index.astro');
- assert.match(js,/const storeUrl=s=>'\/'\+lang\+'\/boutique\/\?vendeur='\+encodeURIComponent\(s\)/);
+ assert.ok(js.includes("const storeUrl=s=>'/'+lang+'/boutique/'+encodeURIComponent(s)+'/'"));
  assert.match(js,/const standalone=shop\?\.dataset\.standaloneShop==='true'/);
+ assert.match(js,/const routeSlug=location\.pathname\.match/);
+ const redirects=read('public/_redirects');
+ for(const language of ['fr','ar','en']) assert.ok(redirects.includes('/'+language+'/boutique/:vendeur/ /'+language+'/boutique/ 200'));
  assert.match(js,/seller=data\.distributors\?\.find\(x=>x\.slug===slug\)/);
  assert.match(js,/dataFrom\('directory'\)/);
  assert.match(js,/dataFrom\('public-catalogue'\)/);
@@ -35,7 +38,7 @@ test('directory links to white-label page but old buyer URL stays available',()=
  assert.match(js,/if\(!seller\)throw Error\('Unknown seller'\)/);
  assert.match(js,/name\.textContent=seller\.name/);
  assert.match(js,/topName\.textContent=seller\.name/);
- assert.match(js,/a\.href='\/'\+language\+'\/boutique\/\?vendeur='\+encodeURIComponent\(seller\.slug\)/);
+ assert.ok(js.includes("a.href='/'+language+'/boutique/'+encodeURIComponent(seller.slug)+'/'"));
  assert.match(js,/document\.title=standalone/);
  assert.match(page,/href=\{'\/'\+lang\+'\/distributeurs\/'\}/);
  assert.match(old,/id="ng-public-shop"/);
