@@ -28,6 +28,11 @@ export async function onRequestGet({request,env}) {
   const secret=env?.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY;
   if(typeof secret!=='string'||secret.length<40||secret===settings.key)
     return reply(503,{ok:false,code:'PUBLIC_CATALOGUE_SECRET_MISSING'});
+  // Optional public store scope reduces response size. The backend still
+  // enforces seller, product and authorization checks independently.
+  const sellerSlug=new URL(request.url).searchParams.get('seller');
+  if(sellerSlug!==null&&(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(sellerSlug)||sellerSlug.length>90))
+    return reply(400,{ok:false,code:'INVALID_SELLER'});
   try {
     // Read the public sale offers *first*: when nothing is published, do not
     // request seller identities, private vendor metadata, ERP products, SKU
@@ -108,7 +113,8 @@ export async function onRequestGet({request,env}) {
         stockStatus:offer.stock_status,
       });
     }
-    return reply(200,{ok:true,offers:visible});
+    return reply(200,{ok:true,offers:sellerSlug
+      ?visible.filter(item=>item.seller.slug===sellerSlug):visible});
   } catch {
     return reply(503,{ok:false,code:'PUBLIC_CATALOGUE_UNAVAILABLE'});
   }
