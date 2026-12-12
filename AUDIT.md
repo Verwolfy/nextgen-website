@@ -2,7 +2,7 @@
 
 **Date UTC : 2026-12-12.**  
 **Branche isolée :** `audit/fullstack-2026-12-12` (base `main`).  
-**Statut :** audit partiel ; **production non modifiée**. Mettre à jour ce fichier à chaque lot, sans secrets ni données personnelles.
+**Statut actuel :** optimisations du code fusionnées sur `main` et publiées sur Cloudflare Pages. Les sections suivantes conservent l'historique des passes et ne doivent pas être interprétées comme l'état actuel. Aucun changement SQL, DNS, SSL ou donnée utilisateur. Mettre à jour ce fichier à chaque lot, sans secrets ni données personnelles.
 
 ## 0. Capacités réellement vérifiées
 
@@ -204,3 +204,36 @@ Le propriétaire confirme que NextGen est encore en phase de tests avec des donn
 Méthode retenue : terminer les contrôles de la PR #165 (déjà préparée), puis fusionner **uniquement si** build, sécurité, recette navigateur et préversion passent. Après ce lot, les petites corrections futures seront faites directement sur `main` comme demandé. Sauvegarde/restauration reste **non faite**, mais non présentée comme un blocage pour une mise à niveau d'Astro et d'autres assets statiques sans manipulation de données. Les risques d'une perte fortuite de données non sauvegardées demeurent acceptés par le propriétaire pour la phase de tests ; aucun faux statut « sauvegardé » n'est inscrit.
 
 Dernier échec navigateur constaté sur commit `01fba261` antérieur à relance : nombre de liens du menu attendu 7 alors que `Layout.astro` définit désormais 6 sections. Le test a été aligné sur les 6 entrées dans le commit `27106cd7`. Verdict navigateur du nouveau commit à vérifier avant fusion.
+
+
+## 15. Livraison finale du lot full-stack — production, 12 décembre 2026
+
+**Décision actuelle :** le propriétaire a précisé que NextGen est en phase de tests, avec données provisoires, et ne souhaite pas imposer sauvegardes ou branches de test pour les optimisations courantes. En conséquence, les changements **sans modification de base de données** ont été publiés sur `main`. Cette décision ne vaut pas autorisation d'effacer les données, désactiver RLS, révéler des secrets ou modifier DNS/SSL.
+
+### Modifications effectivement publiées
+- [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165) fusionnée par squash sur `main`, commit `b2918f0b8219bbec06d598804fd8104c5e7cf251`.
+- `astro` passé de **6.4.6 à 7.5.1**, lockfile versionné ; audit `npm audit --omit=dev --audit-level=high` **SUCCESS** dans GitHub Actions sur le lot, aucune vulnérabilité critique ou élevée détectée dans les dépendances de production à ce contrôle.
+- SEO : `robots.txt`, en-têtes, meta robots et sitemap trilingue adaptés à l'indexation des pages publiques, tout en conservant `noindex` et `Cache-Control: private,no-store` pour les espaces privés. Les réponses API distributeurs conservent `no-store,private`. Aucun cache de données personnelles ajouté.
+- Accessibilité : contraste AA des numéros de gammes amélioré ; tests sur la navigation, la langue arabe RTL et les pages locales mis en cohérence avec l'architecture actuelle. Les contrôles historiques obsolètes ont été **corrigés, non désactivés**.
+- CI : vérification des dépendances de production, tests de publication et sécurité, sitemap, erreurs de syntaxe et recette navigateur conservés.
+
+### Vérifications réelles après fusion
+- **Cloudflare Pages production** : déploiement `7473b1aa-fbce-406f-863f-02c647512b06` du commit de fusion `b2918f0b` : **SUCCESS**.
+- Test en production : le premier run a échoué parce que son script attendait encore `noindex` sur les pages publiques. Correction sur `main` du script et des fixtures, sans changer la logique de sécurité. Les commits ultérieurs `e5923a6c`, `6ad91940`, `00c1924f`, `49a5d14d` ont remis le contrôle à jour ; la dernière exécution du lot `49a5d14dee446dade8a2dd06dd5d8222c4640e53` a confirmé les trois workflows suivants **SUCCESS** :
+  - [build et vérifications sécurité](https://github.com/Verwolfy/nextgen-website/actions/runs/49036008980),
+  - [smoke HTTP en production](https://github.com/Verwolfy/nextgen-website/actions/runs/49036009029),
+  - [recette Chromium desktop/mobile](https://github.com/Verwolfy/nextgen-website/actions/runs/49036008994).
+- Déploiement Cloudflare production de ce dernier commit fonctionnel `49a5d14d` : `8e0b7a73-5cfc-46b0-a70f-bd560ed07bd7`, statut **SUCCESS**.
+- Lighthouse **sur six scénarios de laboratoire**, deux passes pré-fusion et une passe sur Astro 7 : quatre catégories >=95, meilleures corrections 96 → 100 en accessibilité catalogue, LCP labo <2,5 s, CLS <0,1. **Pas de mesure d'INP réel ni de Lighthouse systématique sur chaque URL en production.**
+
+### Limites / risques restant ouverts — pas de faux « zéro risque »
+1. **Supabase Free** : pas de sauvegarde planifiée ; pas de sauvegarde complète testée par restauration, risque accepté pour phase de tests. **Aucune migration ni modification des données** réalisée dans ce lot.
+2. **Auth** : avertissement Supabase `auth_leaked_password_protection` restant à résoudre par configuration d'authentification après vérification d'impact. Pas de mot de passe ou secret affiché ou changé.
+3. **Base** : 45 FKs sans index couvrant selon le conseiller ; analyse de charge et plans de requêtes requis avant ajout. 106 tables RLS sans politique explicite peuvent être volontairement deny-all, **ne pas les ouvrir** juste pour réduire les alertes.
+4. **Observabilité** : aucune preuve de zéro erreur console sur toutes les pages et tous les utilisateurs, ni Core Web Vitals réels et INP <200 ms ; Lighthouse lab ne suffit pas pour les certifier.
+5. **Business** : compatibilité automatique des systèmes FENEK, véritables commandes distributeurs, disponibilité commerciale et rendements FENEK mesurés ne sont pas certifiés par ce lot.
+
+### Retour arrière
+Pour toute régression du code, conserver les données Supabase intactes. Faire un `git revert` du/des commits de `main` concernés (sans force push) puis vérifier le nouveau déploiement Cloudflare. Le déploiement Pages antérieur au lot est identifié par `4077f8a7-b6fc-41e7-94bf-2f8d57a5affc` (commit `b6ab4d925e7e`). Ne pas restaurer la base sans plan de reprise des données.
+
+**État opérationnel :** lot de code et déploiement clôturés avec tests verts. L'audit de l'intégralité des performances terrain, de la sécurité Auth et des index de production reste **ouvert**, et ne peut pas être déclaré satisfait sans nouvelles preuves.
