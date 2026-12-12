@@ -26,16 +26,20 @@ class TestEditorialHubs(unittest.TestCase):
 
     def test_hubs_use_components_without_forms_or_download_claims(self):
         page = (ROOT / "src/pages/[lang]/[section].astro").read_text(encoding="utf-8")
-        for marker in ("<RangeOverview lang={lang} />", "<AboutStory lang={lang} />",
+        for marker in ("<ConceptCatalogue lang={lang} />", "<AboutStory lang={lang} />",
                        "<ResourcesHub lang={lang} />", "<ContactChannels lang={lang} />"):
             self.assertIn(marker, page)
-        for name in ("RangeOverview", "AboutStory", "ResourcesHub"):
+        for name in ("AboutStory", "ResourcesHub"):
             src = (ROOT / f"src/components/{name}.astro").read_text(encoding="utf-8")
             self.assertIn("editorialCopy", src)
             self.assertNotIn("<form", src)
             self.assertNotIn("fetch(", src)
             self.assertNotIn("<script", src)
             self.assertNotIn(".pdf", src)
+        catalogue = (ROOT / "src/components/ConceptCatalogue.astro").read_text(encoding="utf-8")
+        self.assertIn("catalogueProjects", catalogue)
+        self.assertNotIn("<form", catalogue)
+        self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", catalogue)
         resources = (ROOT / "src/components/ResourcesHub.astro").read_text(encoding="utf-8")
         self.assertIn("resourcePending", resources)
         self.assertEqual(resources.count("<article"), 2)
