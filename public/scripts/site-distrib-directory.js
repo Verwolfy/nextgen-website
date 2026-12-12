@@ -187,7 +187,10 @@
         top.append(logo,heading);card.append(top);
         card.append(el('span',translations.approved,'directory-approved'));
         const actions=el('div',undefined,'directory-card-actions');
-        actions.append(link(translations.view,storeUrl(seller.slug),'btn'));
+        // A listed distributor may not yet have an approved public store.
+        // Do not present a store link until the storefront profile is approved.
+        if(Object.hasOwn(seller,'description'))
+          actions.append(link(translations.view,storeUrl(seller.slug),'btn'));
         contactLinks(actions,seller);
         addPublicContactActions(actions,seller);
         card.append(actions);
@@ -236,7 +239,7 @@
       try{
         const data=await dataFrom('directory?seller='+encodeURIComponent(slug));
         seller=data.distributors?.find(x=>x.slug===slug);
-        if(!seller)throw Error('Unknown seller');
+        if(!seller||!Object.hasOwn(seller,'description'))throw Error('Unknown seller');
       }catch{
         unavailable();return;
       }
