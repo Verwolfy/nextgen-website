@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+test('seller storefront is independent from institutional NextGen Layout and trilingual RTL',()=>{
+ const page=read('src/pages/[lang]/boutique/index.astro');
+ assert.match(page,/getStaticPaths\(\)/);
+ assert.match(page,/languages\.map\(lang/);
+ assert.match(page,/<html lang=\{lang\} dir=\{lang==='ar'\?'rtl':'ltr'\}>/);
+ assert.doesNotMatch(page,/import Layout from|<Layout lang=/);
+ assert.match(page,/data-standalone-shop="true"/);
+ for(const id of ['ng-public-shop','ng-shop-title','ng-shop-top-name','ng-shop-operator',
+  'ng-shop-cover','ng-shop-brand','ng-shop-offers','ng-shop-contacts','ng-shop-status',
+  'ng-shop-brand-filter','ng-shop-description','ng-shop-address','ng-shop-hours',
+  'ng-shop-directions','ng-shop-location','ng-shop-fenek-visuals'])
+  assert.ok(page.includes('id="'+id+'"'),id);
+ for(const locale of ['fr:{title:', 'ar:{title:', 'en:{title:'])assert.ok(page.includes(locale),locale);
+ assert.match(page,/languages\.map\(l=><a data-shop-lang=\{l\}/);
+ assert.match(page,/v=20261212-brand-independent/);
+ assert.match(page,/meta name="robots" content="noindex,nofollow"/);
+ assert.doesNotMatch(page,/data-pagefind-body|\bNGMembers\b|\bSiteSearch\b/);
+});
+
+test('directory links to white-label page but old buyer URL stays available',()=>{
+ const js=read('public/scripts/site-distrib-directory.js');
+ const old=read('src/pages/[lang]/distributeurs/boutique/index.astro');
+ const page=read('src/pages/[lang]/boutique/index.astro');
+ assert.match(js,/const storeUrl=s=>'\/'\+lang\+'\/boutique\/\?vendeur='\+encodeURIComponent\(s\)/);
+ assert.match(js,/const standalone=shop\?\.dataset\.standaloneShop==='true'/);
+ assert.match(js,/seller=data\.distributors\?\.find\(x=>x\.slug===slug\)/);
+ assert.match(js,/dataFrom\('directory'\)/);
+ assert.match(js,/dataFrom\('public-catalogue'\)/);
+ assert.match(js,/items=data\.offers\.filter\(x=>x\.seller\?\.slug===slug\)/);
+ assert.match(js,/if\(!seller\)throw Error\('Unknown seller'\)/);
+ assert.match(js,/name\.textContent=seller\.name/);
+ assert.match(js,/topName\.textContent=seller\.name/);
+ assert.match(js,/a\.href='\/'\+language\+'\/boutique\/\?vendeur='\+encodeURIComponent\(seller\.slug\)/);
+ assert.match(js,/document\.title=standalone/);
+ assert.match(page,/href=\{'\/'\+lang\+'\/distributeurs\/'\}/);
+ assert.match(old,/id="ng-public-shop"/);
+ assert.match(old,/site-distrib-directory\.js/);
+});
+
+test('branded catalogue still excludes drafts and respects controlled media URLs',()=>{
+ const js=read('public/scripts/site-distrib-directory.js');
+ const page=read('src/pages/[lang]/boutique/index.astro');
+ assert.match(js,/trustedImage\(seller\.logoUrl\)/);
+ assert.match(js,/trustedImage\(seller\.coverUrl\)/);
+ assert.match(js,/trustedImage\(product\.imageUrl\)/);
+ assert.match(js,/publicMedia\(logoUrl,'shop-brand-logo'/);
+ assert.match(js,/if\(productImage\)card\.append\(publicMedia/);
+ assert.match(js,/product\.type==='fenek'&&typeof product\.productSlug==='string'/);
+ assert.match(js,/Object\.hasOwn\(fenekPackshots,product\.productSlug\)/);
+ assert.match(js,/path\.startsWith\('\/images\/illustrations\/produits\/'\)/);
+ assert.match(page,/catalogueProjects\.map\(p=>\[p\.slug,conceptPackshot\(p,'card'\)\]\)/);
+ assert.match(js,/status\.textContent=visible\.length\?'':translations\.offersEmpty/);
+ assert.doesNotMatch(page,/distrib-product-visuals|catalogueDrafts|customProducts|accessToken/);
+});
+
+test('dashboard shares only approved published storefront URL with QR locally rendered',()=>{
+ const page=read('src/pages/[lang]/espace-distributeur/index.astro');
+ const js=read('public/scripts/site-distrib-portal.js');
+ for(const id of ['distrib-shop-share','distrib-shop-share-url',
+ 'distrib-shop-share-copy','distrib-shop-share-open','distrib-shop-share-status',
+ 'distrib-shop-share-qr-area','distrib-shop-share-qr',
+ 'distrib-shop-share-qr-download'])
+   assert.ok(page.includes('id="'+id+'"'),id);
+ assert.match(js,/shopProfile\?\.review_status==='approved'/);
+ assert.match(js,/shopProfile\?\.publication_requested===true/);
+ assert.match(js,/updateShopShare\(\)/);
+ assert.match(js,/shopLogoPath=null;shopCoverPath=null;customImagePath=null;\n    updateShopShare\(\)/);
+ assert.match(js,/const url=approved\?'https:\/\/nextgen-buildingsolutions\.com\/'\+lang\+/);
+ assert.match(js,/window\.dispatchEvent\(new CustomEvent\('nextgen:shop-share'/);
+ assert.match(page,/import \{qrcodegen\} from '\.\.\/\.\.\/\.\.\/lib\/qrcodegen'/);
+ assert.match(page,/qrcodegen\.QrCode\.encodeText\(url,qrcodegen\.QrCode\.Ecc\.MEDIUM\)/);
+ assert.match(page,/new XMLSerializer\(\)\.serializeToString\(image\)/);
+ assert.doesNotMatch(page,/api\.qrserver|chart\.googleapis|qr-code-styling/);
+ assert.match(js,/navigator\.clipboard\.writeText\(input\.value\)/);
+ assert.match(page,/v=20261212-brand-share/);
+ for(const phrase of ['Mon lien de boutique','رابط متجري','My shop link'])assert.ok(page.includes(phrase),phrase);
+});
