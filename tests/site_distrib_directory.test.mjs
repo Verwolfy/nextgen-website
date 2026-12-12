@@ -38,7 +38,7 @@ test('only approved visible sellers and their public details are returned',async
     assert.equal(options.headers.apikey,secret);
     assert.equal(options.headers.authorization,undefined);
     if(uri.pathname==='/rest/v1/site_distrib_profils_boutique'
-      ||uri.pathname==='/rest/v1/site_distrib_points_vente')return json([]);
+      ||uri.pathname==='/rest/v1/site_distrib_boutiques_versions_publiques')return json([]);
     assert.equal(uri.pathname,'/rest/v1/site_distrib_distributeurs');
     assert.equal(uri.searchParams.get('status'),'eq.approved');
     assert.equal(uri.searchParams.get('visible'),'eq.true');
@@ -158,11 +158,13 @@ test('seller-scoped directory checks slug server-side and reads only one approve
     }
     assert.equal(u.searchParams.get('distributor_id'),'eq.merchant-1');
     if(table==='site_distrib_profils_boutique')return json([{
-      distributor_id:'merchant-1',review_status:'approved',publication_requested:true,
-      contact_phone:'0212345678',description_fr:'Magasin agréé',
+      distributor_id:'merchant-1',review_status:'draft',publication_requested:true,
+      contact_phone:'private-new-phone',description_fr:'Private pending edit',
     }]);
-    if(table==='site_distrib_points_vente')return json([{
-      distributor_id:'merchant-1',address:'Adresse magasin',commune:'Lakhdaria',wilaya:'Bouira',
+    if(table==='site_distrib_boutiques_versions_publiques')return json([{
+      distributor_id:'merchant-1',
+      profile:{contact_phone:'0212345678',description_fr:'Magasin agréé'},
+      point:{address:'Adresse magasin',commune:'Lakhdaria',wilaya:'Bouira'},
     }]);
     throw Error('Unexpected table');
   },async()=>{
@@ -173,6 +175,8 @@ test('seller-scoped directory checks slug server-side and reads only one approve
     assert.equal(data.distributors[0].slug,wanted);
     assert.equal(data.distributors[0].shop.address,'Adresse magasin');
     assert.equal(data.distributors[0].phone,'0212345678');
+    assert.equal(data.distributors[0].description.fr,'Magasin agréé');
+    assert.doesNotMatch(JSON.stringify(data),/private-new-phone|Private pending edit/);
     assert.equal(paths.length,3);
   });
 });
