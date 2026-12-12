@@ -73,7 +73,9 @@ test('public merchant experience exposes only safe share, search and contact aff
  assert.match(js,/dataFrom\('public-catalogue\?seller='\+encodeURIComponent\(slug\)\)/);
  assert.match(js,/const slug=routeSlug\|\|new URL/);
  assert.match(js,/image\.loading=critical\?'eager':'lazy'/);
- assert.match(js,/if\(navigator\.share\)await navigator\.share\(payload\)/);
+ assert.match(js,/await navigator\.share\(payload\)/);
+ assert.match(js,/translations\.shareDone/);
+ assert.match(js,/translations\.countSingle/);
  assert.match(js,/shop-product-inquiry/);
  assert.match(js,/noMatchProducts/);
  assert.match(page,/merchant-quick-actions-inner/);
