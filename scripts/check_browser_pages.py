@@ -1397,7 +1397,7 @@ def check() -> None:
                         assert page.locator(".mobile-links a").count() == 6
                         assert not page.locator(".mobile-links").is_visible()
                         if lang == "ar":
-                            assert "القائمة" in toggle.inner_text()
+                            assert "القائمة" in (toggle.get_attribute("aria-label") or "")
                         toggle.focus()
                         page.keyboard.press("Enter")
                         assert page.locator(".mobile-links").is_visible()
