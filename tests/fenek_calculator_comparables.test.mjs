@@ -83,7 +83,7 @@ test('FR/AR/EN source is visible and included in the copied or printed estimate'
   assert.match(page,/id="fenek-calc-source-link"/);
   assert.match(page,/id="fenek-calc-result-source"/);
   assert.match(page,/data-fenek-calculator/);
-  assert.match(page,/Les consommations proposées proviennent de produits comparables/);
+  assert.match(page,/Les consommations proposées proviennent de calculs théoriques/);
   assert.match(page,/قيم الاستهلاك المقترحة تخص منتجات مشابهة/);
   assert.match(page,/Suggested consumption values come from comparable products/);
   assert.doesNotMatch(page,/Aucun dosage ni rendement FENEK n’est prérempli/);
