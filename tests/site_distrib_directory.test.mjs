@@ -90,8 +90,8 @@ test('trilingual public distributor directory, seller shop and private portal sh
   assert.ok(partnerJS.includes('refreshSummary'));
   assert.ok(partnerJS.includes('openPanel'));
   assert.ok(partnerJS.includes('distrib-public-store'));
-  assert.ok(partnerJS.includes('boutique/?vendeur='));
-  assert.ok(directoryJS.includes("'/'+lang+'/boutique/?vendeur='"));
+  assert.ok(partnerJS.includes("'/boutique/'+encodeURIComponent(company.slug)+'/'") );
+  assert.ok(directoryJS.includes("'/'+lang+'/boutique/'+encodeURIComponent(s)+'/'") );
   for(const language of ['fr:','ar:','en:'])assert.ok(landing.includes(language));
   assert.doesNotMatch(directoryJS,/sb_secret_|service_role|auth\.users|localStorage/);
 });
