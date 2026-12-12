@@ -110,6 +110,44 @@
     }catch{if(stillCurrent())img.hidden=true}
     finally{privateMediaControllers.delete(controller)}
   }
+  const shopShareWords={
+    fr:{inactive:'Le lien sera disponible après validation et demande de publication de votre boutique.',ready:'Boutique validée · Catalogue public uniquement',copied:'Lien de boutique copié.',failed:'Copie impossible : sélectionnez le lien pour le copier.'},
+    ar:{inactive:'سيتوفر الرابط بعد الموافقة على متجرك وطلب نشره.',ready:'المتجر معتمد · المنتجات المنشورة فقط',copied:'تم نسخ رابط المتجر.',failed:'تعذر النسخ: حدد الرابط لنسخه.'},
+    en:{inactive:'The link will be available after your storefront is approved and publication is requested.',ready:'Approved store · Published offers only',copied:'Store link copied.',failed:'Copy failed: select the link to copy it.'},
+  }[lang];
+  function updateShopShare(){
+    const company=companies.find(row=>row.id===companySelect.value);
+    const slug=company?.slug;
+    const approved=accessToken&&shopProfile?.review_status==='approved'
+      &&shopProfile?.publication_requested===true
+      &&typeof slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
+      &&slug.length<=90;
+    // Canonical URL only; do not generate links to an unapproved profile,
+    // seller draft data, a preview hostname, or arbitrary customer domains.
+    const url=approved?'https://nextgen-buildingsolutions.com/'+lang+
+      '/boutique/?vendeur='+encodeURIComponent(slug):'';
+    const field=el('distrib-shop-share-url');
+    field.value=url;
+    el('distrib-shop-share-copy').disabled=!url;
+    const open=el('distrib-shop-share-open');
+    open.hidden=!url;
+    if(url)open.href=url;else open.removeAttribute('href');
+    el('distrib-shop-share-qr-area').hidden=!url;
+    el('distrib-shop-share-status').textContent=url?shopShareWords.ready:shopShareWords.inactive;
+    window.dispatchEvent(new CustomEvent('nextgen:shop-share',{detail:{url}}));
+  }
+  async function copyShopShare(){
+    const input=el('distrib-shop-share-url');
+    if(!input.value||!accessToken)return;
+    try{
+      await navigator.clipboard.writeText(input.value);
+      el('distrib-shop-share-status').textContent=shopShareWords.copied;
+    }catch{
+      input.focus();input.select();
+      el('distrib-shop-share-status').textContent=shopShareWords.failed;
+    }
+  }
+
   function shopReset(){
     closeClientPreview();
     clientShopReady=false;
@@ -118,6 +156,7 @@
     shopProfile=null;shopPoint=null;customProducts=[];
     customOfferStatus=new Map();
     shopLogoPath=null;shopCoverPath=null;customImagePath=null;
+    updateShopShare();
     el('distrib-shop-review-state').textContent='';
     for(const id of ['distrib-shop-profile-status','distrib-shop-location-status','distrib-custom-status'])
       shopStatus(id,'');
@@ -160,6 +199,7 @@
         ?shopReviewWords.rejected:p.publication_requested===true
           ?shopReviewWords.requested:shopReviewWords.none;
     shopLogoPath=p.logo_path||null;shopCoverPath=p.cover_path||null;
+    updateShopShare();
     for(const [id,path]of [['distrib-shop-logo-preview',shopLogoPath],['distrib-shop-cover-preview',shopCoverPath]]){
       const img=el(id);
       void displayPrivateMedia(img,path);
@@ -633,7 +673,7 @@
     el('distrib-profile-role').textContent=company.role||'—';
     const link=el('distrib-public-store');
     if(typeof company.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company.slug)){
-      link.href='/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(company.slug);
+      link.href='/'+lang+'/boutique/?vendeur='+encodeURIComponent(company.slug);
       link.hidden=false;
     }else{
       link.removeAttribute('href');
@@ -1465,6 +1505,7 @@
     const opener=clientPreviewOpener;clientPreviewOpener=null;
     if(accessToken&&opener&&!opener.disabled)opener.focus();
   });
+  el('distrib-shop-share-copy').addEventListener('click',()=>{void copyShopShare()});
   el('distrib-preview-open').addEventListener('click',openStorePreview);
   el('distrib-preview-close').addEventListener('click',()=>{
     closeStorePreview();
