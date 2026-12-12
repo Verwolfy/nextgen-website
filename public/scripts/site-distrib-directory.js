@@ -222,6 +222,13 @@
     // The clean URL is authoritative: a conflicting query string cannot make
     // one seller's branded address render another seller's identity.
     const slug=routeSlug||new URL(window.location.href).searchParams.get('vendeur')||'';
+    // Historical URLs remain valid but lead to the merchant's own storefront,
+    // not to the former NextGen-branded buyer template.
+    if(!standalone&&/^\/(?:fr|ar|en)\/distributeurs\/boutique\/?$/.test(location.pathname)
+      &&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&slug.length<=90){
+      location.replace(storeUrl(slug));
+      return;
+    }
     const name=$('ng-shop-title'),region=$('ng-shop-location'),
       contacts=$('ng-shop-contacts'),list=$('ng-shop-offers'),
       status=$('ng-shop-status');
