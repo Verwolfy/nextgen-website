@@ -10,7 +10,9 @@ class TestDirectContactPaths(unittest.TestCase):
     def test_contact_and_distributor_share_direct_channels(self):
         page = (ROOT / 'src/pages/[lang]/[section].astro').read_text(encoding='utf-8')
         self.assertEqual(page.count('<ContactChannels lang={lang} />'), 2)
-        self.assertIn('href="#contact-direct"', page)
+        self.assertIn('<ContactChannels lang={lang} />', page)
+        channel=(ROOT/'src/components/ContactChannels.astro').read_text(encoding='utf-8')
+        self.assertIn('id="contact-direct"',channel)
         self.assertNotIn('href="#candidature"', page)
         self.assertNotIn('<LeadForm', page)
         self.assertNotIn('LeadForm.astro', page)

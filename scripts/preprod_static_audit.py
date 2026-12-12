@@ -15,7 +15,7 @@ BASE = Path(__file__).resolve().parents[1]
 DIST = BASE / "dist"
 REPORT = BASE / ".ci-artifacts" / "preprod-contents-manifest.json"
 LANGUAGES = ("fr", "ar", "en")
-SECTIONS = ("gammes", "catalogue", "distributeurs", "ressources",
+SECTIONS = ("catalogue", "distributeurs", "ressources",
             "a-propos", "contact", "mentions-legales", "confidentialite")
 RANGES = ("bond", "proof", "flow", "paint")
 EXPECTED_HEADERS = {
@@ -23,7 +23,7 @@ EXPECTED_HEADERS = {
     "x-frame-options": "DENY",
     "referrer-policy": "no-referrer",
     "permissions-policy": "geolocation=(), microphone=(), camera=()",
-    "x-robots-tag": "noindex, nofollow, noarchive",
+
 }
 
 
@@ -50,17 +50,30 @@ class Page(HTMLParser):
 
 
 def inspect_headers(path: Path) -> None:
-    assert path.is_file(), "_headers missing: preview indexing hardening absent"
-    data = path.read_text(encoding="utf-8")
-    rows = data.splitlines()
-    assert any(row.strip() == "/*" for row in rows), "Site-wide header scope missing"
-    observed = {}
-    for row in rows:
-        if row.startswith("  ") and ":" in row:
-            k, v = row.strip().split(":", 1)
-            observed[k.lower()] = v.strip()
+    assert path.is_file(), "_headers missing"
+    text = path.read_text(encoding="utf-8")
+    sections = {}
+    current = None
+    for row in text.splitlines():
+        if not row.strip() or row.lstrip().startswith("#"):
+            continue
+        if not row.startswith((" ", "\t")):
+            current = row.strip()
+            sections[current] = {}
+        else:
+            assert current is not None and ":" in row, "Malformed _headers line"
+            key, value = row.strip().split(":", 1)
+            sections[current][key.lower()] = value.strip()
+    assert "/*" in sections, "Public response headers missing"
     for name, expected in EXPECTED_HEADERS.items():
-        assert observed.get(name) == expected, "Missing mandatory static header: " + name
+        assert sections["/*"].get(name) == expected, "Missing mandatory header: " + name
+    assert "x-robots-tag" not in sections["/*"], "Global noindex blocks public SEO"
+    assert "cache-control" not in sections["/*"], "Global cache policy may expose private pages"
+    for lang in LANGUAGES:
+        for area in ("admin", "espace-distributeur", "espace-pro"):
+            scope = f"/{lang}/{area}/*"
+            assert sections.get(scope, {}).get("x-robots-tag") == "noindex, nofollow, noarchive", scope
+            assert sections.get(scope, {}).get("cache-control") == "private, no-store", scope
 
 
 def inspect_page(path: Path, lang: str) -> None:
@@ -69,7 +82,7 @@ def inspect_page(path: Path, lang: str) -> None:
     parsed = Page()
     parsed.feed(data)
     assert parsed.lang == lang and parsed.direction == ("rtl" if lang == "ar" else "ltr"), str(path)
-    assert parsed.robots is not None and "noindex" in parsed.robots, str(path)
+    assert parsed.robots == "index,follow", str(path)
     assert parsed.form_count == 0, "Form with live action unexpectedly generated: " + str(path)
     assert "PF-001" not in data and "PF-006" not in data, "Fake ERP products emitted"
 
@@ -78,7 +91,9 @@ def main() -> None:
     assert DIST.is_dir(), "Build output missing; run npm run build"
     inspect_headers(BASE / "public" / "_headers")
     inspect_headers(DIST / "_headers")
-    assert (DIST / "robots.txt").read_text(encoding="utf-8").startswith("User-agent: *\nDisallow: /")
+    robots = (DIST / "robots.txt").read_text(encoding="utf-8")
+    assert "Allow: /" in robots and "Disallow: /\n" not in robots
+    assert "Sitemap: https://nextgen-buildingsolutions.com/sitemap.xml" in robots
     assert json.loads((DIST / "data" / "products.json").read_text(encoding="utf-8")) == [], (
         "Not ready to review approved products; no real product may be public"
     )

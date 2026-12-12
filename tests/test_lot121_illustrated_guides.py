@@ -45,7 +45,7 @@ class ApplicationGuideCoverage(unittest.TestCase):
         self.assertFalse(SPRITE.exists())
         self.assertFalse((ROOT/"scripts/install_application_art.mjs").exists())
         build=json.loads((ROOT/"package.json").read_text(encoding="utf-8"))["scripts"]["build"]
-        self.assertIn("astro build && node scripts/verify_fenek_deployment.mjs",build)
+        self.assertIn("astro build && node scripts/generate_sitemap.mjs && node scripts/verify_fenek_deployment.mjs",build)
         self.assertNotIn("install_application_art",build)
         self.assertIn("pagefind@1.5.2",build)
         self.assertIn("background-size:300% 200%",self.component)

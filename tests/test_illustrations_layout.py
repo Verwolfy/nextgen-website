@@ -79,6 +79,12 @@ class IllustrationLayoutTests(unittest.TestCase):
             parts=line.split()
             self.assertEqual(len(parts),3,line)
             source,target,status=parts
+            if status=="200":
+                # Distributor storefront is intentionally a server-side rewrite,
+                # not an image redirect. Keep it scoped to three approved locales.
+                self.assertRegex(source,r"^/(fr|ar|en)/boutique/:vendeur")
+                self.assertIn(target.split("/")[2],"boutique")
+                continue
             self.assertEqual(status,"301",line)
             self.assertNotIn(source,seen,source)
             seen.add(source)

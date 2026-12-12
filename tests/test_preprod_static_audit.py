@@ -23,9 +23,15 @@ class StaticAuditTests(unittest.TestCase):
             AUDIT.inspect_headers(self.path)
 
     def test_complete_headers_accepted(self):
-        self.path.write_text("/*\n" + "".join(
+        headers = "/*\n" + "".join(
             f"  {k}: {v}\n" for k, v in AUDIT.EXPECTED_HEADERS.items()
-        ))
+        )
+        for lang in AUDIT.LANGUAGES:
+            for area in ("admin", "espace-distributeur", "espace-pro"):
+                headers += f"/{lang}/{area}/*\n"
+                headers += "  X-Robots-Tag: noindex, nofollow, noarchive\n"
+                headers += "  Cache-Control: private, no-store\n"
+        self.path.write_text(headers)
         AUDIT.inspect_headers(self.path)
 
     def test_html_wrong_direction_refused(self):
@@ -37,18 +43,18 @@ class StaticAuditTests(unittest.TestCase):
 
     def test_live_form_refused(self):
         self.path.write_text(
-            '<html lang="fr" dir="ltr"><meta name="robots" content="noindex"><form></form></html>'
+            '<html lang="fr" dir="ltr"><meta name="robots" content="index,follow"><form></form></html>'
         )
         with self.assertRaises(AssertionError):
             AUDIT.inspect_page(self.path, "fr")
 
-    def test_noindex_page_accepted(self):
+    def test_indexable_public_page_accepted(self):
         self.path.write_text(
-            '<html lang="en" dir="ltr"><meta name="robots" content="noindex"></html>'
+            '<html lang="en" dir="ltr"><meta name="robots" content="index,follow"></html>'
         )
         AUDIT.inspect_page(self.path, "en")
 
-    def test_page_without_noindex_refused(self):
+    def test_page_without_robots_declaration_refused(self):
         self.path.write_text('<html lang="fr" dir="ltr"></html>')
         with self.assertRaises(AssertionError):
             AUDIT.inspect_page(self.path, "fr")

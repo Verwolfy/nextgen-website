@@ -22,7 +22,7 @@ permissions:
 jobs:
   lab_audit:
     name: Local Lighthouse performance/accessibility (not field CWV)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -66,10 +66,14 @@ jobs:
           audit() {
             local label="$1"
             local route="$2"
+            local profile="${3:-mobile}"
+            local flags=()
+            if [ "$profile" = desktop ]; then flags+=(--preset=desktop); fi
             npx --yes lighthouse@13.6.0 "http://127.0.0.1:8765$route" \
               --output=json \
               --output-path=".ci-artifacts/lighthouse/lighthouse-$label.json" \
-              --only-categories=performance,accessibility,best-practices \
+              --only-categories=performance,accessibility,best-practices,seo \
+              "${flags[@]}" \
               --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" \
               --quiet
           }
@@ -77,6 +81,8 @@ jobs:
           audit ar-home /ar/
           audit fr-catalogue /fr/catalogue/
           audit en-ep-anc /en/catalogue/fenek-proof-ep-anc/
+          audit fr-home-desktop /fr/ desktop
+          audit fr-catalogue-desktop /fr/catalogue/ desktop
           python scripts/summarize_v3_lighthouse.py
       - name: Archive Lighthouse lab diagnostics (private)
         if: always()

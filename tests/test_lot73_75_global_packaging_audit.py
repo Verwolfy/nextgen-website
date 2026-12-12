@@ -71,7 +71,8 @@ class PackagingCatalogueAudit(unittest.TestCase):
                      "src/components/FenekPrintableSheet.astro"):
             self.assertIn("packagingLabelFor(",(ROOT/path).read_text(encoding="utf-8"))
         layout=(ROOT/"src/layouts/Layout.astro").read_text(encoding="utf-8")
-        self.assertIn('name="robots" content="noindex,nofollow"',layout)
+        self.assertIn("privateShell?",layout)
+        self.assertIn("'index,follow'",layout)
         self.assertIn("PRÉSENTATION PROVISOIRE",(ROOT/"src/components/FenekPrintableSheet.astro").read_text(encoding="utf-8"))
         self.assertIn("FT détaillée et FDS spécifiques non émises",(ROOT/"src/components/FenekPrintableSheet.astro").read_text(encoding="utf-8"))
         self.assertIn("conceptPackshot",self.src)

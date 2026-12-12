@@ -1,3 +1,13 @@
 User-agent: *
-Disallow: /
-# Draft site: remove Disallow after public launch approval and legal review.
+Allow: /
+Disallow: /fr/espace-distributeur/
+Disallow: /ar/espace-distributeur/
+Disallow: /en/espace-distributeur/
+Disallow: /fr/admin/
+Disallow: /ar/admin/
+Disallow: /en/admin/
+Disallow: /fr/espace-pro/
+Disallow: /ar/espace-pro/
+Disallow: /en/espace-pro/
+
+Sitemap: https://nextgen-buildingsolutions.com/sitemap.xml

@@ -26,16 +26,20 @@ class TestEditorialHubs(unittest.TestCase):
 
     def test_hubs_use_components_without_forms_or_download_claims(self):
         page = (ROOT / "src/pages/[lang]/[section].astro").read_text(encoding="utf-8")
-        for marker in ("<RangeOverview lang={lang} />", "<AboutStory lang={lang} />",
+        for marker in ("<ConceptCatalogue lang={lang} />", "<AboutStory lang={lang} />",
                        "<ResourcesHub lang={lang} />", "<ContactChannels lang={lang} />"):
             self.assertIn(marker, page)
-        for name in ("RangeOverview", "AboutStory", "ResourcesHub"):
+        for name in ("AboutStory", "ResourcesHub"):
             src = (ROOT / f"src/components/{name}.astro").read_text(encoding="utf-8")
             self.assertIn("editorialCopy", src)
             self.assertNotIn("<form", src)
             self.assertNotIn("fetch(", src)
             self.assertNotIn("<script", src)
             self.assertNotIn(".pdf", src)
+        catalogue = (ROOT / "src/components/ConceptCatalogue.astro").read_text(encoding="utf-8")
+        self.assertIn("catalogueProjects", catalogue)
+        self.assertNotIn("<form", catalogue)
+        self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", catalogue)
         resources = (ROOT / "src/components/ResourcesHub.astro").read_text(encoding="utf-8")
         self.assertIn("resourcePending", resources)
         self.assertEqual(resources.count("<article"), 2)
@@ -67,11 +71,11 @@ class TestEditorialHubs(unittest.TestCase):
 
     def test_chromium_recipe_checks_hubs_and_mobile_screenshots(self):
         check = (ROOT / "scripts/check_browser_pages.py").read_text(encoding="utf-8")
-        self.assertIn('"gammes", "a-propos", "ressources"', check)
-        self.assertIn('".range-overview-card"', check)
+        self.assertIn('"catalogue", "a-propos", "ressources"', check)
+        self.assertIn('".range-overview-integrated .range-overview-card"', check)
         self.assertIn('".industrial-step"', check)
         self.assertIn('".resource-card"', check)
-        self.assertIn('42 browser route/viewport', check)
+        self.assertIn('36 browser route/viewport', check)
 
 
 if __name__ == "__main__":

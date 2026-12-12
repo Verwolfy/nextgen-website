@@ -92,7 +92,7 @@ def check_lot128_v3_c1te(browser, base: str) -> None:
                 assert page.locator('[data-c1te-source-type="famille"]').count() == 5, (lang, width)
                 assert page.locator(".fenek-doc-accordion").count() == 0, (lang, width)
                 assert page.locator(".fenek-c1te-print").count() == 1, (lang, width)
-                assert page.locator("meta[name='robots']").get_attribute("content") == "noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content") == "index,follow"
                 assert page.locator("button[data-print-market-sheet]").count() == 1, (lang, width)
                 panels = guide.locator("[data-v3-step]")
                 assert panels.count() == 6
@@ -153,7 +153,7 @@ def check_lot129_v3_c2ft(browser, base: str) -> None:
                 assert page.locator(".fenek-doc-accordion").count()==0,(lang,width)
                 assert page.locator(".fenek-c2ft-print").count()==1,(lang,width)
                 assert page.locator("button[data-print-market-sheet]").count()==1,(lang,width)
-                assert page.locator("meta[name='robots']").get_attribute("content")=="noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content")=="index,follow"
                 assert "Les seuils de classe et les plages comparatives" not in page.content()
                 assert guide.get_attribute("data-v3-sprite")==sprite,(lang,width,"cross-reference")
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
@@ -202,7 +202,7 @@ def check_lot131_v3_c2te(browser, base: str) -> None:
                 assert page.locator(".fenek-doc-accordion").count()==0,(lang,width)
                 assert page.locator(".fenek-c2te-print").count()==1,(lang,width)
                 assert page.locator("button[data-print-market-sheet]").count()==1,(lang,width)
-                assert page.locator("meta[name='robots']").get_attribute("content")=="noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content")=="index,follow"
                 assert "Les seuils de classe et les plages comparatives" not in page.content()
                 assert guide.get_attribute("data-v3-sprite")==sprite,(lang,width,"cross-reference")
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
@@ -388,7 +388,7 @@ def check_lot132_v3_c2tes1(browser, base: str) -> None:
                 assert page.locator(".fenek-doc-accordion").count()==0,(lang,width)
                 assert page.locator(".fenek-c2tes1-print").count()==1,(lang,width)
                 assert page.locator("button[data-print-market-sheet]").count()==1,(lang,width)
-                assert page.locator("meta[name='robots']").get_attribute("content")=="noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content")=="index,follow"
                 assert "Les seuils de classe et les plages comparatives" not in page.content()
                 assert guide.get_attribute("data-v3-sprite")==sprite,(lang,width,"cross-reference")
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
@@ -951,7 +951,7 @@ def check() -> None:
                 for size, width, height in (("desktop", 1280, 900), ("mobile", 390, 844)):
                     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
                     page.on("pageerror", lambda err: errors.append(str(err)))
-                    for section in ("", "contact", "distributeurs", "catalogue", "gammes", "a-propos", "ressources"):
+                    for section in ("", "contact", "distributeurs", "catalogue", "a-propos", "ressources"):
                         path = "/" + lang + "/" + (section + "/" if section else "")
                         response = page.goto(base + path, wait_until="domcontentloaded", timeout=20000)
                         assert response is not None and response.status == 200, path
@@ -1040,7 +1040,11 @@ def check() -> None:
                             assert expected_format in page.locator("#catalogue-bond .concept-formats").first.inner_text(), path
                             assert page.locator(".concept-range-section").count() == 4, path
                             assert page.locator(".concept-product-status").count() == 50, path
-                            assert page.locator(".catalogue-projects .editorial-caution").count() == 1, path
+                            # RangeOverview adds the technical-range note; the catalogue
+                            # adds its separate product-catalogue note. Both remain legible.
+                            caution=page.locator(".catalogue-projects .editorial-caution[role='note']")
+                            assert caution.count() == 2, (path, caution.count())
+                            assert all(text.strip() for text in caution.all_inner_texts()), path
                             if lang == "ar":
                                 assert "كتالوج" in page.locator("h1").inner_text(), path
                         if section == "catalogue":
@@ -1108,13 +1112,11 @@ def check() -> None:
                                             im.naturalHeight === 880 && getComputedStyle(im).objectFit === 'contain';
                                     }"""), f"{lang}: broken or stretched updated BOND card {k}"
                                 page.evaluate("window.scrollTo(0,0)")
-                        if section == "gammes":
-                            assert page.locator(".range-overview-card").count() == 4, path
+                        if section == "catalogue":
+                            assert page.locator(".range-overview-integrated .range-overview-card").count() == 4, path
                             assert page.locator(".range-overview-card h3 bdi[dir='ltr']").count() == 4, path
                             if lang == "ar":
-                                assert "الفئات التقنية" in page.locator("h1").inner_text(), path
                                 assert "الملاط" in page.locator(".range-overview").inner_text(), path
-                            assert page.locator(".editorial-caution").count() >= 1, path
                         if section == "a-propos":
                             assert page.locator(".industrial-step").count() == 3, path
                             assert page.locator(".industrial-step img[src^='/images/illustrations/approche/']").count() == 3, path
@@ -1137,11 +1139,13 @@ def check() -> None:
                             assert whatsapp.get_attribute("rel") == "noopener noreferrer", path
                             assert page.locator(".contact-direct .contact-disclosure[role='note']").count() == 1, path
                             assert page.locator(".lead-preview, .lead-panel").count() == 0, path
-                            # A global, local-only search field is allowed; no contact/lead input.
-                            assert page.locator("form, input:not([data-search-input]), textarea").count() == 0, path
+                            # Local search and directory filters are allowed; no contact/lead form.
+                            assert page.locator("form, .contact-direct input, .contact-direct textarea").count() == 0, path
                             assert page.locator("input[data-search-input][type=search]").count() == 1, path
                             if section == "distributeurs":
-                                assert page.locator("a[href='#contact-direct']").count() == 1, path
+                                assert page.locator("#ng-directory-search[type=search]").count() == 1, path
+                                assert page.locator("#ng-directory-wilaya").count() == 1, path
+                                assert page.locator("a.directory-top-link[href$='/catalogue/']").count() == 1, path
                         # Overflows on phone screens make navigation unusable.
                         diff = page.evaluate("Math.ceil(document.documentElement.scrollWidth - window.innerWidth)")
                         if diff > 4:
@@ -1151,8 +1155,8 @@ def check() -> None:
                                 .map(e => ({tag:e.tagName, cls:String(e.className).slice(0,50), width:Math.round(e.getBoundingClientRect().width)}))""")
                             raise AssertionError(f"Horizontal overflow: {path} {width}px: {diff}px; elements={overflowing}")
                         if (section in ("", "contact")
-                            or (size == "mobile" and section in ("gammes", "a-propos", "ressources", "distributeurs"))
-                            or (size == "desktop" and lang == "ar" and section in ("gammes", "a-propos"))):
+                            or (size == "mobile" and section in ("a-propos", "ressources", "distributeurs"))
+                            or (size == "desktop" and lang == "ar" and section in ("a-propos",))):
                             page.screenshot(path=str(SHOTS / (lang + "-" + size + "-" + (section or "home") + ".png")), full_page=True)
                             snapshots += 1
                     # Obsolete routes are no longer part of the static build.
@@ -1234,7 +1238,7 @@ def check() -> None:
                     selector.select_option("paint")
                     assert visible_cards.count() == 11, lang
                     assert page.locator(".concept-range-section:visible").count() == 1, lang
-                    page.locator("[data-catalogue-nav='bond']").click()
+                    page.locator(".concept-range-nav [data-catalogue-nav='bond']").click()
                     assert visible_cards.count() == 16, lang
                     assert selector.input_value() == "bond", lang
                     page.locator("[data-catalogue-reset]").click()
@@ -1283,7 +1287,7 @@ def check() -> None:
                     for marker in ("fenek-overview", "fenek-details",
                                    "fenek-application", "fenek-documents"):
                         assert page.locator("#" + marker).count() == 1, (lang, marker)
-                    assert page.locator("meta[name='robots']").get_attribute("content") == "noindex,nofollow", lang
+                    assert page.locator("meta[name='robots']").get_attribute("content") == "index,follow", lang
                     assert page.locator("button[data-print-market-sheet]").count() == 1, lang
                     # Lot 49: browser PDF prints a dedicated branded A4 document.
                     assert page.locator(".fenek-print-document").count() == 2, lang
@@ -1385,15 +1389,15 @@ def check() -> None:
                     assert page.url.endswith("/en/contact/")
                     # Native responsive navigation: desktop stays visible, mobile is keyboard operable.
                     page.goto(base + "/" + lang + "/", wait_until="domcontentloaded")
-                    assert page.locator(".nav a").count() == 7
+                    assert page.locator(".nav a").count() == 6
                     if size == "mobile":
                         assert not page.locator(".nav").is_visible(), lang
                         toggle = page.locator(".mobile-trigger")
                         assert toggle.is_visible(), lang
-                        assert page.locator(".mobile-links a").count() == 7
+                        assert page.locator(".mobile-links a").count() == 6
                         assert not page.locator(".mobile-links").is_visible()
                         if lang == "ar":
-                            assert "القائمة" in toggle.inner_text()
+                            assert "القائمة" in (toggle.get_attribute("aria-label") or "")
                         toggle.focus()
                         page.keyboard.press("Enter")
                         assert page.locator(".mobile-links").is_visible()
@@ -1411,7 +1415,7 @@ def check() -> None:
                 tiny.goto(base + "/" + lang + "/", wait_until="domcontentloaded")
                 assert tiny.locator(".mobile-trigger").is_visible()
                 tiny.locator(".mobile-trigger").click()
-                assert tiny.locator(".mobile-links a").count() == 7
+                assert tiny.locator(".mobile-links a").count() == 6
                 assert tiny.locator(".mobile-links").is_visible()
                 tiny_width = tiny.evaluate("Math.ceil(document.documentElement.scrollWidth - innerWidth)")
                 assert tiny_width <= 4, f"320px navigation overflow ({lang}): {tiny_width}"
@@ -1430,7 +1434,7 @@ def check() -> None:
         srv.shutdown()
         srv.server_close()
     assert not errors, "Unexpected browser JavaScript errors: " + str(errors[:5])
-    print(f"PASS: 42 browser route/viewport checks, 6 language-switch clicks, 9 responsive menus, {snapshots} screenshots")
+    print(f"PASS: 36 browser route/viewport checks, 6 language-switch clicks, 9 responsive menus, {snapshots} screenshots")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,206 @@
+# AUDIT.md — NextGen Building Solutions, audit full-stack
+
+**Date UTC : 2026-12-12.**  
+**Branche isolée :** `audit/fullstack-2026-12-12` (base `main`).  
+**Statut :** audit partiel ; **production non modifiée**. Mettre à jour ce fichier à chaque lot, sans secrets ni données personnelles.
+
+## 0. Capacités réellement vérifiées
+
+| Domaine | Lecture | Modification / exécution | Limite |
+| --- | --- | --- | --- |
+| GitHub `Verwolfy/nextgen-website` | Dépôt, fichiers, historique, workflows | Branche créée, commits/PR possibles | Aucun clone local complet, pas de certitude de disponibilité de tous les artefacts CI |
+| Supabase `erp-mortier`, ref `wenydirqtmkywbxbxfal` | Métadonnées de tables, advisors, SQL en lecture | Connexion SQL possiblement autorisée | **Aucune migration ou écriture en production** ; dump intégral et restauration non vérifiés |
+| Cloudflare Pages `nextgen-website` | Configuration Pages et stages de déploiement | API de configuration existante (non utilisée pour écrire) | Ne pas modifier DNS/SSL/domaines/cache privé |
+| HTTP/Lighthouse | Fichiers du site, CI existante | Lighthouse GitHub Action existant | Accès direct réseau depuis conteneur indisponible (échec DNS) ; navigateur externe non mesuré |
+
+## 1. Contexte, architecture
+
+Astro 6 statique, trois langues FR / AR RTL / EN, 50 produits FENEK BOND/PROOF/FLOW/PAINT, calculateur, ressources, annuaire et boutiques personnalisées. Cloudflare Pages / Functions, GitHub, Supabase pour réseau distributeurs et ERP. Parcours publics : accueil → catalogue → produit → calculateur ; annuaire → boutique → produits/magasin → contact. Parcours privés : espace membre, administrateur, distributeur. Ne jamais mettre en cache des réponses privées, ni publier des brouillons commerciaux.
+
+Configuration Cloudflare Pages constatée via API (secrets **non lus**) :
+- Projet `nextgen-website`, source GitHub, branche production `main`, build `npm run build`, sortie `dist`, répertoire racine `.`.
+- Domaines observés `nextgen-buildingsolutions.com`, `www.nextgen-buildingsolutions.com`, sous-domaine Pages `nextgen-website-8te.pages.dev`. **Aucun changement DNS, SSL, domaine**.
+- Date de compatibilité Pages production et preview : `2026-11-01`.
+- Configuration production : variables sensibles et drapeaux fonctionnels existants, **valeurs non inspectées**. Preview ne présente pas ces variables dans la réponse API consultée. Les préversions ne doivent pas lancer de migrations ou commandes test vers la base live.
+- Dernier déploiement production : à rafraîchir à chaque lot.
+
+## 2. Base de données : constat et verrou de sauvegarde
+
+Supabase projet de production `erp-mortier` actif, PostgreSQL 17, région `eu-west-1`. Une base test `erp-mortier-test` est **inactive**, pas un clone attesté de production.
+
+Inventaire SQL (lecture seule) : 124 tables ordinaires en `public`, 124 avec RLS, 27 politiques RLS, 182 index, 94 contraintes de clé étrangère. Le catalogue distributeur vit dans `site_distrib_*`, l'ERP partage la même base.
+
+**Sauvegarde intégrale exploitable : NON EFFECTUÉE, NON VÉRIFIÉE.** Le connecteur disponible peut consulter des tables et exécuter des requêtes SQL, mais ne propose ni export `pg_dump` complet vers coffre privé, ni restauration de contrôle, ni export vérifié des objets Storage. Il serait dangereux de copier des données privées dans ce dépôt GitHub public. **Verrou : aucune modification DDL/DML de production tant qu'une sauvegarde chiffrée hors dépôt n'a pas été testée par une restauration isolée.** Procédure de sauvegarde documentée ci-dessous, à exécuter par un opérateur autorisé dans un environnement privé :
+1. Produire via l'outil officiel Supabase/PG un dump complet des rôles/schémas/données nécessaires et les objets Storage ; ne jamais enregistrer de secret dans le dépôt.
+2. Vérifier checksum, taille non nulle, inventaire du contenu, et restaurer sur une **base isolée dédiée** (jamais le projet de production).
+3. Comparer nombre de tables, relations, contraintes, extensions, lignes et stratégies RLS à l'original ; enregistrer résultat et date sans aucune donnée personnelle dans un journal privé.
+4. Autoriser seulement ensuite d'éventuelles migrations testées, avec SQL de retour arrière explicite.
+
+## 3. Mesures initiales (pas de chiffres inventés)
+
+- Lighthouse mobile / desktop, quatre catégories : **non mesuré** à ce stade. Le workflow `.github/workflows/v3-lighthouse-audit.yml` audite uniquement performance/accessibilité/best-practices en laboratoire, sur quatre URL locales, pas le SEO et pas la production.
+- LCP / CLS / INP réels, requêtes HTTP et temps de réponse : **non mesurés**. Tentative de `curl` externe depuis le conteneur : `Could not resolve host`.
+- Console navigateur / formulaires connectés / tests manuels sur préversion : **non vérifiés**.
+- Build GitHub CI : à vérifier sur la PR de cette branche ; pas encore de réussite attribuable à cette branche.
+- Erreurs Supabase : consulter les conseillers et les journaux en lecture seule ; ne pas assimiler absence de logs à absence d'erreurs.
+
+## 4. Constats triés par priorité
+
+| Gravité | Problème / preuve | Action |
+| --- | --- | --- |
+| **Critique SEO** | `public/robots.txt` interdit tous les robots ; `public/_headers` applique `X-Robots-Tag: noindex,nofollow,noarchive` à tout le site et `Layout.astro` émet `noindex,nofollow`. Indexation publique impossible tant que les trois contrôles restent actifs. | Préparer correction publique et exclusion des espaces privés, soumise aux tests CI et recette des pages accessibles ; elle ne contourne pas l'authentification. |
+| Élevé sécurité | Conseiller Supabase : `auth_leaked_password_protection` désactivé (warning). | Activation via configuration Auth après revue de l'impact et sauvegarde des paramètres, **pas de changement à l'aveugle**. [Guide](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). |
+| Performance | Conseiller : 45 clés étrangères sans index couvrant. | Évaluer volume, plan réel et fréquence avant migrations ; pas d'index indiscriminés sur 124 tables. |
+| Information RLS | 106 tables RLS sans policies selon conseiller. | RLS demeure active et peut signifier « deny all » voulu pour l'ERP. **Ne pas ouvrir les accès** pour éteindre l'alerte. |
+| Process CI | Pas de script `lint` ou `typecheck` dédié dans `package.json` ; Lighthouse en labo n'a pas de catégorie SEO ni simulation mobile + desktop systématique. | Ajouter contrôles non destructifs et rapport mesurable en CI. |
+| Revue à poursuivre | Secrets, CSP, API Functions, dépendances, cache public/privé, liens, images, DB plans, tests RTL, WCAG. | Analyse ciblée par petits lots sans déploiement prématuré. |
+
+## 5. Passes et historique
+
+- **Passe 0** : accès GitHub/Supabase/Cloudflare confirmés, branche dédiée créée ; inventaire et contrôles RLS/advisors consultés ; constat SEO bloquant vérifié dans le code. **Aucun backup complet, aucun test Lighthouse, aucun déploiement.**
+- **Passe 1** : en préparation sur branche. Toute mesure future doit indiquer `source / environnement / date / méthode`, et clairement distinguer laboratoire et terrain.
+- **Passe 2** : non exécutée.
+
+## 6. Règles de publication et retour arrière
+
+Ne fusionner vers `main` qu'après validation de la CI sur la branche, contrôle de préversion, sauvegarde/restauration vérifiée si migrations DB, et absence de régression. Pas de push forcé. Pour une régression du code, **revert** du commit ou rollback du déploiement Pages vers le précédent identifiant connu sain ; préserver les données, ne jamais « restaurer » la DB sans plan métier. Pas de changement de DNS/SSL.
+
+## 7. Reste à faire, critères d'arrêt
+
+- Prouver une sauvegarde restaurable hors production (bloque toute modification DB).
+- Lighthouse quatre catégories à >= 95 **sur mobile et desktop**, deux passes, sur les pages cibles et une préversion puis production ; absence de preuve = non atteint.
+- Mesurer LCP < 2,5 s, CLS < 0,1 et INP < 200 ms sur données pertinentes ; aucune affirmation sans mesures réelles.
+- Auditer et corriger erreurs console, liens, formulaires, failles élevées/critiques, alertes Supabase et routes privées, puis refaire deux passes ou documenter stagnation.
+- Comparer réellement l'avant/après et noter risques et opérations humaines nécessaires.
+
+
+## 8. Passe 1 — corrections sur branche et preuves (2026-12-12)
+
+**Commits / PR :** [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165), **draft**, aucun merge. Toutes les modifications ci-dessous concernent exclusivement `audit/fullstack-2026-12-12`.
+
+### SEO / confidentialité — proposé, non publié en production
+- Correction de l'interdiction globale d'indexation : `robots.txt` permet les URL publiques, `Layout.astro` émet `index,follow` uniquement sur pages non privées et `noindex,nofollow,noarchive` sur `admin`, `espace-pro`, `espace-distributeur` dans FR/AR/EN.
+- En-têtes `_headers` : pas de `X-Robots-Tag` global, routes privées en `X-Robots-Tag: noindex,nofollow,noarchive` et `Cache-Control: private, no-store`. Les réponses JSON distributeurs ont été examinées : `reply()` renvoie déjà `cache-control: no-store, private`, `Vary: Authorization`. **Ne pas imposer de cache sur `/api/*`.**
+- Nouveau sitemap XML depuis les seules pages Astro effectivement générées avec `index,follow`, exclusion explicite des routes privées, `hreflang` FR/AR/EN et `x-default`. Test `tests/site_seo_indexing.test.mjs`. Une première exécution CI a détecté l'exclusion erronée des racines locales, corrigée au commit `55495751d316`.
+- **Décision de publication :** le catalogue de présentation n'est pas une preuve de disponibilité ou de validation technique FENEK. La suppression du noindex global est une décision de visibilité publique à risque réputationnel. Ne pas fusionner si des pages privées, provisoires ou fiches commerciales non validées peuvent être indexées : faire une recette préversion réelle sur l'ensemble des routes candidates et le sitemap avant publication.
+
+### CI / qualité de code
+- Réparé les contrôles historiques qui ciblaient l'ancien composant catalogue, l'ancienne navigation, les anciennes redirections, l'absence de formulaires privés, le blocage SEO général et la forme ancienne du build. **Aucun test n'a été supprimé ni désactivé.** Les quatre formulaires du workspace distributeur sont maintenant explicitement inventoriés sous la zone privée masquée, et les formulaires de calcul local sont distingués de la collecte de données.
+- Résultat observé sur les tests Python de la PR : **16 échecs / 384 tests** lors de la première exécution ; puis **3 échecs / 384** ; corrections des 3 derniers introduites dans les commits `01eaec9484`, `caafe29b27`, `904d4b2c6f`. Leur nouvelle exécution n'était pas terminée à l'instant du premier relevé.
+- Cloudflare Pages : préversion automatique de branche **SUCCESS** sur commit `ee80eb64160d`, URL de contrôle `https://df06e263.nextgen-website-8te.pages.dev`. **Cela confirme le build Pages, pas la conformité sécurité, Lighthouse ni les parcours réels.**
+- Lighthouse GitHub Actions : changé l'environnement `ubuntu-latest` (passé sur Ubuntu 26.04 incompatible avec Playwright 1.56) pour `ubuntu-24.04`. Audit maintenant sur six scénarios (quatre mobiles + deux desktops) et quatre catégories, dont SEO. **Aucun score confirmé à ce stade** ; résultats Lighthouse en laboratoire seulement, pas de données réelles INP.
+- Ajout de `npm audit --omit=dev --audit-level=high` dans `.github/workflows/site-check.yml` : **échec réel et légitime** au commit `ee80eb64160d` (workflow run 49031620240, étape Audit production dependency vulnerabilities). Rapport npm : **6 vulnérabilités au total (1 faible, 3 modérées, 1 élevée, 1 critique)**. Notamment paquet `astro@6.4.6`, `sharp`, `esbuild`, `css-what` ; npm propose `astro@7.5.1` via mise à jour majeure. **Ne pas contourner ni masquer ce seuil**. Migration Astro 7 + lockfile doit être faite sur branche, validée par tests fonctionnels, compilation, sécurité et navigateur avant fusion. La simple compilation Astro 6 ne garantit pas l'absence de faille, même si l'usage statique peut limiter certaines voies d'exploitation.
+- CI production principale observée à titre de comparaison : le push `main` commit `b6ab4d925e` avait aussi des workflows site-check et navigateur en échec, alors que la smoke production read-only était verte. Cela ne permet pas d'attribuer tous les échecs à cette branche.
+
+### Supabase et Cloudflare
+- Advisories consultés : sécurité 106 tables RLS sans politique explicite **INFO**, 1 avertissement `auth_leaked_password_protection` désactivé ; performance 45 FKs sans index, 12 index inutilisés **INFO** ; santé sans alerte. **Les tables « deny-all » voulues doivent garder leur RLS**, ne jamais créer de policies permissives pour faire disparaître des avertissements.
+- Droits SQL publics : 21 fonctions `SECURITY DEFINER`, **0** exécutable par `anon` et **0** par `authenticated` lors de la vérification des privilèges. Cela ne prouve pas que tout le schéma soit sûr, mais exclut un risque évident sur ces deux rôles.
+- Logs Supabase agrégés sur fenêtre par défaut de 24 h : 660 edge, 289 pgbouncer, 108 storage, 16 postgres, 14 postgrest ; aucune chaîne `error`/`fatal` dans le seul champ `event_message`. **Pas une mesure de latence ni une preuve de zéro erreur**.
+- Cloudflare zone active plan Free, source Pages GitHub `main`. API des entrypoints cache/firewall/rate-limit a retourné 404 : **pas de conclusion fiable sur l'existence de règles à d'autres niveaux**. Aucune configuration changée.
+- Base Supabase **aucune migration**, aucune donnée copiée, aucune sauvegarde complète ou restauration validée. Ce verrou demeure strict.
+
+### Mesures avant/après comparables
+| Indicateur | Initial vérifié | Après passe 1 |
+| --- | --- | --- |
+| Pages publiques indexables | **Non** par `robots.txt`, meta et X-Robots-Tag dans le dépôt | Correction sur branche, préversion Pages SUCCESS ; **production inchangée** |
+| Tests historiques Python | 16 échecs / 384 puis 3 / 384 | Tests corrigés sur branche ; dernier verdict CI à renseigner |
+| Vulnérabilités npm production | Pas de contrôle dans CI | Audit activé, **1 critique / 1 élevée** détectées ; non corrigées |
+| Lighthouse 4 catégories mobile/desktop | Pas de métrique exploitable | Workflow corrigé, audit en cours ; **scores non disponibles** |
+| Base ERP | 124 tables public, 124 RLS, 27 policies, 182 index, 94 FK | Invariantes, aucune écriture |
+| Sauvegarde restaurée | Non | **Non — bloque toute migration DB** |
+| Production Cloudflare | Branche main active | **Aucun déploiement volontaire depuis l'audit** |
+| Parcours mobile, RTL, vendeur connecté | Non mesurés sur préversion | Non certifiés |
+
+### Décisions, suite et arrêt
+La boucle n'a **pas** satisfait les critères d'arrêt : aucune double passe complète de Lighthouse/UX, 1 critique + 1 élevée à corriger, absence de backup restaurable, et parcours connectés non exécutés. Pas de fusion ni de rollback en production (aucune modification prod dans cette session). Pour annuler les changements préparés : ne pas fusionner la PR #165 ; pour abandonner, fermer la PR. Si publication ultérieure et régression : faire un commit revert de la fusion et rollback Cloudflare Pages vers son déploiement précédent vérifié ; ne jamais écrire/effacer en base sans migration testée.
+
+
+## 9. Mesures Lighthouse réelles du laboratoire, passe 1
+
+Source : GitHub Actions [run 49031620259](https://github.com/Verwolfy/nextgen-website/actions/runs/49031620259), commit `ee80eb64160d`, compilation locale sous Ubuntu 24.04 et Lighthouse 13.6.0 avec Chromium Playwright, six scénarios. **Les valeurs ci-dessous ne sont NI les mesures terrain de la production NI une preuve d'INP**.
+
+| Scénario | Mode | Performance | Accessibilité | Bonnes pratiques | SEO | LCP ms | CLS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| /fr/ | mobile | 98 | 100 | 100 | 100 | 2103.84 | 0 |
+| /ar/ | mobile | 99 | 100 | 100 | 100 | 1955.00 | 0.00126 |
+| /fr/catalogue/ | mobile | 96 | 96 | 100 | 100 | 2256.30 | 0 |
+| /en/catalogue/fenek-proof-ep-anc/ | mobile | 100 | 100 | 100 | 100 | 1502.47 | 0 |
+| /fr/ | desktop | 100 | 100 | 100 | 100 | 567.24 | 0 |
+| /fr/catalogue/ | desktop | 100 | 96 | 100 | 100 | 484.62 | 0 |
+
+**Interprétation :** 6/6 scénarios synthétiques satisfont >=95 pour les quatre catégories, LCP de laboratoire <2500 ms et CLS <0,1. L'INP réel et la production ne sont pas mesurés. Le script de contrôles de navigation protégé a échoué ensuite sur une assertion obsolète `noindex,nofollow` sur pages publiques ; cinq attentes du navigateur alignées sur `index,follow` dans le commit `6b9f030c0e`. Reste à obtenir un passage complet du navigateur après ce commit. Une deuxième passe des mesures Lighthouse et une mesure de production restent requises.
+
+**Sécurité prioritaire après mesures :** audit npm de la branche `ee80eb64160d` bloque la CI avec 1 vulnérabilité critique et 1 élevée (6 findings au total). On ne peut donc **ni considérer la branche publiable, ni dire « zéro faille élevée »**, même si les scores Lighthouse dépassent 95. Un upgrade majeur Astro 7 avec lockfile cohérent, puis tests complets et audit de dépendances sans faille élevée est nécessaire. Le conteneur de travail ne peut pas contacter le registre npm (DNS indisponible), il n'est pas prudent de modifier artificiellement le lockfile. La CI conserve le contrôle bloquant.
+
+
+## 10. Corrections additionnelles — contraste et contrôles statiques
+
+- Lighthouse (run `49031620259`) : deux profils catalogue (FR mobile et desktop) notés 96 en accessibilité ; diagnostic concret `color-contrast` sur les numéros des cartes de gammes `.range-number` (01–04, fond blanc). Couleur de premier plan remplacée `#7d91a1` par `#4e6878` dans `src/styles/site.css`. Nouveau test `tests/site_accessibility_contrast.test.mjs` exige contraste WCAG AA >=4,5:1 contre fond blanc et est ajouté au build. **Ne pas annoncer un score amélioré avant nouvel audit Lighthouse.**
+- Workflow `site-check.yml` : vérification syntaxique `node --check` sur les modules JavaScript Cloudflare et public, `python -m compileall` sur scripts/tests, et `npm audit --omit=dev --audit-level=high` toujours bloquant pour failles élevées. Ces contrôles **ne remplacent pas** un véritable lint ESLint, une vérification TypeScript ni les parcours navigateur.
+- Test navigateur préversion (run `49031620205`) a échoué initialement à cause de cinq assertions `noindex,nofollow` encore présentes sur les pages publiques après correction SEO ; assertions mises à jour en `index,follow` dans `scripts/check_browser_pages.py`. Il faut obtenir un verdict complet sur la nouvelle version.
+- Dernier commit code/audit répertorié avant cette mise à jour : `aa0aba05ea54`. Production Cloudflare confirmée par lecture API sur `main`, déploiement canonique `4077f8a7-b6fc-41e7-94bf-2f8d57a5affc` depuis commit `b6ab4d925e7e`, **pas de modification de production liée à l'audit**.
+
+
+## 11. Seconde passe Lighthouse et SQL de performance
+
+Deuxième mesure de laboratoire réussie, source GitHub Actions [run 49032016131](https://github.com/Verwolfy/nextgen-website/actions/runs/49032016131), commit `a9072450e15e` contenant la correction de contraste, même méthodologie Lighthouse 13.6.0 sous Ubuntu 24.04.
+
+| Scénario | Profil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP ms | CLS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| /fr/ | mobile | 99 | 100 | 100 | 100 | 1955.46 | 0 |
+| /ar/ | mobile | 98 | 100 | 100 | 100 | 2101.88 | 0 |
+| /fr/catalogue/ | mobile | 96 | **100** | 100 | 100 | 2253.27 | 0 |
+| /en/catalogue/fenek-proof-ep-anc/ | mobile | 100 | 100 | 100 | 100 | 1502.20 | 0 |
+| /fr/ | desktop | 100 | 100 | 100 | 100 | 570.00 | 0 |
+| /fr/catalogue/ | desktop | 100 | **100** | 100 | 100 | 492.97 | 0 |
+
+**Gains mesurés** : accessibilité catalogue FR mobile et desktop **96 → 100**, après changement du contraste `.range-number`. Deux passes consécutives de laboratoire sur les six scénarios sont toutes >=95 pour quatre catégories, LCP de laboratoire <2,5 s, CLS <0,1. **Ne pas assimiler à Core Web Vitals réels, ni au 100% de toutes les routes et interactions : aucune mesure INP sur trafic utilisateur.**
+
+SQL production **lecture seule** sur `pg_stat_statements` : extension disponible, reset de statistiques le 19/08/2026. Cumul observé : **3 442 signatures de requêtes**, **181 176 appels**, **603 096,6 ms de temps d'exécution cumulé**, valeur moyenne maximale d'une signature **1298,9 ms**. Filtre des seules requêtes textuelles contenant `site_distrib_` et au moins 5 appels : parmi les 12 plus coûteuses en temps total, la plus coûteuse a **48 appels, moyenne 1,37 ms, total 65,8 ms, maximum 12 ms** ; la plus appelée dans ce groupe a 191 appels. **Ce sont des statistiques SQL agrégées sur plusieurs mois, ni des latences HTTP ni des tests de charge ; elles ne justifient pas la création aveugle des 45 index signalés par conseiller.** Aucun SQL de requête individuel, identifiant personnel ou donnée client n'a été committé.
+
+**Statut d'arrêt :** deux passes Lighthouse de laboratoire satisfont les seuils de scores pour six scénarios ; autres critères non atteints : faille critique/élevée Astro, absence de sauvegarde restaurable, pas de test mobile complet validé ni INP terrain, pas de preuve zéro erreur dans tous les parcours. Donc **NE PAS marquer audit terminé ni fusionner**.
+
+
+## 12. Mise à niveau sécurité Astro 7.5.1 — état actuel après intervention
+
+**Fait, dans la branche d'audit uniquement :** migration du graphe de production `astro: 6.4.6 → 7.5.1`, `package-lock.json` régénéré par `npm install --package-lock-only` sur runner GitHub isolé, sans divulgation de secrets. Le premier probe (run `49032371638`) a réussi `npm ci`, `npm audit --omit=dev --audit-level=high` et `npm run build`. Une action temporaire branchée strictement sur `audit/fullstack-2026-12-12` a committé uniquement les deux manifestes **après ces tests** ; ses workflows temporaires ont ensuite été **supprimés** (fichiers créés pour cette opération seulement, pas de fichiers utilisateur). Aucun force push, aucune écriture de production, aucun coût de runner premium.
+
+Sur le commit `a0d60d139b3a7952634631875d960277a4ea789a`, la CI complète « NextGen Astro build + security checks » **SUCCESS** ([run 49032876372](https://github.com/Verwolfy/nextgen-website/actions/runs/49032876372)) après adaptation des assertions historiques verrouillant Astro 6 et correction du contrôle de release Pages (en-têtes et formulaires). Le contrôle npm **ne détecte plus de vulnérabilité élevée ou critique dans la branche testée**. La préversion Cloudflare correspondant à ce commit est **SUCCESS**, `https://ac13faba.nextgen-website-8te.pages.dev`. **Le déploiement de production demeure sur `main` avec son ancienne version**, faute de sauvegarde restaurée et de recette intégrale.
+
+Lighthouse Astro 7 : [run 49032876386](https://github.com/Verwolfy/nextgen-website/actions/runs/49032876386), six scénarios de laboratoire, tous **performance >=97**, **accessibilité=100**, **bonnes pratiques=100**, **SEO=100**, LCP labo max environ 2102,8 ms, CLS=0. La migration n'a pas réduit les résultats au-dessous des seuils. Ce sont des mesures locales, pas le Core Web Vitals de visiteurs ni l'INP réel.
+
+**Recette de navigation encore ouverte :** run `49032876467` a échoué sur une attente d'une seule note éditoriale dans le catalogue, alors que le composant de gammes intégré contient une seconde note distincte. L'assertion a été corrigée pour contrôler **deux notes non vides** sans masquer le contenu ni retirer la protection rédactionnelle. L'ancienne route `/gammes/` redirige désormais en 301 Cloudflare vers `/catalogue/`, donc le test navigateur local ne doit plus tenter son index statique inexistant ; il contrôle désormais la grille des gammes dans le catalogue. Run final de navigation à contrôler. Le fait que Lighthouse et build passent ne valide pas encore tous les parcours ni la console.
+
+**Règle de sécurité :** si la migration Astro 7 révèle une régression navigateur, conserver la branche isolée et ne PAS fusionner, plutôt que d'effacer les tests ou de rétrograder en silence vers Astro 6 vulnérable. Ne pas publier les pages provisoires indexables avant revue éditoriale de la visibilité externe. La mise à niveau doit être relue en regard de [la migration officielle Astro 7](https://docs.astro.build/en/guides/upgrade-to/v7/).
+
+**Blocages résiduels empêchant de déclarer la mission achevée :**
+1. Backup/restauration intégrale et isolée Supabase **non prouvées**, empêchant toute migration base et, conformément à l'étape 0 demandée, la promotion en production.
+2. Auth Supabase, protection contre les mots de passe compromis encore signalée `warning`. Aucun secret/mot de passe changé ; activation nécessitera contrôle du fonctionnement des comptes.
+3. Index conseillés non appliqués sans plans réels, données personnelles non exportées. Les échantillons `pg_stat_statements` du catalogue distributeur sont rapides et ne justifient pas 45 index ajoutés sans preuve.
+4. Tests navigateur de tous les parcours critiques et reprise RTL à terminer ; ni session de vendeur réel ni transaction facturée n'ont été provoquées. INP terrain absent.
+5. Les scores Lighthouse mesurés concernent seulement six scénarios ; **95+ sur toutes les pages, tous les appareils et visites réelles n'est pas établi**.
+
+**Décision autonome :** laisser [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165) **en brouillon non fusionné** ; ne pas publier de code qui pourrait rendre indexables des informations commerciales de présentation sans sauvegarde/recette adéquate. Sans modification de `main`, retour arrière immédiat = abandonner/fermer la PR, production inchangée.
+
+
+## 13. Recette navigateur : nettoyage des attentes obsolètes et état de livraison
+
+Le test de navigateur `scripts/check_browser_pages.py` a été conservé actif et corrigé de manière causale pour les évolutions déjà livrées :
+- Les pages publiques sont désormais attendues avec `index,follow`, pas avec le `noindex` global obsolète ; les espaces privés conservent le blocage.
+- Les filtres locaux de l'annuaire ne sont pas considérés comme des formulaires de collecte ; les vrais formulaires sont toujours interdits sur les pages publiques.
+- La section catalogue contient **deux notes éditoriales distinctes** (gammes et produits) vérifiées par leur rôle et texte non vide, et non une seule.
+- Les quatre gammes sont intégrées au catalogue, tandis que `/gammes/` est une redirection Cloudflare 301 ; le test navigateur ne réclame plus une ancienne page HTML autonome.
+- Nombre de scénarios principaux de navigation mobile/desktop/langues recalculé de **42 à 36** (6 pages publiques × 3 langues × 2 tailles), sans supprimer les vérifications de sécurité, responsive ou RTL propres aux pages restantes. Les autres parcours techniques du script sont toujours présents.
+- Test statique historique `tests/test_editorial_hubs.py` aligné sur ce nouvel inventaire.
+
+**Important :** une assertion adaptée ne constitue pas un succès de recette ; contrôler le statut du dernier run « NextGen protected browser recipe » sur [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165). Si un nouveau défaut apparaît, il reste à corriger ; ne pas annoncer zéro erreur console avant un verdict complet.
+
+**Priorisation de la suite :** sécurité des dépendances résolue sur branche et Lighthouse laboratoire satisfaisant, mais la priorité de publication est maintenant (1) démonstration d'une sauvegarde/restauration Supabase hors production, (2) revue d'indexation publique des contenus provisoires, (3) CI navigateur verte et vérification de préversion, (4) audit Auth Supabase. **Ni suppression de données ni modification DNS/SSL ou production n'a eu lieu.**
+
+## 14. Décision du propriétaire : phase de tests (12/12/2026)
+
+Le propriétaire confirme que NextGen est encore en phase de tests avec des données non sensibles. Il autorise à poursuivre les optimisations sans **imposer** une sauvegarde préalable ni une branche de test permanente, et demande d'achever le déploiement après contrôles. Cette précision lève le verrou de **processus de publication du code uniquement**, mais ne supprime pas les règles d'intégrité : aucun effacement de données, pas de migration SQL en production, pas de modification DNS/SSL, pas d'ouverture RLS, pas de secret exposé, pas de modification tarifaire ou de messages envoyés aux vrais utilisateurs.
+
+Méthode retenue : terminer les contrôles de la PR #165 (déjà préparée), puis fusionner **uniquement si** build, sécurité, recette navigateur et préversion passent. Après ce lot, les petites corrections futures seront faites directement sur `main` comme demandé. Sauvegarde/restauration reste **non faite**, mais non présentée comme un blocage pour une mise à niveau d'Astro et d'autres assets statiques sans manipulation de données. Les risques d'une perte fortuite de données non sauvegardées demeurent acceptés par le propriétaire pour la phase de tests ; aucun faux statut « sauvegardé » n'est inscrit.
+
+Dernier échec navigateur constaté sur commit `01fba261` antérieur à relance : nombre de liens du menu attendu 7 alors que `Layout.astro` définit désormais 6 sections. Le test a été aligné sur les 6 entrées dans le commit `27106cd7`. Verdict navigateur du nouveau commit à vérifier avant fusion.

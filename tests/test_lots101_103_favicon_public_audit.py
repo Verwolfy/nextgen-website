@@ -19,7 +19,7 @@ class FaviconAndRelease(unittest.TestCase):
         for banned in ("<script","<foreignObject","onload=","http://www.w3.org/1999/xlink","<image"):
             self.assertNotIn(banned,icon)
         self.assertEqual(layout.count('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />'),1)
-        self.assertIn('noindex,nofollow',layout)
+        self.assertIn('index,follow',layout)
 
     def test_browser_checks_resource_200_in_each_locale(self):
         test=(ROOT/"scripts/check_browser_pages.py").read_text(encoding="utf-8")
@@ -58,7 +58,7 @@ class FaviconAndRelease(unittest.TestCase):
             for lang in ("fr","ar","en"):
                 for section,(marker,count) in public.ROUTES.items():
                     if f"/{lang}/{section}/?" in url:
-                        body=(marker+" ")*count+public.FAVICON_LINK+" noindex,nofollow"
+                        body=(marker+" ")*count+public.FAVICON_LINK+' name="robots" content="index,follow"'
                         return ({"status":200,"oversized":False},body.encode("utf-8"))
             raise AssertionError("Unexpected URL "+url)
         with patch.object(public,"inspect_url",side_effect=stub) as mock:
@@ -83,7 +83,7 @@ class FaviconAndRelease(unittest.TestCase):
             self.assertNotIn(banned,source)
         self.assertIn("inspect_url",source)
         self.assertIn("sha256",source)
-        self.assertIn("Disallow: /",(ROOT/"public/robots.txt").read_text(encoding="utf-8"))
+        self.assertIn("Allow: /",(ROOT/"public/robots.txt").read_text(encoding="utf-8"))
         self.assertEqual((ROOT/"public/data/products.json").read_text(encoding="utf-8").strip(),"[]")
         workflow=(ROOT/".github/workflows/live-v3-motion-readonly.yml").read_text(encoding="utf-8")
         self.assertIn("python scripts/check_live_v3_fullsite_readonly.py",workflow)
