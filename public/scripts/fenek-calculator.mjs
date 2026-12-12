@@ -1,4 +1,5 @@
 import {comparableFor} from './fenek-comparables.mjs';
+import {createZonesField,readZones,setupCalculatorUi} from './fenek-calculator-ui.mjs';
 /* NextGen / FENEK — browser-only, deterministic construction estimate.
  * Comparable-product benchmark rates may prefill the input, with an explicit
  * linked manufacturer source. These are NOT measured FENEK rates.
@@ -260,6 +261,7 @@ function setupCalculator(){
     summary.innerText,...(currentBenchmark()?[t.reference+': '+currentBenchmark().product,
       currentBenchmark().method,currentBenchmark().source]:[]),t.help].filter(Boolean).join('\n');
   let products=[];
+  const ui=setupCalculatorUi({root,lang,panel,select,products,packageOptions,modeForProduct,unitForProduct,comparableFor});
   let areaVariant='direct';
   let thicknessVariant='layer';
   try{
@@ -341,7 +343,7 @@ function setupCalculator(){
       measurement.className='fenek-calc-field';
       const labelText=document.createElement('span');labelText.textContent=t.measure.label;
       const selectArea=document.createElement('select');selectArea.id='fenek-calc-measure';
-      for(const [value,text] of [['direct',t.measure.direct],['rectangle',t.measure.rectangle]]){
+      for(const [value,text] of [['direct',t.measure.direct],['rectangle',t.measure.rectangle],['zones',ui.words.zones]]){
         const option=document.createElement('option');option.value=value;option.textContent=text;
         selectArea.append(option);
       }
@@ -351,7 +353,19 @@ function setupCalculator(){
       if(areaVariant==='rectangle'){
         fields.push(field('areaLength',t.fields.areaLength,{max:1e7}));
         fields.push(field('areaWidth',t.fields.areaWidth,{max:1e7}));
+      }else if(areaVariant==='zones'){
+        fields.push(createZonesField(document,ui.words,()=>calculate()));
       }else fields.push(field('area',t.fields.area,{max:1e7}));
+    }
+    if(mode==='surface'&&/^BOND-C[12]/.test(p.code)){
+      const wrap=document.createElement('label');wrap.className='fenek-calc-field fenek-calc-advanced';
+      const label=document.createElement('span');
+      label.textContent=lang==='fr'?'Méthode de pose (ajuster la consommation)':lang==='ar'?'طريقة التطبيق (عدل الاستهلاك)':'Application method (adjust consumption)';
+      wrap.append(label);
+      const picker=document.createElement('select');picker.id='fenek-calc-application';
+      const options=lang==='fr'?['Pose courante','Peigne 6 mm','Peigne 9 mm','Double encollage']:lang==='ar'?['تطبيق عادي','مشط 6 مم','مشط 9 مم','لصق مزدوج']:['Standard application','6 mm trowel','9 mm trowel','Double bonding'];
+      for(const name of options){const opt=document.createElement('option');opt.value=name;opt.textContent=name;picker.append(opt);}
+      wrap.append(picker);fields.push(wrap);
     }
     if(mode==='surface'){
       fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,
@@ -383,12 +397,14 @@ function setupCalculator(){
     }
     fields.push(field('waste',t.fields.waste,{min:0,max:50,step:1,value:0}));
     panel.append(...fields);
+    ui.modeChanged(p);
     one('#fenek-calc-form').hidden=false;
     calculate();
   }
   function calculate(){
     const p=products.find(p=>p.slug===select.value);
     result.hidden=true;
+    ui.invalidate();
     feedback.textContent='';
     if(!p)return;
     const mode=modeForProduct(p);
@@ -402,6 +418,9 @@ function setupCalculator(){
     }
     if(!ready){status.textContent=t.enter;return;}
     try{
+      if(areaVariant==='zones'&&['surface','thickness','grout'].includes(mode)
+        &&!(mode==='thickness'&&thicknessVariant==='volume'))
+        data.area=readZones(panel);
       if(areaVariant==='rectangle'&&['surface','thickness','grout'].includes(mode)
         &&!(mode==='thickness'&&thicknessVariant==='volume'))
         data.area=rectangleArea(data.areaLength,data.areaWidth);
@@ -439,8 +458,11 @@ function setupCalculator(){
       if(benchmark)resultReference.textContent=t.reference+': '+benchmark.product+' · '+benchmark.method;
       one('#fenek-calc-optimal-note').hidden=packing.optimized;
       one('#fenek-calc-optimal-note').textContent=t.notOptimal;
+      ui.resultChanged({product:p,calculation,packing,
+        context:(Number(data.area)>0?fmt(data.area)+' m²':'')+(Number(data.thickness)>0?' · '+fmt(data.thickness)+' mm':''),
+        application:one('#fenek-calc-application')?.value||''});
       result.hidden=false;status.textContent=t.help;
-    }catch{status.textContent=t.invalid;}
+    }catch{status.textContent=t.invalid;ui.computeInverse();}
   }
   range.addEventListener('change',()=>{
     showProducts();
@@ -460,7 +482,7 @@ function setupCalculator(){
     try{await navigator.clipboard.writeText(shareText());feedback.textContent=t.copied;}
     catch{feedback.textContent=t.copyError;}
   });
-  one('#fenek-calc-print').addEventListener('click',()=>window.print());
+  // PDF / print action is handled by the project report UI.
   const requested=products.find(p=>p.slug===fromUrl);
   if(requested)range.value=requested.range;
   showProducts();
