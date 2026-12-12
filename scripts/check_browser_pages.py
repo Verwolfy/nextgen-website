@@ -1238,7 +1238,7 @@ def check() -> None:
                     selector.select_option("paint")
                     assert visible_cards.count() == 11, lang
                     assert page.locator(".concept-range-section:visible").count() == 1, lang
-                    page.locator("[data-catalogue-nav='bond']").click()
+                    page.locator(".concept-range-nav [data-catalogue-nav='bond']").click()
                     assert visible_cards.count() == 16, lang
                     assert selector.input_value() == "bond", lang
                     page.locator("[data-catalogue-reset]").click()
