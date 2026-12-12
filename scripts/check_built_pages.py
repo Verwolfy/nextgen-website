@@ -101,7 +101,7 @@ def check_page(filename: Path, lang: str) -> int:
     assert len(tags.html) == 1, str(filename)
     assert tags.html[0].get("lang") == lang, str(filename)
     assert tags.html[0].get("dir") == ("rtl" if lang == "ar" else "ltr"), str(filename)
-    assert tags.main_seen and tags.has_heading and tags.noindex and tags.viewport, str(filename)
+    assert tags.main_seen and tags.has_heading and not tags.noindex and tags.viewport, str(filename)
     assert tags.forms == 0, "Unexpected active data collection: " + str(filename)
     assert len(tags.lang_switches) == 3, "Language navigation missing: " + str(filename)
     assert all("price=" not in link.lower() for link in tags.links), str(filename)
@@ -284,7 +284,7 @@ def main() -> None:
             if entry["gamme"] == "bond" and entry["code"] not in ("BOND-C1T", "BOND-C1TE", "BOND-C2FT", "BOND-C2TE", "BOND-C2TE-S1", "BOND-CG1", "BOND-CG2WA", "BOND-CT-C25-F5", "BOND-GP-CSII", "BOND-GR-HR", "BOND-M10", "BOND-M5", "BOND-OC-CSIII", "BOND-R2", "BOND-R3", "BOND-R4"):
                 assert 'data-print-market-sheet' in markup, info
             assert entry["nom"] in markup, info
-            assert "noindex,nofollow" in markup, info
+            assert 'name="robots" content="index,follow"' in markup, info
             for forbidden in (
                 "market-sheet-warning", "market-reference-list", "source officielle",
                 "produits tiers cités", "Sika", "Mapei", "Fosroc", "Jotun",
