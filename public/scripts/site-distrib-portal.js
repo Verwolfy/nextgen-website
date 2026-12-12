@@ -132,6 +132,12 @@
     const open=el('distrib-shop-share-open');
     open.hidden=!url;
     if(url)open.href=url;else open.removeAttribute('href');
+    const whatsapp=el('distrib-shop-share-whatsapp');
+    whatsapp.hidden=!url;
+    if(url){
+      const label=company?.name||'';
+      whatsapp.href='https://wa.me/?text='+encodeURIComponent(label+' · '+url);
+    }else whatsapp.removeAttribute('href');
     el('distrib-shop-share-qr-area').hidden=!url;
     el('distrib-shop-share-status').textContent=url?shopShareWords.ready:shopShareWords.inactive;
     window.dispatchEvent(new CustomEvent('nextgen:shop-share',{detail:{url}}));
