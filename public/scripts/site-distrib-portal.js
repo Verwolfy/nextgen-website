@@ -46,15 +46,15 @@
   let shopLogoPath=null,shopCoverPath=null,customImagePath=null;
   const shopReviewWords={
     fr:{none:'Profil privé · informations non soumises',requested:'Demande de validation NextGen enregistrée · en attente',approved:'Boutique approuvée et visible dans l’annuaire',rejected:'Boutique refusée · corrigez puis demandez une nouvelle validation',
-      pendingLive:'Modification en attente · votre dernière boutique approuvée reste visible',
+      pendingLive:'Modification en attente · votre dernière boutique approuvée reste visible',rejectedLive:'Modifications refusées · votre ancienne boutique approuvée reste visible',
       draft:'Brouillon privé · à examiner par NextGen',productApproved:'Produit approuvé · publication manuelle requise',
       productPublished:'Offre publiée',productPaused:'Offre suspendue'},
     ar:{none:'ملف خاص · لم يُرسل للمراجعة',requested:'تم إرسال طلب مراجعة NextGen · قيد الانتظار',approved:'المتجر معتمد ويظهر في الدليل',rejected:'تم رفض المتجر · صحح المعلومات واطلب المراجعة مجدداً',
-      pendingLive:'التغييرات قيد المراجعة · النسخة المعتمدة السابقة لا تزال ظاهرة',
+      pendingLive:'التغييرات قيد المراجعة · النسخة المعتمدة السابقة لا تزال ظاهرة',rejectedLive:'تم رفض التعديلات · النسخة المعتمدة السابقة لا تزال ظاهرة',
       draft:'مسودة خاصة · بانتظار مراجعة NextGen',productApproved:'منتج معتمد · يتطلب النشر يدوياً',
       productPublished:'العرض منشور',productPaused:'العرض متوقف'},
     en:{none:'Private profile · not submitted for review',requested:'NextGen review requested · awaiting decision',approved:'Storefront approved and listed',rejected:'Storefront rejected · revise and request another review',
-      pendingLive:'Changes pending review · your last approved storefront stays visible',
+      pendingLive:'Changes pending review · your last approved storefront stays visible',rejectedLive:'Changes rejected · your last approved storefront remains visible',
       draft:'Private draft · awaiting NextGen review',productApproved:'Product approved · manual publication required',
       productPublished:'Offer published',productPaused:'Offer paused'},
   }[lang];
@@ -211,7 +211,8 @@
     el('distrib-shop-public-request').checked=p.publication_requested===true;
     el('distrib-shop-review-state').textContent=p.review_status==='approved'
       ?shopReviewWords.approved:shopPublicVersionAvailable&&p.publication_requested===true
-        ?shopReviewWords.pendingLive:p.review_status==='rejected'
+        ?(p.review_status==='rejected'?shopReviewWords.rejectedLive:shopReviewWords.pendingLive)
+        :p.review_status==='rejected'
           ?shopReviewWords.rejected:p.publication_requested===true
             ?shopReviewWords.requested:shopReviewWords.none;
     shopLogoPath=p.logo_path||null;shopCoverPath=p.cover_path||null;
