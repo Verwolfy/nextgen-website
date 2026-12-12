@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1] / "dist"
 LANGS = ("fr", "ar", "en")
-SECTIONS = ("gammes", "catalogue", "distributeurs", "ressources",
+SECTIONS = ("catalogue", "distributeurs", "ressources",
             "a-propos", "contact", "mentions-legales", "confidentialite")
 RANGES = ("bond", "proof", "flow", "paint")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
@@ -125,6 +125,9 @@ def assert_product_whatsapp(markup: str, lang: str, code: str) -> None:
 
 def main() -> None:
     assert ROOT.is_dir(), "Run npm run build first"
+    redirects=(ROOT / "_redirects").read_text(encoding="utf-8")
+    for locale in LANGS:
+        assert f"/{locale}/gammes/ /{locale}/catalogue/ 301" in redirects
     checked = 0
     refs = 0
     for lang in LANGS:
