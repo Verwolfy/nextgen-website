@@ -1,3 +1,12 @@
+# Vitrines individuelles : proxy interne 200 vers la page partagee.
+# Le navigateur conserve /<lang>/boutique/<slug>/, le script lit le slug dans le chemin.
+# Les liens historiques avec ?vendeur= continuent de fonctionner.
+/fr/boutique/:vendeur/ /fr/boutique/ 200
+/fr/boutique/:vendeur /fr/boutique/ 200
+/ar/boutique/:vendeur/ /ar/boutique/ 200
+/ar/boutique/:vendeur /ar/boutique/ 200
+/en/boutique/:vendeur/ /en/boutique/ 200
+/en/boutique/:vendeur /en/boutique/ 200
 # Fusion Catalogue FENEK : anciennes pages de gammes vers le point d'entree unique.
 /fr/gammes/ /fr/catalogue/ 301
 /fr/gammes /fr/catalogue/ 301
