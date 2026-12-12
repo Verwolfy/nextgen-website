@@ -19,9 +19,30 @@ export async function onRequestGet({request,env}){
   const ctx=await shopMember(request,env,id);
   if(ctx.response)return ctx.response;
   try{
-    const data=await readCurrent(ctx,id);
-    return reply(200,{ok:true,canEdit:allowed.includes(ctx.membership.role),...data});
+    const [data,hasApprovedVersion]=await Promise.all([
+      readCurrent(ctx,id),publicVersionAvailable(ctx,id,env),
+    ]);
+    return reply(200,{ok:true,canEdit:allowed.includes(ctx.membership.role),
+      publicVersionAvailable:hasApprovedVersion,...data});
   }catch{return reply(503,{ok:false,code:'PROFILE_UNAVAILABLE'})}
+}
+async function publicVersionAvailable(ctx,id,env){
+  const secret=env?.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY;
+  if(typeof secret!=='string'||secret.length<40||secret===ctx.settings.key)
+    return false;
+  // Reveal only the existence of a network-approved public snapshot to this
+  // authenticated member; never return approved private paths or admin data.
+  try{
+    const response=await fetch(ctx.settings.dbUrl+
+      '/rest/v1/site_distrib_boutiques_versions_publiques?select=distributor_id'
+      +'&distributor_id=eq.'+encodeURIComponent(id)+'&limit=1',{
+      headers:{apikey:secret,accept:'application/json'},
+      signal:AbortSignal.timeout(7500),
+    });
+    if(!response.ok)return false;
+    const rows=await response.json();
+    return Array.isArray(rows)&&rows.length===1&&rows[0]?.distributor_id===id;
+  }catch{return false}
 }
 const numeric=(v,min,max)=>v===null||(typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max);
 export async function onRequestPost({request,env}){
@@ -60,9 +81,9 @@ export async function onRequestPost({request,env}){
     if(!canAttachMedia(p.logoPath,'logos',id,current.profile?.logo_path)
       ||!canAttachMedia(p.coverPath,'covers',id,current.profile?.cover_path))
       return reply(403,{ok:false,code:'MEDIA_NOT_OWNED_BY_DISTRIBUTOR'});
-    // Edits to an approved profile are allowed, but the database trigger
-    // immediately resets review_status to draft before returning the row.
-    // Public projections hide it again until NextGen explicitly reapproves.
+    // Edits reset review_status to draft, but the public projection keeps
+    // using the last explicitly approved immutable snapshot. A seller opt-out
+    // (publication_requested=false) remains immediate on the public API.
     const profile={
       logo_path:p.logoPath,cover_path:p.coverPath,
       description_fr:cleanText(p.descriptionFr,800),
@@ -91,6 +112,7 @@ export async function onRequestPost({request,env}){
     if(data?.profile?.distributor_id!==id||data?.point?.distributor_id!==id)
       throw Error('Atomic storefront save unconfirmed');
     return reply(200,{ok:true,profile:data.profile,point:data.point,
-      publication:'not_published'});
+      publicVersionAvailable:await publicVersionAvailable(ctx,id,env),
+      publication:'no_new_version_published'});
   }catch{return reply(503,{ok:false,code:'PROFILE_SAVE_UNAVAILABLE'})}
 }
