@@ -123,6 +123,9 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
   :global(body){margin:0;background:#f5f8f7;color:#143949;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
   :global(*){box-sizing:border-box}
   .merchant-shell{min-height:100svh;overflow-x:clip}
+  /* A revoked, unknown or unavailable seller must never look certified. */
+  .merchant-shell[data-state="unavailable"] :is(.merchant-hero,.merchant-contact,.merchant-section-head,.merchant-quick-actions,.merchant-footer p){display:none!important}
+  .merchant-shell[data-state="unavailable"] .merchant-section{min-height:55vh;padding-top:clamp(55px,9vw,100px)}
   .merchant-width{width:min(100% - 36px,1150px);margin-inline:auto}
   .merchant-skip{position:absolute;left:-300vw;top:0;background:#fff;color:#173a45;z-index:99;padding:12px;border-radius:6px}
   .merchant-skip:focus{left:12px}
