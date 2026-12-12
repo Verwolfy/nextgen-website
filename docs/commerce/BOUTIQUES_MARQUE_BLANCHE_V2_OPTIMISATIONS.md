@@ -1,6 +1,6 @@
 # Boutiques indépendantes V2 — optimisation du parcours public
 
-**Date : 12 décembre 2026 · Statut : code V2 déployé et recette publique effectuée ; dernière correction de microcopy en cours de compilation.**
+**Date : 12 décembre 2026 · Statut : code V2 déployé et recette publique complète, dernier correctif de microcopy et tests CI réussis.**
 
 ## Décision d'architecture inchangée
 
@@ -25,7 +25,7 @@ Toutes les boutiques conservent l'adresse `https://nextgen-buildingsolutions.com
 
 ## Recette obligatoire
 
-- [x] Cloudflare Pages build complet et tests automatisés verts sur le commit V2 `534533da03d7846f67db2a558089b0026c33d8ea` (déploiement `993bd1f5-9d15-495d-88d1-5c3cbd275628`). Vérification finale du correctif de pluriel/partage requise après son propre build.
+- [x] Cloudflare Pages build complet et tests automatisés verts sur le dernier commit de code V2 `5502d2ea041cc0b9bf4bb9f05a99d72afdb94166` (déploiement `28e01ecf-f26e-4036-8ca6-726789377472`). Correctif du pluriel et du retour de partage également vérifié en navigateur réel.
 - [x] API publique depuis le navigateur : `directory?seller=<slug>` → 200 avec 1 vendeur ; `directory?seller=inconnu` → 200 avec 0 ; `directory?seller=invalid%20slug` → 400. Les filtres publics ne révèlent aucune fiche d'un autre vendeur.
 - [x] API publique depuis le navigateur : `public-catalogue?seller=<slug>` → 200 avec 0 offre (situation réelle). Isolation sur données simulées couverte par tests unitaires et cas navigateur synthétique.
 - [x] Navigateur réel FR/AR RTL/EN × 320/390/1280 px : HTTP 200, identité et liens de langue du bon vendeur, logo et couverture présents, image de couverture `loading=eager`, 0 débordement horizontal, aucune barre institutionnelle NextGen.
@@ -33,7 +33,7 @@ Toutes les boutiques conservent l'adresse `https://nextgen-buildingsolutions.com
 - [ ] URL à slug inconnu : écran de contenu et contact masqués (test navigateur confirmé). Profil retiré/suspendu : même protection implémentée côté projection publique, mais recette avec vraie révocation d'un compte test reste nécessaire.
 - [ ] Ancien lien FR redirige effectivement vers le mini-site blanc en navigateur. Code commun à AR/EN et tests statiques couvrent toutes langues, mais redirection navigateur AR/EN à confirmer.
 - [ ] Deux offres synthétiques injectées uniquement via interception réseau du navigateur (aucune offre Supabase publiée) : recherche 2→1, filtre TestMarque, résultat vide, packshot FENEK officiel et compteur validés. Lien de demande WhatsApp conditionné à un numéro vendeur réel est couvert côté code ; test UI avec WhatsApp présent encore à compléter.
-- [ ] Web Share testé avec stub navigateur : titre du vendeur et URL personnelle corrects. La copie presse-papiers, le scan physique du QR et le partage depuis une session vendeur authentifiée restent des tests ultérieurs. Dernière correction : compteur singulier/pluriel et retour différent pour partage/copie.
+- [ ] Web Share **et copie presse-papiers** testés avec stubs navigateurs : titre ETS BENAMARA & FILS, URL personnelle correcte, message « Partage terminé. » après Web Share et « Lien de la boutique copié. » après copie ; compteur singulier vérifié « 1 produit trouvé ». Reste à tester le scan physique du QR et le partage depuis une **session vendeur authentifiée réelle**.
 
 **Complément technique :** les premières requêtes HTTP exécutées via le contexte API séparé du navigateur distant ont renvoyé 404, alors que les vraies requêtes `fetch()` de la page et ses événements réseau renvoyaient 200 (400 pour slug invalide). Pour la recette fonctionnelle, seules les requêtes effectuées dans le contexte de la page sont retenues. Le statut « chargement des partenaires » a également été vérifié **jusqu'à son état final** avant de conclure au bon fonctionnement.
 
