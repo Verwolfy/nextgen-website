@@ -9,7 +9,7 @@ class TestAstroScaffold(unittest.TestCase):
         self.assertEqual(json.loads((BASE/'public/data/products.json').read_text()),[])
     def test_astro_pinned(self):
         p=json.loads((BASE/'package.json').read_text())
-        self.assertEqual(p['dependencies']['astro'],'6.4.6')
+        self.assertEqual(p['dependencies']['astro'],'7.5.1')
         build = p['scripts']['build']
         self.assertIn('npm run test:calculator &&',build)
         self.assertIn('npm run test:artwork-cleanup && npm run test:distributors && npm run check:illustrations &&',build)
