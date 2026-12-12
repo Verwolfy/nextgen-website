@@ -951,7 +951,7 @@ def check() -> None:
                 for size, width, height in (("desktop", 1280, 900), ("mobile", 390, 844)):
                     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
                     page.on("pageerror", lambda err: errors.append(str(err)))
-                    for section in ("", "contact", "distributeurs", "catalogue", "gammes", "a-propos", "ressources"):
+                    for section in ("", "contact", "distributeurs", "catalogue", "a-propos", "ressources"):
                         path = "/" + lang + "/" + (section + "/" if section else "")
                         response = page.goto(base + path, wait_until="domcontentloaded", timeout=20000)
                         assert response is not None and response.status == 200, path
@@ -1112,13 +1112,11 @@ def check() -> None:
                                             im.naturalHeight === 880 && getComputedStyle(im).objectFit === 'contain';
                                     }"""), f"{lang}: broken or stretched updated BOND card {k}"
                                 page.evaluate("window.scrollTo(0,0)")
-                        if section == "gammes":
-                            assert page.locator(".range-overview-card").count() == 4, path
+                        if section == "catalogue":
+                            assert page.locator(".range-overview-integrated .range-overview-card").count() == 4, path
                             assert page.locator(".range-overview-card h3 bdi[dir='ltr']").count() == 4, path
                             if lang == "ar":
-                                assert "الفئات التقنية" in page.locator("h1").inner_text(), path
                                 assert "الملاط" in page.locator(".range-overview").inner_text(), path
-                            assert page.locator(".editorial-caution").count() >= 1, path
                         if section == "a-propos":
                             assert page.locator(".industrial-step").count() == 3, path
                             assert page.locator(".industrial-step img[src^='/images/illustrations/approche/']").count() == 3, path
@@ -1157,8 +1155,8 @@ def check() -> None:
                                 .map(e => ({tag:e.tagName, cls:String(e.className).slice(0,50), width:Math.round(e.getBoundingClientRect().width)}))""")
                             raise AssertionError(f"Horizontal overflow: {path} {width}px: {diff}px; elements={overflowing}")
                         if (section in ("", "contact")
-                            or (size == "mobile" and section in ("gammes", "a-propos", "ressources", "distributeurs"))
-                            or (size == "desktop" and lang == "ar" and section in ("gammes", "a-propos"))):
+                            or (size == "mobile" and section in ("a-propos", "ressources", "distributeurs"))
+                            or (size == "desktop" and lang == "ar" and section in ("a-propos",))):
                             page.screenshot(path=str(SHOTS / (lang + "-" + size + "-" + (section or "home") + ".png")), full_page=True)
                             snapshots += 1
                     # Obsolete routes are no longer part of the static build.
