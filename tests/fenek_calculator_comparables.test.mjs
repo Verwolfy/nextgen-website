@@ -16,14 +16,14 @@ const model=code=>{
 };
 test('market consumption benchmarks always declare the external manufacturer product and source',()=>{
   const codes=Object.keys(comparableConsumption);
-  assert.equal(codes.length,21);
+  assert.equal(codes.length,23);
   assert.equal(new Set(codes).size,21);
   for(const code of codes){
     const row=comparableConsumption[code];
     assert.equal(comparableFor(model(code)),row);
     const link=new URL(row.source);
     assert.equal(link.protocol,'https:');
-    assert.ok(['www.fr.weber','fra.sika.com','dza.sika.com','www.mapei.com'].includes(link.hostname));
+    assert.ok(['www.fr.weber','fra.sika.com','dza.sika.com','www.mapei.com','foxbau.com'].includes(link.hostname));
     assert.ok(row.product.length>8&&row.method.length>10,code);
     assert.ok(row.unit.length>=4,code);
     assert.ok([row.rate,row.density].some(v=>Number.isFinite(v)&&v>0),code);
@@ -68,7 +68,7 @@ test('published comparable and geometry yield complete compatible packs, not FEN
 });
 test('high-uncertainty formulations without directly compatible sources remain manual',()=>{
   for(const code of ['BOND-M5','BOND-M10','FLOW-SP-HR','FLOW-SP-RT',
-    'FLOW-VMA','FLOW-WP','PROOF-EP-ANC','PROOF-PU-INJ','PAINT-INT-M','PAINT-FAC-SX']){
+    'FLOW-VMA','FLOW-WP','PROOF-EP-ANC','PROOF-PU-INJ','PAINT-INT-S','PAINT-FAC-SX']){
     assert.equal(comparableFor(model(code)),null,code);
   }
 });
