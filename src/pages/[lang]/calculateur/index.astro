@@ -15,7 +15,7 @@ const dict={
     go:'Consulter les références FENEK',contact:'Demander conseil à NextGen',
     help:'Les conditionnements sont des présentations du catalogue et ne constituent pas une confirmation de disponibilité commerciale.',
     resultHelp:'Estimation des besoins à partir des dimensions, consommations et conditionnements affichés.',
-    noRate:'Les consommations de référence proviennent de produits comparables documentés. Leur source s’affiche dès la sélection du produit.',
+    noRate:'Sélectionnez votre produit et renseignez les dimensions pour afficher l’estimation.',
     what:'Modes de calcul prévus',what1:'Surfaces et couches',what2:'Épaisseurs et volumes',what3:'Joints et cartouches',what4:'Adjuvants dosés sur liant',
     important:'Base de calcul',
     importantText:'Les consommations proposées proviennent de produits comparables et ne sont pas des performances mesurées de FENEK. Adaptez le calcul aux conditions de votre chantier.',
@@ -32,7 +32,7 @@ const dict={
     go:'تصفح مراجع FENEK',contact:'اطلب مساعدة NextGen',
     help:'العبوات المعروضة في الكتالوج توضيحية ولا تؤكد التوفر التجاري.',
     resultHelp:'تقدير الكميات اعتماداً على الأبعاد والاستهلاك والعبوات المعروضة.',
-    noRate:'الاستهلاك المرجعي مصدره منتجات مشابهة موثقة ويظهر رابط المصدر عند اختيار المنتج.',
+    noRate:'اختر المنتج وأدخل الأبعاد لعرض التقدير.',
     what:'طرق الحساب',what1:'المساحة والطبقات',what2:'السماكة والحجم',what3:'الفواصل والخراطيش',what4:'مضافات الخرسانة',
     important:'أساس الحساب',
     importantText:'قيم الاستهلاك المقترحة تخص منتجات مشابهة ولا تعني نتائج قياس لمنتجات FENEK. عدّل القيم بحسب ظروف المشروع.',
@@ -49,7 +49,7 @@ const dict={
     go:'Explore FENEK references',contact:'Ask NextGen for advice',
     help:'The package formats are catalogue presentations, not confirmation of commercial availability.',
     resultHelp:'A material estimate based on the displayed measurements, consumption values and package formats.',
-    noRate:'Reference consumption values come from documented comparable products. The source is shown after product selection.',
+    noRate:'Select your product and enter dimensions to view the estimate.',
     what:'Supported calculation modes',what1:'Areas and coats',what2:'Thickness and volume',what3:'Tile joints and cartridges',what4:'Cement-based admixture dosing',
     important:'Calculation basis',
     importantText:'Suggested consumption values come from comparable products, not measured FENEK performance. Adjust them to your site conditions.',
@@ -113,7 +113,6 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
           <section class="fenek-calc-card" aria-labelledby="fenek-calc-step2">
             <h2 id="fenek-calc-step2">{dict.step2}</h2>
             <p class="fenek-calc-caption">{dict.dimensionIntro}</p>
-            <p class="fenek-calc-technical" role="note">{dict.noRate}</p>
             <form id="fenek-calc-form" novalidate>
               <div id="fenek-calc-fields" class="fenek-calc-inputs"></div>
             </form>
@@ -199,7 +198,6 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
   .fenek-calc-mode{font-weight:800;color:#123e48;margin:0 0 8px}
   .fenek-calc-text-link{font-size:.84rem;font-weight:760;color:#08704f;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
   .fenek-calc-text-link:hover{text-decoration:underline}
-  .fenek-calc-technical{background:#e9f5ef;border:1px solid #c8e2d3;padding:13px 15px;border-radius:10px;color:#245a4c;font-size:.83rem;line-height:1.6}
   .fenek-calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
   .fenek-calc-status{font-size:.83rem;color:#4d686a;line-height:1.65;min-height:32px}
   .fenek-calc-source{margin-top:14px;padding:13px 15px;background:#eef6f2;border:1px solid #c5dfcf;border-radius:10px;display:grid;gap:5px}
