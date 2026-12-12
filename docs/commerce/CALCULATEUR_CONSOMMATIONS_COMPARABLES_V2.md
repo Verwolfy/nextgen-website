@@ -22,13 +22,15 @@ Le registre technique, versionné en code, est `public/scripts/fenek-comparables
 | BOND-R2, BOND-R3, BOND-R4 | 2,1 kg/m²/mm (2 100 kg/m³) | Sika MonoTop-4200 Multi Flow, réparation béton ; référence proche, non spécifique aux classes | [Sika MonoTop](https://dza.sika.com/fr/construction/reparation-du-beton/sika-monotop-4200multiflow.html) |
 | FLOW-CURE | 0,15 L/m² | SikaCem Cure, conversion indicative à partir d'une plage en g/m² et de la densité fabricant | [SikaCem Cure](https://fra.sika.com/fr/construction/genie-civil-infrastructures/travaux-ferroviaires/sikacem-cure.html) |
 | PAINT-ENT-L | 1,1 kg/m²/mm (1 100 kg/m³) | Webermur pâte G, enduit de lissage | [Weber](https://www.fr.weber/gros-oeuvre-travaux-publics-et-genie-civil/realiser-la-finition-des-betons) |
+| PAINT-INT-M | 0,15 kg/m²/couche | FOX INOVA CHANTIER, peinture acrylique mate intérieure | [FOX](https://foxbau.com/fr/produits/inno-paint/fox-inova-chantier) |
 | PAINT-FAC-EL | 0,30 kg/m²/couche | Sikagard-550 W Elastic, milieu de 0,25–0,35 | [Sika (FT PDF)](https://fra.sika.com/content/dam/dms/fr01/t/sikagard-550-w-elastic.pdf) |
 | PAINT-FAC-M | 0,225 kg/m²/couche | Sikagard-675 W ElastoColor, milieu de 0,20–0,25 | [Sika](https://fra.sika.com/fr/construction/nettoyage-protection/protection-exterieure-ouvrages-beton/sikagard-675-w-elastocolor.html) |
 | PAINT-PRIM-A | 0,125 kg/m²/couche | Sikagard-552 W AquaPrimer, milieu de 0,10–0,15 | [Sika](https://fra.sika.com/fr/construction/nettoyage-protection/protection-exterieure-ouvrages-beton/sikagard-675-w-elastocolor.html) |
 | PAINT-TXT-F | 2,5 kg/m²/couche de texture | Webertene ST, finition texturée complète | [Weber](https://www.fr.weber/renovation-de-facade/renover-les-enduits-reliefs-avec-un-revetement-organique) |
 | PROOF-ACR-RF | 0,5 kg/m²/couche (2 couches par défaut) | SikaFill-01, 1 kg/m²/2 couches | [SikaFill](https://fra.sika.com/fr/construction/nettoyage-protection/protection-toiture-facade/sikafill-01.html) |
+| PROOF-CM-O1P | 2 kg/m²/couche (2 couches par défaut) | SikaTop-107 Protection, système cimentaire de référence, formulation bicomposante distincte | [Sika](https://fra.sika.com/fr/construction/tp-voirie-genie-civil/assainissement/sikatop-107-protection.html) |
 
-**21 codes produit** ont désormais un préremplissage selon le mode de calcul. Pour les **29 autres références**, seules les dimensions sont renseignées automatiquement ; les dosages, rendements ou paramètres absents restent à saisir. Pas de coefficient transposé aux adjuvants FLOW lorsque la notice exprime le dosage en % de masse et le conditionnement en L sans masse volumique de référence utilisable.
+**23 codes produit** ont désormais un préremplissage selon le mode de calcul. Pour les **27 autres références**, seules les dimensions sont renseignées automatiquement ; les dosages, rendements ou paramètres absents restent à saisir. Pas de coefficient transposé aux adjuvants FLOW lorsque la notice exprime le dosage en % de masse et le conditionnement en L sans masse volumique de référence utilisable.
 
 **Conversions :** 1 kg/m²/mm = 1 000 kg/m³ pour un matériau de consommation massique exprimé de façon cohérente, pure conversion géométrique des volumes ; ce n'est pas une nouvelle mesure. Les coefficients « kg/L » des joints sont les coefficients de la méthode Mapei de calcul, pas la certification de la densité de la formule FENEK.
 
@@ -42,7 +44,7 @@ Le registre technique, versionné en code, est `public/scripts/fenek-comparables
 
 ## Tests et prochaines opérations
 
-- `tests/fenek_calculator_comparables.test.mjs` : intégrité des 21 lignes, URL HTTPS, modes et unités, taux physiques et produit absent, provenance visible et copiée ; lancé conjointement avec les tests de calcul existants via `npm run test:calculator` avant chaque CI Cloudflare.
+- `tests/fenek_calculator_comparables.test.mjs` : intégrité des 23 lignes, URL HTTPS, modes et unités, taux physiques et produit absent, provenance visible et copiée ; lancé conjointement avec les tests de calcul existants via `npm run test:calculator` avant chaque CI Cloudflare.
 - Vérifier la compilation finale, les résultats des tests, puis consigner ici le commit et le déploiement **réellement vérifiés**.
 - Vérifier ultérieurement les interactions dans un vrai navigateur sur FR/AR/EN et 320 px (Cloudflare Browser Rendering avait atteint son quota 429).
 - Lot de gouvernance à venir : mettre en correspondance une FT FENEK définitive avec le code, une preuve de consommation par usage, une version et une approbation, puis remplacer la référence de marché concernée.
