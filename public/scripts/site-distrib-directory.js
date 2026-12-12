@@ -22,6 +22,8 @@
       in_stock:'En stock',out_of_stock:'Épuisé',on_request:'À confirmer',
       facebook:'Facebook',website:'Site web',whatsapp:'WhatsApp',route:'Itinéraire GPS',hours:'Horaires',brand:'Marque',allBrands:'Toutes les marques',fenek:'FENEK',other:'Autres marques',phone:'Téléphone',email:'E-mail',location:'Localisation',offer:'Références disponibles',
       noMatchProducts:'Aucun produit ne correspond à votre recherche.',countLabel:'produits trouvés',
+      offersEmptyPublic:'Pour connaître les produits disponibles et leurs prix, contactez directement notre magasin.',
+      contactNow:'Contacter le magasin',
       inquiry:'Se renseigner sur ce produit',shareCopied:'Lien de la boutique copié.',shareFailed:'Copiez le lien depuis la barre d’adresse.'},
     ar:{loading:'جارٍ البحث عن الموزعين المعتمدين…',unavailable:'قائمة الشركاء غير متاحة حالياً.',
       empty:'لا يوجد موزعون معتمدون معروضون حالياً. تواصل مع NextGen للمساعدة.',
@@ -34,6 +36,8 @@
       in_stock:'متوفر',out_of_stock:'نفد المخزون',on_request:'يؤكد عند الطلب',
       facebook:'فيسبوك',website:'الموقع الإلكتروني',whatsapp:'واتساب',route:'المسار GPS',hours:'ساعات العمل',brand:'العلامة',allBrands:'جميع العلامات',fenek:'FENEK',other:'ماركات أخرى',phone:'الهاتف',email:'البريد الإلكتروني',location:'الموقع',offer:'المنتجات المتوفرة',
       noMatchProducts:'لا توجد منتجات تطابق البحث.',countLabel:'منتجات معروضة',
+      offersEmptyPublic:'لمعرفة المنتجات والأسعار المتاحة، تواصل مباشرة مع متجرنا.',
+      contactNow:'التواصل مع المتجر',
       inquiry:'الاستفسار عن هذا المنتج',shareCopied:'تم نسخ رابط المتجر.',shareFailed:'انسخ الرابط من شريط العنوان.'},
     en:{loading:'Finding approved partners…',unavailable:'The partner directory is temporarily unavailable.',
       empty:'No approved distributors are currently listed. Contact NextGen for assistance.',
@@ -46,6 +50,8 @@
       in_stock:'In stock',out_of_stock:'Out of stock',on_request:'Check availability',
       facebook:'Facebook',website:'Website',whatsapp:'WhatsApp',route:'GPS directions',hours:'Opening hours',brand:'Brand',allBrands:'All brands',fenek:'FENEK',other:'Other brands',phone:'Phone',email:'Email',location:'Location',offer:'Available references',
       noMatchProducts:'No products match your search.',countLabel:'products found',
+      offersEmptyPublic:'For available products and prices, please contact our store directly.',
+      contactNow:'Contact our store',
       inquiry:'Ask about this product',shareCopied:'Store link copied.',shareFailed:'Copy the store link from your browser address bar.'},
   }[lang];
   const el=(tag,value,cls)=>{
@@ -352,6 +358,11 @@
       const brandSelect=$('ng-shop-brand-filter');
       const search=$('ng-shop-search'),count=$('ng-shop-offer-count'),tools=$('ng-shop-tools'),
         emptyHelp=$('ng-shop-empty-help');
+      if(standalone&&items.length===0){
+        const primary=$('ng-shop-primary-action'),secondary=$('ng-shop-secondary-action');
+        if(primary){primary.textContent=translations.contactNow;primary.href='#shop-contact'}
+        if(secondary)secondary.hidden=true;
+      }
       if(tools)tools.hidden=items.length===0;
       brandSelect.closest('label').hidden=items.length===0;
       brandSelect.replaceChildren();
@@ -440,7 +451,8 @@
         list.append(card);
         }
         status.textContent=visible.length?'':items.length===0
-          ?translations.offersEmpty:translations.noMatchProducts;
+          ?(standalone?translations.offersEmptyPublic:translations.offersEmpty)
+          :translations.noMatchProducts;
         status.classList.toggle('shop-empty-state',visible.length===0);
         if(count){
           count.hidden=items.length===0;
