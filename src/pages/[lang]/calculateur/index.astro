@@ -231,6 +231,11 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
   .fenek-calc-level{min-height:42px;cursor:pointer;padding:9px 16px;border:1px solid #b8d8ca;border-radius:10px;background:#fff;color:#165644;font:inherit;font-weight:750}
   .fenek-calc-level.active{background:#0b654f;color:white;border-color:#0b654f}
   .fenek-calc-level:focus-visible{outline:3px solid #48b38a;outline-offset:2px}
+  .fenek-calc-inputs:not(.is-expert) :global(.fenek-calc-advanced){display:none!important}
+  :global(.fenek-calc-zones){grid-column:1/-1;border:1px solid #d1e5dc;background:#f7faf9;border-radius:11px;padding:13px;display:grid;gap:12px}
+  :global(.fenek-calc-zone-row){display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;border-bottom:1px solid #d9e8e0;padding-bottom:12px}
+  :global(.fenek-calc-zone-row input){width:100%}
+  @media(max-width:580px){:global(.fenek-calc-zone-row){grid-template-columns:repeat(2,minmax(0,1fr))}}
   .fenek-calc-inverse{margin-top:18px}
   .fenek-calc-inverse-answer{font-weight:800;color:#0b684c;min-height:1.5em;overflow-wrap:anywhere}
   .fenek-calc-project{margin-top:24px}
