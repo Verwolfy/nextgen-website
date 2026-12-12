@@ -11,7 +11,7 @@ L'utilisateur entre une surface en m² ou des dimensions en mètres (longueur ×
 ## Fonctionnement livré
 
 - Nouvelle page statique Astro trilingue `src/pages/[lang]/calculateur/index.astro`, `Layout.astro` institutionnel et charte NextGen, liens via icône calculatrice dans le menu supérieur et entrée textuelle dans la navigation mobile.
-- Mise en avant sur l'accueil et bouton « Calculer une quantité » depuis chaque fiche FENEK, pré-sélection de la référence par `?produit=<slug>`. Le paramètre doit correspondre à une des 50 références statiques : pas de recherche Supabase au client.
+- Mise en avant sur l'accueil et bouton « Calculer une quantité » depuis chaque fiche FENEK, **pré-sélection effective** de la référence par `?produit=<slug>` (correctif explicite de priorité sur la première option du formulaire). Le paramètre doit correspondre à une des 50 références statiques : pas de recherche Supabase au client.
 - Image `conceptPackshot` existante du produit sélectionné, pas de création de visuels ou d'emprunt de photo tierce.
 - Interface FR/AR RTL/EN, formulaire qui s'adapte à la famille, retour `aria-live`, unités explicites, petits écrans, libellés de garde-fou.
 - Calculs **en local**, par `public/scripts/fenek-calculator.mjs`, sans API tierce, aucune requête Supabase, pas de Workers AI, aucune session ni stockage persistant. Les 50 noms, images et conditionnements sont intégrés dans le HTML statique puis lus par le navigateur.
@@ -25,7 +25,8 @@ L'utilisateur entre une surface en m² ou des dimensions en mètres (longueur ×
 |---|---|---|
 | Surface | Surface nette m² × consommation **saisie** (kg/m²/couche ou L/m²/couche) × couches | kg ou L |
 | Surface par rectangle | Longueur m × largeur m = m², puis formule Surface / Épaisseur / Joint | m² puis kg/L |
-| Mortier / enduit | Surface m² × épaisseur mm × consommation **saisie** en kg/m²/mm | kg |
+| Mortier / enduit par épaisseur | Surface m² × épaisseur mm × consommation **saisie** en kg/m²/mm | kg |
+| Mortier / enduit par volume direct | Volume à remplir m³ × consommation **saisie** en kg/m³ | kg |
 | Joint de carrelage | Surface m² × (longueur carreau mm + largeur carreau mm) / (longueur × largeur mm²) × largeur joint mm × profondeur joint mm × masse volumique **saisie** kg/L | kg |
 | Joint linéaire | Longueur m × largeur du joint mm × profondeur du joint mm | mL |
 | Adjuvant à base liant | Volume béton m³ × teneur ciment/liant kg/m³ × dosage **saisi** du produit L/100 kg liant ÷ 100 | L |
@@ -44,6 +45,8 @@ Marge appliquée **une seule fois** après formule : `total = base × (1 + marge
 
 ## Choix de modes par familles
 
+Le mode mortier/enduit propose **au choix** : (a) surface et épaisseur, ou (b) volume direct en m³ et rendement kg/m³ indiqué par le professionnel. Les deux calculent un poids en kg sans conversion non qualifiée.
+
 - BOND-CG1 et CG2WA : joints carrelage, dimensions du carreau/joint et densité fournies.
 - BOND colles C1/C2 : surface et consommation kg/m²/couche **fournie**.
 - Autres BOND (réparation/enduit/mortier) : surface/épaisseur et consommation kg/m²/mm **fournie**.
@@ -59,7 +62,7 @@ Marge appliquée **une seule fois** après formule : `total = base × (1 + marge
 `tests/fenek_calculator.test.mjs` est exécuté par `npm run test:calculator` en premier dans `npm run build`. Il couvre :
 - présence/identité des 50 références et conditionnements ;
 - surfaces, rectangles, taux par couche, marges, produits de cure ;
-- mortier kg/m²/mm et joints géométriques ;
+- mortier kg/m²/mm, volume direct kg/m³ et joints géométriques ;
 - adjuvant calculé à partir du liant et non de la surface ;
 - emballages mixtes (ex. 20 + 5 kg), surplus minimal et nombre minimal de packs ;
 - incompatibilités L/kg, kits à rendement non validé, géométrie invalide et quantités extrêmes ;
