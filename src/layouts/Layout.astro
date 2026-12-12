@@ -20,7 +20,9 @@ const translate=(next:Lang)=>`/${next}${suffix}`.replace(/\/+/g,'/');
 const publicOrigin=Astro.site?.origin ?? 'https://nextgen-buildingsolutions.com';
 const canonical=publicOrigin+Astro.url.pathname;
 const whats=`https://wa.me/${brand.whatsapp}`;
-const navSections = ['a-propos','catalogue','ressources','contact','distributeurs'] as const;
+const navSections = ['a-propos','catalogue','calculateur','ressources','contact','distributeurs'] as const;
+const calcLabel:Record<Lang,string>={fr:'Calculateur de chantier',ar:'حاسبة كميات مواد البناء',en:'Material calculator'};
+const navText=(s:typeof navSections[number])=>s==='calculateur'?calcLabel[lang]:t.menu[s];
 const professionalLabel:Record<Lang,string>={fr:'Espace pro',ar:'الفضاء المهني',en:'Pro area'};
 const professionalHref=`/${lang}/espace-pro/`;
 // The tiny Nexo/Geno poster is the first-frame visual only on localized homepages.
@@ -66,17 +68,23 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
     </div>
     <nav aria-label={t.navigationLabel} class="nav">
       {navSections.map(s=><a href={`/${lang}/${s}/`} aria-current={Astro.url.pathname===`/${lang}/${s}/`?'page':undefined}
-        class={s==='distributeurs'?'nav-shop-icon':undefined}
-        aria-label={s==='distributeurs'?t.menu[s]:undefined}
-        title={s==='distributeurs'?t.menu[s]:undefined}>
-        {s==='distributeurs'
+        class={s==='distributeurs'?'nav-shop-icon':s==='calculateur'?'nav-calculator-icon':undefined}
+        aria-label={s==='distributeurs'||s==='calculateur'?navText(s):undefined}
+        title={s==='distributeurs'||s==='calculateur'?navText(s):undefined}>
+        {s==='calculateur'
+          ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="4" y="2.5" width="16" height="19" rx="2.5"/>
+              <path d="M7.5 7.5h9m-9 5h2m5 0h2m-9 4h2m5 0h2"/>
+            </svg>
+          : s==='distributeurs'
           ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"
               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M3 9 4.5 3h15L21 9" />
               <path d="M3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9" />
               <path d="M5 15v6h14v-6M9 21v-6h6v6" />
             </svg>
-          : t.menu[s]}
+          : navText(s)}
       </a>)}
     </nav>
     <div class="ng-header-tools">
@@ -88,14 +96,19 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
       <summary class="mobile-trigger" aria-label={t.mobileMenu}><span aria-hidden="true">☰</span><span class="mobile-trigger-label">{t.mobileMenu}</span></summary>
       <nav class="mobile-links" aria-label={t.navigationLabel}>
         {navSections.map(s=><a href={`/${lang}/${s}/`} aria-current={Astro.url.pathname===`/${lang}/${s}/`?'page':undefined}>
-          {s==='distributeurs'
+          {s==='calculateur'
+            ? <span class="mobile-shop-label"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M7.5 7.5h9m-9 5h2m5 0h2m-9 4h2"/>
+              </svg><span>{calcLabel[lang]}</span></span>
+            : s==='distributeurs'
             ? <span class="mobile-shop-label"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <path d="M3 9 4.5 3h15L21 9"/>
                 <path d="M3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9"/>
                 <path d="M5 15v6h14v-6M9 21v-6h6v6"/>
               </svg><span>{t.menu[s]}</span></span>
-            : t.menu[s]}
+            : navText(s)}
         </a>)}
       </nav>
     </details>
@@ -123,7 +136,12 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
   :global(.header .mobile-shop-label){display:inline-flex;align-items:center;gap:9px}
   :global(html[data-theme='dark'] .header .nav a.nav-shop-icon){background:#183d35;border-color:#376c5d;color:#b5eacf}
   :global(html[data-theme='dark'] .header .nav a.nav-shop-icon[aria-current=page]){background:#15664c;color:#fff}
-  /* Five public destinations after merging ranges into the FENEK catalogue; the shop icon is last. */
+  /* Six destinations: a compact calculator icon and the shop icon keep desktop navigation balanced. */
+  :global(.header .nav a.nav-calculator-icon){width:42px;min-width:42px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#145377;background:#e8f1f5;border:1px solid #c1dbe4;border-radius:11px;align-self:center}
+  :global(.header .nav a.nav-calculator-icon:hover){color:#0b3e5b;background:#d8e8f0;text-decoration:none}
+  :global(.header .nav a.nav-calculator-icon[aria-current=page]){background:#174e66;color:#fff;border-color:#174e66}
+  :global(.header .nav a.nav-calculator-icon[aria-current=page]::after){display:none}
+  :global(.header .nav a.nav-calculator-icon:focus-visible){outline:3px solid #219d85;outline-offset:3px}
   :global(.header .header-row .nav){flex-wrap:nowrap;white-space:nowrap;min-width:0;gap:clamp(4px,.62vw,9px);font-size:clamp(.72rem,.84vw,.82rem)}
   :global(.header .header-row .nav a){flex:0 0 auto}
   .brand-search{display:flex;align-items:center;gap:9px;flex-shrink:0;min-width:0}
