@@ -302,7 +302,8 @@ function setupCalculator(){
     const p=products.find(p=>p.slug===select.value);
     panel.replaceChildren();
     photo.hidden=true;
-    if(!p){status.textContent=t.none;detail.hidden=true;return;}
+    if(!p){status.textContent=t.none;detail.hidden=true;one('#fenek-calc-product-note').textContent='';return;}
+    one('#fenek-calc-product-note').textContent=p.description||'';
     const mode=modeForProduct(p),unit=unitForProduct(p,mode);
     const benchmark=comparableFor(p);
     sourceBox.hidden=!benchmark||mode==='unsupported';
