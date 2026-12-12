@@ -26,6 +26,13 @@ export function unitForProduct(product,mode=modeForProduct(product)){
 }
 /* Every input is a dimension or a visitor-entered consumption coefficient.
  * Waste is applied once, at the end, never separately per coat. */
+export function rectangleArea(length,width){
+  if(!finitePositive(Number(length),1e7)||!finitePositive(Number(width),1e7))
+    throw Error('INVALID_DIMENSIONS');
+  const area=Number(length)*Number(width);
+  if(!finitePositive(area,1e7))throw Error('INVALID_DIMENSIONS');
+  return area;
+}
 export function calculateDemand(mode,values){
   const v=values||{};
   const waste=Number(v.waste??0);
@@ -172,7 +179,8 @@ function setupCalculator(){
       required:'Avec marge',pack:'Conditionnements indicatifs',units:'unités',surplus:'Surplus théorique',
       offline:'Le catalogue de présentation n’a pas pu être chargé.',none:'Aucun produit dans cette gamme',
       mode:{surface:'Surface à traiter',thickness:'Surface et épaisseur',grout:'Joints de carrelage',linear:'Joint linéaire',admixture:'Adjuvant pour béton',unsupported:'Étude technique requise'},
-      fields:{area:'Surface nette (m²)',rateKg:'Consommation déclarée (kg/m² par couche)',
+      measure:{label:'Méthode de mesure',direct:'Surface connue (m²)',rectangle:'Longueur × largeur (m)'},
+      fields:{area:'Surface nette (m²)',areaLength:'Longueur (m)',areaWidth:'Largeur (m)',rateKg:'Consommation déclarée (kg/m² par couche)',
         rateL:'Consommation déclarée (L/m² par couche)',rateThickness:'Consommation déclarée (kg/m²/mm)',
         coats:'Nombre de couches',thickness:'Épaisseur (mm)',tileLength:'Longueur du carreau (mm)',
         tileWidth:'Largeur du carreau (mm)',gap:'Largeur du joint (mm)',
@@ -192,7 +200,8 @@ function setupCalculator(){
       required:'مع الهامش',pack:'عبوات إرشادية',units:'عبوات',surplus:'الفائض النظري',
       offline:'تعذّر تحميل الكتالوج.',none:'لا توجد منتجات في هذه المجموعة',
       mode:{surface:'المساحة',thickness:'المساحة والسماكة',grout:'فواصل البلاط',linear:'الفواصل الطولية',admixture:'مضافات الخرسانة',unsupported:'تحتاج دراسة تقنية'},
-      fields:{area:'المساحة الصافية (م²)',rateKg:'معدل افتراضي (كغ/م² لكل طبقة)',
+      measure:{label:'طريقة قياس المساحة',direct:'المساحة المعروفة (م²)',rectangle:'الطول × العرض (م)'},
+      fields:{area:'المساحة الصافية (م²)',areaLength:'الطول (م)',areaWidth:'العرض (م)',rateKg:'معدل افتراضي (كغ/م² لكل طبقة)',
         rateL:'معدل افتراضي (لتر/م² لكل طبقة)',rateThickness:'معدل افتراضي (كغ/م²/مم)',
         coats:'عدد الطبقات',thickness:'السماكة (مم)',tileLength:'طول البلاطة (مم)',
         tileWidth:'عرض البلاطة (مم)',gap:'عرض الفاصل (مم)',
@@ -212,7 +221,8 @@ function setupCalculator(){
       required:'Including allowance',pack:'Indicative packaging',units:'packs',surplus:'Theoretical remainder',
       offline:'Presentation catalogue could not be loaded.',none:'No references in this range',
       mode:{surface:'Surface',thickness:'Surface and thickness',grout:'Tile grout joints',linear:'Linear sealant joint',admixture:'Concrete admixture',unsupported:'Technical assessment'},
-      fields:{area:'Net area (m²)',rateKg:'Entered consumption (kg/m² per coat)',rateL:'Entered consumption (L/m² per coat)',
+      measure:{label:'Area measurement',direct:'Known area (m²)',rectangle:'Length × width (m)'},
+      fields:{area:'Net area (m²)',areaLength:'Length (m)',areaWidth:'Width (m)',rateKg:'Entered consumption (kg/m² per coat)',rateL:'Entered consumption (L/m² per coat)',
         rateThickness:'Entered consumption (kg/m²/mm)',coats:'Number of coats',thickness:'Thickness (mm)',
         tileLength:'Tile length (mm)',tileWidth:'Tile width (mm)',gap:'Joint width (mm)',
         depth:'Joint depth (mm)',density:'Entered density (kg/L)',
@@ -234,6 +244,7 @@ function setupCalculator(){
   const shareText=()=>[root.dataset.title,select.selectedOptions[0]?.textContent,
     summary.innerText,t.help].filter(Boolean).join('\n');
   let products=[];
+  let areaVariant='direct';
   try{
     const data=JSON.parse(one('#fenek-calc-data').textContent);
     if(!Array.isArray(data)||data.length!==50)throw Error('CATALOGUE_INCOMPLETE');
@@ -279,7 +290,23 @@ function setupCalculator(){
     status.textContent=mode==='unsupported'?t.unsupported:t.enter;
     if(mode==='unsupported')return;
     const fields=[];
-    if(['surface','thickness','grout'].includes(mode))fields.push(field('area',t.fields.area,{max:1e7}));
+    if(['surface','thickness','grout'].includes(mode)){
+      const measurement=document.createElement('label');
+      measurement.className='fenek-calc-field';
+      const labelText=document.createElement('span');labelText.textContent=t.measure.label;
+      const selectArea=document.createElement('select');selectArea.id='fenek-calc-measure';
+      for(const [value,text] of [['direct',t.measure.direct],['rectangle',t.measure.rectangle]]){
+        const option=document.createElement('option');option.value=value;option.textContent=text;
+        selectArea.append(option);
+      }
+      selectArea.value=areaVariant;
+      selectArea.addEventListener('change',()=>{areaVariant=selectArea.value;showMode();});
+      measurement.append(labelText,selectArea);fields.push(measurement);
+      if(areaVariant==='rectangle'){
+        fields.push(field('areaLength',t.fields.areaLength,{max:1e7}));
+        fields.push(field('areaWidth',t.fields.areaWidth,{max:1e7}));
+      }else fields.push(field('area',t.fields.area,{max:1e7}));
+    }
     if(mode==='surface'){
       fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,{max:1e5}));
       fields.push(field('coats',t.fields.coats,{min:1,max:10,step:1,value:1}));
@@ -322,6 +349,8 @@ function setupCalculator(){
     }
     if(!ready){status.textContent=t.enter;return;}
     try{
+      if(areaVariant==='rectangle'&&['surface','thickness','grout'].includes(mode))
+        data.area=rectangleArea(data.areaLength,data.areaWidth);
       const calculation=calculateDemand(mode,data);
       const packing=planPackages(calculation.quantity,calculation.unit,packageOptions(p));
       if(!packing){status.textContent=t.noPack;return;}
