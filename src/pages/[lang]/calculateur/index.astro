@@ -112,6 +112,10 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
           <section class="fenek-calc-card" aria-labelledby="fenek-calc-step2">
             <h2 id="fenek-calc-step2">{dict.step2}</h2>
             <p class="fenek-calc-caption">{dict.dimensionIntro}</p>
+            <div class="fenek-calc-levels" role="group" aria-label={lang==='fr'?'Niveau de réglage':lang==='ar'?'مستوى الإعداد':'Settings level'}>
+              <button type="button" id="fenek-calc-simple" class="fenek-calc-level active" aria-pressed="true">{lang==='fr'?'Essentiel':lang==='ar'?'أساسي':'Essentials'}</button>
+              <button type="button" id="fenek-calc-expert" class="fenek-calc-level" aria-pressed="false">{lang==='fr'?'Paramètres avancés':lang==='ar'?'إعدادات متقدمة':'Advanced settings'}</button>
+            </div>
             <form id="fenek-calc-form" novalidate>
               <div id="fenek-calc-fields" class="fenek-calc-inputs"></div>
             </form>
@@ -137,12 +141,22 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
               <p id="fenek-calc-summary" class="fenek-calc-summary"></p>
               <p id="fenek-calc-result-source" class="fenek-calc-result-source" hidden></p>
               <div class="fenek-calc-actions">
+                <button type="button" id="fenek-calc-project-add" class="btn btn-outline">{lang==='fr'?'Ajouter au projet':lang==='ar'?'أضف إلى المشروع':'Add to project'}</button>
                 <button type="button" id="fenek-calc-print" class="btn">{dict.print}</button>
                 <button type="button" id="fenek-calc-copy" class="btn btn-outline">{dict.copy}</button>
               </div>
               <p id="fenek-calc-feedback" aria-live="polite" role="status"></p>
             </div>
             <div class="fenek-calc-empty" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 11h16M4 16h10"/><circle cx="19" cy="17" r="4"/><path d="m17.5 17 1 1 2-2"/></svg><p>{dict.noRate}</p></div>
+          </section>
+          <section id="fenek-calc-inverse" class="fenek-calc-card fenek-calc-inverse">
+            <h2>{lang==='fr'?'Calcul inverse':lang==='ar'?'الحساب العكسي':'Reverse calculation'}</h2>
+            <p class="fenek-calc-caption">{lang==='fr'?'Quelle surface peut-on couvrir avec les conditionnements disponibles ?':lang==='ar'?'ما المساحة الممكن تغطيتها بالعبوات المتاحة؟':'How much area can the available packs cover?'}</p>
+            <div class="fenek-calc-inputs">
+              <label class="fenek-calc-field" for="fenek-calc-inverse-count"><span>{lang==='fr'?'Nombre de conditionnements':lang==='ar'?'عدد العبوات':'Number of packs'}</span><input id="fenek-calc-inverse-count" type="number" value="5" min="1" max="100000" step="1"/></label>
+              <label class="fenek-calc-field" for="fenek-calc-inverse-pack"><span>{lang==='fr'?'Format':lang==='ar'?'حجم العبوة':'Pack size'}</span><select id="fenek-calc-inverse-pack"></select></label>
+            </div>
+            <p id="fenek-calc-inverse-result" role="status" aria-live="polite" class="fenek-calc-inverse-answer"></p>
           </section>
           <div class="fenek-calc-advice">
             <strong>{dict.important}</strong>
@@ -151,6 +165,25 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
           </div>
         </aside>
       </div>
+      <section id="fenek-calc-project" class="fenek-calc-card fenek-calc-project" aria-labelledby="fenek-calc-project-title">
+        <h2 id="fenek-calc-project-title">{lang==='fr'?'Mon projet · plusieurs produits':lang==='ar'?'مشروعي · عدة منتجات':'My project · multiple products'}</h2>
+        <p class="fenek-calc-caption">{lang==='fr'?'Ajoutez chaque produit avec ses propres dimensions. La compatibilité d’un système associant plusieurs produits doit être confirmée techniquement.':lang==='ar'?'أضف كل منتج بأبعاده الخاصة. يجب التأكد تقنيًا من توافق المنتجات المستخدمة في نظام واحد.':'Add each product with its own measurements. Technical compatibility of products within a system must be confirmed.'}</p>
+        <label class="fenek-calc-field" for="fenek-calc-project-name"><span>{lang==='fr'?'Nom du chantier (facultatif)':lang==='ar'?'اسم المشروع (اختياري)':'Project name (optional)'}</span><input id="fenek-calc-project-name" maxlength="100" placeholder={lang==='fr'?'Ex. Résidence A — 1er étage':lang==='ar'?'مثال: مبنى أ':'E.g. Building A'}/></label>
+        <div id="fenek-calc-project-items" class="fenek-calc-project-items" aria-live="polite"></div>
+        <div class="fenek-calc-actions">
+          <button type="button" class="btn" id="fenek-calc-project-print">{lang==='fr'?'Rapport PDF / imprimer':lang==='ar'?'تقرير PDF / طباعة':'PDF report / print'}</button>
+          <button type="button" class="btn btn-outline" id="fenek-calc-project-copy">{lang==='fr'?'Copier le récapitulatif':lang==='ar'?'نسخ الملخص':'Copy summary'}</button>
+          <button type="button" class="btn btn-outline" id="fenek-calc-project-quote">{lang==='fr'?'Contacter un distributeur':lang==='ar'?'الاتصال بموزع':'Contact a distributor'}</button>
+        </div>
+        <p id="fenek-calc-project-status" role="status" aria-live="polite"></p>
+      </section>
+      <section id="fenek-calc-print-report" class="fenek-calc-print-report" aria-hidden="true">
+        <p class="fenek-print-brand">NEXTGEN BUILDING SOLUTIONS · FENEK</p>
+        <h2>{lang==='fr'?'Estimation de chantier':lang==='ar'?'تقدير كميات المشروع':'Project material estimate'}</h2>
+        <p id="fenek-print-date"></p><p id="fenek-print-project"></p>
+        <div id="fenek-print-lines"></div>
+        <p>{lang==='fr'?'Calcul indicatif selon les données saisies. Prix, disponibilité, compatibilité des produits et livraison à confirmer avec votre distributeur.':lang==='ar'?'حساب تقديري حسب البيانات المدخلة. يجب تأكيد الأسعار والتوافر والتوافق والتسليم مع الموزع.':'Indicative estimate based on entered data. Confirm price, availability, product compatibility and delivery with your distributor.'}</p>
+      </section>
       <section class="fenek-calc-explainer" aria-labelledby="fenek-calc-explain-title">
         <div>
           <span class="eyebrow">FENEK</span>
@@ -164,7 +197,7 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
       </section>
     </div>
     <script type="application/json" id="fenek-calc-data" set:html={safeJson}></script>
-    <script type="module" src="/scripts/fenek-calculator.mjs?v=20261212-source-icon-v1" is:inline></script>
+    <script type="module" src="/scripts/fenek-calculator.mjs?v=20261212-project-v1" is:inline></script>
   </div>
 </Layout>
 <style>
@@ -194,6 +227,19 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
   .fenek-calc-text-link{font-size:.84rem;font-weight:760;color:#08704f;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
   .fenek-calc-text-link:hover{text-decoration:underline}
   .fenek-calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+  .fenek-calc-levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .fenek-calc-level{min-height:42px;cursor:pointer;padding:9px 16px;border:1px solid #b8d8ca;border-radius:10px;background:#fff;color:#165644;font:inherit;font-weight:750}
+  .fenek-calc-level.active{background:#0b654f;color:white;border-color:#0b654f}
+  .fenek-calc-level:focus-visible{outline:3px solid #48b38a;outline-offset:2px}
+  .fenek-calc-inverse{margin-top:18px}
+  .fenek-calc-inverse-answer{font-weight:800;color:#0b684c;min-height:1.5em;overflow-wrap:anywhere}
+  .fenek-calc-project{margin-top:24px}
+  .fenek-calc-project-items{display:grid;gap:10px;margin-top:14px}
+  :global(.fenek-calc-project-line){display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #d4e5dd;padding:13px;border-radius:10px;background:#f7faf8}
+  :global(.fenek-calc-project-line strong){display:block;color:#153d46}
+  :global(.fenek-calc-project-line span){font-size:.84rem;color:#476963}
+  :global(.fenek-calc-project-remove){border:1px solid #a9cbbd;border-radius:9px;background:#fff;padding:8px 10px;cursor:pointer;color:#185c46;font:inherit}
+  .fenek-calc-print-report{display:none}
   .fenek-calc-status{font-size:.83rem;color:#4d686a;line-height:1.65;min-height:32px}
   .fenek-calc-source{margin-top:10px;display:flex;justify-content:flex-end}
   .fenek-calc-source a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #b9d7c9;border-radius:50%;color:#096b50;background:#f4faf7;font-size:1rem;font-weight:800;text-decoration:none;line-height:1}
@@ -235,6 +281,16 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
   @media(max-width:580px){.fenek-calc-choice,.fenek-calc-inputs{grid-template-columns:1fr}.fenek-calc-card{padding:18px}.fenek-calc-methods{grid-template-columns:1fr 1fr}.fenek-calc-method{padding:12px 9px}}
   @media(max-width:360px){.fenek-calc-methods{grid-template-columns:1fr}.fenek-calc-current{gap:10px}.fenek-calc-product-visual{width:80px;height:80px}.fenek-calc-product-visual img{width:74px;height:74px}}
   @media print{
+    @page{size:A4;margin:15mm}
+    .fenek-calc{background:#fff;color:#173d43}
+    .fenek-calc-print-report{display:block!important;font-size:11pt;line-height:1.5}
+    .fenek-print-brand{color:#08704f;font-size:10pt;font-weight:850;letter-spacing:.08em;border-bottom:2px solid #08704f;padding-bottom:10px}
+    .fenek-calc-print-report h2{font-size:21pt;margin:10px 0}
+    :global(.fenek-print-item){page-break-inside:avoid;border-bottom:1px solid #bacdc4;padding:12px 0}
+    :global(.fenek-print-item h3){font-size:13pt;margin:2px 0}
+    :global(.fenek-print-item p){font-size:10pt;margin:4px 0;overflow-wrap:anywhere}
+    .fenek-calc-project,.fenek-calc-inverse,.fenek-calc-advice,.fenek-calc-aside,.fenek-calc-content>.fenek-calc-layout{display:none!important}
+
     :global(.header),:global(.footer),.fenek-calc-hero,.fenek-calc-workflow,.fenek-calc-explainer,.fenek-calc-advice,.fenek-calc-actions{display:none!important}
     .fenek-calc-layout{display:block}.fenek-calc-aside{width:100%}.fenek-calc-result{box-shadow:none;border:1px solid #8eaba1}
   }
