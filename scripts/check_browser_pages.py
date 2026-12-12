@@ -1040,13 +1040,11 @@ def check() -> None:
                             assert expected_format in page.locator("#catalogue-bond .concept-formats").first.inner_text(), path
                             assert page.locator(".concept-range-section").count() == 4, path
                             assert page.locator(".concept-product-status").count() == 50, path
-                            caution=page.locator(".catalogue-projects .editorial-caution")
-                            assert caution.count() == 1, (
-                                path,
-                                "catalogue sections:", page.locator(".catalogue-projects").count(),
-                                "all notes:", page.locator(".editorial-caution").count(),
-                                "catalogue text:", page.locator(".catalogue-projects").first.inner_text()[:180]
-                            )
+                            # RangeOverview adds the technical-range note; the catalogue
+                            # adds its separate product-catalogue note. Both remain legible.
+                            caution=page.locator(".catalogue-projects .editorial-caution[role='note']")
+                            assert caution.count() == 2, (path, caution.count())
+                            assert all(text.strip() for text in caution.all_inner_texts()), path
                             if lang == "ar":
                                 assert "كتالوج" in page.locator("h1").inner_text(), path
                         if section == "catalogue":
