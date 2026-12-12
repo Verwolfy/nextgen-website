@@ -6,9 +6,9 @@ import '../../../styles/site.css';
 export function getStaticPaths(){return languages.map(lang=>({params:{lang}}))}
 const lang=Astro.params.lang as Lang;
 const text={
-  fr:{title:'Ma boutique',subtitle:'Un espace de vente géré directement par votre distributeur.',home:'Accueil',products:'Nos produits',contact:'Notre magasin',brands:'Filtrer par marque',all:'Toutes les marques',approved:'Distributeur partenaire agréé',discover:'Découvrir nos produits',location:'Notre adresse',hours:'Horaires',contactTitle:'Contacter notre magasin',empty:'Les offres de ce magasin sont en cours de préparation. Contactez-nous pour connaître les disponibilités.',back:'Annuaire des distributeurs',powered:'Technologie fournie par NextGen Building Solutions',seller:'Boutique exploitée directement par',legal:'Le vendeur assure directement les informations commerciales, la facturation et la livraison.',language:'Choisir une langue',gps:'Itinéraire GPS',skip:'Aller aux produits'},
-  ar:{title:'متجري',subtitle:'متجر يديره الموزع مباشرة.',home:'الرئيسية',products:'منتجاتنا',contact:'متجرنا',brands:'تصفية حسب العلامة',all:'جميع العلامات',approved:'موزع شريك معتمد',discover:'اكتشف المنتجات',location:'عنوان المتجر',hours:'ساعات العمل',contactTitle:'التواصل مع متجرنا',empty:'يجري إعداد عروض هذا المتجر. تواصل معنا لمعرفة التوفر.',back:'دليل الموزعين',powered:'تقنية مقدمة من NextGen Building Solutions',seller:'يدير هذا المتجر مباشرة',legal:'يتولى البائع المعلومات التجارية والفواتير والتسليم مباشرة.',language:'اختر اللغة',gps:'مسار GPS',skip:'الانتقال إلى المنتجات'},
-  en:{title:'My store',subtitle:'A storefront run directly by your distributor.',home:'Home',products:'Our products',contact:'Our store',brands:'Filter by brand',all:'All brands',approved:'Approved distributor partner',discover:'Browse our products',location:'Our address',hours:'Opening hours',contactTitle:'Contact our store',empty:'This store is preparing its offers. Contact the seller for availability.',back:'Distributor directory',powered:'Technology provided by NextGen Building Solutions',seller:'Store operated directly by',legal:'The seller handles commercial information, invoicing and deliveries directly.',language:'Choose language',gps:'GPS directions',skip:'Skip to products'},
+  fr:{title:'Ma boutique',subtitle:'Un espace de vente géré directement par votre distributeur.',home:'Accueil',products:'Nos produits',contact:'Notre magasin',brands:'Filtrer par marque',all:'Toutes les marques',approved:'Distributeur partenaire agréé',discover:'Découvrir nos produits',location:'Notre adresse',hours:'Horaires',contactTitle:'Contacter notre magasin',empty:'Les offres de ce magasin sont en cours de préparation. Contactez-nous pour connaître les disponibilités.',back:'Annuaire des distributeurs',powered:'Technologie fournie par NextGen Building Solutions',seller:'Boutique exploitée directement par',legal:'Le vendeur assure directement les informations commerciales, la facturation et la livraison.',language:'Choisir une langue',gps:'Itinéraire GPS',skip:'Aller aux produits',contactNow:'Contacter le magasin',share:'Partager cette boutique',shareCopied:'Lien copié !',shareFailed:'Sélectionnez le lien dans la barre d’adresse pour le partager.',call:'Appeler le magasin',wa:'Écrire sur WhatsApp',search:'Rechercher un produit',searchPlaceholder:'Nom, référence ou marque…',results:'Résultats',noResults:'Aucun produit ne correspond à votre recherche.',count:'produits trouvés',emptyHelp:'Besoin d’un produit ? Contactez directement notre magasin pour connaître les disponibilités.'},
+  ar:{title:'متجري',subtitle:'متجر يديره الموزع مباشرة.',home:'الرئيسية',products:'منتجاتنا',contact:'متجرنا',brands:'تصفية حسب العلامة',all:'جميع العلامات',approved:'موزع شريك معتمد',discover:'اكتشف المنتجات',location:'عنوان المتجر',hours:'ساعات العمل',contactTitle:'التواصل مع متجرنا',empty:'يجري إعداد عروض هذا المتجر. تواصل معنا لمعرفة التوفر.',back:'دليل الموزعين',powered:'تقنية مقدمة من NextGen Building Solutions',seller:'يدير هذا المتجر مباشرة',legal:'يتولى البائع المعلومات التجارية والفواتير والتسليم مباشرة.',language:'اختر اللغة',gps:'مسار GPS',skip:'الانتقال إلى المنتجات',contactNow:'تواصل مع المتجر',share:'مشاركة هذا المتجر',shareCopied:'تم نسخ الرابط!',shareFailed:'حدد رابط المتجر من شريط العنوان لمشاركته.',call:'اتصل بالمتجر',wa:'تواصل عبر واتساب',search:'البحث عن منتج',searchPlaceholder:'الاسم أو المرجع أو العلامة…',results:'النتائج',noResults:'لا توجد منتجات تطابق البحث.',count:'منتجات معروضة',emptyHelp:'تحتاج منتجاً؟ تواصل مباشرة مع المتجر لمعرفة التوفر.'},
+  en:{title:'My store',subtitle:'A storefront run directly by your distributor.',home:'Home',products:'Our products',contact:'Our store',brands:'Filter by brand',all:'All brands',approved:'Approved distributor partner',discover:'Browse our products',location:'Our address',hours:'Opening hours',contactTitle:'Contact our store',empty:'This store is preparing its offers. Contact the seller for availability.',back:'Distributor directory',powered:'Technology provided by NextGen Building Solutions',seller:'Store operated directly by',legal:'The seller handles commercial information, invoicing and deliveries directly.',language:'Choose language',gps:'GPS directions',skip:'Skip to products',contactNow:'Contact our store',share:'Share this store',shareCopied:'Link copied!',shareFailed:'Select the store address in the browser to share it.',call:'Call the store',wa:'Message on WhatsApp',search:'Find a product',searchPlaceholder:'Name, reference or brand…',results:'Results',noResults:'No products match your search.',count:'products found',emptyHelp:'Looking for a product? Contact our store directly to check availability.'},
 }[lang];
 const base='https://nextgen-buildingsolutions.com';
 const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPackshot(p,'card')]));
@@ -54,21 +54,40 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
             <h1 id="ng-shop-title">{text.title}</h1>
             <p id="ng-shop-description" class="merchant-description"></p>
             <p id="ng-shop-location" class="merchant-region"></p>
-            <a class="merchant-cta" href="#shop-products">{text.discover}<span aria-hidden="true"> ↓</span></a>
+            <div class="merchant-hero-actions">
+              <a class="merchant-cta" href="#shop-products">{text.discover}<span aria-hidden="true"> ↓</span></a>
+              <a class="merchant-cta merchant-cta-outline" href="#shop-contact">{text.contactNow}</a>
+              <button id="ng-shop-share" class="merchant-share" type="button" disabled>{text.share}</button>
+            </div>
+            <p id="ng-shop-share-feedback" class="merchant-share-feedback" role="status" aria-live="polite"></p>
           </div>
         </section>
+        <div id="ng-shop-quick-actions" class="merchant-quick-actions" hidden>
+          <div class="merchant-width merchant-quick-actions-inner">
+            <a id="ng-shop-quick-call" href="#" hidden>{text.call}</a>
+            <a id="ng-shop-quick-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>{text.wa}</a>
+            <a id="ng-shop-quick-gps" href="#" target="_blank" rel="noopener noreferrer" hidden>{text.gps}</a>
+          </div>
+        </div>
         <section id="shop-products" class="merchant-section merchant-width" aria-labelledby="merchant-products-heading">
           <div class="merchant-section-head">
             <div>
               <span class="merchant-eyebrow">{text.products}</span>
               <h2 id="merchant-products-heading">{text.products}</h2>
             </div>
-            <label class="shop-brand-filter" for="ng-shop-brand-filter">{text.brands}
-              <select id="ng-shop-brand-filter"><option value="all">{text.all}</option></select>
-            </label>
+            <div class="merchant-catalogue-tools" id="ng-shop-tools" hidden>
+              <label class="merchant-product-search" for="ng-shop-search">{text.search}
+                <input id="ng-shop-search" type="search" maxlength="120" autocomplete="off" placeholder={text.searchPlaceholder}/>
+              </label>
+              <label class="shop-brand-filter" for="ng-shop-brand-filter">{text.brands}
+                <select id="ng-shop-brand-filter"><option value="all">{text.all}</option></select>
+              </label>
+            </div>
           </div>
+          <p id="ng-shop-offer-count" class="merchant-offer-count" role="status" aria-live="polite" hidden></p>
           <div id="ng-shop-offers" class="shop-offers-grid"></div>
           <p id="ng-shop-status" class="merchant-status" role="status" aria-live="polite"></p>
+          <p id="ng-shop-empty-help" class="merchant-empty-help" hidden>{text.emptyHelp} <a href="#shop-contact">{text.contactNow}</a></p>
         </section>
         <section id="shop-contact" class="merchant-contact" aria-labelledby="merchant-contact-title">
           <div class="merchant-width merchant-contact-grid">
@@ -96,7 +115,7 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
       </footer>
     </div>
     <script id="ng-shop-fenek-visuals" type="application/json" set:html={JSON.stringify(fenekVisuals)}></script>
-    <script is:inline src="/scripts/site-distrib-directory.js?v=20261212-brand-independent" defer></script>
+    <script is:inline src="/scripts/site-distrib-directory.js?v=20261212-brand-shop-v2" defer></script>
   </body>
 </html>
 <style>
@@ -121,6 +140,37 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
   .merchant-locales{display:flex;gap:4px;direction:ltr}
   .merchant-locales a{padding:6px 7px;border-radius:7px;font-size:.73rem;font-weight:750;color:#42625c;text-decoration:none}
   .merchant-locales a[aria-current=page]{color:#fff;background:#0a7153}
+
+  .merchant-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .merchant-hero-actions .merchant-cta{margin-top:0}
+  .merchant-cta-outline{border:1px solid #b4e2d4;background:transparent;color:#fff;box-shadow:none}
+  .merchant-cta-outline:hover{background:#ffffff1e;color:#fff}
+  .merchant-share{min-height:46px;border-radius:10px;padding:11px 16px;border:1px solid #ffffffa1;background:#ffffff15;color:#fff;font:inherit;font-weight:760;cursor:pointer}
+  .merchant-share:hover:not(:disabled){background:#ffffff36}
+  .merchant-share:disabled{opacity:.5}
+  .merchant-share-feedback{font-size:.83rem;color:#dcfbed;min-height:20px;margin:9px 0}
+  .merchant-quick-actions{border-bottom:1px solid #d8e9e2;background:#e8f3ed}
+  .merchant-quick-actions[hidden]{display:none}
+  .merchant-quick-actions-inner{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:10px;padding-block:12px}
+  .merchant-quick-actions a{display:inline-flex;min-height:43px;align-items:center;justify-content:center;padding:8px 16px;background:#fff;border:1px solid #bad7c8;border-radius:9px;color:#165946;font-weight:780;text-decoration:none;font-size:.88rem}
+  .merchant-quick-actions a:hover{border-color:#22946b;background:#f9fffc}
+  .merchant-quick-actions a[hidden]{display:none!important}
+  .merchant-catalogue-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;min-width:0}
+  .merchant-catalogue-tools[hidden]{display:none}
+  .merchant-product-search{display:flex;flex-direction:column;gap:5px;font-size:.83rem;font-weight:780;color:#31585a}
+  .merchant-product-search input{height:43px;width:min(100%,260px);min-width:180px;background:#fff;color:#154147;border:1px solid #b7d7c7;padding:10px 12px;border-radius:9px;font:inherit;font-size:.9rem}
+  .merchant-offer-count{font-size:.83rem;font-weight:760;color:#4c7066;margin:-7px 0 19px}
+  .merchant-offer-count[hidden],.merchant-empty-help[hidden]{display:none!important}
+  .merchant-empty-help{margin:12px 0 0;background:#e9f5ee;border:1px solid #c5e0d2;border-radius:10px;padding:16px;color:#225946}
+  .merchant-empty-help a{color:#096746;text-underline-offset:3px;font-weight:800}
+  :global(.shop-offer-card){display:flex;flex-direction:column}
+  :global(.shop-offer-card .shop-product-inquiry){display:inline-flex;align-items:center;justify-content:center;min-height:43px;background:#0e7655;color:#fff;border-radius:9px;padding:9px 13px;text-decoration:none;font-size:.83rem;font-weight:770;margin-top:15px}
+  :global(.shop-offer-card .shop-product-inquiry:hover){background:#095a43;color:#fff}
+  .merchant-shell :global(:is(button,a,input,select,summary):focus-visible){outline:3px solid #2cb98d;outline-offset:3px}
+  .merchant-shell :global([hidden]){display:none!important}
+  :global(html[dir="rtl"] .merchant-quick-actions-inner){direction:rtl}
+  @media(max-width:700px){.merchant-hero-actions{align-items:stretch}.merchant-catalogue-tools{width:100%}.merchant-product-search,.merchant-product-search input{width:100%}.merchant-catalogue-tools .shop-brand-filter{flex:1 1 170px}.merchant-quick-actions-inner{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}.merchant-quick-actions a{padding-inline:8px;font-size:.8rem}}
+  @media(max-width:355px){.merchant-hero-actions>*{flex:1 1 100%}.merchant-catalogue-tools{flex-direction:column;align-items:stretch}.merchant-catalogue-tools .shop-brand-filter,.merchant-catalogue-tools select{width:100%}}
   .merchant-hero{position:relative;isolation:isolate;min-height:clamp(395px,50vw,520px);display:grid;align-items:center;overflow:hidden;background:linear-gradient(120deg,#092c42,#09604d)}
   .merchant-cover,.merchant-hero-shade{position:absolute;inset:0;pointer-events:none}
   :global(.merchant-cover img){height:100%;width:100%;object-fit:cover;object-position:center 38%;display:block}
