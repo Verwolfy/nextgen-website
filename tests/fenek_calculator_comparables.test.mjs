@@ -72,19 +72,19 @@ test('high-uncertainty formulations without directly compatible sources remain m
     assert.equal(comparableFor(model(code)),null,code);
   }
 });
-test('FR/AR/EN source is visible and included in the copied or printed estimate',()=>{
+test('FR/AR/EN source remains accessible via icon and included in copied or printed estimate',()=>{
   const js=read('public/scripts/fenek-calculator.mjs');
   const page=read('src/pages/[lang]/calculateur/index.astro');
   assert.match(js,/import \{comparableFor\} from '\.\/fenek-comparables\.mjs'/);
   assert.match(js,/const benchmark=comparableFor\(p\)/);
   assert.match(js,/sourceLink\.href=benchmark\.source/);
-  assert.match(js,/t\.reference\+': '\+benchmark\.product/);
+  assert.match(js,/const sourceLabel=t\.openSource\+' — '\+benchmark\.product/);
   assert.match(js,/currentBenchmark\(\)\.source/);
   assert.match(page,/id="fenek-calc-source-link"/);
   assert.match(page,/id="fenek-calc-result-source"/);
   assert.match(page,/data-fenek-calculator/);
   assert.match(page,/Les consommations proposées proviennent de calculs théoriques/);
-  assert.match(page,/قيم الاستهلاك المقترحة تخص منتجات مشابهة/);
-  assert.match(page,/Suggested consumption values come from comparable products/);
+  assert.match(page,/تستند معدلات الاستهلاك المقترحة إلى حسابات نظرية/);
+  assert.match(page,/The suggested consumption values are based on theoretical calculations/);
   assert.doesNotMatch(page,/Aucun dosage ni rendement FENEK n’est prérempli/);
 });
