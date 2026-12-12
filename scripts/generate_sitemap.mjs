@@ -32,7 +32,7 @@ export async function discoverIndexableRoutes(dist){
 const escapeXml=str=>str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 export function createSitemap(routes){
   if(!Array.isArray(routes)||routes.length===0)throw Error('EMPTY_SITEMAP');
-  const valid=routes.filter(route=>typeof route==='string'&&/^\/(?:fr|ar|en)\/[a-z0-9/_-]*\/$/.test(route)&&!PRIVATE_ROUTE.test(route));
+  const valid=routes.filter(route=>typeof route==='string'&&/^\/(?:fr|ar|en)\/(?:[a-z0-9_-]+\/)*$/.test(route)&&!PRIVATE_ROUTE.test(route));
   const unique=[...new Set(valid)].sort();
   if(!unique.includes('/fr/')||!unique.includes('/ar/')||!unique.includes('/en/'))throw Error('MISSING_LOCALE_HOME');
   const available=new Set(unique);
