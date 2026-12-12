@@ -92,7 +92,7 @@ def check_lot128_v3_c1te(browser, base: str) -> None:
                 assert page.locator('[data-c1te-source-type="famille"]').count() == 5, (lang, width)
                 assert page.locator(".fenek-doc-accordion").count() == 0, (lang, width)
                 assert page.locator(".fenek-c1te-print").count() == 1, (lang, width)
-                assert page.locator("meta[name='robots']").get_attribute("content") == "noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content") == "index,follow"
                 assert page.locator("button[data-print-market-sheet]").count() == 1, (lang, width)
                 panels = guide.locator("[data-v3-step]")
                 assert panels.count() == 6
@@ -153,7 +153,7 @@ def check_lot129_v3_c2ft(browser, base: str) -> None:
                 assert page.locator(".fenek-doc-accordion").count()==0,(lang,width)
                 assert page.locator(".fenek-c2ft-print").count()==1,(lang,width)
                 assert page.locator("button[data-print-market-sheet]").count()==1,(lang,width)
-                assert page.locator("meta[name='robots']").get_attribute("content")=="noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content")=="index,follow"
                 assert "Les seuils de classe et les plages comparatives" not in page.content()
                 assert guide.get_attribute("data-v3-sprite")==sprite,(lang,width,"cross-reference")
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
@@ -202,7 +202,7 @@ def check_lot131_v3_c2te(browser, base: str) -> None:
                 assert page.locator(".fenek-doc-accordion").count()==0,(lang,width)
                 assert page.locator(".fenek-c2te-print").count()==1,(lang,width)
                 assert page.locator("button[data-print-market-sheet]").count()==1,(lang,width)
-                assert page.locator("meta[name='robots']").get_attribute("content")=="noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content")=="index,follow"
                 assert "Les seuils de classe et les plages comparatives" not in page.content()
                 assert guide.get_attribute("data-v3-sprite")==sprite,(lang,width,"cross-reference")
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
@@ -388,7 +388,7 @@ def check_lot132_v3_c2tes1(browser, base: str) -> None:
                 assert page.locator(".fenek-doc-accordion").count()==0,(lang,width)
                 assert page.locator(".fenek-c2tes1-print").count()==1,(lang,width)
                 assert page.locator("button[data-print-market-sheet]").count()==1,(lang,width)
-                assert page.locator("meta[name='robots']").get_attribute("content")=="noindex,nofollow"
+                assert page.locator("meta[name='robots']").get_attribute("content")=="index,follow"
                 assert "Les seuils de classe et les plages comparatives" not in page.content()
                 assert guide.get_attribute("data-v3-sprite")==sprite,(lang,width,"cross-reference")
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
@@ -1283,7 +1283,7 @@ def check() -> None:
                     for marker in ("fenek-overview", "fenek-details",
                                    "fenek-application", "fenek-documents"):
                         assert page.locator("#" + marker).count() == 1, (lang, marker)
-                    assert page.locator("meta[name='robots']").get_attribute("content") == "noindex,nofollow", lang
+                    assert page.locator("meta[name='robots']").get_attribute("content") == "index,follow", lang
                     assert page.locator("button[data-print-market-sheet]").count() == 1, lang
                     # Lot 49: browser PDF prints a dedicated branded A4 document.
                     assert page.locator(".fenek-print-document").count() == 2, lang
