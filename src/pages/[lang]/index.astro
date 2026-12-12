@@ -125,6 +125,19 @@ const audiences = {
     </div>
   </section>
 
+  <section class="section" aria-labelledby="home-calculator-title">
+    <div class="container">
+      <div class="card" style="background:linear-gradient(110deg,#0c2e42,#126647);color:#fff;border:0;border-radius:19px;padding:clamp(22px,4vw,44px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px">
+        <div style="max-width:670px">
+          <span class="eyebrow" style="color:#a8efd1">FENEK · {({fr:'NOUVEL OUTIL',ar:'أداة جديدة',en:'NEW TOOL'} as const)[lang]}</span>
+          <h2 id="home-calculator-title" style="color:#fff;font-size:clamp(1.4rem,3vw,2.3rem);margin:10px 0">{({fr:'Calculateur de chantier',ar:'حاسبة كميات مواد البناء',en:'Construction material calculator'} as const)[lang]}</h2>
+          <p style="color:#e6f6f0;line-height:1.65">{({fr:'Préparez une estimation de vos besoins par surface, épaisseur, joints ou volume de béton, à partir de vos hypothèses de consommation.',ar:'قدّر الكميات حسب المساحة والسماكة والفواصل وحجم الخرسانة باستخدام معدلات الاستهلاك التي تدخلها.',en:'Preview quantities by area, thickness, joints or concrete volume using your own consumption assumptions.'} as const)[lang]}</p>
+        </div>
+        <a class="btn" style="background:#fff;color:#0a5643;font-weight:850;min-height:47px;display:inline-flex;align-items:center" href={'/'+lang+'/calculateur/'}>{({fr:'Ouvrir le calculateur',ar:'افتح الحاسبة',en:'Open the calculator'} as const)[lang]} <span aria-hidden="true"> ↗</span></a>
+      </div>
+    </div>
+  </section>
+
   <section class="section home-audiences v3-audiences" aria-labelledby="audiences-title"><div class="container">
     <div class="section-head v3-section-head"><h2 id="audiences-title">{audiences.title}</h2><p>{audiences.intro}</p></div>
     <div class="columns">
