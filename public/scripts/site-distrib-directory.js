@@ -216,9 +216,14 @@
     const name=$('ng-shop-title'),region=$('ng-shop-location'),
       contacts=$('ng-shop-contacts'),list=$('ng-shop-offers'),
       status=$('ng-shop-status');
+    const unavailable=()=>{
+      if(standalone)shop.dataset.state='unavailable';
+      status.textContent=translations.storeMissing;
+      status.classList.add('shop-empty-state');
+    };
     const init=async()=>{
       if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>90){
-        status.textContent=translations.storeMissing;return;
+        unavailable();return;
       }
       status.textContent=translations.loading;
       let seller;
@@ -227,8 +232,9 @@
         seller=data.distributors?.find(x=>x.slug===slug);
         if(!seller)throw Error('Unknown seller');
       }catch{
-        status.textContent=translations.storeMissing;return;
+        unavailable();return;
       }
+      if(standalone)shop.dataset.state='ready';
       name.textContent=seller.name;
       if(standalone){
         // Seller branding is projected from the approved directory only.
