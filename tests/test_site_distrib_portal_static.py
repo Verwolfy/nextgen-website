@@ -17,7 +17,8 @@ class DistributorPortalStaticContract(unittest.TestCase):
         self.assertIn('languages.map(', text)
         self.assertIn('NextGen', text)
         header = (ROOT / 'src/layouts/Layout.astro').read_text(encoding='utf-8')
-        self.assertNotIn('espace-distributeur', header)
+        self.assertNotIn('href="/fr/espace-distributeur/"', header)
+        self.assertIn('privateShell?', header)
 
     def test_no_keys_or_persistent_session_in_browser(self):
         text = SCRIPT.read_text(encoding='utf-8')
