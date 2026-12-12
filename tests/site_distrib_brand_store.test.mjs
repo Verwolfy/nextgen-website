@@ -17,7 +17,7 @@ test('seller storefront is independent from institutional NextGen Layout and tri
   assert.ok(page.includes('id="'+id+'"'),id);
  for(const locale of ['fr:{title:', 'ar:{title:', 'en:{title:'])assert.ok(page.includes(locale),locale);
  assert.match(page,/languages\.map\(l=><a data-shop-lang=\{l\}/);
- assert.match(page,/v=20261212-brand-independent/);
+ assert.match(page,/v=20261212-brand-shop-v2/);
  assert.match(page,/meta name="robots" content="noindex,nofollow"/);
  assert.doesNotMatch(page,/data-pagefind-body|\bNGMembers\b|\bSiteSearch\b/);
 });
@@ -33,7 +33,7 @@ test('directory links to white-label page but old buyer URL stays available',()=
  for(const language of ['fr','ar','en']) assert.ok(redirects.includes('/'+language+'/boutique/:vendeur/ /'+language+'/boutique/ 200'));
  assert.match(js,/seller=data\.distributors\?\.find\(x=>x\.slug===slug\)/);
  assert.match(js,/dataFrom\('directory'\)/);
- assert.match(js,/dataFrom\('public-catalogue'\)/);
+ assert.match(js,/dataFrom\('public-catalogue\?seller='\+encodeURIComponent\(slug\)\)/);
  assert.match(js,/items=data\.offers\.filter\(x=>x\.seller\?\.slug===slug\)/);
  assert.match(js,/if\(!seller\)throw Error\('Unknown seller'\)/);
  assert.match(js,/name\.textContent=seller\.name/);
@@ -57,10 +57,27 @@ test('branded catalogue still excludes drafts and respects controlled media URLs
  assert.match(js,/Object\.hasOwn\(fenekPackshots,product\.productSlug\)/);
  assert.match(js,/path\.startsWith\('\/images\/illustrations\/produits\/'\)/);
  assert.match(page,/catalogueProjects\.map\(p=>\[p\.slug,conceptPackshot\(p,'card'\)\]\)/);
- assert.match(js,/status\.textContent=visible\.length\?'':translations\.offersEmpty/);
+ assert.match(js,/status\.textContent=visible\.length\?'':items\.length===0/);
  assert.doesNotMatch(page,/distrib-product-visuals|catalogueDrafts|customProducts|accessToken/);
 });
 
+test('public merchant experience exposes only safe share, search and contact affordances',()=>{
+ const page=read('src/pages/[lang]/boutique/index.astro');
+ const js=read('public/scripts/site-distrib-directory.js');
+ for(const id of ['ng-shop-share','ng-shop-share-feedback','ng-shop-quick-actions',
+ 'ng-shop-quick-call','ng-shop-quick-whatsapp','ng-shop-quick-gps','ng-shop-tools',
+ 'ng-shop-search','ng-shop-offer-count','ng-shop-empty-help'])
+   assert.ok(page.includes('id="'+id+'"'),id);
+ assert.match(js,/dataFrom\('directory\?seller='\+encodeURIComponent\(slug\)\)/);
+ assert.match(js,/dataFrom\('public-catalogue\?seller='\+encodeURIComponent\(slug\)\)/);
+ assert.match(js,/const slug=routeSlug\|\|new URL/);
+ assert.match(js,/image\.loading=critical\?'eager':'lazy'/);
+ assert.match(js,/if\(navigator\.share\)await navigator\.share\(payload\)/);
+ assert.match(js,/shop-product-inquiry/);
+ assert.match(js,/noMatchProducts/);
+ assert.match(page,/merchant-quick-actions-inner/);
+ assert.match(page,/aria-live="polite"/);
+});
 test('dashboard shares only approved published storefront URL with QR locally rendered',()=>{
  const page=read('src/pages/[lang]/espace-distributeur/index.astro');
  const js=read('public/scripts/site-distrib-portal.js');
