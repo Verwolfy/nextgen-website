@@ -127,8 +127,13 @@ const redirectRules=[];
 const redirectSources=new Set();
 for(const line of redirectLines){
   const parts=line.split(/\s+/);
-  must(parts.length===3 && parts[2]==='301','Invalid legacy redirect rule: '+line);
-  const [source,target]=parts;
+  const [source,target,code]=parts;
+  // A tightly scoped 200 rewrite serves the same static seller template at a
+  // clean /<lang>/boutique/<slug>/ URL. Other legacy rules must stay 301.
+  const merchantRewrite=code==='200'
+    &&/^\/(fr|ar|en)\/boutique\/:vendeur\/?$/.test(source)
+    &&target==='/'+source.split('/')[1]+'/boutique/';
+  must(parts.length===3&&(code==='301'||merchantRewrite),'Invalid legacy redirect rule: '+line);
   must(!redirectSources.has(source),'Duplicate redirect source '+source);
   redirectSources.add(source);
   if(target.includes(':splat')){
