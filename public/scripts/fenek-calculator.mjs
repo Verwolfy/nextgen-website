@@ -50,6 +50,12 @@ export function calculateDemand(mode,values){
     if(!finitePositive(area,1e7)||!finitePositive(thickness,1000)||!finitePositive(rate,1e5))
       throw Error('INVALID_DIMENSIONS');
     quantity=area*thickness*rate;unit='kg';
+  }else if(mode==='volume'){
+    const bulkVolume=Number(v.bulkVolume),volRate=Number(v.volRate);
+    if(!finitePositive(bulkVolume,1e6)||!finitePositive(volRate,1e5))
+      throw Error('INVALID_DIMENSIONS');
+    // Direct volume of placed mortar [m³] times visitor-supplied kg/m³ yield.
+    quantity=bulkVolume*volRate;unit='kg';
   }else if(mode==='grout'){
     const tileLength=Number(v.tileLength),tileWidth=Number(v.tileWidth);
     const gap=Number(v.gap),depth=Number(v.depth),density=Number(v.density);
@@ -180,7 +186,8 @@ function setupCalculator(){
       offline:'Le catalogue de présentation n’a pas pu être chargé.',none:'Aucun produit dans cette gamme',
       mode:{surface:'Surface à traiter',thickness:'Surface et épaisseur',grout:'Joints de carrelage',linear:'Joint linéaire',admixture:'Adjuvant pour béton',unsupported:'Étude technique requise'},
       measure:{label:'Méthode de mesure',direct:'Surface connue (m²)',rectangle:'Longueur × largeur (m)'},
-      fields:{area:'Surface nette (m²)',areaLength:'Longueur (m)',areaWidth:'Largeur (m)',rateKg:'Consommation déclarée (kg/m² par couche)',
+      thicknessMethod:{label:'Mode de calcul',layer:'Surface et épaisseur',volume:'Volume connu en m³'},
+      fields:{bulkVolume:'Volume à remplir (m³)',volRate:'Consommation déclarée (kg/m³)',area:'Surface nette (m²)',areaLength:'Longueur (m)',areaWidth:'Largeur (m)',rateKg:'Consommation déclarée (kg/m² par couche)',
         rateL:'Consommation déclarée (L/m² par couche)',rateThickness:'Consommation déclarée (kg/m²/mm)',
         coats:'Nombre de couches',thickness:'Épaisseur (mm)',tileLength:'Longueur du carreau (mm)',
         tileWidth:'Largeur du carreau (mm)',gap:'Largeur du joint (mm)',
@@ -201,7 +208,8 @@ function setupCalculator(){
       offline:'تعذّر تحميل الكتالوج.',none:'لا توجد منتجات في هذه المجموعة',
       mode:{surface:'المساحة',thickness:'المساحة والسماكة',grout:'فواصل البلاط',linear:'الفواصل الطولية',admixture:'مضافات الخرسانة',unsupported:'تحتاج دراسة تقنية'},
       measure:{label:'طريقة قياس المساحة',direct:'المساحة المعروفة (م²)',rectangle:'الطول × العرض (م)'},
-      fields:{area:'المساحة الصافية (م²)',areaLength:'الطول (م)',areaWidth:'العرض (م)',rateKg:'معدل افتراضي (كغ/م² لكل طبقة)',
+      thicknessMethod:{label:'طريقة الحساب',layer:'المساحة والسماكة',volume:'الحجم المعروف (م³)'},
+      fields:{bulkVolume:'الحجم المطلوب ملؤه (م³)',volRate:'الاستهلاك المدخل (كغ/م³)',area:'المساحة الصافية (م²)',areaLength:'الطول (م)',areaWidth:'العرض (م)',rateKg:'معدل افتراضي (كغ/م² لكل طبقة)',
         rateL:'معدل افتراضي (لتر/م² لكل طبقة)',rateThickness:'معدل افتراضي (كغ/م²/مم)',
         coats:'عدد الطبقات',thickness:'السماكة (مم)',tileLength:'طول البلاطة (مم)',
         tileWidth:'عرض البلاطة (مم)',gap:'عرض الفاصل (مم)',
@@ -222,7 +230,8 @@ function setupCalculator(){
       offline:'Presentation catalogue could not be loaded.',none:'No references in this range',
       mode:{surface:'Surface',thickness:'Surface and thickness',grout:'Tile grout joints',linear:'Linear sealant joint',admixture:'Concrete admixture',unsupported:'Technical assessment'},
       measure:{label:'Area measurement',direct:'Known area (m²)',rectangle:'Length × width (m)'},
-      fields:{area:'Net area (m²)',areaLength:'Length (m)',areaWidth:'Width (m)',rateKg:'Entered consumption (kg/m² per coat)',rateL:'Entered consumption (L/m² per coat)',
+      thicknessMethod:{label:'Calculation method',layer:'Area and thickness',volume:'Known volume (m³)'},
+      fields:{bulkVolume:'Volume to fill (m³)',volRate:'Entered consumption (kg/m³)',area:'Net area (m²)',areaLength:'Length (m)',areaWidth:'Width (m)',rateKg:'Entered consumption (kg/m² per coat)',rateL:'Entered consumption (L/m² per coat)',
         rateThickness:'Entered consumption (kg/m²/mm)',coats:'Number of coats',thickness:'Thickness (mm)',
         tileLength:'Tile length (mm)',tileWidth:'Tile width (mm)',gap:'Joint width (mm)',
         depth:'Joint depth (mm)',density:'Entered density (kg/L)',
@@ -245,6 +254,7 @@ function setupCalculator(){
     summary.innerText,t.help].filter(Boolean).join('\n');
   let products=[];
   let areaVariant='direct';
+  let thicknessVariant='layer';
   try{
     const data=JSON.parse(one('#fenek-calc-data').textContent);
     if(!Array.isArray(data)||data.length!==50)throw Error('CATALOGUE_INCOMPLETE');
@@ -292,7 +302,20 @@ function setupCalculator(){
     status.textContent=mode==='unsupported'?t.unsupported:t.enter;
     if(mode==='unsupported')return;
     const fields=[];
-    if(['surface','thickness','grout'].includes(mode)){
+    if(mode==='thickness'){
+      const wrapper=document.createElement('label');wrapper.className='fenek-calc-field';
+      const text=document.createElement('span');text.textContent=t.thicknessMethod.label;
+      const dropdown=document.createElement('select');dropdown.id='fenek-calc-thickness-method';
+      for(const [value,label] of [['layer',t.thicknessMethod.layer],['volume',t.thicknessMethod.volume]]){
+        const option=document.createElement('option');option.value=value;option.textContent=label;
+        dropdown.append(option);
+      }
+      dropdown.value=thicknessVariant;
+      dropdown.addEventListener('change',()=>{thicknessVariant=dropdown.value;showMode();});
+      wrapper.append(text,dropdown);fields.push(wrapper);
+    }
+    if(['surface','thickness','grout'].includes(mode)
+      &&!(mode==='thickness'&&thicknessVariant==='volume')){
       const measurement=document.createElement('label');
       measurement.className='fenek-calc-field';
       const labelText=document.createElement('span');labelText.textContent=t.measure.label;
@@ -313,8 +336,13 @@ function setupCalculator(){
       fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,{max:1e5}));
       fields.push(field('coats',t.fields.coats,{min:1,max:10,step:1,value:1}));
     }else if(mode==='thickness'){
-      fields.push(field('thickness',t.fields.thickness,{max:1000}));
-      fields.push(field('rate',t.fields.rateThickness,{max:1e5}));
+      if(thicknessVariant==='volume'){
+        fields.push(field('bulkVolume',t.fields.bulkVolume,{max:1e6}));
+        fields.push(field('volRate',t.fields.volRate,{max:1e5}));
+      }else{
+        fields.push(field('thickness',t.fields.thickness,{max:1000}));
+        fields.push(field('rate',t.fields.rateThickness,{max:1e5}));
+      }
     }else if(mode==='grout'){
       fields.push(field('tileLength',t.fields.tileLength,{max:10000}));
       fields.push(field('tileWidth',t.fields.tileWidth,{max:10000}));
@@ -351,9 +379,11 @@ function setupCalculator(){
     }
     if(!ready){status.textContent=t.enter;return;}
     try{
-      if(areaVariant==='rectangle'&&['surface','thickness','grout'].includes(mode))
+      if(areaVariant==='rectangle'&&['surface','thickness','grout'].includes(mode)
+        &&!(mode==='thickness'&&thicknessVariant==='volume'))
         data.area=rectangleArea(data.areaLength,data.areaWidth);
-      const calculation=calculateDemand(mode,data);
+      const effectiveMode=mode==='thickness'&&thicknessVariant==='volume'?'volume':mode;
+      const calculation=calculateDemand(effectiveMode,data);
       const packing=planPackages(calculation.quantity,calculation.unit,packageOptions(p));
       if(!packing){status.textContent=t.noPack;return;}
       const grid=one('#fenek-calc-metrics');
