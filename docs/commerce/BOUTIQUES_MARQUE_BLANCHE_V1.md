@@ -1,5 +1,7 @@
 # Boutiques indépendantes des distributeurs — lot V1 (12 décembre 2026)
 
+**Suite V2 déjà livrée :** [BOUTIQUES_MARQUE_BLANCHE_V2_OPTIMISATIONS.md](BOUTIQUES_MARQUE_BLANCHE_V2_OPTIMISATIONS.md) — recherche, contacts, partage, isolation API par vendeur et recette FR/AR/EN. Ce document V1 demeure une archive de conception.
+
 ## Objectif
 
 Fournir à chaque distributeur **une vitrine publique visuellement autonome** : le visiteur doit reconnaître la marque et le magasin du vendeur, pas une page institutionnelle NextGen. NextGen continue d'héberger la solution et les données centralisées Supabase ; le distributeur vend/facture/livre pour son propre compte.
@@ -58,4 +60,4 @@ Tests unitaires `tests/site_distrib_brand_store.test.mjs` et tests préexistants
 
 ## Restant et sécurité des données
 
-Les développements de marque blanche n'ont pas besoin de recopier les profils Supabase ni le catalogue NextGen. Tous les appels lisent la projection publique filtrée. Préserver l'absence de publication automatique et ne pas inventer de logo ou de conditions commerciales. Une personnalisation couleur persistante, un domaine propre et les commandes réelles seront des lots ultérieurs soumis à la disponibilité de données et validations métier.
+Les développements de marque blanche n'ont pas besoin de recopier les profils Supabase ni le catalogue NextGen. Tous les appels lisent la projection publique filtrée. Préserver l'absence de publication automatique et ne pas inventer de logo ou de conditions commerciales. Une personnalisation couleur persistante (avec version publique approuvée) et les commandes réelles restent des chantiers ultérieurs soumis aux validations métier. **Les domaines et sous-domaines personnels ne sont pas prévus**, conformément à la décision du 12/12/2026.
