@@ -253,6 +253,7 @@ const localeCodes=['fr','ar','en'] as const;
                 <input id="distrib-shop-share-url" type="url" inputmode="url" dir="ltr" readonly placeholder="https://…/boutique/" aria-describedby="distrib-shop-share-status"/>
                 <button id="distrib-shop-share-copy" class="btn" type="button" disabled>{copy.shareCopy}</button>
                 <a id="distrib-shop-share-open" class="btn btn-outline" target="_blank" rel="noopener noreferrer" hidden>{copy.shareOpen}</a>
+                <a id="distrib-shop-share-whatsapp" class="btn btn-outline" target="_blank" rel="noopener noreferrer" hidden aria-label="WhatsApp">WhatsApp</a>
               </div>
               <p id="distrib-shop-share-status" role="status" aria-live="polite">{copy.shareInactive}</p>
               <div id="distrib-shop-share-qr-area" class="partner-share-qr-area" hidden>
@@ -405,6 +406,7 @@ const localeCodes=['fr','ar','en'] as const;
   .partner-share-link input{width:min(100%,440px);flex:1 1 220px;min-width:0;min-height:44px;border:1px solid #b1d1c3;background:#fff;color:#184a4a;border-radius:9px;padding:10px;font-size:.88rem}
   .partner-share-link .btn{min-height:44px;padding:9px 16px;border-radius:9px}
   .partner-share-link .btn:disabled{opacity:.55;cursor:not-allowed}
+  .partner-share-link #distrib-shop-share-whatsapp{background:#e5f9eb;color:#075e3d;border:1px solid #88d9a5}
   .partner-share-link a[hidden],.partner-share-qr-area[hidden]{display:none!important}
   #distrib-shop-share-status{font-size:.84rem;color:#336550;margin:9px 0 0}
   .partner-share-qr-area{margin-top:16px}
