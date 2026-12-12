@@ -21,7 +21,7 @@
       onRequest:'Prix sur demande',price:'Prix',stock:'Disponibilité',
       in_stock:'En stock',out_of_stock:'Épuisé',on_request:'À confirmer',
       facebook:'Facebook',website:'Site web',whatsapp:'WhatsApp',route:'Itinéraire GPS',hours:'Horaires',brand:'Marque',allBrands:'Toutes les marques',fenek:'FENEK',other:'Autres marques',phone:'Téléphone',email:'E-mail',location:'Localisation',offer:'Références disponibles',
-      noMatchProducts:'Aucun produit ne correspond à votre recherche.',countLabel:'produits trouvés',
+      noMatchProducts:'Aucun produit ne correspond à votre recherche.',countLabel:'produits trouvés',countSingle:'produit trouvé',shareDone:'Partage terminé.',
       offersEmptyPublic:'Pour connaître les produits disponibles et leurs prix, contactez directement notre magasin.',
       contactNow:'Contacter le magasin',
       inquiry:'Se renseigner sur ce produit',shareCopied:'Lien de la boutique copié.',shareFailed:'Copiez le lien depuis la barre d’adresse.'},
@@ -35,7 +35,7 @@
       onRequest:'السعر عند الطلب',price:'السعر',stock:'التوفر',
       in_stock:'متوفر',out_of_stock:'نفد المخزون',on_request:'يؤكد عند الطلب',
       facebook:'فيسبوك',website:'الموقع الإلكتروني',whatsapp:'واتساب',route:'المسار GPS',hours:'ساعات العمل',brand:'العلامة',allBrands:'جميع العلامات',fenek:'FENEK',other:'ماركات أخرى',phone:'الهاتف',email:'البريد الإلكتروني',location:'الموقع',offer:'المنتجات المتوفرة',
-      noMatchProducts:'لا توجد منتجات تطابق البحث.',countLabel:'منتجات معروضة',
+      noMatchProducts:'لا توجد منتجات تطابق البحث.',countLabel:'منتجات معروضة',countSingle:'منتج معروض',shareDone:'تمت المشاركة.',
       offersEmptyPublic:'لمعرفة المنتجات والأسعار المتاحة، تواصل مباشرة مع متجرنا.',
       contactNow:'التواصل مع المتجر',
       inquiry:'الاستفسار عن هذا المنتج',shareCopied:'تم نسخ رابط المتجر.',shareFailed:'انسخ الرابط من شريط العنوان.'},
@@ -49,7 +49,7 @@
       onRequest:'Price on request',price:'Price',stock:'Availability',
       in_stock:'In stock',out_of_stock:'Out of stock',on_request:'Check availability',
       facebook:'Facebook',website:'Website',whatsapp:'WhatsApp',route:'GPS directions',hours:'Opening hours',brand:'Brand',allBrands:'All brands',fenek:'FENEK',other:'Other brands',phone:'Phone',email:'Email',location:'Location',offer:'Available references',
-      noMatchProducts:'No products match your search.',countLabel:'products found',
+      noMatchProducts:'No products match your search.',countLabel:'products found',countSingle:'product found',shareDone:'Share completed.',
       offersEmptyPublic:'For available products and prices, please contact our store directly.',
       contactNow:'Contact our store',
       inquiry:'Ask about this product',shareCopied:'Store link copied.',shareFailed:'Copy the store link from your browser address bar.'},
@@ -335,10 +335,13 @@
           share.addEventListener('click',async()=>{
             const payload={title:seller.name,url:publicUrl};
             try{
-              if(navigator.share)await navigator.share(payload);
-              else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(publicUrl);
-              else throw Error('UNSUPPORTED_SHARE');
-              $('ng-shop-share-feedback').textContent=translations.shareCopied;
+              if(navigator.share){
+                await navigator.share(payload);
+                $('ng-shop-share-feedback').textContent=translations.shareDone;
+              }else if(navigator.clipboard?.writeText){
+                await navigator.clipboard.writeText(publicUrl);
+                $('ng-shop-share-feedback').textContent=translations.shareCopied;
+              }else throw Error('UNSUPPORTED_SHARE');
             }catch(error){
               if(error?.name==='AbortError')return;
               $('ng-shop-share-feedback').textContent=translations.shareFailed;
@@ -466,7 +469,8 @@
         status.classList.toggle('shop-empty-state',visible.length===0);
         if(count){
           count.hidden=items.length===0;
-          count.textContent=visible.length+' '+translations.countLabel;
+          count.textContent=visible.length+' '+(visible.length===1
+            ?translations.countSingle:translations.countLabel);
         }
         if(emptyHelp)emptyHelp.hidden=items.length!==0;
       }
