@@ -267,7 +267,7 @@ function setupCalculator(){
   try{
     const data=JSON.parse(one('#fenek-calc-data').textContent);
     if(!Array.isArray(data)||data.length!==50)throw Error('CATALOGUE_INCOMPLETE');
-    products=data.filter(p=>p&&typeof p.slug==='string'&&typeof p.code==='string'&&Array.isArray(p.packages));
+    products.push(...data.filter(p=>p&&typeof p.slug==='string'&&typeof p.code==='string'&&Array.isArray(p.packages)));
   }catch{status.textContent=t.offline;return;}
   const fromUrl=new URL(location.href).searchParams.get('produit')||'';
   let selectionHint=fromUrl; // The product-page deep link wins on first render.
