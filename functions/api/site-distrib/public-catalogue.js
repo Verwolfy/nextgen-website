@@ -54,8 +54,12 @@ export async function onRequestGet({request,env}) {
     const needsFenek=offers.some(o=>typeof o.fenek_sku_id==='string'&&o.fenek_sku_id.length>0);
     const needsCustom=offers.some(o=>typeof o.custom_product_id==='string'&&o.custom_product_id.length>0);
     const readIf=(needed,path)=>needed?fetchRows(settings,secret,path):Promise.resolve([]);
+    // One server-only STABLE SQL projection also requires that this seller's
+    // current opt-in is true and a network-approved storefront snapshot exists.
+    // This hides published offers on immediate storefront withdrawal without
+    // adding more queries or exposing pending seller edits.
     const [sellers,products,productPermissions,skuPermissions,customProducts,skus]=await Promise.all([
-      fetchRows(settings,secret,'site_distrib_distributeurs?select=id,slug,business_name,wilaya,status,visible&limit=501'),
+      fetchRows(settings,secret,'rpc/site_distrib_eligible_public_sellers_v1?select=id,slug,business_name,wilaya,status,visible&limit=501'),
       readIf(needsFenek,'site_produits?select=pf_id,slug,gamme,produit_reel_confirme,publie,statut_technique,statut_commercial,fiche_technique_validee,fds_validee&limit=501'),
       readIf(needsFenek,'site_distrib_autorisations_fenek?select=source_pf_id,sale_authorized&limit=501'),
       readIf(needsFenek,'site_distrib_autorisations_sku?select=source_sku_id,source_pf_id,sale_authorized&limit=2001'),
