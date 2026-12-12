@@ -72,3 +72,44 @@ Ne fusionner vers `main` qu'après validation de la CI sur la branche, contrôle
 - Mesurer LCP < 2,5 s, CLS < 0,1 et INP < 200 ms sur données pertinentes ; aucune affirmation sans mesures réelles.
 - Auditer et corriger erreurs console, liens, formulaires, failles élevées/critiques, alertes Supabase et routes privées, puis refaire deux passes ou documenter stagnation.
 - Comparer réellement l'avant/après et noter risques et opérations humaines nécessaires.
+
+
+## 8. Passe 1 — corrections sur branche et preuves (2026-12-12)
+
+**Commits / PR :** [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165), **draft**, aucun merge. Toutes les modifications ci-dessous concernent exclusivement `audit/fullstack-2026-12-12`.
+
+### SEO / confidentialité — proposé, non publié en production
+- Correction de l'interdiction globale d'indexation : `robots.txt` permet les URL publiques, `Layout.astro` émet `index,follow` uniquement sur pages non privées et `noindex,nofollow,noarchive` sur `admin`, `espace-pro`, `espace-distributeur` dans FR/AR/EN.
+- En-têtes `_headers` : pas de `X-Robots-Tag` global, routes privées en `X-Robots-Tag: noindex,nofollow,noarchive` et `Cache-Control: private, no-store`. Les réponses JSON distributeurs ont été examinées : `reply()` renvoie déjà `cache-control: no-store, private`, `Vary: Authorization`. **Ne pas imposer de cache sur `/api/*`.**
+- Nouveau sitemap XML depuis les seules pages Astro effectivement générées avec `index,follow`, exclusion explicite des routes privées, `hreflang` FR/AR/EN et `x-default`. Test `tests/site_seo_indexing.test.mjs`. Une première exécution CI a détecté l'exclusion erronée des racines locales, corrigée au commit `55495751d316`.
+- **Décision de publication :** le catalogue de présentation n'est pas une preuve de disponibilité ou de validation technique FENEK. La suppression du noindex global est une décision de visibilité publique à risque réputationnel. Ne pas fusionner si des pages privées, provisoires ou fiches commerciales non validées peuvent être indexées : faire une recette préversion réelle sur l'ensemble des routes candidates et le sitemap avant publication.
+
+### CI / qualité de code
+- Réparé les contrôles historiques qui ciblaient l'ancien composant catalogue, l'ancienne navigation, les anciennes redirections, l'absence de formulaires privés, le blocage SEO général et la forme ancienne du build. **Aucun test n'a été supprimé ni désactivé.** Les quatre formulaires du workspace distributeur sont maintenant explicitement inventoriés sous la zone privée masquée, et les formulaires de calcul local sont distingués de la collecte de données.
+- Résultat observé sur les tests Python de la PR : **16 échecs / 384 tests** lors de la première exécution ; puis **3 échecs / 384** ; corrections des 3 derniers introduites dans les commits `01eaec9484`, `caafe29b27`, `904d4b2c6f`. Leur nouvelle exécution n'était pas terminée à l'instant du premier relevé.
+- Cloudflare Pages : préversion automatique de branche **SUCCESS** sur commit `ee80eb64160d`, URL de contrôle `https://df06e263.nextgen-website-8te.pages.dev`. **Cela confirme le build Pages, pas la conformité sécurité, Lighthouse ni les parcours réels.**
+- Lighthouse GitHub Actions : changé l'environnement `ubuntu-latest` (passé sur Ubuntu 26.04 incompatible avec Playwright 1.56) pour `ubuntu-24.04`. Audit maintenant sur six scénarios (quatre mobiles + deux desktops) et quatre catégories, dont SEO. **Aucun score confirmé à ce stade** ; résultats Lighthouse en laboratoire seulement, pas de données réelles INP.
+- Ajout de `npm audit --omit=dev --audit-level=high` dans `.github/workflows/site-check.yml` : **échec réel et légitime** au commit `ee80eb64160d` (workflow run 49031620240, étape Audit production dependency vulnerabilities). Rapport npm : **6 vulnérabilités au total (1 faible, 3 modérées, 1 élevée, 1 critique)**. Notamment paquet `astro@6.4.6`, `sharp`, `esbuild`, `css-what` ; npm propose `astro@7.5.1` via mise à jour majeure. **Ne pas contourner ni masquer ce seuil**. Migration Astro 7 + lockfile doit être faite sur branche, validée par tests fonctionnels, compilation, sécurité et navigateur avant fusion. La simple compilation Astro 6 ne garantit pas l'absence de faille, même si l'usage statique peut limiter certaines voies d'exploitation.
+- CI production principale observée à titre de comparaison : le push `main` commit `b6ab4d925e` avait aussi des workflows site-check et navigateur en échec, alors que la smoke production read-only était verte. Cela ne permet pas d'attribuer tous les échecs à cette branche.
+
+### Supabase et Cloudflare
+- Advisories consultés : sécurité 106 tables RLS sans politique explicite **INFO**, 1 avertissement `auth_leaked_password_protection` désactivé ; performance 45 FKs sans index, 12 index inutilisés **INFO** ; santé sans alerte. **Les tables « deny-all » voulues doivent garder leur RLS**, ne jamais créer de policies permissives pour faire disparaître des avertissements.
+- Droits SQL publics : 21 fonctions `SECURITY DEFINER`, **0** exécutable par `anon` et **0** par `authenticated` lors de la vérification des privilèges. Cela ne prouve pas que tout le schéma soit sûr, mais exclut un risque évident sur ces deux rôles.
+- Logs Supabase agrégés sur fenêtre par défaut de 24 h : 660 edge, 289 pgbouncer, 108 storage, 16 postgres, 14 postgrest ; aucune chaîne `error`/`fatal` dans le seul champ `event_message`. **Pas une mesure de latence ni une preuve de zéro erreur**.
+- Cloudflare zone active plan Free, source Pages GitHub `main`. API des entrypoints cache/firewall/rate-limit a retourné 404 : **pas de conclusion fiable sur l'existence de règles à d'autres niveaux**. Aucune configuration changée.
+- Base Supabase **aucune migration**, aucune donnée copiée, aucune sauvegarde complète ou restauration validée. Ce verrou demeure strict.
+
+### Mesures avant/après comparables
+| Indicateur | Initial vérifié | Après passe 1 |
+| --- | --- | --- |
+| Pages publiques indexables | **Non** par `robots.txt`, meta et X-Robots-Tag dans le dépôt | Correction sur branche, préversion Pages SUCCESS ; **production inchangée** |
+| Tests historiques Python | 16 échecs / 384 puis 3 / 384 | Tests corrigés sur branche ; dernier verdict CI à renseigner |
+| Vulnérabilités npm production | Pas de contrôle dans CI | Audit activé, **1 critique / 1 élevée** détectées ; non corrigées |
+| Lighthouse 4 catégories mobile/desktop | Pas de métrique exploitable | Workflow corrigé, audit en cours ; **scores non disponibles** |
+| Base ERP | 124 tables public, 124 RLS, 27 policies, 182 index, 94 FK | Invariantes, aucune écriture |
+| Sauvegarde restaurée | Non | **Non — bloque toute migration DB** |
+| Production Cloudflare | Branche main active | **Aucun déploiement volontaire depuis l'audit** |
+| Parcours mobile, RTL, vendeur connecté | Non mesurés sur préversion | Non certifiés |
+
+### Décisions, suite et arrêt
+La boucle n'a **pas** satisfait les critères d'arrêt : aucune double passe complète de Lighthouse/UX, 1 critique + 1 élevée à corriger, absence de backup restaurable, et parcours connectés non exécutés. Pas de fusion ni de rollback en production (aucune modification prod dans cette session). Pour annuler les changements préparés : ne pas fusionner la PR #165 ; pour abandonner, fermer la PR. Si publication ultérieure et régression : faire un commit revert de la fusion et rollback Cloudflare Pages vers son déploiement précédent vérifié ; ne jamais écrire/effacer en base sans migration testée.
