@@ -82,6 +82,32 @@ test('public merchant experience exposes only safe share, search and contact aff
  assert.match(page,/aria-live="polite"/);
  assert.match(js,/if\(Object\.hasOwn\(seller,'description'\)\)/);
 });
+test('public store editions keep the last approved snapshot with strict database ownership',()=>{
+ const sql=read('commerce/spec/site_distrib_v10_public_shop_snapshot.sql');
+ const publicApi=read('functions/api/site-distrib/directory.js');
+ const media=read('functions/api/site-distrib/media.js');
+ const privateApi=read('functions/api/site-distrib/shop-profile.js');
+ const portal=read('public/scripts/site-distrib-portal.js');
+ const audit=read('scripts/audit_site_distrib_media.sql');
+ assert.match(sql,/create table if not exists public\.site_distrib_boutiques_versions_publiques/);
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/revoke all on public\.site_distrib_boutiques_versions_publiques from public,anon,authenticated/);
+ assert.match(sql,/grant select on public\.site_distrib_boutiques_versions_publiques to service_role/);
+ assert.match(sql,/SHOP_APPROVAL_REQUIRES_NETWORK_ADMIN/);
+ assert.match(sql,/before insert or update on public\.site_distrib_profils_boutique/);
+ assert.match(sql,/after insert or update of review_status/);
+ assert.match(sql,/on conflict\(distributor_id\) do nothing/);
+ assert.match(publicApi,/site_distrib_boutiques_versions_publiques\?select=distributor_id,profile,point/);
+ assert.match(publicApi,/visibleIds=new Set\(profiles\.filter\(p=>p\.publication_requested===true\)/);
+ assert.match(media,/site_distrib_boutiques_versions_publiques/);
+ assert.match(media,/profiles\[0\]\.publication_requested!==true/);
+ assert.match(privateApi,/publicVersionAvailable:hasApprovedVersion/);
+ assert.match(privateApi,/publicVersionAvailable:await publicVersionAvailable/);
+ assert.match(portal,/shopPublicVersionAvailable===true/);
+ assert.match(portal,/pendingLive/);
+ assert.match(audit,/site_distrib_boutiques_versions_publiques/);
+ assert.doesNotMatch(publicApi,/from storage\.objects/);
+});
 test('dashboard shares only approved published storefront URL with QR locally rendered',()=>{
  const page=read('src/pages/[lang]/espace-distributeur/index.astro');
  const js=read('public/scripts/site-distrib-portal.js');
