@@ -39,7 +39,7 @@ const offers=[
 function upstream(overrides={}) {
   const paths=[];
   const datasets={
-    site_distrib_distributeurs:sellers,
+    site_distrib_eligible_public_sellers_v1:sellers,
     site_distrib_offres:offers,
     site_produits:products,
     site_distrib_autorisations_fenek:[{source_pf_id:'pf1',sale_authorized:true},{source_pf_id:'pf2',sale_authorized:true}],
@@ -132,7 +132,7 @@ test('zero published offers performs one database read, with no stale catalogue 
     assert.equal(r.status,200);
     assert.deepEqual((await r.json()).offers.map(x=>x.offerId),['custom']);
     assert.deepEqual(available.paths.sort(),
-      ['site_distrib_offres','site_distrib_distributeurs','site_distrib_produits_tiers'].sort());
+      ['site_distrib_offres','site_distrib_eligible_public_sellers_v1','site_distrib_produits_tiers'].sort());
   });
 });
 
@@ -143,7 +143,7 @@ test('published third-party offers do not read unrelated ERP or FENEK authorizat
     assert.equal(r.status,200);
     assert.deepEqual((await r.json()).offers.map(x=>x.offerId),['custom']);
     assert.deepEqual(s.paths.sort(),
-      ['site_distrib_offres','site_distrib_distributeurs','site_distrib_produits_tiers'].sort());
+      ['site_distrib_offres','site_distrib_eligible_public_sellers_v1','site_distrib_produits_tiers'].sort());
   });
 });
 
