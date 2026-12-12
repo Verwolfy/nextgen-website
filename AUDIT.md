@@ -113,3 +113,21 @@ Ne fusionner vers `main` qu'après validation de la CI sur la branche, contrôle
 
 ### Décisions, suite et arrêt
 La boucle n'a **pas** satisfait les critères d'arrêt : aucune double passe complète de Lighthouse/UX, 1 critique + 1 élevée à corriger, absence de backup restaurable, et parcours connectés non exécutés. Pas de fusion ni de rollback en production (aucune modification prod dans cette session). Pour annuler les changements préparés : ne pas fusionner la PR #165 ; pour abandonner, fermer la PR. Si publication ultérieure et régression : faire un commit revert de la fusion et rollback Cloudflare Pages vers son déploiement précédent vérifié ; ne jamais écrire/effacer en base sans migration testée.
+
+
+## 9. Mesures Lighthouse réelles du laboratoire, passe 1
+
+Source : GitHub Actions [run 49031620259](https://github.com/Verwolfy/nextgen-website/actions/runs/49031620259), commit `ee80eb64160d`, compilation locale sous Ubuntu 24.04 et Lighthouse 13.6.0 avec Chromium Playwright, six scénarios. **Les valeurs ci-dessous ne sont NI les mesures terrain de la production NI une preuve d'INP**.
+
+| Scénario | Mode | Performance | Accessibilité | Bonnes pratiques | SEO | LCP ms | CLS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| /fr/ | mobile | 98 | 100 | 100 | 100 | 2103.84 | 0 |
+| /ar/ | mobile | 99 | 100 | 100 | 100 | 1955.00 | 0.00126 |
+| /fr/catalogue/ | mobile | 96 | 96 | 100 | 100 | 2256.30 | 0 |
+| /en/catalogue/fenek-proof-ep-anc/ | mobile | 100 | 100 | 100 | 100 | 1502.47 | 0 |
+| /fr/ | desktop | 100 | 100 | 100 | 100 | 567.24 | 0 |
+| /fr/catalogue/ | desktop | 100 | 96 | 100 | 100 | 484.62 | 0 |
+
+**Interprétation :** 6/6 scénarios synthétiques satisfont >=95 pour les quatre catégories, LCP de laboratoire <2500 ms et CLS <0,1. L'INP réel et la production ne sont pas mesurés. Le script de contrôles de navigation protégé a échoué ensuite sur une assertion obsolète `noindex,nofollow` sur pages publiques ; cinq attentes du navigateur alignées sur `index,follow` dans le commit `6b9f030c0e`. Reste à obtenir un passage complet du navigateur après ce commit. Une deuxième passe des mesures Lighthouse et une mesure de production restent requises.
+
+**Sécurité prioritaire après mesures :** audit npm de la branche `ee80eb64160d` bloque la CI avec 1 vulnérabilité critique et 1 élevée (6 findings au total). On ne peut donc **ni considérer la branche publiable, ni dire « zéro faille élevée »**, même si les scores Lighthouse dépassent 95. Un upgrade majeur Astro 7 avec lockfile cohérent, puis tests complets et audit de dépendances sans faille élevée est nécessaire. Le conteneur de travail ne peut pas contacter le registre npm (DNS indisponible), il n'est pas prudent de modifier artificiellement le lockfile. La CI conserve le contrôle bloquant.
