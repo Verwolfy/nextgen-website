@@ -41,16 +41,20 @@
   let clientCatalogueReady = false,clientShopReady = false;
   let clientPreviewOpener = null;
   let shopProfile=null,shopPoint=null,customProducts=[];
+  let shopPublicVersionAvailable=false;
   let customOfferStatus=new Map();
   let shopLogoPath=null,shopCoverPath=null,customImagePath=null;
   const shopReviewWords={
     fr:{none:'Profil privé · informations non soumises',requested:'Demande de validation NextGen enregistrée · en attente',approved:'Boutique approuvée et visible dans l’annuaire',rejected:'Boutique refusée · corrigez puis demandez une nouvelle validation',
+      pendingLive:'Modification en attente · votre dernière boutique approuvée reste visible',
       draft:'Brouillon privé · à examiner par NextGen',productApproved:'Produit approuvé · publication manuelle requise',
       productPublished:'Offre publiée',productPaused:'Offre suspendue'},
     ar:{none:'ملف خاص · لم يُرسل للمراجعة',requested:'تم إرسال طلب مراجعة NextGen · قيد الانتظار',approved:'المتجر معتمد ويظهر في الدليل',rejected:'تم رفض المتجر · صحح المعلومات واطلب المراجعة مجدداً',
+      pendingLive:'التغييرات قيد المراجعة · النسخة المعتمدة السابقة لا تزال ظاهرة',
       draft:'مسودة خاصة · بانتظار مراجعة NextGen',productApproved:'منتج معتمد · يتطلب النشر يدوياً',
       productPublished:'العرض منشور',productPaused:'العرض متوقف'},
     en:{none:'Private profile · not submitted for review',requested:'NextGen review requested · awaiting decision',approved:'Storefront approved and listed',rejected:'Storefront rejected · revise and request another review',
+      pendingLive:'Changes pending review · your last approved storefront stays visible',
       draft:'Private draft · awaiting NextGen review',productApproved:'Product approved · manual publication required',
       productPublished:'Offer published',productPaused:'Offer paused'},
   }[lang];
@@ -118,7 +122,7 @@
   function updateShopShare(){
     const company=companies.find(row=>row.id===companySelect.value);
     const slug=company?.slug;
-    const approved=accessToken&&shopProfile?.review_status==='approved'
+    const approved=accessToken&&shopPublicVersionAvailable===true
       &&shopProfile?.publication_requested===true
       &&typeof slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
       &&slug.length<=90;
@@ -128,6 +132,10 @@
       '/boutique/'+encodeURIComponent(slug)+'/':'';
     const field=el('distrib-shop-share-url');
     field.value=url;
+    const dashboardLink=el('distrib-public-store');
+    dashboardLink.hidden=!url;
+    if(url)dashboardLink.href='/'+lang+'/boutique/'+encodeURIComponent(slug)+'/';
+    else dashboardLink.removeAttribute('href');
     el('distrib-shop-share-copy').disabled=!url;
     const open=el('distrib-shop-share-open');
     open.hidden=!url;
@@ -160,6 +168,7 @@
     updateClientPreviewAvailability();
     clearPrivateMediaBlobs();
     shopProfile=null;shopPoint=null;customProducts=[];
+    shopPublicVersionAvailable=false;
     customOfferStatus=new Map();
     shopLogoPath=null;shopCoverPath=null;customImagePath=null;
     updateShopShare();
@@ -201,9 +210,10 @@
     el('distrib-shop-website').value=p.website_url||'';
     el('distrib-shop-public-request').checked=p.publication_requested===true;
     el('distrib-shop-review-state').textContent=p.review_status==='approved'
-      ?shopReviewWords.approved:p.review_status==='rejected'
-        ?shopReviewWords.rejected:p.publication_requested===true
-          ?shopReviewWords.requested:shopReviewWords.none;
+      ?shopReviewWords.approved:shopPublicVersionAvailable&&p.publication_requested===true
+        ?shopReviewWords.pendingLive:p.review_status==='rejected'
+          ?shopReviewWords.rejected:p.publication_requested===true
+            ?shopReviewWords.requested:shopReviewWords.none;
     shopLogoPath=p.logo_path||null;shopCoverPath=p.cover_path||null;
     updateShopShare();
     for(const [id,path]of [['distrib-shop-logo-preview',shopLogoPath],['distrib-shop-cover-preview',shopCoverPath]]){
@@ -403,6 +413,7 @@
       ]);
       if(session!==accessToken||id!==companySelect.value)return;
       shopProfile=info.profile;shopPoint=info.point;
+      shopPublicVersionAvailable=info.publicVersionAvailable===true;
       customProducts=items.products||[];
       shopFill();drawCustom();
       clientShopReady=true;updateClientPreviewAvailability();
@@ -438,7 +449,9 @@
       const result=await call('shop-profile',{method:'POST',auth:true,
         body:{distributorId:id,profile,point:currentPointPayload()}});
       if(session!==accessToken||id!==companySelect.value)return;
-      shopProfile=result.profile;shopPoint=result.point;shopFill();
+      shopProfile=result.profile;shopPoint=result.point;
+      shopPublicVersionAvailable=result.publicVersionAvailable===true;
+      shopFill();
       if(el('distrib-client-dialog').open)renderClientPreview();
       shopStatus('distrib-shop-profile-status',lang==='fr'?'Profil enregistré en privé.':lang==='ar'?'تم حفظ الملف بشكل خاص.':'Private profile saved.');
       if(!el('distrib-store-preview').hidden)renderStorePreview();
@@ -468,7 +481,9 @@
       const result=await call('shop-profile',{method:'POST',auth:true,
         body:{distributorId:id,profile,point:currentPointPayload()}});
       if(session!==accessToken||id!==companySelect.value)return;
-      shopProfile=result.profile;shopPoint=result.point;shopFill();
+      shopProfile=result.profile;shopPoint=result.point;
+      shopPublicVersionAvailable=result.publicVersionAvailable===true;
+      shopFill();
       if(el('distrib-client-dialog').open)renderClientPreview();
       shopStatus('distrib-shop-location-status',lang==='fr'?'Magasin enregistré.':lang==='ar'?'تم حفظ المتجر.':'Store saved.');
     }catch{shopStatus('distrib-shop-location-status',labels.failed,true)}
@@ -678,7 +693,8 @@
     el('distrib-profile-wilaya').textContent=company.wilaya||'—';
     el('distrib-profile-role').textContent=company.role||'—';
     const link=el('distrib-public-store');
-    if(typeof company.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company.slug)){
+    if(shopPublicVersionAvailable&&shopProfile?.publication_requested===true
+      &&typeof company.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company.slug)){
       link.href='/'+lang+'/boutique/'+encodeURIComponent(company.slug)+'/';
       link.hidden=false;
     }else{
