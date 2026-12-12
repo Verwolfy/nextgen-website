@@ -12,19 +12,29 @@ export async function onRequestGet({request,env}) {
   const secret=env?.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY;
   if(typeof secret!=='string'||secret.length<40||secret===settings.key)
     return reply(503,{ok:false,code:'DIRECTORY_SECRET_MISSING'});
+  // Storefronts request only their own approved merchant; the directory
+  // retains its full listing. No user-supplied database IDs are trusted.
+  const sellerSlug=new URL(request.url).searchParams.get('seller');
+  if(sellerSlug!==null&&(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(sellerSlug)||sellerSlug.length>90))
+    return reply(400,{ok:false,code:'INVALID_SELLER'});
   try {
     const upstream=await fetch(settings.dbUrl+'/rest/v1/site_distrib_distributeurs'
       +'?select=id,slug,business_name,wilaya,commune,public_phone,public_email,status,visible'
-      +'&status=eq.approved&visible=eq.true&order=business_name.asc&limit=501',{
+      +'&status=eq.approved&visible=eq.true&order=business_name.asc&limit=501'
+      +(sellerSlug?'&slug=eq.'+encodeURIComponent(sellerSlug):''),{
       headers:{apikey:secret,accept:'application/json'},
       signal:AbortSignal.timeout(7500),
     });
     if(!upstream.ok)throw Error('Directory unavailable');
     const rows=await upstream.json();
+    if(!Array.isArray(rows)||rows.length>500||(sellerSlug&&rows.length>1))
+      return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
+    if(rows.length===0)return reply(200,{ok:true,distributors:[]});
+    const scope=sellerSlug?'&distributor_id=eq.'+encodeURIComponent(rows[0].id):'';
     const [profilesResponse,pointsResponse]=await Promise.all([
-      fetch(settings.dbUrl+'/rest/v1/site_distrib_profils_boutique?select=distributor_id,logo_path,cover_path,description_fr,description_ar,description_en,facebook_url,website_url,whatsapp_number,contact_phone,publication_requested,review_status&limit=501',{
+      fetch(settings.dbUrl+'/rest/v1/site_distrib_profils_boutique?select=distributor_id,logo_path,cover_path,description_fr,description_ar,description_en,facebook_url,website_url,whatsapp_number,contact_phone,publication_requested,review_status&limit=501'+scope,{
         headers:{apikey:secret,accept:'application/json'},signal:AbortSignal.timeout(7500)}),
-      fetch(settings.dbUrl+'/rest/v1/site_distrib_points_vente?select=distributor_id,address,commune,wilaya,latitude,longitude,opening_hours&limit=501',{
+      fetch(settings.dbUrl+'/rest/v1/site_distrib_points_vente?select=distributor_id,address,commune,wilaya,latitude,longitude,opening_hours&limit=501'+scope,{
         headers:{apikey:secret,accept:'application/json'},signal:AbortSignal.timeout(7500)}),
     ]);
     if(!profilesResponse.ok||!pointsResponse.ok)throw Error('Store profiles unavailable');
