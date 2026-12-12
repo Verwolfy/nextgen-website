@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {calculateDemand,planPackages,packageOptions,modeForProduct,unitForProduct} from '../public/scripts/fenek-calculator.mjs';
+import {calculateDemand,rectangleArea,planPackages,packageOptions,modeForProduct,unitForProduct} from '../public/scripts/fenek-calculator.mjs';
 
 const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const catalogue=JSON.parse(src('src/data/catalogue-projets.json'));
@@ -21,6 +21,17 @@ test('all 50 references have a calculator mode and an actual catalogue presentat
     assert.ok(p.conditionnements.length>0,p.code);
   }
 });
+test('visitor can enter a known area or dimensions in metres',()=>{
+  assert.equal(rectangleArea(8,5),40);
+  assert.equal(rectangleArea(2.5,3.2),8);
+  assert.throws(()=>rectangleArea(-1,4));
+  assert.throws(()=>rectangleArea(2,NaN));
+  assert.throws(()=>rectangleArea(200000,200000));
+  const script=src('public/scripts/fenek-calculator.mjs');
+  assert.match(script,/id='fenek-calc-measure'/);
+  assert.match(script,/areaVariant==='rectangle'/);
+});
+
 test('visitor-provided kg/m2 rate and coats, waste once and only once',()=>{
   const result=calculateDemand('surface',{area:40,rate:4,coats:2,waste:10});
   assert.equal(result.base,320);
