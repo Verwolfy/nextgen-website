@@ -169,3 +169,30 @@ test('after revocation of every offer the next request stops before seller data'
     assert.deepEqual(revoked.paths,['site_distrib_offres']);
   });
 });
+
+
+test('one merchant storefront receives only its currently approved public offers',async()=>{
+  const fake=upstream();
+  await withFetch(fake.fetch,async()=>{
+    const r=await catalogue({request:new Request(url+'?seller=s1'),env});
+    assert.equal(r.status,200);
+    const data=await r.json();
+    assert.deepEqual(data.offers.map(o=>o.offerId),['approved','custom']);
+    assert.ok(data.offers.every(o=>o.seller.slug==='s1'));
+    assert.match(r.headers.get('cache-control'),/no-store/);
+  });
+  await withFetch(upstream().fetch,async()=>{
+    const r=await catalogue({request:new Request(url+'?seller=s2'),env});
+    assert.deepEqual((await r.json()).offers,[]);
+  });
+});
+
+test('malformed shop selector never performs a Supabase catalogue query',async()=>{
+  await withFetch(async()=>{throw Error('no upstream for invalid selector');},async()=>{
+    for(const seller of ['%2e%2e','white%20space','%5Bsql%5D','a'.repeat(91),'']){
+      const r=await catalogue({request:new Request(url+'?seller='+seller),env});
+      assert.equal(r.status,400,seller);
+      assert.equal((await r.json()).code,'INVALID_SELLER');
+    }
+  });
+});
