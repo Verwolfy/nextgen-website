@@ -75,7 +75,7 @@ class TestEditorialHubs(unittest.TestCase):
         self.assertIn('".range-overview-card"', check)
         self.assertIn('".industrial-step"', check)
         self.assertIn('".resource-card"', check)
-        self.assertIn('42 browser route/viewport', check)
+        self.assertIn('36 browser route/viewport', check)
 
 
 if __name__ == "__main__":
