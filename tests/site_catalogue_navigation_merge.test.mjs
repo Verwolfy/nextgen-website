@@ -6,10 +6,10 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('public header has a single FENEK catalogue entry followed by the shop icon after contact',()=>{
   const layout=read('src/layouts/Layout.astro');
   const site=read('src/data/site.ts');
-  assert.match(layout,/const navSections = \['a-propos','catalogue','ressources','contact','distributeurs'\] as const/);
+  assert.match(layout,/const navSections = \['a-propos','catalogue','calculateur','ressources','contact','distributeurs'\] as const/);
   assert.doesNotMatch(layout,/const navSections = \[[^\n]*'gammes'/);
-  assert.match(layout,/class=\{s==='distributeurs'\?'nav-shop-icon':undefined\}/);
-  assert.match(layout,/aria-label=\{s==='distributeurs'\?t\.menu\[s\]:undefined\}/);
+  assert.match(layout,/class=\{s==='distributeurs'\?'nav-shop-icon':s==='calculateur'\?'nav-calculator-icon':undefined\}/);
+  assert.match(layout,/aria-label=\{s==='distributeurs'\|\|s==='calculateur'\?navText\(s\):undefined\}/);
   assert.match(layout,/class="mobile-shop-label"/);
   assert.match(site,/catalogue:'Catalogue FENEK'/);
   assert.match(site,/catalogue:'كتالوج FENEK'/);
