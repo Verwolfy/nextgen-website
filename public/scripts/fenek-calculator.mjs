@@ -298,7 +298,8 @@ function setupCalculator(){
     if(/^\/images\/illustrations\/produits\/[a-z0-9-]+\.webp$/.test(p.image)){
       photo.src=p.image;photo.alt=p.name;photo.hidden=false;
     }
-    one('#fenek-calc-mode').textContent=t.mode[mode];
+    one('#fenek-calc-mode').textContent=mode==='thickness'&&thicknessVariant==='volume'
+      ?t.thicknessMethod.volume:t.mode[mode];
     status.textContent=mode==='unsupported'?t.unsupported:t.enter;
     if(mode==='unsupported')return;
     const fields=[];
@@ -415,7 +416,14 @@ function setupCalculator(){
       result.hidden=false;status.textContent=t.help;
     }catch{status.textContent=t.invalid;}
   }
-  range.addEventListener('change',showProducts);
+  range.addEventListener('change',()=>{
+    showProducts();
+    if(select.value){
+      const next=new URL(location.href);
+      next.searchParams.set('produit',select.value);
+      history.replaceState(null,'',next.pathname+next.search);
+    }
+  });
   select.addEventListener('change',()=>{
     const url=new URL(location.href);url.searchParams.set('produit',select.value);
     history.replaceState(null,'',url.pathname+url.search);
