@@ -4,9 +4,11 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('seller storefront is independent from institutional NextGen Layout and trilingual RTL',()=>{
- const page=read('src/pages/[lang]/boutique/index.astro');
- assert.match(page,/getStaticPaths\(\)/);
- assert.match(page,/languages\.map\(lang/);
+ const page=read('src/components/DistributorStorefront.astro');
+ const home=read('src/pages/[lang]/boutique/index.astro');
+ assert.match(home,/getStaticPaths\(\)/);
+ assert.match(home,/languages\.map\(lang/);
+ assert.match(home,/view="home"/);
  assert.match(page,/<html lang=\{lang\} dir=\{lang==='ar'\?'rtl':'ltr'\}>/);
  assert.doesNotMatch(page,/import Layout from|<Layout lang=/);
  assert.match(page,/data-standalone-shop="true"/);
@@ -17,13 +19,13 @@ test('seller storefront is independent from institutional NextGen Layout and tri
   assert.ok(page.includes('id="'+id+'"'),id);
  for(const locale of ['fr:{title:', 'ar:{title:', 'en:{title:'])assert.ok(page.includes(locale),locale);
  assert.match(page,/languages\.map\(l=><a data-shop-lang=\{l\}/);
- assert.match(page,/v=20261212-brand-shop-v2/);
+ assert.match(page,/v=20261212-merchant-pages-v1/);
  assert.match(page,/meta name="robots" content="noindex,nofollow"/);
  assert.doesNotMatch(page,/data-pagefind-body|\bNGMembers\b|\bSiteSearch\b/);
 });
 
 test('buyers can always return to the NextGen homepage from merchant navigation and footer',()=>{
- const page=read('src/pages/[lang]/boutique/index.astro');
+ const page=read('src/components/DistributorStorefront.astro');
  for(const [language,label] of [
    ['fr', "nextgenReturn:'Retour NextGen'"],
    ['ar', "nextgenReturn:'العودة إلى NextGen'"],
@@ -43,7 +45,7 @@ test('buyers can always return to the NextGen homepage from merchant navigation 
 test('directory links to white-label page but old buyer URL stays available',()=>{
  const js=read('public/scripts/site-distrib-directory.js');
  const old=read('src/pages/[lang]/distributeurs/boutique/index.astro');
- const page=read('src/pages/[lang]/boutique/index.astro');
+ const page=read('src/components/DistributorStorefront.astro');
  assert.ok(js.includes("const storeUrl=s=>'/'+lang+'/boutique/'+encodeURIComponent(s)+'/'"));
  assert.match(js,/const standalone=shop\?\.dataset\.standaloneShop==='true'/);
  assert.match(js,/const routeSlug=location\.pathname\.match/);
@@ -57,16 +59,59 @@ test('directory links to white-label page but old buyer URL stays available',()=
  assert.match(js,/if\(!seller\|\|!Object\.hasOwn\(seller,'description'\)\)throw Error\('Unknown seller'\)/);
  assert.match(js,/name\.textContent=seller\.name/);
  assert.match(js,/topName\.textContent=seller\.name/);
- assert.ok(js.includes("a.href='/'+language+'/boutique/'+encodeURIComponent(seller.slug)+'/'"));
+ assert.ok(js.includes("a.href='/'+language+'/boutique/'+encodeURIComponent(sellerSlug)+'/'+storeSubpath(view)"));
  assert.match(js,/document\.title=standalone/);
  assert.match(page,/href=\{'\/'\+lang\+'\/distributeurs\/'\}/);
  assert.match(old,/id="ng-public-shop"/);
  assert.match(old,/site-distrib-directory\.js/);
 });
 
+test('Accueil, Nos produits and Notre magasin are three independently routable seller pages',()=>{
+ const home=read('src/pages/[lang]/boutique/index.astro');
+ const products=read('src/pages/[lang]/boutique/produits/index.astro');
+ const contact=read('src/pages/[lang]/boutique/magasin/index.astro');
+ const page=read('src/components/DistributorStorefront.astro');
+ const js=read('public/scripts/site-distrib-directory.js');
+ const redirects=read('public/_redirects');
+
+ assert.match(home,/view="home"/);
+ assert.match(products,/view="products"/);
+ assert.match(contact,/view="contact"/);
+ for(const wrapper of [home,products,contact]){
+   assert.match(wrapper,/getStaticPaths\(\)/);
+   assert.match(wrapper,/DistributorStorefront/);
+   assert.match(wrapper,/languages\.map\(lang/);
+ }
+ for(const [view,path] of [['home','boutique/'],['products','boutique/produits/'],['contact','boutique/magasin/']]){
+   assert.ok(page.includes('data-shop-nav="'+view+'"'));
+   assert.ok(page.includes("view==='"+view+"'"));
+ }
+ assert.match(page,/data-shop-view=\{view\}/);
+ assert.match(page,/hidden=\{view!=='home'\}/);
+ assert.match(page,/hidden=\{view!=='products'\}/);
+ assert.match(page,/hidden=\{view!=='contact'\}/);
+ assert.doesNotMatch(page,/href="#shop-(accueil|products|contact)"[^>]*>\{text\.(home|products|contact)\}/);
+ assert.match(js,/const storeSubpath=view=>view==='products'\?'produits\/'/);
+ assert.match(js,/const storePageUrl=\(seller,view\)=>storeUrl\(seller\)\+storeSubpath\(view\)/);
+ assert.match(js,/for\(const anchor of shop\.querySelectorAll\('\[data-shop-nav\]'\)\)/);
+ assert.match(js,/const slug=routeSlug\|\|new URL/);
+ assert.match(js,/if\(standalone&&view!=='products'\)return/);
+ for(const language of ['fr','ar','en']){
+   for(const [subpage,target] of [['produits','produits'],['magasin','magasin']]){
+     for(const tail of ['','/']){
+       const rule='/'+language+'/boutique/:vendeur/'+subpage+tail+' /'+language+'/boutique/'+target+'/ 200';
+       assert.ok(redirects.includes(rule),rule);
+     }
+   }
+ }
+ const gate=read('scripts/verify_fenek_deployment.mjs');
+ assert.match(gate,/merchantPage=source\.match/);
+ assert.match(gate,/\(produits\|magasin\)/);
+});
+
 test('branded catalogue still excludes drafts and respects controlled media URLs',()=>{
  const js=read('public/scripts/site-distrib-directory.js');
- const page=read('src/pages/[lang]/boutique/index.astro');
+ const page=read('src/components/DistributorStorefront.astro');
  assert.match(js,/trustedImage\(seller\.logoUrl\)/);
  assert.match(js,/trustedImage\(seller\.coverUrl\)/);
  assert.match(js,/trustedImage\(product\.imageUrl\)/);
@@ -81,7 +126,7 @@ test('branded catalogue still excludes drafts and respects controlled media URLs
 });
 
 test('public merchant experience exposes only safe share, search and contact affordances',()=>{
- const page=read('src/pages/[lang]/boutique/index.astro');
+ const page=read('src/components/DistributorStorefront.astro');
  const js=read('public/scripts/site-distrib-directory.js');
  for(const id of ['ng-shop-share','ng-shop-share-feedback','ng-shop-quick-actions',
  'ng-shop-quick-call','ng-shop-quick-whatsapp','ng-shop-quick-gps','ng-shop-tools',
