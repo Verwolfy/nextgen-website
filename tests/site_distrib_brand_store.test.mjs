@@ -100,7 +100,12 @@ test('public store editions keep the last approved snapshot with strict database
  assert.match(publicApi,/site_distrib_boutiques_versions_publiques\?select=distributor_id,profile,point/);
  assert.match(publicApi,/visibleIds=new Set\(profiles\.filter\(p=>p\.publication_requested===true\)/);
  assert.match(media,/site_distrib_boutiques_versions_publiques/);
- assert.match(media,/profiles\[0\]\.publication_requested!==true/);
+ assert.match(media,/rpc\/site_distrib_eligible_public_sellers_v1/);
+ assert.match(read('functions/api/site-distrib/public-catalogue.js'),/rpc\/site_distrib_eligible_public_sellers_v1/);
+ const eligibleSql=read('commerce/spec/site_distrib_v10b_eligible_public_sellers.sql');
+ assert.match(eligibleSql,/join public\.site_distrib_boutiques_versions_publiques/);
+ assert.match(eligibleSql,/p\.publication_requested=true/);
+ assert.match(eligibleSql,/revoke all on function public\.site_distrib_eligible_public_sellers_v1\(\)/);
  assert.match(privateApi,/publicVersionAvailable:hasApprovedVersion/);
  assert.match(privateApi,/publicVersionAvailable:await publicVersionAvailable/);
  assert.match(portal,/shopPublicVersionAvailable===true/);
