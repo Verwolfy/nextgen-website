@@ -255,7 +255,6 @@ function setupCalculator(){
   const photo=one('#fenek-calc-photo'),detail=one('#fenek-calc-detail');
   const feedback=one('#fenek-calc-feedback'),copyButton=one('#fenek-calc-copy');
   const sourceBox=one('#fenek-calc-source'),sourceLink=one('#fenek-calc-source-link');
-  const sourceName=one('#fenek-calc-source-name'),sourceMethod=one('#fenek-calc-source-method');
   const currentBenchmark=()=>comparableFor(products.find(p=>p.slug===select.value));
   const shareText=()=>[root.dataset.title,select.selectedOptions[0]?.textContent,
     summary.innerText,...(currentBenchmark()?[t.reference+': '+currentBenchmark().product,
@@ -306,13 +305,14 @@ function setupCalculator(){
     const benchmark=comparableFor(p);
     sourceBox.hidden=!benchmark||mode==='unsupported';
     if(benchmark&&mode!=='unsupported'){
-      sourceName.textContent=t.reference+': '+benchmark.product;
-      sourceMethod.textContent=benchmark.method;
       sourceLink.href=benchmark.source;
-      sourceLink.textContent=t.openSource;
+      const sourceLabel=t.openSource+' — '+benchmark.product;
+      sourceLink.setAttribute('aria-label',sourceLabel);
+      sourceLink.title=sourceLabel;
     }else{
       sourceLink.removeAttribute('href');
-      sourceName.textContent='';sourceMethod.textContent='';
+      sourceLink.removeAttribute('aria-label');
+      sourceLink.removeAttribute('title');
     }
     detail.hidden=false;detail.href='/'+lang+'/catalogue/'+encodeURIComponent(p.slug)+'/';
     if(/^\/images\/illustrations\/produits\/[a-z0-9-]+\.webp$/.test(p.image)){
