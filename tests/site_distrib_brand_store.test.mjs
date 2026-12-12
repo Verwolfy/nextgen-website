@@ -29,6 +29,7 @@ test('directory links to white-label page but old buyer URL stays available',()=
  assert.ok(js.includes("const storeUrl=s=>'/'+lang+'/boutique/'+encodeURIComponent(s)+'/'"));
  assert.match(js,/const standalone=shop\?\.dataset\.standaloneShop==='true'/);
  assert.match(js,/const routeSlug=location\.pathname\.match/);
+ assert.match(js,/location\.replace\(storeUrl\(slug\)\)/);
  const redirects=read('public/_redirects');
  for(const language of ['fr','ar','en']) assert.ok(redirects.includes('/'+language+'/boutique/:vendeur/ /'+language+'/boutique/ 200'));
  assert.match(js,/seller=data\.distributors\?\.find\(x=>x\.slug===slug\)/);
