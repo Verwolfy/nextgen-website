@@ -19,6 +19,9 @@ const suffix=Astro.url.pathname.replace(/^\/(?:fr|ar|en)/,'') || '/';
 const translate=(next:Lang)=>`/${next}${suffix}`.replace(/\/+/g,'/');
 const publicOrigin=Astro.site?.origin ?? 'https://nextgen-buildingsolutions.com';
 const canonical=publicOrigin+Astro.url.pathname;
+// Keep account and admin shells outside search engines, even if a crawler
+// disregards robots.txt. This is NOT an authorization mechanism.
+const privateShell=/^\/(?:fr|ar|en)\/(?:admin|espace-distributeur|espace-pro)(?:\/|$)/.test(Astro.url.pathname);
 const whats=`https://wa.me/${brand.whatsapp}`;
 const navSections = ['a-propos','catalogue','calculateur','ressources','contact','distributeurs'] as const;
 const calcLabel:Record<Lang,string>={fr:'Calculateur de chantier',ar:'حاسبة كميات مواد البناء',en:'Material calculator'};
@@ -45,7 +48,7 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
   <meta name="theme-color" content="#f8fafb" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="description" content={description} />
-  <meta name="robots" content="noindex,nofollow" />
+  <meta name="robots" content={privateShell?'noindex,nofollow,noarchive':'index,follow'} />
   {preloadWelcomePoster && <link rel="preload" as="image" href={welcomePosterUrl} fetchpriority="high" />}
   <meta property="og:title" content={pageTitle} /><meta property="og:description" content={description} /><meta property="og:type" content="website" />
   <meta property="og:url" content={canonical} /><meta property="og:site_name" content={brand.name} />
