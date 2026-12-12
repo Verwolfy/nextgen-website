@@ -33,6 +33,7 @@ function upstream({zones=[{wilaya:'Alger',commune:null,delivery_method:'both',vi
  const calls=[];
  const data={
   site_distrib_distributeurs:sellers,
+  site_distrib_eligible_public_sellers_v1:sellers,
   site_distrib_offres:[offer(OFFER,'seller-one',price),...(extraOffer?[extraOffer]:[])],
   site_produits:[product],
   site_distrib_autorisations_fenek:[{source_pf_id:'PF-1',sale_authorized:true}],
