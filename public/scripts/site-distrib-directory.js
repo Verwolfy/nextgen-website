@@ -254,7 +254,11 @@
       contacts=$('ng-shop-contacts'),list=$('ng-shop-offers'),
       status=$('ng-shop-status');
     const unavailable=()=>{
-      if(standalone)shop.dataset.state='unavailable';
+      if(standalone){
+        shop.dataset.state='unavailable';
+        const notice=$('ng-shop-unavailable');
+        if(notice)notice.hidden=false;
+      }
       status.textContent=translations.storeMissing;
       status.classList.add('shop-empty-state');
     };
