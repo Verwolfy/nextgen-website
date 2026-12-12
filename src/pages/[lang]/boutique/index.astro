@@ -26,7 +26,7 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
     <title>{text.title}</title>
   </head>
   <body>
-    <a class="merchant-skip" href="#ng-shop-offers">{text.skip}</a>
+    <a class="merchant-skip" href="#shop-products">{text.skip}</a>
     <div class="merchant-shell" id="ng-public-shop" data-lang={lang} data-standalone-shop="true">
       <header class="merchant-header">
         <div class="merchant-width merchant-header-inner">
@@ -36,7 +36,7 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
           </a>
           <nav class="merchant-nav" aria-label={text.home}>
             <a href="#shop-accueil">{text.home}</a>
-            <a href="#ng-shop-offers">{text.products}</a>
+            <a href="#shop-products">{text.products}</a>
             <a href="#shop-contact">{text.contact}</a>
           </nav>
           <div class="merchant-locales" aria-label={text.language}>
@@ -54,10 +54,10 @@ const fenekVisuals=Object.fromEntries(catalogueProjects.map(p=>[p.slug,conceptPa
             <h1 id="ng-shop-title">{text.title}</h1>
             <p id="ng-shop-description" class="merchant-description"></p>
             <p id="ng-shop-location" class="merchant-region"></p>
-            <a class="merchant-cta" href="#ng-shop-offers">{text.discover}<span aria-hidden="true"> ↓</span></a>
+            <a class="merchant-cta" href="#shop-products">{text.discover}<span aria-hidden="true"> ↓</span></a>
           </div>
         </section>
-        <section id="ng-shop-offers" class="merchant-section merchant-width" aria-labelledby="merchant-products-heading">
+        <section id="shop-products" class="merchant-section merchant-width" aria-labelledby="merchant-products-heading">
           <div class="merchant-section-head">
             <div>
               <span class="merchant-eyebrow">{text.products}</span>
