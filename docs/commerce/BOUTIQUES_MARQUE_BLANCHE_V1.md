@@ -24,11 +24,15 @@ La disponibilité réelle des redirections internes 200 doit être contrôlée s
 - L'achat/paiement/commande, la facturation et la livraison ne sont pas activés par ce lot. L'activation commerciale nécessite d'abord le chantier distinct de publication des offres et de commande de bout en bout, sous responsabilité du vendeur.
 - **Aucun nouveau domaine DNS, sous-domaine wildcard, certificat ou table Supabase de mapping de domaines n'a été créé automatiquement.** Aucun nom de domaine appartenant à un commerçant n'est connu/vérifié à ce jour.
 
-## Parcours pour un vrai domaine marchand (lot V2, non activé)
+## Décision du propriétaire : conserver le domaine NextGen (12 décembre 2026)
 
-On recommande une architecture multi-boutiques avec **une seule application** et une table future dédiée `site_distrib_domaines_boutique` : `distributor_id`, `hostname` unique normalisé, `verification_status`, `dns_challenge_hash`, `ssl_status`, `approved_at`, `disabled_at`, dates d'audit. L'API serveur doit résoudre l'en-tête Host seulement contre les **domaines explicitement validés et approuvés** ; ne jamais faire confiance à un paramètre fourni par le visiteur pour choisir une boutique hors du contrôle public. Refuser en 404 tout domaine inconnu ou retiré. RLS/admin séparent les distributeurs et la gestion DNS. Le service domaines est soumis à vérification de propriété DNS/TXT et à certificat TLS actif avant la publication du lien. Cloudflare for SaaS/custom hostnames peut être évalué suivant le nombre de vendeurs et les coûts réels ; pour une petite phase pilote, une configuration explicite de domaine côté Pages/Worker peut suffire, après étude.
- 
-**Séquence V2 à approuver :** distributeur soumet son domaine → NextGen vérifie DNS et propriété → émet HTTPS → active host->seller approuvé → teste URL publique et partage → remplace les canoniques/QR → prépare SEO localisé → garantit une désactivation immédiate. Au changement de domaine, prévoir redirection de l'ancienne URL publique et éventuelle réémission des QR commerciaux.
+**Choix retenu et définitif pour le périmètre actuel :** toutes les vitrines indépendantes utilisent une adresse courte sous le domaine principal NextGen, par exemple `https://nextgen-buildingsolutions.com/fr/boutique/ets-benamara-fils/`. Les traductions utilisent `/ar/` ou `/en/`, avec le même slug.
+
+Il **n'est pas prévu** de connecter un domaine de magasin, de créer un sous-domaine spécifique, de gérer des certificats pour des domaines tiers ou de déployer Cloudflare for SaaS. Il n'est donc pas nécessaire de créer de table Supabase `site_distrib_domaines_boutique`, ni de système de routage par en-tête Host.
+
+La **marque blanche est visuelle et commerciale**, et non une propriété de domaine : chaque vendeur garde son logo, sa bannière, son contenu et son catalogue approuvé. L'adresse publique propre, le QR code et les boutons de partage actuellement livrés constituent le parcours officiel.
+
+L'ancienne étude de domaines personnels est classée **non retenue** ; ne la réintroduire qu'en cas de demande explicite du propriétaire.
 
 ## Recette et critères d'acceptation V1
 
