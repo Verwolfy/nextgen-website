@@ -53,7 +53,7 @@ class RetiredVisualizationGuards(unittest.TestCase):
     def test_npm_install_graph_excludes_model_dependencies(self):
         package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
-        self.assertEqual(package["dependencies"], {"astro": "6.4.6"})
+        self.assertEqual(package["dependencies"], {"astro": "7.5.1"})
         self.assertEqual(lock["packages"][""]["dependencies"], package["dependencies"])
         self.assertNotIn("node_modules/@google/model-viewer", lock["packages"])
         self.assertNotIn("node_modules/three", lock["packages"])
