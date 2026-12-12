@@ -31,18 +31,24 @@ export async function onRequestGet({request,env}) {
       return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
     if(rows.length===0)return reply(200,{ok:true,distributors:[]});
     const scope=sellerSlug?'&distributor_id=eq.'+encodeURIComponent(rows[0].id):'';
-    const [profilesResponse,pointsResponse]=await Promise.all([
-      fetch(settings.dbUrl+'/rest/v1/site_distrib_profils_boutique?select=distributor_id,logo_path,cover_path,description_fr,description_ar,description_en,facebook_url,website_url,whatsapp_number,contact_phone,publication_requested,review_status&limit=501'+scope,{
+    // The current draft controls the instant opt-out. Commercial identity and
+    // location are read ONLY from the last network-approved snapshot, so a
+    // pending edit cannot silently change the public shop or its media.
+    const [profilesResponse,versionsResponse]=await Promise.all([
+      fetch(settings.dbUrl+'/rest/v1/site_distrib_profils_boutique?select=distributor_id,publication_requested&limit=501'+scope,{
         headers:{apikey:secret,accept:'application/json'},signal:AbortSignal.timeout(7500)}),
-      fetch(settings.dbUrl+'/rest/v1/site_distrib_points_vente?select=distributor_id,address,commune,wilaya,latitude,longitude,opening_hours&limit=501'+scope,{
+      fetch(settings.dbUrl+'/rest/v1/site_distrib_boutiques_versions_publiques?select=distributor_id,profile,point&limit=501'+scope,{
         headers:{apikey:secret,accept:'application/json'},signal:AbortSignal.timeout(7500)}),
     ]);
-    if(!profilesResponse.ok||!pointsResponse.ok)throw Error('Store profiles unavailable');
-    const [profiles,points]=await Promise.all([profilesResponse.json(),pointsResponse.json()]);
-    if(!Array.isArray(profiles)||!Array.isArray(points)||profiles.length>500||points.length>500)
-      throw Error('Incomplete store data');
-    const profileMap=new Map(profiles.filter(p=>p.review_status==='approved'&&p.publication_requested===true).map(p=>[p.distributor_id,p]));
-    const pointMap=new Map(points.map(p=>[p.distributor_id,p]));
+    if(!profilesResponse.ok||!versionsResponse.ok)throw Error('Approved snapshots unavailable');
+    const [profiles,versions]=await Promise.all([profilesResponse.json(),versionsResponse.json()]);
+    if(!Array.isArray(profiles)||!Array.isArray(versions)||profiles.length>500||versions.length>500)
+      throw Error('Incomplete approved shop data');
+    const visibleIds=new Set(profiles.filter(p=>p.publication_requested===true).map(p=>p.distributor_id));
+    const versionMap=new Map(versions.filter(v=>visibleIds.has(v.distributor_id)
+      &&v.profile&&typeof v.profile==='object'&&!Array.isArray(v.profile)
+      &&v.point&&typeof v.point==='object'&&!Array.isArray(v.point))
+      .map(v=>[v.distributor_id,v]));
     const imageUrl=(path,kind,seller)=>validMediaPath(path,kind==='logo'?'logos':'covers')
       ?'/api/site-distrib/media?visibility=public&kind='+kind+'&seller='+encodeURIComponent(seller):null;
     if(!Array.isArray(rows)||rows.length>500)
@@ -53,8 +59,9 @@ export async function onRequestGet({request,env}) {
       if(typeof row.slug!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug)
         ||typeof row.business_name!=='string'||row.business_name.trim().length<2)
         return reply(503,{ok:false,code:'DIRECTORY_INCOMPLETE'});
-      const profile=profileMap.get(row.id);
-      const point=profile?pointMap.get(row.id):null;
+      const version=versionMap.get(row.id);
+      const profile=version?.profile||null;
+      const point=version?.point||null;
       const entry={
         slug:clean(row.slug,90),name:clean(row.business_name,160),
         wilaya:clean(row.wilaya,120),commune:clean(row.commune,120),
