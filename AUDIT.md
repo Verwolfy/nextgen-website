@@ -181,3 +181,18 @@ Lighthouse Astro 7 : [run 49032876386](https://github.com/Verwolfy/nextgen-websi
 5. Les scores Lighthouse mesurés concernent seulement six scénarios ; **95+ sur toutes les pages, tous les appareils et visites réelles n'est pas établi**.
 
 **Décision autonome :** laisser [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165) **en brouillon non fusionné** ; ne pas publier de code qui pourrait rendre indexables des informations commerciales de présentation sans sauvegarde/recette adéquate. Sans modification de `main`, retour arrière immédiat = abandonner/fermer la PR, production inchangée.
+
+
+## 13. Recette navigateur : nettoyage des attentes obsolètes et état de livraison
+
+Le test de navigateur `scripts/check_browser_pages.py` a été conservé actif et corrigé de manière causale pour les évolutions déjà livrées :
+- Les pages publiques sont désormais attendues avec `index,follow`, pas avec le `noindex` global obsolète ; les espaces privés conservent le blocage.
+- Les filtres locaux de l'annuaire ne sont pas considérés comme des formulaires de collecte ; les vrais formulaires sont toujours interdits sur les pages publiques.
+- La section catalogue contient **deux notes éditoriales distinctes** (gammes et produits) vérifiées par leur rôle et texte non vide, et non une seule.
+- Les quatre gammes sont intégrées au catalogue, tandis que `/gammes/` est une redirection Cloudflare 301 ; le test navigateur ne réclame plus une ancienne page HTML autonome.
+- Nombre de scénarios principaux de navigation mobile/desktop/langues recalculé de **42 à 36** (6 pages publiques × 3 langues × 2 tailles), sans supprimer les vérifications de sécurité, responsive ou RTL propres aux pages restantes. Les autres parcours techniques du script sont toujours présents.
+- Test statique historique `tests/test_editorial_hubs.py` aligné sur ce nouvel inventaire.
+
+**Important :** une assertion adaptée ne constitue pas un succès de recette ; contrôler le statut du dernier run « NextGen protected browser recipe » sur [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165). Si un nouveau défaut apparaît, il reste à corriger ; ne pas annoncer zéro erreur console avant un verdict complet.
+
+**Priorisation de la suite :** sécurité des dépendances résolue sur branche et Lighthouse laboratoire satisfaisant, mais la priorité de publication est maintenant (1) démonstration d'une sauvegarde/restauration Supabase hors production, (2) revue d'indexation publique des contenus provisoires, (3) CI navigateur verte et vérification de préversion, (4) audit Auth Supabase. **Ni suppression de données ni modification DNS/SSL ou production n'a eu lieu.**
