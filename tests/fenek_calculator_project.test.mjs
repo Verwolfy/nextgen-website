@@ -71,6 +71,11 @@ test('product note follows the chosen catalogue reference in FR AR EN',()=>{
   assert.match(page,/description:p\.code==='BOND-C1T'/);
   assert.match(page,/Mortier-colle cimentaire de désignation C1T/);
   assert.match(page,/p\.contenu\?\.\[lang\]\?\.accroche/);
+  assert.doesNotMatch(page,/accroche,p\.contenu\?\.\[lang\]\?\.usages/);
+  const flow=catalogue.find(p=>p.code==='FLOW-SP-PF');
+  for(const locale of ['fr','ar','en']){
+    assert.equal(flow.contenu[locale].accroche,flow.contenu[locale].usages[0]);
+  }
   assert.match(js,/fenek-calc-product-note'\)\.textContent=p\.description/);
   assert.doesNotMatch(page,/<p id="fenek-calc-product-note"[^>]*>\{dict\.help\}/);
 });
