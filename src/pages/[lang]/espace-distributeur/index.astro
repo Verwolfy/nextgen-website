@@ -364,7 +364,7 @@ const localeCodes=['fr','ar','en'] as const;
       const url=(event as CustomEvent<{url:string}>).detail?.url||'';
       image=null;target?.replaceChildren();
       if(download)download.disabled=true;
-      if(!target||!url||!/^https:\/\/nextgen-buildingsolutions\.com\/(?:fr|ar|en)\/boutique\/\?vendeur=[a-z0-9-]+$/.test(url))return;
+      if(!target||!url||!/^https:\/\/nextgen-buildingsolutions\.com\/(?:fr|ar|en)\/boutique\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(url))return;
       try{
         const qr=qrcodegen.QrCode.encodeText(url,qrcodegen.QrCode.Ecc.MEDIUM);
         const border=4,size=qr.size+border*2;
