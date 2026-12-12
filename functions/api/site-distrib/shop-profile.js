@@ -113,6 +113,6 @@ export async function onRequestPost({request,env}){
       throw Error('Atomic storefront save unconfirmed');
     return reply(200,{ok:true,profile:data.profile,point:data.point,
       publicVersionAvailable:await publicVersionAvailable(ctx,id,env),
-      publication:'no_new_version_published'});
+      publication:'not_published'});
   }catch{return reply(503,{ok:false,code:'PROFILE_SAVE_UNAVAILABLE'})}
 }
