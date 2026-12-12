@@ -51,6 +51,18 @@ test('repair mortar thickness: m2 x mm x kg/(m2*mm)',()=>{
   const result=calculateDemand('thickness',{area:35,thickness:12,rate:1.8,waste:0});
   assert.equal(result.quantity,756);
 });
+test('direct mortar volume in cubic metres uses a separately declared kg/m3 rate',()=>{
+  const result=calculateDemand('volume',{bulkVolume:.5,volRate:1800,waste:0});
+  assert.equal(result.quantity,900);
+  assert.equal(result.unit,'kg');
+  const packs=packageOptions(converted(byCode('BOND-R3')));
+  assert.equal(planPackages(result.quantity,'kg',packs).count,36);
+  assert.throws(()=>calculateDemand('volume',{bulkVolume:0,volRate:1800,waste:0}));
+  const js=src('public/scripts/fenek-calculator.mjs');
+  assert.match(js,/id='fenek-calc-thickness-method'/);
+  assert.match(js,/const effectiveMode=mode==='thickness'&&thicknessVariant==='volume'\?'volume':mode/);
+});
+
 test('tile grout calculation with mm geometry and user-provided density',()=>{
   assert.equal(modeForProduct(converted(byCode('BOND-CG2WA'))),'grout');
   const result=calculateDemand('grout',{area:1,tileLength:300,tileWidth:300,
