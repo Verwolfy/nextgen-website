@@ -24,10 +24,10 @@ def check_release(root:Path=ROOT)->dict:
         "No unapproved products may be published"
     )
     robots=(dist/"robots.txt").read_text(encoding="utf-8")
-    assert "Allow: /" in robots and "Disallow: /\\n" not in robots
+    assert "Allow: /" in robots and all(x.strip()!="Disallow: /" for x in robots.splitlines())
     assert (dist/"sitemap.xml").is_file(), "Missing public sitemap"
     headers=(dist/"_headers").read_text(encoding="utf-8")
-    assert "/*\\n  X-Content-Type-Options: nosniff" in headers
+    assert "/*" in headers.splitlines() and "  X-Content-Type-Options: nosniff" in headers
     for lang in ("fr","ar","en"):
         for area in ("admin","espace-distributeur","espace-pro"):
             assert f"/{lang}/{area}/*" in headers
