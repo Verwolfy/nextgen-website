@@ -15,7 +15,7 @@ BASE = Path(__file__).resolve().parents[1]
 DIST = BASE / "dist"
 REPORT = BASE / ".ci-artifacts" / "preprod-contents-manifest.json"
 LANGUAGES = ("fr", "ar", "en")
-SECTIONS = ("gammes", "catalogue", "distributeurs", "ressources",
+SECTIONS = ("catalogue", "distributeurs", "ressources",
             "a-propos", "contact", "mentions-legales", "confidentialite")
 RANGES = ("bond", "proof", "flow", "paint")
 EXPECTED_HEADERS = {
