@@ -15,15 +15,13 @@ async function fetchRows(settings,secret,table,query){
   return rows;
 }
 const publicImage=(kind,id,seller,settings,secret)=>async()=>{
-  const companies=await fetchRows(settings,secret,'site_distrib_distributeurs',
+  const companies=await fetchRows(settings,secret,'rpc/site_distrib_eligible_public_sellers_v1',
     'select=id,status,visible&id=eq.'+seller+'&limit=1');
   if(companies.length!==1||companies[0].status!=='approved'||companies[0].visible!==true)return null;
   if(kind==='logo'||kind==='cover'){
-    const profiles=await fetchRows(settings,secret,'site_distrib_profils_boutique',
-      'select=publication_requested'
-      +'&distributor_id=eq.'+seller+'&limit=1');
-    if(profiles.length!==1||profiles[0].publication_requested!==true)return null;
-    // Never resolve the media object from an unapproved replacement draft.
+    // The common eligible-seller RPC already checks the current opt-in,
+    // network status and approved snapshot. Fetch only the approved media;
+    // never resolve a path from a pending replacement draft.
     const versions=await fetchRows(settings,secret,'site_distrib_boutiques_versions_publiques',
       'select=profile&distributor_id=eq.'+seller+'&limit=1');
     if(versions.length!==1||!versions[0].profile
