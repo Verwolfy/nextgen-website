@@ -24,7 +24,7 @@ const req=(kind,visibility='public',sellerId=seller,productId=product)=>
 const json=value=>new Response(JSON.stringify(value),{
   status:200,headers:{'content-type':'application/json'},
 });
-async function mockData({offer=false,productApproved=true,profileApproved=true}={},run){
+async function mockData({offer=false,productApproved=true,hasPublicVersion=true,publicationRequested=true}={},run){
   const original=globalThis.fetch;
   let storageReads=0;
   globalThis.fetch=async (input,options={})=>{
@@ -32,7 +32,11 @@ async function mockData({offer=false,productApproved=true,profileApproved=true}=
     assert.equal(options.headers?.apikey,env.NEXTGEN_DISTRIB_SUPABASE_SECRET_KEY);
     if(u.pathname.includes('/storage/v1/object/')){
       storageReads+=1;
-      assert.equal(u.pathname,'/storage/v1/object/site-distrib-media/'+obj);
+      assert.ok([
+        '/storage/v1/object/site-distrib-media/'+obj,
+        '/storage/v1/object/site-distrib-media/logos/1e479279-f99b-40b8-aa09-48741ac262d9.jpg',
+        '/storage/v1/object/site-distrib-media/covers/d91e131b-3c32-400b-bd97-c833f8dc4266.jpg',
+      ].includes(u.pathname));
       return new Response(new Uint8Array([137,80,78,71,13,10,26,10,1,2,3,4]),{
         status:200,headers:{'content-type':'image/png'},
       });
@@ -40,9 +44,12 @@ async function mockData({offer=false,productApproved=true,profileApproved=true}=
     if(table==='site_distrib_distributeurs')
       return json([{id:seller,status:'approved',visible:true}]);
     if(table==='site_distrib_profils_boutique')
-      return json([{logo_path:'logos/1e479279-f99b-40b8-aa09-48741ac262d9.jpg',
+      return json([{publication_requested:publicationRequested}]);
+    if(table==='site_distrib_boutiques_versions_publiques')
+      return json(hasPublicVersion?[{profile:{
+        logo_path:'logos/1e479279-f99b-40b8-aa09-48741ac262d9.jpg',
         cover_path:'covers/d91e131b-3c32-400b-bd97-c833f8dc4266.jpg',
-        review_status:profileApproved?'approved':'draft',publication_requested:true}]);
+      }}]:[]);
     if(table==='site_distrib_produits_tiers')
       return json([{id:product,distributor_id:seller,image_path:obj,
         moderation_status:productApproved?'approved':'draft'}]);
@@ -86,10 +93,22 @@ test('approved and explicitly published external product photo can be served',as
     assert.equal((await r.arrayBuffer()).byteLength,12);
   });
 });
-test('public storefront media requires approved profile',async()=>{
-  await mockData({profileApproved:false},async storage=>{
+test('public storefront media requires an existing approved snapshot',async()=>{
+  await mockData({hasPublicVersion:false},async storage=>{
     const r=await onRequestGet({request:req('logo'),env});
     assert.equal(r.status,404);
+    assert.equal(storage(),0);
+  });
+});
+test('a seller pending reapproval cannot change the public logo; opt-out removes it immediately',async()=>{
+  await mockData({hasPublicVersion:true},async storage=>{
+    const logo=await onRequestGet({request:req('logo'),env});
+    assert.equal(logo.status,200);
+    assert.equal(storage(),1);
+  });
+  await mockData({hasPublicVersion:true,publicationRequested:false},async storage=>{
+    const logo=await onRequestGet({request:req('logo'),env});
+    assert.equal(logo.status,404);
     assert.equal(storage(),0);
   });
 });
