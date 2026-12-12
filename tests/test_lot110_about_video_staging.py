@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class AboutV1Video(unittest.TestCase):
     def test_about_first_in_desktop_and_mobile_navigation(self):
         layout=(ROOT/"src/layouts/Layout.astro").read_text(encoding="utf-8")
-        self.assertIn("const navSections = ['a-propos','gammes','catalogue','distributeurs','ressources','contact']",layout)
+        self.assertIn("const navSections = ['a-propos','catalogue','calculateur','ressources','contact','distributeurs']",layout)
         self.assertGreaterEqual(layout.count("navSections.map"),2)
         for name in ("À propos de NextGen","عن NextGen","About NextGen"):
             self.assertIn(name,(ROOT/"src/data/site.ts").read_text(encoding="utf-8"))
@@ -26,6 +26,6 @@ class AboutV1Video(unittest.TestCase):
         self.assertIn('src="/images/Nexo-Geno.webp"',page)
         self.assertNotIn("<AboutVideo",story)
         self.assertNotIn("<script",story)
-        self.assertIn("noindex,nofollow",(ROOT/"src/layouts/Layout.astro").read_text(encoding="utf-8"))
-        self.assertIn("Disallow: /",(ROOT/"public/robots.txt").read_text(encoding="utf-8"))
+        self.assertIn("privateShell?",(ROOT/"src/layouts/Layout.astro").read_text(encoding="utf-8"))
+        self.assertIn("Disallow: /fr/admin/",(ROOT/"public/robots.txt").read_text(encoding="utf-8"))
 if __name__=="__main__": unittest.main()
