@@ -4,7 +4,7 @@
 **Document de référence PRIORITAIRE pour reprendre ce projet dans une nouvelle discussion.**
 Ce fichier présente **l'état courant** ; le journal historique plus détaillé est dans [`docs/ETAT_AVANCEMENT.md`](ETAT_AVANCEMENT.md). Certaines notes historiques antérieures sont devenues obsolètes et ne doivent pas être traitées comme le dernier état.
 
-## 1. Où reprendre
+**12/12/2026 — CALCULATEUR V3, LOTS VALIDÉS EN INTÉGRATION :** Six chantiers demandés et implémentés dans les fichiers du dépôt : interface essentiel/avancé, zones multiples avec déduction d'ouvertures, calcul inverse des m² à partir de conditionnements, projet multi-produits (composition manuelle de systèmes), rapport professionnel par impression/PDF du navigateur, et demande de devis préremplie vers le WhatsApp/courriel **publié** du distributeur choisi. Aucune commande transactionnelle ni stock/prix présumé. Références tierces de 23/50 conservées, sans certification FENEK ; aucun ajout Supabase. Nouveau moteur `public/scripts/fenek-calculator-project.mjs`, interface `public/scripts/fenek-calculator-ui.mjs`, tests `tests/fenek_calculator_project.test.mjs` intégrés à `npm run test:calculator`, schéma `docs/commerce/CALCULATEUR_V3_OPTIMISATIONS.md`. **Exécuter/contrôler le dernier build Cloudflare et relever son commit exact avant de considérer la livraison terminée.** Recette visuelle mobile et AR RTL non confirmée ; ne pas annoncer PDF serveur ou configuration automatique de systèmes compatibles. Le journal de ce lot doit être actualisé après le déploiement final.\n\n## 1. Où reprendre
 
 - **Site de production :** https://nextgen-buildingsolutions.com/
 - **Dépôt :** https://github.com/Verwolfy/nextgen-website — Astro 6, FR / AR (RTL) / EN, branche `main`.
