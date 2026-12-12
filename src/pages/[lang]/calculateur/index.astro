@@ -117,9 +117,7 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
               <div id="fenek-calc-fields" class="fenek-calc-inputs"></div>
             </form>
             <div id="fenek-calc-source" class="fenek-calc-source" hidden>
-              <strong id="fenek-calc-source-name"></strong>
-              <span id="fenek-calc-source-method"></span>
-              <a id="fenek-calc-source-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+              <a id="fenek-calc-source-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Consulter la référence fabricant" title="Consulter la référence fabricant">?</a>
             </div>
             <p id="fenek-calc-status" class="fenek-calc-status" role="status" aria-live="polite"></p>
           </section>
@@ -167,7 +165,7 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
       </section>
     </div>
     <script type="application/json" id="fenek-calc-data" set:html={safeJson}></script>
-    <script type="module" src="/scripts/fenek-calculator.mjs?v=20261212-benchmarks-v3" is:inline></script>
+    <script type="module" src="/scripts/fenek-calculator.mjs?v=20261212-source-icon-v1" is:inline></script>
   </div>
 </Layout>
 <style>
@@ -200,10 +198,10 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
   .fenek-calc-text-link:hover{text-decoration:underline}
   .fenek-calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
   .fenek-calc-status{font-size:.83rem;color:#4d686a;line-height:1.65;min-height:32px}
-  .fenek-calc-source{margin-top:14px;padding:13px 15px;background:#eef6f2;border:1px solid #c5dfcf;border-radius:10px;display:grid;gap:5px}
-  .fenek-calc-source strong{font-size:.85rem;color:#185940}
-  .fenek-calc-source span{font-size:.81rem;color:#476d5d;line-height:1.55}
-  .fenek-calc-source a{font-size:.8rem;font-weight:760;color:#066d52;text-decoration:underline;text-underline-offset:2px}
+  .fenek-calc-source{margin-top:10px;display:flex;justify-content:flex-end}
+  .fenek-calc-source a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #b9d7c9;border-radius:50%;color:#096b50;background:#f4faf7;font-size:1rem;font-weight:800;text-decoration:none;line-height:1}
+  .fenek-calc-source a:hover{background:#dcefe5;border-color:#398b6b}
+  .fenek-calc-source a:focus-visible{outline:3px solid #48b38a;outline-offset:3px}
   .fenek-calc-result-source{font-size:.78rem;color:#507669;line-height:1.6}
   .fenek-calc-result{border-top:4px solid #0e9166}
   .fenek-calc-result h3{font-size:.96rem;color:#1d5d4e;margin:16px 0}
