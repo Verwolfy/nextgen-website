@@ -71,7 +71,7 @@ class TestEditorialHubs(unittest.TestCase):
 
     def test_chromium_recipe_checks_hubs_and_mobile_screenshots(self):
         check = (ROOT / "scripts/check_browser_pages.py").read_text(encoding="utf-8")
-        self.assertIn('"gammes", "a-propos", "ressources"', check)
+        self.assertIn('"catalogue", "a-propos", "ressources"', check)
         self.assertIn('".range-overview-card"', check)
         self.assertIn('".industrial-step"', check)
         self.assertIn('".resource-card"', check)
