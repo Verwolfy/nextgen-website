@@ -76,17 +76,18 @@ export function packageOptions(product){
   const options=[];
   for(const item of product?.packages||[]){
     const format=String(item?.format||'');
+    const rawFormat=String(item?.rawFormat||item?.format||'');
     const mass=Number(item?.netWeight);
     let unit=null,capacity=null;
     // A resin kit is indivisible and its total usable yield/ratiometry has
     // not yet been qualified. Do NOT guess from component labels.
-    if(/^(Kit|طقم)/i.test(format)||item?.type==='KIT')continue;
+    if(/^(Kit|طقم)/i.test(rawFormat)||item?.type==='KIT')continue;
     if(Number.isFinite(mass)&&mass>0&&mass<100000){
       unit='kg';capacity=mass;
-    }else if(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i.test(format)){
-      const m=format.match(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i);
+    }else if(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i.test(rawFormat)){
+      const m=rawFormat.match(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i);
       unit='L';capacity=Number(m[1].replace(',','.'));
-    }else if(/\bcartouche\b/i.test(format)){
+    }else if(/\bcartouche\b/i.test(rawFormat)){
       const matches=[...format.matchAll(/(\d+(?:[.,]\d+)?)\s*mL\b/gi)];
       if(matches.length){unit='mL';capacity=Math.max(...matches.map(m=>Number(m[1].replace(',','.'))));}
     }
