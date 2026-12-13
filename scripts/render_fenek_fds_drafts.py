@@ -90,7 +90,7 @@ def render(product:dict, logo_data:str, dossier:Path, hse:dict)->str:
                        for x in lines if x.startswith("- [ ] "))
             parts.append("<section><h2>"+html.escape(heading)+"</h2><ul>"+li+"</ul></section>")
         else:
-            match=re.match(r"^(\\d+)\\.",heading)
+            match=re.match(r"^(\d+)\.",heading)
             number=int(match.group(1)) if match else -1
             key={3:"verification_rubrique_3",8:"verification_rubrique_8",9:"verification_rubrique_9"}.get(number)
             audit=("<div class='investigation'><strong>Points FENEK à instruire (non qualifiés) :</strong><p>"
