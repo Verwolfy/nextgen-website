@@ -259,3 +259,29 @@ Pour toute régression du code, conserver les données Supabase intactes. Faire 
 **Supabase — nouveaux conseillers relus** : sécurité 1 INFO (`rls_enabled_no_policy`) + 1 WARN (`auth_leaked_password_protection`), performance 2 INFO (`unindexed_foreign_keys`, `unused_index`), santé 0. Les 106 tables sans policies explicites et les 45 clés étrangères sans index couverts sont un **inventaire de recommandations**, pas des vulnérabilités démontrées. Aucun changement SQL/DML/DDL exécuté ; RLS conservée. Aucune fonction disponible dans l'accès actuel ne permet d'activer proprement l'option de protection contre mots de passe compromis et d'en réaliser un test de non-régression avec utilisateur de test.
 
 **Limites réelles / critères de clôture :** deux passes Lighthouse de labo sur six scénarios ont dépassé 95, le dernier build et smoke public sont réussis ; cela **ne constitue pas** une mesure field-INP <200 ms, ni une preuve zéro erreur sur toutes les pages, toutes les sessions authentifiées, toutes les offres/commandes ou toutes les requêtes Supabase. L'avertissement Supabase Auth reste ouvert et la sauvegarde restaurable n'a pas été effectuée, acceptée comme non obligatoire pendant la phase de tests, sans prétendre que les données sont sauvegardées. Les changements courants passent directement sur `main` comme demandé ; restent interdits suppression de données, désactivation RLS, modifications DNS/SSL et migration risquée. Si régression, faire un commit de revert du dernier lot, contrôler Cloudflare (précédent commit production vérifié `8a577b1e`) ; aucun rollback de base nécessaire pour ce lot (aucune écriture DB).
+
+
+## 17. Sécurité des API distributeurs et décision d'index — 13 décembre 2026
+
+**Lot livré directement sur `main` sans migration ni modification des données Supabase.**
+
+### Contrôles ajoutés
+- `scripts/check_live_production.py` : deux GET publics sans jeton vers `/api/site-distrib/me` et `/api/site-distrib/orders`. Exiger un refus HTTP 401/403/503, réponse JSON `ok:false`, code d'erreur simple, `Cache-Control: private, no-store`, `Vary: Authorization`, aucune liste de commandes, membres, utilisateurs ou jetons. La réponse doit être bornée à 4096 octets. Aucun POST, aucune connexion ni commande effectuée.
+- `tests/test_lot120_cloudflare_live_smoke.py` : tests négatifs pour HTTP 200, 302, 404, 500, mises en cache publiques, mauvais type de contenu, variance `Authorization` absente et données privées dans la réponse. Aucune protection désactivée.
+
+### Mesures vérifiées
+- Commit fonctionnel `d1a4c613dce5b4076a81ed4f831bec22f008dc35` et Cloudflare Pages production **SUCCESS**, ID `d20add85-bd34-4e3a-abad-62da39bf8b90`.
+- GitHub Actions build + audit de sécurité [run 49094875994](https://github.com/Verwolfy/nextgen-website/actions/runs/49094875994) **SUCCESS**.
+- GitHub Actions smoke HTTP et Chromium en **production** [run 49094876216](https://github.com/Verwolfy/nextgen-website/actions/runs/49094876216) **SUCCESS** : `/api/site-distrib/me` HTTP 401, `/api/site-distrib/orders` HTTP 401, tous les deux avec cache privé/no-store. 6/6 parcours publics calculateur et 6/6 recherche Pagefind FR/AR/EN sur 390 et 1440 px également **PASS**.
+- La recette navigateur exhaustive locale du commit peut se terminer séparément : ne pas la présenter comme passée avant lecture de son verdict.
+
+### Supabase : avis de performance motivé par la volumétrie
+- Lecture SQL agrégée (non nominative) : **1 distributeur, 1 membre, 1 produit tiers, 0 offre, 0 commande**. Aucun volume significatif dans le module marchand.
+- Les 45 clés étrangères sans index annoncées par le conseiller concernent la base partagée ERP ; **aucun ajout massif d'index** n'est justifié pour les tables distributeurs de quelques lignes. Index supplémentaires à réexaminer uniquement après mesures de requêtes réellement lentes et augmentation de charge.
+- Conseillers consultés : sécurité 1 WARN `auth_leaked_password_protection` (toujours ouvert), 1 INFO `rls_enabled_no_policy` (106 tables), performance 2 INFO (`unindexed_foreign_keys` et `unused_index`), santé aucune alerte.
+- Aucun SQL de mutation, aucune désactivation RLS, aucun changement de secret, DNS, SSL ou domaine.
+
+### Limites et retour arrière
+La protection Supabase Auth contre les mots de passe compromis n'est pas pilotable par les actions actuellement connectées : elle reste à activer via la configuration d'authentification Supabase, puis à tester en connexion. Les tests anonymes ne valident pas l'intégralité des parcours vendeurs authentifiés, ni les performances INP sur trafic réel. La sauvegarde restaurable Supabase reste non effectuée, acceptée comme non bloquante en phase de tests ; elle n'est pas affirmée existante.
+
+En cas de régression uniquement due à ce lot : réversion Git des deux commits fonctionnels `3a0330e1` et `d1a4c613` (sans réécrire l'historique), puis vérifier Cloudflare et les smokes. Aucune intervention sur la base n'est nécessaire.
