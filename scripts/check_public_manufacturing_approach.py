@@ -98,7 +98,7 @@ def write_report(result:dict)->None:
             stream.write("| Langue | HTTP | Nouvelle démarche | indexable |\n|---|---|---|---|\n")
             for p in result["pages"]:
                 stream.write(f"| {p['lang']} | {p['http']} | {p['result']} | {p['indexable']} |\n")
-            stream.write("\nIllustrations vérifiées : "+str(len(result["assets"]))+"/3 ; mascottes : "+str(bool(result["mascot_asset"] and result["mascot_asset"]["sha256_matches_source"]))\n\n")
+            stream.write(f"\nIllustrations vérifiées : {len(result['assets'])}/3 ; mascottes : {bool(result['mascot_asset'] and result['mascot_asset']['sha256_matches_source'])}\n\n")
             stream.write("**Nouvelle section présente : "+str(result["new_industrial_section_verified"])+"**. "
                          "Ce diagnostic n'effectue aucun déploiement et ne prouve pas le SHA Cloudflare.\n")
 
