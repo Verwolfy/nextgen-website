@@ -335,3 +335,19 @@ Il s'agit d'une refonte front-end sans changement de la base ERP/Supabase, des p
 - Les contrôles Chromium, production HTTP et Cloudflare Pages de cette livraison doivent être **vérifiés sur le SHA exact du dernier commit**, pas seulement sur une version précédente. Si nécessaire, ne pas présenter comme réussie la recette visuelle sans inspection concrète.
 
 **Retour arrière :** Git revert des commits de cette section sur `main` et vérification du déploiement Cloudflare précédent, sans intervention sur Supabase. Aucun secret, paiement, DNS, SSL, domaine ou donnée ERP modifié.
+
+
+## 21. Réorganisation des vues et du menu principal — 13/12/2026
+
+**Demande :** « À propos » sans « de NextGen », « Gamme FENEK » comme titre du catalogue, puis pictogramme « Calculateur Chantier » positionné immédiatement après le pictogramme distributeur.
+
+**Livré dans le code public `main` :**
+- `src/layouts/Layout.astro` : ordre desktop ET mobile `a-propos → catalogue → ressources → contact → distributeurs → calculateur`. Les deux derniers restent des pictogrammes sur ordinateur, avec nom accessible `aria-label` / `title` ; sur mobile, ils ont leur libellé complet. Routes inchangées.
+- `src/data/site.ts` : menu FR « À propos » et « Gamme FENEK », avec équivalents AR (`من نحن`, `مجموعة FENEK`) et EN (`About`, `FENEK Range`).
+- `src/data/catalogue-content.ts` : titre de vue catalogue « Gamme FENEK » ; le nombre 50 et les 4 catégories restent affichés. Traductions harmonisées.
+- `src/pages/[lang]/calculateur/index.astro` : titre de page « Calculateur Chantier » en FR, « حاسبة الورشة » en AR et « Jobsite Calculator » en EN. Le titre de présentation « Calculez votre besoin en matériaux » reste inchangé et les calculs ne sont pas modifiés.
+- Contrats éditoriaux de test actualisés dans `tests/test_lot110_about_video_staging.py`, `tests/test_lot112_about_copy_silent.py`, `tests/test_lot18_arabic_polish.py`, `tests/site_catalogue_navigation_merge.test.mjs`. Aucun test désactivé.
+
+**État des contrôles sur le lot de code `fccecf73cc06abc5ff3504152f0e666d1e345a09` :** GitHub Actions Astro build/sécurité [run 49139149712](https://github.com/Verwolfy/nextgen-website/actions/runs/49139149712) **SUCCESS**. Cloudflare Pages consulté sur le même SHA : **SUCCESS**, déploiement `284d64ad-812c-4df0-af7d-7b55925972c2`. Au dernier relevé, recette Chromium complète [run 49139149739](https://github.com/Verwolfy/nextgen-website/actions/runs/49139149739) encore en cours et smoke de production [run 49139149719](https://github.com/Verwolfy/nextgen-website/actions/runs/49139149719) en attente. Ne pas déclarer ces deux derniers réussis avant leur verdict.
+
+**Risques/retour arrière :** risques limités à la présentation du menu et à ses traductions. Aucun changement Supabase, DNS, SSL, donnée client ou authentification. En cas de régression, revert ciblé des commits du lot sur `main`, sans réécriture Git ; vérifier à nouveau le SHA Cloudflare et les contrôles navigateur.
