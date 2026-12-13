@@ -114,6 +114,20 @@ def build():
   path=ART/(bycode[code]['slug']+'-steps.webp')
   assert path.is_file(),str(path)
   source_hash=hashlib.sha256(path.read_bytes()).hexdigest()
+  if code=='BOND-C2TE-S1' and source_hash=='c60a79f7bbbe5c530de6113c50020304b21b1a87e51a4d8edf8144daf1e0e43b':
+   image=Image.open(path).convert('RGB')
+   assert image.size==(1620,720)
+   for i in range(6):
+    x,y=(i%3)*540,(i//3)*360
+    tile=image.crop((x,y,x+540,y+360))
+    fill=tile.crop((28,0,58,360)).resize((30,360),Image.Resampling.BICUBIC)
+    tile.paste(fill,(0,0))
+    image.paste(tile,(x,y))
+   image.save(path,format='WEBP',quality=90,method=6)
+   newhash=hashlib.sha256(path.read_bytes()).hexdigest()
+   bycode[code]['sha256']=newhash;byenh[code]['sha256']=newhash
+   print('REMOVED NUMERAL FRAGMENTS',code,newhash)
+   continue
   if code=='BOND-C2TE-S1' and source_hash=='609fe97a8bf323b704ba9b9a488d94f3072b86880d4b568d3a117720430740a9':
    original=Image.open(path).convert('RGB')
    assert original.size==(1620,720)
