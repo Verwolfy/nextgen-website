@@ -569,6 +569,29 @@ def check_lot118_global_search(browser, base: str) -> None:
             page.on("request", lambda request: requests.append(request.url))
             try:
                 page.goto(f"{base}/{lang}/", wait_until="domcontentloaded")
+                # Fixed desktop + mobile order: about, FENEK range, resources,
+                # contact, distributor icon, calculator icon. Preserve all URLs.
+                expected_nav = [f"/{lang}/{slug}/" for slug in (
+                    "a-propos", "catalogue", "ressources", "contact",
+                    "distributeurs", "calculateur")]
+                for selector in (".header .nav a", ".header .mobile-links a"):
+                    hrefs = page.locator(selector).evaluate_all(
+                        "links => links.map(link => link.getAttribute('href'))")
+                    assert hrefs == expected_nav, (lang, width, selector, hrefs)
+                calc_link = page.locator(".header .nav a.nav-calculator-icon")
+                shop_link = page.locator(".header .nav a.nav-shop-icon")
+                assert calc_link.get_attribute("href") == f"/{lang}/calculateur/"
+                assert shop_link.get_attribute("href") == f"/{lang}/distributeurs/"
+                expected_calc_label = {
+                    "fr": "Calculateur Chantier",
+                    "ar": "حاسبة الورشة",
+                    "en": "Jobsite Calculator",
+                }[lang]
+                assert calc_link.get_attribute("title") == expected_calc_label
+                assert calc_link.get_attribute("aria-label") == expected_calc_label
+                if lang == "fr":
+                    assert page.locator(".header .nav a").first.inner_text().strip() == "À propos"
+                    assert page.locator(".header .nav a").nth(1).inner_text().strip() == "Gamme FENEK"
                 trigger = page.locator("[data-search-trigger]")
                 panel = page.locator("[data-search-panel]")
                 assert trigger.count() == 1 and trigger.is_visible(), (lang, width)
