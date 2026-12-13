@@ -4,7 +4,6 @@ import { editorialCopy } from '../data/editorial';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const edit = editorialCopy[lang];
-const scene = '/images/illustrations/approche/industrial-nextgen-scenes.avif';
 const labels: Record<Lang, {image:string; process:string}> = {
   fr: {image:'Illustration des étapes : conception, fabrication et distribution',process:'De la conception à la distribution'},
   ar: {image:'رسم توضيحي لمراحل التصميم والتصنيع والتوزيع',process:'من التصميم إلى التوزيع'},
@@ -175,6 +174,7 @@ const label = labels[lang];
   .industrial-cta__button:hover{background:#8affc1;transform:translateY(-1px)}
   .industrial-cta__button:focus-visible{outline:3px solid #fff;outline-offset:4px}
   .industrial-note{color:#bbd4dc;font-size:.73rem;line-height:1.5;margin:17px 12px 0}
+  :global([dir="rtl"]) .industrial-approach{left:auto;right:50%;transform:translateX(50%)}
   :global([dir="rtl"]) .industrial-scene{direction:rtl}
   :global([dir="rtl"]) .industrial-scene__route{transform:scaleX(-1)}
   @media(max-width:960px){
