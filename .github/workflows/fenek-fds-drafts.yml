@@ -6,6 +6,7 @@ on:
       - "supports/fds/dossiers-travail/**"
       - "supports/fds/matrice-hse-50.json"
       - "scripts/render_fenek_fds_drafts.py"
+      - "tests/test_fds_document_workflow.py"
       - "src/data/catalogue-projets.json"
       - ".github/workflows/fenek-fds-drafts.yml"
   workflow_dispatch:
@@ -22,6 +23,8 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-supports.txt
+      - name: Valider les 50 dossiers, les 16 rubriques et la provenance
+        run: python -m unittest discover -s tests -p test_fds_document_workflow.py
       - name: Installer le moteur documentaire
         run: pip install -r requirements-supports.txt
       - name: Generer les 50 dossiers HTML et PDF hors du site public
