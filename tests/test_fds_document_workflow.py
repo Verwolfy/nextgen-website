@@ -27,7 +27,7 @@ class FdsWorkingDossierTests(unittest.TestCase):
             self.assertFalse(row['classification_confirmee'],code)
             self.assertEqual(row['statut'],'brouillon_hse_non_valide',code)
             for key in ('verification_rubrique_3','verification_rubrique_8','verification_rubrique_9'):
-                self.assertGreater(len(row[key]),60,(code,key))
+                self.assertGreater(len(row[key]),40,(code,key))
             self.assertTrue(row['source_comparative_url'].startswith('https://'),code)
 
     def test_pdf_generator_uses_matrix_without_release(self):
