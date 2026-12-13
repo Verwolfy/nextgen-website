@@ -19,14 +19,14 @@ class TestSupports(unittest.TestCase):
    self.assertIn('SIMULATION',text)
    self.assertNotIn('ISO 9001',text)
 
- def test_nine_demo_technical_sheets_and_no_public_sds_templates(self):
+ def test_nine_technical_sheets_and_fifty_public_repo_drafts(self):
   from pypdf import PdfReader
   pdfs=list((ROOT/'supports/ft/pdf').glob('*.pdf'))
   fds=list((ROOT/'supports/fds').glob('*.pdf'))
   self.assertEqual(len(pdfs),9)
-  self.assertEqual(len(fds),0)  # All FDS moved to private ng-formulation.
-  self.assertFalse((ROOT/'supports/fds/dossiers-travail').exists())
-  self.assertFalse((ROOT/'scripts/render_fenek_fds_drafts.py').exists())
+  self.assertEqual(len(fds),0)  # PDF drafts are Actions artifacts, not site assets.
+  self.assertEqual(len(list((ROOT/'supports/fds/dossiers-travail').glob('*.md'))),50)
+  self.assertTrue((ROOT/'scripts/render_fenek_fds_drafts.py').exists())
   for pdf in pdfs+fds:
    doc=PdfReader(str(pdf))
    self.assertTrue(1<=len(doc.pages)<=3)
