@@ -63,7 +63,7 @@ test('C2FT illustrated journey matches existing images without inventing water r
     for(const lang of ['fr','ar','en']){
       assert.ok(step.title[lang].length>=12,lang+' title missing');
       assert.ok(step.description[lang].length>60,lang+' details missing');
-      assert.doesNotMatch(step.description[lang],/\\b(?:5|min|500|rpm)\\b/i);
+      assert.doesNotMatch(step.description[lang],/\d+\s*(?:min|rpm|litres|L\/kg)/i);
     }
   }
   assert.equal(guide.status,'BROUILLON');
