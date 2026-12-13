@@ -114,6 +114,20 @@ def build():
   path=ART/(bycode[code]['slug']+'-steps.webp')
   assert path.is_file(),str(path)
   source_hash=hashlib.sha256(path.read_bytes()).hexdigest()
+  if code=='BOND-C2TE-S1' and source_hash=='609fe97a8bf323b704ba9b9a488d94f3072b86880d4b568d3a117720430740a9':
+   original=Image.open(path).convert('RGB')
+   assert original.size==(1620,720)
+   board=Image.new('RGB',(1620,720),'white')
+   for i in range(6):
+    x,y=(i%3)*540,(i//3)*360
+    tile=original.crop((x+39,y,x+540,y+360))
+    board.paste(tile.resize((540,360),Image.Resampling.LANCZOS),(x,y))
+   board.save(path,format='WEBP',quality=90,method=6)
+   new_hash=hashlib.sha256(path.read_bytes()).hexdigest()
+   bycode[code]['sha256']=new_hash
+   byenh[code]['sha256']=new_hash
+   print('REMOVED BAKED NUMERALS',code,new_hash)
+   continue
   if source_hash!=ORIGINAL_SHA[code]:
    if bycode[code]['sha256']==source_hash and byenh[code]['sha256']==source_hash:
     print('ALREADY UPDATED',code,source_hash)
