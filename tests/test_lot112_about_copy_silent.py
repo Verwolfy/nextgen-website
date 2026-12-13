@@ -8,7 +8,7 @@ class AboutCopyAndAudio(unittest.TestCase):
     def test_hero_layout_and_localization(self):
         page=(ROOT/"src/pages/[lang]/[section].astro").read_text(encoding="utf-8")
         site=(ROOT/"src/data/site.ts").read_text(encoding="utf-8")
-        for text in ("À propos de NextGen","عن NextGen","About NextGen"):
+        for text in ("À propos","من نحن","About"):
             self.assertIn(text,site)
         self.assertIn("NextGen Building Solutions développe une offre destinée aux distributeurs, aux entreprises du bâtiment et aux grands chantiers en Algérie.",site)
         self.assertIn('<h1 class="about-video-title">{heading}</h1>',page)
