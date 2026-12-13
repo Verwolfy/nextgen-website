@@ -20,7 +20,7 @@ class FdsWorkingDossierTests(unittest.TestCase):
         for row in matrix:
             code=row['code']
             doc=(DOSSIERS/(code.lower()+'.md')).read_text(encoding='utf-8')
-            sections=[int(x) for x in re.findall(r'^## ([0-9]{1,2})\\.',doc,re.M)]
+            sections=[int(x) for x in re.findall(r'^## ([0-9]{1,2})\.',doc,re.M)]
             self.assertEqual(sections,list(range(1,17)),code)
             self.assertIn('NON VALIDÉ',doc,code)
             self.assertFalse(row['formulation_confirmee'],code)
