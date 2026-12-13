@@ -51,7 +51,7 @@
     "code": "BOND-C2TE-S1",
     "slug": "fenek-bond-c2te-s1",
     "sprite": "/images/illustrations/application-upgraded/fenek-bond-c2te-s1-steps.webp",
-    "sha256": "145bc6fb9cd9d20e78c6060a59226004224fc5e84fed3e3fb6be964e12cac9f9",
+    "sha256": "609fe97a8bf323b704ba9b9a488d94f3072b86880d4b568d3a117720430740a9",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -252,7 +252,7 @@
     "code": "PROOF-EP-PRIM",
     "slug": "fenek-proof-ep-prim",
     "sprite": "/images/illustrations/application-upgraded/fenek-proof-ep-prim-steps.webp",
-    "sha256": "24c86388db34e223b693587db97ce0acef1f29fc5ef0bbd98ada9b804fa759f4",
+    "sha256": "81d12a0ed3572c2f11452858ecdc39d10dd66f03a493ec09075995e9059babcd",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -265,7 +265,7 @@
     "code": "PROOF-EP-SR",
     "slug": "fenek-proof-ep-sr",
     "sprite": "/images/illustrations/application-upgraded/fenek-proof-ep-sr-steps.webp",
-    "sha256": "56b22f44b6e717878c7fac1b9d0d189260c6790de3c5a8977d071cac14e0654b",
+    "sha256": "07a318384a7d74fe71c8ecd3e57e019724db01d7d7304c0cba5aa8fbe08617e7",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -382,7 +382,7 @@
     "code": "FLOW-SP-PF",
     "slug": "fenek-flow-sp-pf",
     "sprite": "/images/illustrations/application-upgraded/fenek-flow-sp-pf-steps.webp",
-    "sha256": "ce9d645d4001828f6723db171eeacd106643e11a511118e63575a3d01358c0dc",
+    "sha256": "abf6bb4a1ef4a698eeee878f5535194028c70ab608f0a3a965bf38cf4486b416",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -395,7 +395,7 @@
     "code": "FLOW-RT",
     "slug": "fenek-flow-rt",
     "sprite": "/images/illustrations/application-upgraded/fenek-flow-rt-steps.webp",
-    "sha256": "96647a20bdb763fa94d5defaca8e7acecdbb6a4668a7001eb27a315d117d0c6f",
+    "sha256": "45f6f1f600fd05f86181e0cf142cf2aacd07af12bc27442a1c3662e59228a273",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -408,7 +408,7 @@
     "code": "FLOW-AC",
     "slug": "fenek-flow-ac",
     "sprite": "/images/illustrations/application-upgraded/fenek-flow-ac-steps.webp",
-    "sha256": "e46687824a062f1bf4541993bb7db7477e3a74dc0408c43e0b437cc5dc54811f",
+    "sha256": "d7f982bd0f9c9412d826e09951fe309becfca0970197db4329b586153ee3b0fe",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
