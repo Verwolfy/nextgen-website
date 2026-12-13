@@ -35,60 +35,82 @@ const voices:Record<Lang,{
 const voice=voices[lang];
 ---
 <section class="industrial-approach" aria-labelledby="industrial-approach-heading">
-  <header class="industrial-heading">
-    <div class="industrial-heading-copy">
-      <span class="industrial-kicker">{edit.aboutKicker}</span>
+  <header class="journey-intro">
+    <div class="journey-intro__copy">
+      <span class="journey-eyebrow">{edit.aboutKicker}</span>
       <h2 id="industrial-approach-heading">{edit.aboutHeading}</h2>
-      <p class="industrial-lead">{edit.aboutLead}</p>
-      <p class="industrial-ambassadors-lead">{voice.subtitle}</p>
+      <p class="journey-lead">{edit.aboutLead}</p>
+      <p class="journey-companions">{voice.subtitle}</p>
     </div>
-    <div class="industrial-ambassadors" aria-label="Nexo & Geno">
-      <div class="industrial-ambassadors-picture">
-        <img src="/images/Nexo-Geno.webp" alt="" width="150" height="260" loading="lazy" decoding="async"/>
-      </div>
-      <div class="industrial-ambassadors-caption">
-        <strong>Nexo <span aria-hidden="true">&</span> Geno</strong>
-        <span>NextGen Building Solutions</span>
-      </div>
+    <div class="journey-signature" aria-hidden="true">
+      <span class="journey-signature__line"></span>
+      <strong>Nexo <span>×</span> Geno</strong>
+      <span>NextGen Building Solutions</span>
     </div>
   </header>
 
-  <ol class="industrial-steps">
+  <!-- One continuous illustrated journey: there are no cut-out mascot stickers
+       or separate image cards. Original artwork fades into one industrial scene. -->
+  <div class="journey-landscape" aria-hidden="true">
+    <span class="journey-landscape__grid"></span>
+    {illustrations.map((src,index)=>(
+      <div class={`journey-landscape__scene journey-landscape__scene--${index+1}`}>
+        <img src={src} width="400" height="240" loading="lazy" decoding="async" alt="" />
+      </div>
+    ))}
+    <div class="journey-landscape__light"></div>
+    <img class="journey-landscape__mascots" src="/images/Nexo-Geno.webp"
+      width="560" height="960" loading="lazy" decoding="async" alt="" />
+    <svg class="journey-landscape__route" viewBox="0 0 1200 330" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="industrial-route" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#9fe0e7" stop-opacity=".25"/>
+          <stop offset=".5" stop-color="#49e5b2" stop-opacity=".95"/>
+          <stop offset="1" stop-color="#9fe0e7" stop-opacity=".25"/>
+        </linearGradient>
+      </defs>
+      <path d="M 80 256 C 260 256, 285 222, 405 223 S 600 263, 744 228 S 920 256, 1120 250"
+        fill="none" stroke="url(#industrial-route)" stroke-width="3" />
+      <g fill="#65eac0" stroke="#0b2d42" stroke-width="5">
+        <circle cx="166" cy="249" r="8"/>
+        <circle cx="600" cy="250" r="8"/>
+        <circle cx="1035" cy="253" r="8"/>
+      </g>
+    </svg>
+    <div class="journey-landscape__floor"></div>
+    <span class="journey-landscape__mark journey-landscape__mark--start">01</span>
+    <span class="journey-landscape__mark journey-landscape__mark--middle">02</span>
+    <span class="journey-landscape__mark journey-landscape__mark--end">03</span>
+  </div>
+
+  <ol class="journey-steps">
     {edit.aboutSteps.map((step,index) => (
-      <li class="industrial-step">
-        <div class="industrial-image">
-          <img class="industrial-scene" src={illustrations[index]} width="400" height="240" alt="" loading="lazy" decoding="async" />
-          <div class={`industrial-mascot industrial-mascot--${mascotFocus[index]}`} aria-hidden="true">
-            <img src="/images/Nexo-Geno.webp" alt="" width="90" height="160" loading="lazy" decoding="async" />
-          </div>
+      <li class="journey-step">
+        <div class="journey-step__heading">
+          <span class="journey-step__number">{String(index+1).padStart(2,'0')}</span>
+          <span class="journey-step__role">{voice.roles[index]}</span>
         </div>
-        <div class="industrial-copy">
-          <div class="industrial-card-top">
-            <span class="industrial-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
-            <span class="industrial-role">{voice.roles[index]}</span>
-          </div>
-          <h3>{step}</h3>
-          <p>{edit.aboutDetails[index]}</p>
-          <ul class="industrial-tags">
-            {edit.aboutHighlights[index].slice(0,2).map(tag => <li>{tag}</li>)}
-          </ul>
-        </div>
+        <h3>{step}</h3>
+        <p>{edit.aboutDetails[index]}</p>
+        <ul class="journey-step__tags">
+          {edit.aboutHighlights[index].slice(0,2).map(tag => <li>{tag}</li>)}
+        </ul>
       </li>
     ))}
   </ol>
 
-  <div class="industrial-action">
-    <div class="industrial-action-copy">
-      <span class="industrial-action-kicker">{voice.ctaLabel}</span>
+  <div class="journey-footer">
+    <div class="journey-footer__copy">
+      <span class="journey-footer__eyebrow">{voice.ctaLabel}</span>
       <p>{edit.aboutCta}</p>
     </div>
-    <div class="industrial-actions">
-      <a class="industrial-link" href={`/${lang}/catalogue/`}>{voice.catalogue}</a>
-      <a class="industrial-link-secondary" href={`/${lang}/distributeurs/`}>{voice.network}</a>
-      <a class="industrial-link-quiet" href={'/'+lang+'/contact/'}>{edit.rangeContact}</a>
-    </div>
+    <nav class="journey-footer__actions" aria-label={edit.aboutHeading}>
+      <a class="journey-footer__primary" href={`/${lang}/catalogue/`}>{voice.catalogue}<span aria-hidden="true">↗</span></a>
+      <a class="journey-footer__secondary" href={`/${lang}/distributeurs/`}>{voice.network}</a>
+      <a class="journey-footer__contact" href={`/${lang}/contact/`}>{edit.rangeContact}</a>
+    </nav>
   </div>
-  <details class="industrial-technical-note">
+  <details class="journey-notice">
     <summary>{voice.notice}</summary>
     <p>{edit.aboutNotice}</p>
   </details>
@@ -96,113 +118,141 @@ const voice=voices[lang];
 
 <style>
   .industrial-approach{
-    margin:0;padding:clamp(28px,4vw,56px);position:relative;isolation:isolate;overflow:hidden;
-    color:#e2edf5;border-radius:22px;
-    background:
-      radial-gradient(ellipse at 95% 0%,#21446b9e 0,transparent 45%),
-      radial-gradient(ellipse at 2% 110%,#0b654f50 0,transparent 41%),
-      linear-gradient(147deg,#102b47 0%,#0c1f37 52%,#09192c 100%);
-    box-shadow:0 22px 52px #0b233526;
+    position:relative;isolation:isolate;overflow:hidden;margin:0;
+    padding:clamp(25px,4vw,56px);color:#e7eff6;border-radius:22px;
+    background:radial-gradient(ellipse at 70% 8%,#28527770,transparent 56%),
+      linear-gradient(145deg,#0b2941 0%,#0c2037 46%,#071729 100%);
+    box-shadow:0 19px 48px #07182b2b;
   }
   .industrial-approach::before{
-    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.23;
-    background-image:linear-gradient(135deg,transparent 49.7%,#6cb39f2a 50%,transparent 50.3%);
-    background-size:145px 145px;
+    position:absolute;inset:0;pointer-events:none;content:"";opacity:.2;z-index:-1;
+    background-image:linear-gradient(110deg,transparent 49.7%,#80c9ce30 50%,transparent 50.3%);
+    background-size:170px 170px;
   }
-  .industrial-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;z-index:1}
-  .industrial-heading-copy{min-width:0;flex:1 1 580px}
-  .industrial-kicker{display:block;color:#83ebbd;font-size:.73rem;letter-spacing:.13em;font-weight:800;text-transform:uppercase;margin-bottom:12px}
-  .industrial-heading h2{color:#fff;font-size:clamp(1.9rem,4vw,3rem);line-height:1.12;margin:0;letter-spacing:-.025em}
-  .industrial-heading h2::after{content:'';display:block;width:58px;height:3px;border-radius:9px;background:#35dc9a;margin:17px 0}
-  .industrial-lead{max-width:68ch;color:#d7e4f1;font-size:1.02rem;line-height:1.63;margin:0}
-  .industrial-ambassadors-lead{max-width:67ch;color:#9fd7c6;font-size:.91rem;line-height:1.58;margin:12px 0 0}
-  .industrial-ambassadors{flex:0 0 178px;min-height:146px;display:grid;place-items:center;gap:7px;padding:10px 12px;background:#ffffff0b;border:1px solid #a6d9c244;border-radius:16px;text-align:center}
-  .industrial-ambassadors-picture{height:76px;width:98px;border-radius:48px 48px 20px 20px;overflow:hidden;background:#f4faf7;box-shadow:0 3px 18px #0005}
-  .industrial-ambassadors-picture img{width:100%;height:100%;object-fit:cover;object-position:center 14%;display:block}
-  .industrial-ambassadors-caption{display:grid;gap:2px}
-  .industrial-ambassadors-caption strong{font-size:.93rem;color:#fff;letter-spacing:.01em}
-  .industrial-ambassadors-caption span{font-size:.68rem;color:#bad6d0}
-  .industrial-steps{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-  .industrial-step{
-    min-width:0;position:relative;display:flex;flex-direction:column;
-    background:linear-gradient(160deg,#ffffff12,#ffffff06);
-    border:1px solid #91b3c061;border-radius:17px;overflow:visible;
-    box-shadow:0 14px 32px #010d1c4c;
-    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  .journey-intro{display:flex;align-items:end;justify-content:space-between;gap:26px}
+  .journey-intro__copy{flex:1;min-width:0}
+  .journey-eyebrow{display:block;color:#8debc6;letter-spacing:.14em;text-transform:uppercase;font-weight:800;font-size:.73rem;margin-bottom:13px}
+  .journey-intro h2{color:#fff;max-width:21ch;font-size:clamp(1.92rem,3.9vw,3.25rem);line-height:1.1;letter-spacing:-.035em;margin:0}
+  .journey-intro h2::after{content:"";display:block;width:60px;height:3px;margin:18px 0 16px;background:#38dc9d;border-radius:8px}
+  .journey-lead{color:#dce9f3;max-width:65ch;font-size:clamp(.98rem,1.3vw,1.07rem);line-height:1.65;margin:0}
+  .journey-companions{color:#a4d8cf;font-size:.86rem;max-width:72ch;line-height:1.6;margin:11px 0 0}
+  .journey-signature{display:grid;gap:6px;min-width:190px;padding:0 0 10px;text-align:end}
+  .journey-signature__line{display:block;width:60px;height:2px;background:#5ce6af;justify-self:end}
+  .journey-signature strong{font-size:1.12rem;letter-spacing:.07em;color:#fff}
+  .journey-signature strong span{color:#6be8b4}
+  .journey-signature>span:last-child{font-size:.7rem;color:#8fb5bd;letter-spacing:.045em}
+
+  /* A single cinematic strip; the three original illustrations crossfade,
+     while the official duo is embedded into the same luminous environment. */
+  .journey-landscape{
+    position:relative;isolation:isolate;overflow:hidden;height:clamp(210px,26vw,330px);
+    margin:28px -10px 0;border-radius:18px 18px 6px 6px;
+    background:
+      radial-gradient(ellipse at 49% 48%,#7aadc26c,transparent 35%),
+      linear-gradient(180deg,#214b6e 0%,#143651 60%,#0a263d 100%);
   }
-  .industrial-step:hover{transform:translateY(-3px);border-color:#68e4ad96;box-shadow:0 18px 38px #010d1c70}
-  .industrial-step:not(:last-child)::after{
-    content:'';position:absolute;inset-inline-end:-13px;top:101px;z-index:4;
-    width:6px;height:6px;border-radius:50%;background:#60eab1;
-    box-shadow:0 0 0 4px #0d2b43,0 0 0 5px #55c59d70;
+  .journey-landscape__grid{position:absolute;inset:0;z-index:1;opacity:.25;pointer-events:none;
+    background-image:linear-gradient(90deg,#c7eaf015 1px,transparent 1px),
+      linear-gradient(#c7eaf015 1px,transparent 1px);background-size:52px 52px}
+  .journey-landscape__scene{
+    position:absolute;inset-block:0;width:43%;overflow:hidden;z-index:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,black 12%,black 77%,transparent);
+    mask-image:linear-gradient(90deg,transparent,black 12%,black 77%,transparent);
   }
-  .industrial-image{position:relative;overflow:hidden;border-radius:16px 16px 0 0;aspect-ratio:5/3;background:#173c61;isolation:isolate}
-  .industrial-image::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,#071b3577);pointer-events:none;z-index:1}
-  .industrial-scene{display:block;width:100%;height:100%;object-fit:cover}
-  .industrial-mascot{
-    position:absolute;inset-inline-end:12px;bottom:8px;z-index:2;
-    width:76px;height:88px;overflow:hidden;
-    border:2px solid #c9f9e0;border-radius:18px;background:#f8fcfa;
-    box-shadow:0 5px 20px #0014297a;transform:rotate(3deg);
+  .journey-landscape__scene img{display:block;height:100%;width:100%;object-fit:cover}
+  .journey-landscape__scene--1{inset-inline-start:-3%}
+  .journey-landscape__scene--2{inset-inline-start:29%;opacity:.57}
+  .journey-landscape__scene--3{inset-inline-end:-3%}
+  .journey-landscape__light{
+    position:absolute;z-index:1;inset-block:0;left:34%;width:32%;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 47%,#ecf8f3 2%,#badcd6 36%,#7eb6b770 58%,transparent 74%);
   }
-  .industrial-mascot img{display:block;position:absolute;width:175%;height:auto;max-width:none;top:0;left:0}
-  .industrial-mascot--geno{border-color:#a4c6ff;transform:rotate(-3deg)}
-  .industrial-mascot--geno img{left:-75%}
-  .industrial-mascot--duo{width:91px;border-color:#d2edff;transform:none}
-  .industrial-mascot--duo img{width:100%;left:0}
-  .industrial-copy{display:flex;flex:1;flex-direction:column;gap:10px;padding:19px 18px 21px}
-  .industrial-card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .industrial-number{flex:none;color:#7ef2bc;font-weight:850;line-height:1.25;background:#1da77a26;border-radius:8px;padding:5px 10px;font-size:.8rem}
-  .industrial-role{color:#a0d5ca;font-size:.74rem;font-weight:650;line-height:1.3}
-  .industrial-copy h3{font-size:clamp(1.13rem,1.8vw,1.34rem);line-height:1.3;color:#fff;margin:0}
-  .industrial-copy p{font-size:.91rem;line-height:1.65;color:#d8e5f0;margin:0}
-  .industrial-tags{margin:auto 0 0;padding:12px 0 0;list-style:none;display:flex;flex-wrap:wrap;gap:7px}
-  .industrial-tags li{border:1px solid #c7dfe74d;border-radius:999px;padding:5px 9px;color:#e8f4f5;font-size:.74rem;line-height:1.25;display:inline-flex;align-items:center;gap:7px}
-  .industrial-tags li::before{content:'';width:6px;height:6px;border-radius:50%;background:#48e3a4;flex:none}
-  .industrial-action{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:26px 0 0;padding:21px 23px;border:1px solid #49c6a268;border-radius:15px;background:linear-gradient(105deg,#0b5c4d48,#07303c86)}
-  .industrial-action-copy{flex:1 1 250px}
-  .industrial-action-kicker{color:#7be6b1;font-size:.7rem;font-weight:800;letter-spacing:.1em}
-  .industrial-action p{font-weight:760;font-size:1rem;line-height:1.42;color:white;margin:8px 0 0;max-width:46ch}
-  .industrial-actions{flex:1 1 300px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:9px}
-  .industrial-actions a{font-size:.86rem;font-weight:760;text-decoration:none;padding:11px 14px;border-radius:9px;transition:background .18s ease}
-  .industrial-link{background:#35d893;color:#072d30;white-space:normal}
-  .industrial-link:hover{background:#93f7c8}
-  .industrial-link-secondary{color:#ecfff4;background:#ffffff13;border:1px solid #a8daca7d}
-  .industrial-link-secondary:hover{background:#ffffff29}
-  .industrial-link-quiet{color:#d3e9e7;text-decoration:underline!important;text-underline-offset:3px}
-  .industrial-actions a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .industrial-technical-note{margin:15px 0 0;color:#b4cada;font-size:.77rem;line-height:1.55}
-  .industrial-technical-note summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-  .industrial-technical-note summary:focus-visible{outline:2px solid #8feec4;outline-offset:3px}
-  .industrial-technical-note p{max-width:80ch;margin:8px 0 0}
-  :global([dir="rtl"]) .industrial-mascot{transform:rotate(-3deg)}
-  :global([dir="rtl"]) .industrial-mascot--geno{transform:rotate(3deg)}
-  :global([dir="rtl"]) .industrial-mascot img{left:0}
-  :global([dir="rtl"]) .industrial-mascot--geno img{left:-75%}
+  .journey-landscape__mascots{
+    position:absolute;left:50%;bottom:-7%;z-index:2;transform:translateX(-50%);
+    height:105%;width:auto;max-width:33%;object-fit:contain;object-position:bottom center;
+    mix-blend-mode:multiply;
+    -webkit-mask-image:radial-gradient(ellipse 68% 63% at 50% 48%,black 66%,transparent 99%);
+    mask-image:radial-gradient(ellipse 68% 63% at 50% 48%,black 66%,transparent 99%);
+  }
+  .journey-landscape__route{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:.95}
+  .journey-landscape__floor{position:absolute;inset-inline:0;bottom:0;z-index:3;height:24px;
+    background:linear-gradient(90deg,#072237cf,#0c473fcd,#072237cf);border-top:1px solid #90dccc59}
+  .journey-landscape__mark{position:absolute;z-index:4;bottom:17px;padding:5px 11px;
+    border:1px solid #80dbba78;border-radius:999px;color:#e8fff3;background:#0d3b4bbd;
+    font-size:.72rem;font-weight:850;letter-spacing:.05em;backdrop-filter:blur(5px)}
+  .journey-landscape__mark--start{inset-inline-start:10%}
+  .journey-landscape__mark--middle{inset-inline-start:50%;transform:translateX(-50%)}
+  .journey-landscape__mark--end{inset-inline-end:10%}
+
+  /* Text is a single connected process timeline rather than three boxes. */
+  .journey-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+    list-style:none;margin:0;padding:28px 0 8px;position:relative}
+  .journey-steps::before{content:"";position:absolute;top:28px;inset-inline:12%;height:1px;
+    background:linear-gradient(90deg,#57ceaa42,#67edbb,#57ceaa42);pointer-events:none}
+  .journey-step{min-width:0;padding:4px clamp(14px,2vw,27px) 12px;position:relative;display:flex;flex-direction:column;gap:10px}
+  .journey-step+.journey-step{border-inline-start:1px solid #b0dfe42c}
+  .journey-step__heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px}
+  .journey-step__number{flex:none;color:#061f2e;background:#79e8b7;border-radius:999px;display:grid;
+    place-items:center;width:37px;height:37px;font-weight:850;font-size:.81rem;
+    box-shadow:0 0 0 5px #10354a,0 0 22px #40e2a547}
+  .journey-step__role{color:#96d8ca;font-size:.78rem;font-weight:750;line-height:1.4}
+  .journey-step h3{color:#fff;font-size:clamp(1.14rem,1.6vw,1.42rem);line-height:1.24;margin:5px 0 0}
+  .journey-step p{margin:0;color:#d5e3ed;font-size:.91rem;line-height:1.66}
+  .journey-step__tags{margin:auto 0 0;list-style:none;padding:9px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+  .journey-step__tags li{padding:5px 10px;border:1px solid #b4dfe16a;border-radius:999px;
+    color:#e8f9f5;font-size:.74rem;line-height:1.35}
+  .journey-footer{display:flex;align-items:center;justify-content:space-between;gap:22px;
+    margin:22px 0 0;padding:23px 24px;border:1px solid #58d7ac71;border-radius:13px;
+    background:linear-gradient(110deg,#093a3dce,#08303cb0)}
+  .journey-footer__copy{flex:1 1 310px}
+  .journey-footer__eyebrow{color:#8af0bd;font-size:.72rem;letter-spacing:.1em;font-weight:800}
+  .journey-footer__copy p{margin:8px 0 0;color:#fff;font-size:1.02rem;font-weight:750;line-height:1.5}
+  .journey-footer__actions{display:flex;flex:1 1 400px;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:9px}
+  .journey-footer__actions a{font-size:.84rem;font-weight:750;text-decoration:none;padding:11px 13px;
+    border-radius:8px;line-height:1.45;transition:background .18s}
+  .journey-footer__primary{display:flex;gap:8px;align-items:center;background:#43df9e;color:#0b302b}
+  .journey-footer__primary:hover{background:#a0f5c8}
+  .journey-footer__secondary{color:#edfff5;background:#ffffff12;border:1px solid #b4e6d087}
+  .journey-footer__secondary:hover{background:#ffffff26}
+  .journey-footer__contact{color:#e4f3f2;text-decoration:underline!important;text-underline-offset:3px}
+  .journey-footer__actions a:focus-visible,.journey-notice summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .journey-notice{margin:13px 0 0;color:#b6d2d5;font-size:.78rem;line-height:1.6}
+  .journey-notice summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .journey-notice p{max-width:80ch;margin:9px 0 0}
+  :global([dir="rtl"]) .journey-landscape__route{transform:scaleX(-1)}
+  :global([dir="rtl"]) .journey-landscape__mark--middle{transform:translateX(50%)}
+  :global([dir="rtl"]) .journey-landscape__scene--1{right:-3%;left:auto}
+  :global([dir="rtl"]) .journey-landscape__scene--3{left:-3%;right:auto}
   @media(max-width:970px){
-    .industrial-heading{align-items:flex-start}
-    .industrial-ambassadors{flex-basis:144px}
-    .industrial-steps{gap:12px}
-    .industrial-copy{padding:17px 14px 19px}
+    .journey-signature{min-width:155px}
+    .journey-step{padding-inline:13px}
+    .journey-landscape__mascots{max-width:38%}
+    .journey-footer{align-items:flex-start;flex-wrap:wrap}
+    .journey-footer__actions{justify-content:flex-start}
   }
-  @media(max-width:760px){
-    .industrial-steps{grid-template-columns:1fr;gap:21px}
-    .industrial-step:not(:last-child)::after{inset-inline-end:auto;inset-inline-start:50%;top:auto;bottom:-14px}
-    .industrial-image{aspect-ratio:16/8;max-height:280px}
-    .industrial-mascot{width:80px;height:95px}
-    .industrial-actions{justify-content:flex-start}
+  @media(max-width:700px){
+    .journey-signature{display:none}
+    .journey-landscape{height:220px;margin-inline:-4px}
+    .journey-landscape__scene{width:55%}
+    .journey-landscape__scene--2{left:23%;opacity:.4}
+    .journey-landscape__mascots{max-width:45%;height:95%;bottom:0}
+    .journey-steps{grid-template-columns:1fr;gap:0;margin-inline:0;padding-top:12px}
+    .journey-steps::before{inset-block:31px 32px;inset-inline-start:26px;inset-inline-end:auto;width:2px;height:auto}
+    .journey-step{padding:12px 5px 18px 0}
+    .journey-step+.journey-step{border-inline-start:0}
+    .journey-step__heading{padding:0;gap:12px}
+    .journey-step__number{margin-inline-end:8px}
+    .journey-step h3,.journey-step>p,.journey-step__tags{margin-inline-start:57px}
+    .journey-footer__actions{flex-basis:100%}
   }
-  @media(max-width:560px){
-    .industrial-approach{padding:25px 18px;border-radius:17px}
-    .industrial-heading{display:block}
-    .industrial-ambassadors{display:none}
-    .industrial-image{aspect-ratio:5/3;max-height:215px}
-    .industrial-actions{display:grid;grid-template-columns:1fr}
-    .industrial-actions a{text-align:center}
-    .industrial-action{padding:16px}
+  @media(max-width:450px){
+    .industrial-approach{padding:24px 16px;border-radius:15px}
+    .journey-landscape{height:180px;margin-inline:-9px}
+    .journey-landscape__mascots{max-width:49%;height:96%}
+    .journey-landscape__mark{font-size:.63rem;padding:4px 7px}
+    .journey-footer{padding:17px}
+    .journey-footer__actions{display:grid;grid-template-columns:1fr;justify-content:stretch}
+    .journey-footer__actions a{justify-content:center;text-align:center}
   }
-  @media(prefers-reduced-motion:reduce){
-    .industrial-step,.industrial-actions a{transition:none}
-    .industrial-step:hover{transform:none}
-  }
+  @media(prefers-reduced-motion:reduce){.journey-footer__actions a{transition:none}}
 </style>
