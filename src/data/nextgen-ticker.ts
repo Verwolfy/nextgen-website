@@ -13,39 +13,39 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
-    id:'aps-mxetj8ff',category:'btph',published:'2026-12-08',expires:'2026-12-29',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxetj8ff-mme-naama-preside-une-reunion-du-groupe-charge-du-suivi-de-l-operation-de-recensement-du-foncier-economique',
-    text:{fr:"Mme Naama préside une réunion du groupe chargé du suivi de l'opération de recensement du foncier économique",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Mme Naama préside une réunion du groupe chargé du suivi de l'opération de recensement du foncier économique",en:"APS headline in French: Mme Naama préside une réunion du groupe chargé du suivi de l'opération de recensement du foncier économique"},
+    id:'aps-mxlz3pqq',category:'btph',published:'2026-12-13',expires:'2027-01-03',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxlz3pqq-forte-affluence-au-14e-salon-international-de-la-promotion-immobiliere-des-logements-intelligents-et-de-la-decoration-elogia',
+    text:{fr:"Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\"",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\"",en:"APS headline in French: Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\""},
   },
   {
-    id:'aps-mxen93qx',category:'btph',published:'2026-12-08',expires:'2026-12-29',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxen93qx-examen-de-la-cooperation-dans-la-modernisation-des-systemes-ferroviaires-avec-siemens-mobility',
-    text:{fr:"Examen de la coopération dans la modernisation des systèmes ferroviaires avec \"Siemens Mobility\"",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Examen de la coopération dans la modernisation des systèmes ferroviaires avec \"Siemens Mobility\"",en:"APS headline in French: Examen de la coopération dans la modernisation des systèmes ferroviaires avec \"Siemens Mobility\""},
+    id:'aps-mxkrz3mm',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxkrz3mm-boudjemaa-s-enquiert-de-l-etat-d-avancement-du-projet-de-la-cour-de-justice',
+    text:{fr:"Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice",en:"APS headline in French: Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice"},
   },
   {
-    id:'aps-mxem5vgz',category:'btph',published:'2026-12-08',expires:'2026-12-29',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxem5vgz-rabehi-s-enquiert-de-l-etat-d-avancement-des-travaux-de-realisation-des-infrastructures-du-parc-les-grands-vents-dounia-parc',
-    text:{fr:"Rabehi s'enquiert de l'état d'avancement des travaux de réalisation des infrastructures du parc \"Les Grands Vents - Dounia Parc\"",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Rabehi s'enquiert de l'état d'avancement des travaux de réalisation des infrastructures du parc \"Les Grands Vents - Dounia Parc\"",en:"APS headline in French: Rabehi s'enquiert de l'état d'avancement des travaux de réalisation des infrastructures du parc \"Les Grands Vents - Dounia Parc\""},
+    id:'aps-mxkr9ol2',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxkr9ol2-bouzegza-supervise-la-mise-en-service-du-systeme-de-traitement-tertiaire-de-la-step-de-guelma',
+    text:{fr:"Bouzegza supervise la mise en service du système de traitement tertiaire de la STEP de Guelma",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Bouzegza supervise la mise en service du système de traitement tertiaire de la STEP de Guelma",en:"APS headline in French: Bouzegza supervise la mise en service du système de traitement tertiaire de la STEP de Guelma"},
   },
   {
-    id:'aps-mxbmss3k',category:'btph',published:'2026-12-06',expires:'2026-12-27',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxbmss3k-ouverture-d-un-guichet-unique-dedie-a-l-accueil-des-touristes-etrangers-a-l-entree-nord-de-la-wilaya',
-    text:{fr:"Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya",en:"APS headline in French: Ouverture d'un guichet unique dédié à l'accueil des touristes étrangers à l'entrée nord de la wilaya"},
+    id:'aps-mxkn7zsa',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxkn7zsa-djellaoui-ordonne-d-intensifier-les-interventions-et-d-accelerer-les-travaux',
+    text:{fr:"Djellaoui ordonne d'intensifier les interventions et d'accélérer les travaux",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Djellaoui ordonne d'intensifier les interventions et d'accélérer les travaux",en:"APS headline in French: Djellaoui ordonne d'intensifier les interventions et d'accélérer les travaux"},
   },
   {
-    id:'aps-mxaqq2pd',category:'btph',published:'2026-12-05',expires:'2026-12-26',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxaqq2pd-bouzegza-insiste-sur-la-necessite-de-faire-le-point-sur-les-projets-dans-le-cadre-d-une-vision-globale-des-differents-programmes',
-    text:{fr:"Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes",en:"APS headline in French: Bouzegza insiste sur la nécessité de faire le point sur les projets dans le cadre d’une vision globale des différents programmes"},
+    id:'aps-mxkm9ydo',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxkm9ydo-l-algerie-prend-part-aux-travaux-de-la-78e-session-du-clrt-a-n-djamena',
+    text:{fr:"L'Algérie prend part aux travaux de la 78e session du CLRT à N'Djamena",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: L'Algérie prend part aux travaux de la 78e session du CLRT à N'Djamena",en:"APS headline in French: L'Algérie prend part aux travaux de la 78e session du CLRT à N'Djamena"},
   },
   {
-    id:'eur-dzd',category:'economy',published:'2026-12-08',expires:'2026-12-15',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-11',expires:'2026-12-18',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,4936 DA, cotation officielle du 08/12',ar:'يورو/دينار: 150.4936 دج، السعر الرسمي 08/12',en:'EUR/DZD: 150.4936 DZD, official quotation 08 Dec'},
+    text:{fr:'EUR/DZD : 150,2002 DA, cotation officielle du 11/12',ar:'يورو/دينار: 150.2002 دج، السعر الرسمي 11/12',en:'EUR/DZD: 150.2002 DZD, official quotation 11 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-08',expires:'2026-12-15',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-11',expires:'2026-12-18',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 138,4103 DA, cotation officielle du 08/12',ar:'دولار/دينار: 138.4103 دج، السعر الرسمي 08/12',en:'USD/DZD: 138.4103 DZD, official quotation 08 Dec'},
+    text:{fr:'USD/DZD : 138,6954 DA, cotation officielle du 11/12',ar:'دولار/دينار: 138.6954 دج، السعر الرسمي 11/12',en:'USD/DZD: 138.6954 DZD, official quotation 11 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
