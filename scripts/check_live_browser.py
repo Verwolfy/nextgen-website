@@ -56,7 +56,9 @@ def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
         assert page.locator("#fenek-calc-project-items .fenek-calc-project-line").count() == 1
         assert page.evaluate("document.documentElement.scrollWidth-innerWidth") <= 4, (lang, width, "horizontal overflow")
         assert not page_errors, (lang, width, "javascript errors", page_errors[:3])
-        assert all(method in ("GET", "HEAD") for method, _url in methods), (lang, "unexpected write request")
+        unexpected = [(method, urlsplit(url).hostname, urlsplit(url).path)
+                      for method, url in methods if method not in ("GET", "HEAD")]
+        assert not unexpected, (lang, "unexpected write request (method, host, path only)", unexpected[:8])
         assert not any("supabase.co" in url for _method, url in methods), (lang, "unexpected database call")
         print(f"PASS live calculator: {lang} {width}px, C1T / zones / inverse / project / no writes")
     finally:
