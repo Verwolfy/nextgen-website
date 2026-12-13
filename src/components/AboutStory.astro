@@ -1,3 +1,14 @@
+---
+import type { Lang } from '../data/site';
+import { editorialCopy } from '../data/editorial';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const edit = editorialCopy[lang];
+const illustrations = [
+  '/images/illustrations/approche/01-concevoir.svg',
+  '/images/illustrations/approche/02-produire.svg',
+  '/images/illustrations/approche/03-distribuer.svg',
+] as const;
 const mascotFocus = ['nexo','duo','geno'] as const;
 const voices:Record<Lang,{
   subtitle:string;roles:readonly [string,string,string];catalogue:string;network:string;
