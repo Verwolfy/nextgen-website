@@ -187,6 +187,88 @@
     ar:{examine:'فحص',loading:'جار تحميل المرجع…',error:'تعذر تحميل مراجعة FENEK.',real:'تأكيد المنتج الحقيقي',published:'نشر منتج ERP',technical:'الموافقة التقنية',commercial:'الموافقة التجارية',ft:'اعتماد الملف التقني ووجود رابطه',fds:'اعتماد ورقة السلامة ووجود رابطها',sku:'وحدات البيع النشطة',history:'سجل التراخيص',ready:'اكتملت جميع التحققات.',blocked:'التحققات غير مكتملة: الترخيص معطل.',confirm:'تأكيد القرار بشأن مرجع FENEK؟',done:'تم تحديث الترخيص دون نشر عروض.',missing:'اختر وحدة بيع نشطة على الأقل.',none:'لا توجد وحدات نشطة.'},
     en:{examine:'Examine',loading:'Loading reference…',error:'Unable to load FENEK review.',real:'Real product confirmed',published:'ERP product published',technical:'Technical approval',commercial:'Commercial approval',ft:'Technical sheet approved with URL',fds:'Safety sheet approved with URL',sku:'Active packaging SKUs',history:'Authorization history',ready:'All checks are complete.',blocked:'Missing checks: authorization blocked.',confirm:'Confirm this FENEK authorization decision?',done:'Authorization updated. No offer published.',missing:'Select at least one active SKU.',none:'No active SKUs.'}
   }[lang];
+  const fenekControlCopy={
+    fr:{progress:'Contrôles validés',reason:'Justification de la décision (20 caractères minimum)',url:'Lien PDF officiel FT ou FDS',open:'Consulter le document',approve:'Valider ce contrôle',revoke:'Retirer la validation',history:'Historique des vérifications',saved:'Décision enregistrée, autorisations recalculées.',failed:'Décision refusée : vérifiez les preuves et les prérequis.',confirm:'Enregistrer cette décision justifiée ?',erp:'Données ERP · lecture seule',missing:'Aucune preuve documentaire enregistrée',help:'Vérifiez personnellement le document avant validation. Les contrôles ne sont jamais approuvés automatiquement.'},
+    ar:{progress:'الفحوصات المعتمدة',reason:'مبرر القرار (20 حرفًا على الأقل)',url:'رابط PDF رسمي للملف التقني أو ورقة السلامة',open:'عرض الوثيقة',approve:'اعتماد هذا الفحص',revoke:'سحب الاعتماد',history:'سجل المراجعات',saved:'تم تسجيل القرار وتحديث التراخيص.',failed:'تعذر تسجيل القرار: تحقق من الأدلة والشروط.',confirm:'تسجيل هذا القرار المبرر؟',erp:'بيانات ERP · للقراءة فقط',missing:'لا توجد وثيقة مثبتة',help:'راجع الوثيقة بنفسك قبل الاعتماد. لا تتم الموافقات تلقائيًا.'},
+    en:{progress:'Verified checks',reason:'Decision justification (at least 20 characters)',url:'Official FT or SDS PDF URL',open:'View document',approve:'Approve this check',revoke:'Withdraw approval',history:'Review history',saved:'Decision saved, permissions updated.',failed:'Review rejected: verify evidence and prerequisites.',confirm:'Record this justified decision?',erp:'ERP data · read only',missing:'No document evidence recorded',help:'Personally review the document before approving; checks are never approved automatically.'}
+  }[lang];
+  async function changeFenekControl(control,approved){
+    const productId=fenekReviewId;
+    if(!productId||!fenekReviewData?.canDecide)return;
+    const reason=$('ng-fenek-reason-'+control)?.value.trim()||'';
+    const documentUrl=$('ng-fenek-url-'+control)?.value.trim()||null;
+    const feedback=$('ng-admin-fenek-feedback');
+    if(reason.length<20){feedback.textContent=fenekControlCopy.reason;return;}
+    if(approved&&['ft','fds'].includes(control)&&!documentUrl){
+      feedback.textContent=fenekControlCopy.url;return;
+    }
+    if(!window.confirm(fenekControlCopy.confirm))return;
+    const form=$('ng-fenek-form-'+control);
+    form.querySelectorAll('button').forEach(b=>b.disabled=true);
+    try{
+      await request('admin/fenek-control',{auth:true,method:'POST',
+        body:{product:productId,control,approved,reason,documentUrl:['ft','fds'].includes(control)?documentUrl:null}});
+      await Promise.all([loadCatalogueProducts(),loadCatalogueReadiness(),loadDraftReview()]);
+      if(fenekReviewId===productId){
+        await examineFenek(productId);
+        $('ng-admin-fenek-feedback').textContent=fenekControlCopy.saved;
+      }
+    }catch{
+      if(fenekReviewId===productId){
+        feedback.textContent=fenekControlCopy.failed;
+        form.querySelectorAll('button').forEach(b=>b.disabled=false);
+      }
+    }
+  }
+  function fenekReviewForm(parent,key,label,isApproved,product,data){
+    const details=document.createElement('details');
+    details.className='ng-fenek-control-form';
+    details.id='ng-fenek-form-'+key;
+    const summary=document.createElement('summary');
+    summary.textContent=(isApproved?'✓ ':'✕ ')+label;details.append(summary);
+    if((key==='ft'||key==='fds')&&product[key==='ft'?'fiche_technique_url':'fds_url']){
+      const link=document.createElement('a');link.textContent=fenekControlCopy.open;
+      link.href=product[key==='ft'?'fiche_technique_url':'fds_url'];
+      link.target='_blank';link.rel='noopener noreferrer';
+      details.append(link);
+    }
+    const reason=document.createElement('textarea');
+    reason.id='ng-fenek-reason-'+key;reason.rows=3;reason.maxLength=1000;
+    reason.placeholder=fenekControlCopy.reason;
+    reason.setAttribute('aria-label',fenekControlCopy.reason);
+    reason.disabled=!data.canDecide;details.append(reason);
+    if(key==='ft'||key==='fds'){
+      const url=document.createElement('input');url.type='url';url.maxLength=500;
+      url.id='ng-fenek-url-'+key;url.placeholder=fenekControlCopy.url;
+      url.setAttribute('aria-label',fenekControlCopy.url);
+      url.value=product[key==='ft'?'fiche_technique_url':'fds_url']||'';
+      url.disabled=!data.canDecide;details.append(url);
+      if(!url.value)appendFenekLine(details,fenekControlCopy.missing);
+    }
+    const actions=document.createElement('div');actions.className='admin-actions';
+    for(const [state,text] of [[true,fenekControlCopy.approve],[false,fenekControlCopy.revoke]]){
+      const button=document.createElement('button');button.type='button';
+      button.className=state?'btn':'btn btn-outline';
+      button.textContent=text;button.disabled=!data.canDecide||(state===isApproved);
+      // Publication can only be final once all other approvals have been recorded.
+      if(key==='published'&&state&&data.progressCount<5)button.disabled=true;
+      button.addEventListener('click',()=>changeFenekControl(key,state));
+      actions.append(button);
+    }
+    details.append(actions);parent.append(details);
+  }
+  async function loadFenekControlHistory(productId,root,generation){
+    try{
+      const data=await request('admin/fenek-control?product='+encodeURIComponent(productId),{auth:true});
+      if(generation!==fenekReviewGeneration)return;
+      const title=document.createElement('h4');title.textContent=fenekControlCopy.history;root.append(title);
+      for(const item of data.history||[]){
+        appendFenekLine(root,item.controle+' · '+(item.decision?'✓':'✕'),
+          (item.created_at||'').slice(0,16)+' · '+item.justification);
+      }
+    }catch{/* History unavailable does not bypass authorization controls. */}
+  }
+
   let fenekReviewId=null,fenekReviewData=null,fenekReviewGeneration=0;
   function closeFenekReview(){
     fenekReviewGeneration++;
@@ -226,9 +308,23 @@
         [fenekWords.fds,product.fds_validee===true&&!!product.fds_url?.trim()],
       ];
       const ready=checks.every(x=>x[1]);
+      data.progressCount=checks.filter(x=>x[1]).length;
+      const progress=document.createElement('div');progress.className='ng-fenek-progress';
+      progress.textContent=fenekControlCopy.progress+': '+data.progressCount+' / 6';
+      const meter=document.createElement('progress');meter.max=6;meter.value=data.progressCount;
+      meter.setAttribute('aria-label',fenekControlCopy.progress);progress.append(meter);
+      root.append(progress);
       const checkBox=document.createElement('div');checkBox.className='ng-fenek-checks';
       checks.forEach(([label,ok])=>appendFenekLine(checkBox,label,'',ok));root.append(checkBox);
+      const erp=document.createElement('p');erp.className='ng-fenek-erp';
+      erp.textContent=fenekControlCopy.erp+': '+product.pf_id+' · '+(product.gamme||'')+' · '+(product.slug||'');
+      root.append(erp);
       const readiness=document.createElement('p');readiness.textContent=ready?fenekWords.ready:fenekWords.blocked;root.append(readiness);
+      const detailsTitle=document.createElement('h4');detailsTitle.textContent=fenekControlCopy.help;root.append(detailsTitle);
+      for(const [index,key] of ['real','published','technical','commercial','ft','fds'].entries()){
+        fenekReviewForm(root,key,checks[index][0],checks[index][1],product,data);
+      }
+      await loadFenekControlHistory(productId,root,gen);
       const skuHeading=document.createElement('h4');skuHeading.textContent=fenekWords.sku;root.append(skuHeading);
       const skus=document.createElement('div');skus.id='ng-fenek-sku-list';root.append(skus);
       let active=0;
