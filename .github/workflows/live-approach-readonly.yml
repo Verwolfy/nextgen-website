@@ -10,6 +10,7 @@ on:
       - "src/components/AboutStory.astro"
       - "src/data/editorial.ts"
       - "public/images/illustrations/approche/**"
+      - "public/images/Nexo-Geno.webp"
 
 permissions:
   contents: read
@@ -26,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check hosted pages, noindex and SVG checksums (GET only)
+      - name: Check public FR AR EN mascots, indexation and artwork checksums (GET only)
         run: python scripts/check_public_manufacturing_approach.py
       - name: Archive anonymous release diagnostics
         if: always()
