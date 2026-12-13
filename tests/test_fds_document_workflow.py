@@ -30,6 +30,20 @@ class FdsWorkingDossierTests(unittest.TestCase):
                 self.assertGreater(len(row[key]),40,(code,key))
             self.assertTrue(row['source_comparative_url'].startswith('https://'),code)
 
+    def test_safe_standard_wording_has_no_product_hazard_classification(self):
+        standard=json.loads((ROOT/'supports/fds/mentions-standards-reutilisables.json').read_text(encoding='utf-8'))
+        clauses=standard['rubriques']
+        self.assertEqual(set(clauses),{str(i) for i in range(1,17)})
+        self.assertTrue(all(x['status'] in ('documentable','reserve','precaution_generale')
+                            for x in clauses.values()))
+        for key in ('2','3','9','11','12','14'):
+            self.assertEqual(clauses[key]['status'],'reserve')
+        for clause in clauses.values():
+            self.assertGreater(len(clause['text']),80)
+        renderer=(ROOT/'scripts/render_fenek_fds_drafts.py').read_text(encoding='utf-8')
+        self.assertIn('STANDARD_NOTES',renderer)
+        self.assertIn("standard_notes.get(str(number))",renderer)
+
     def test_pdf_generator_uses_matrix_without_release(self):
         script=(ROOT/'scripts/render_fenek_fds_drafts.py').read_text(encoding='utf-8')
         for term in ('HSE_MATRIX','verification_rubrique_3','verification_rubrique_8',
