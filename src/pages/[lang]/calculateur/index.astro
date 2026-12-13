@@ -6,7 +6,7 @@ export function getStaticPaths(){return languages.map(lang=>({params:{lang}}))}
 const lang=Astro.params.lang as Lang;
 const dict={
   fr:{
-    title:'Calculateur de chantier',meta:'Estimez les quantités et conditionnements des références FENEK à partir de vos propres paramètres de chantier. Simulations non contractuelles.',
+    title:'Calculateur Chantier',meta:'Estimez les quantités et conditionnements des références FENEK à partir de vos propres paramètres de chantier. Simulations non contractuelles.',
     eyebrow:'OUTIL DE DIMENSIONNEMENT',hero:'Calculez votre besoin en matériaux',
     lead:'Choisissez votre référence et les dimensions du chantier. Le calculateur propose des consommations en fonction des sources techniques disponibles.',
     step1:'01 · Votre produit',step2:'02 · Vos dimensions',step3:'03 · Votre estimation',
@@ -23,7 +23,7 @@ const dict={
     print:'Imprimer / PDF',copy:'Copier l’estimation'
   },
   ar:{
-    title:'حاسبة كميات مواد البناء',meta:'احسب كميات المواد والعبوات بصورة إرشادية باستخدام قياساتك وافتراضات الاستهلاك التي تدخلها.',
+    title:'حاسبة الورشة',meta:'احسب كميات المواد والعبوات بصورة إرشادية باستخدام قياساتك وافتراضات الاستهلاك التي تدخلها.',
     eyebrow:'أداة تقدير الكميات',hero:'احسب كميات المواد اللازمة لمشروعك',
     lead:'اختر المرجع وأبعاد موقع العمل. تقترح الحاسبة معدلات استهلاك وفقًا للمصادر التقنية المتاحة.',
     step1:'01 · اختيار المنتج',step2:'02 · قياسات المشروع',step3:'03 · النتيجة',
@@ -40,7 +40,7 @@ const dict={
     print:'طباعة / PDF',copy:'نسخ التقدير'
   },
   en:{
-    title:'Construction material calculator',meta:'Estimate FENEK material and pack quantities using site dimensions and your own consumption assumptions; non-contractual scenario.',
+    title:'Jobsite Calculator',meta:'Estimate FENEK material and pack quantities using site dimensions and your own consumption assumptions; non-contractual scenario.',
     eyebrow:'PROJECT ESTIMATOR',hero:'Estimate your construction materials',
     lead:'Choose your product reference and site dimensions. The calculator suggests consumption rates based on available technical sources.',
     step1:'01 · Your product',step2:'02 · Site dimensions',step3:'03 · Your estimate',
