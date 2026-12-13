@@ -22,18 +22,22 @@ class LiveManufacturingApproachAudit(unittest.TestCase):
         def fake(url):
             for lang,markers in live.PAGES.items():
                 if f"/{lang}/a-propos/" in url:
-                    content=" ".join(markers)+" noindex,nofollow "+" ".join(
+                    content=" ".join(markers+live.ROLES[lang])+' <meta name="robots" content="index,follow"> '+live.MASCOT+" "+" ".join(
                         "/images/illustrations/approche/"+p for p in live.ASSETS)
                     return ({"status":200,"oversized":False},content.encode("utf-8"))
             for name in live.ASSETS:
                 if "/"+name+"?" in url:
                     return ({"status":200,"oversized":False},
                             (ROOT/"public/images/illustrations/approche"/name).read_bytes())
+            if live.MASCOT+"?" in url:
+                return ({"status":200,"oversized":False},
+                        (ROOT/"public/images/Nexo-Geno.webp").read_bytes())
             raise AssertionError("Unexpected external request: "+url)
         with patch.object(live,"inspect_url",side_effect=fake) as fetch:
             report=live.audit_once()
-        self.assertEqual(fetch.call_count,6)
+        self.assertEqual(fetch.call_count,7)
         self.assertTrue(report["new_industrial_section_verified"])
+        self.assertTrue(report["mascot_asset"]["sha256_matches_source"])
         self.assertFalse(report["release_commit_exactly_verified"])
         self.assertTrue(report["read_only"])
         self.assertFalse(report["deployment_performed"])
