@@ -107,7 +107,7 @@ const voice=voices[lang];
     <nav class="journey-footer__actions" aria-label={edit.aboutHeading}>
       <a class="journey-footer__primary" href={`/${lang}/catalogue/`}>{voice.catalogue}<span aria-hidden="true">↗</span></a>
       <a class="journey-footer__secondary" href={`/${lang}/distributeurs/`}>{voice.network}</a>
-      <a class="journey-footer__contact" href={`/${lang}/contact/`}>{edit.rangeContact}</a>
+      <a class="journey-footer__contact" href={'/'+lang+'/contact/'}>{edit.rangeContact}</a>
     </nav>
   </div>
   <details class="journey-notice">
