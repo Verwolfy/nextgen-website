@@ -1,92 +1,197 @@
----
-import type { Lang } from '../data/site';
-import { editorialCopy } from '../data/editorial';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const edit = editorialCopy[lang];
-const illustrations = [
-  '/images/illustrations/approche/01-concevoir.svg',
-  '/images/illustrations/approche/02-produire.svg',
-  '/images/illustrations/approche/03-distribuer.svg',
-] as const;
+const mascotFocus = ['nexo','duo','geno'] as const;
+const voices:Record<Lang,{
+  subtitle:string;roles:readonly [string,string,string];catalogue:string;network:string;
+  ctaLabel:string;notice:string;}> = {
+  fr:{
+    subtitle:'Nexo et Geno illustrent notre approche : de l’étude des besoins à l’accompagnement sur le terrain.',
+    roles:['Nexo · Expertise technique','Nexo & Geno · Maîtrise industrielle','Geno · Proximité chantier'],
+    catalogue:'Découvrir les produits FENEK',network:'Trouver un distributeur',
+    ctaLabel:'DE LA CONCEPTION AU TERRAIN',notice:'Informations techniques',
+  },
+  ar:{
+    subtitle:'نيكسو وجينو يقدمان منهجيتنا، من دراسة الاحتياجات إلى مرافقة المهنيين في الميدان.',
+    roles:['نيكسو · الخبرة التقنية','نيكسو وجينو · المنهجية الصناعية','جينو · مرافقة الورشات'],
+    catalogue:'اكتشف منتجات FENEK',network:'ابحث عن موزع',
+    ctaLabel:'من التصميم إلى الميدان',notice:'معلومات تقنية',
+  },
+  en:{
+    subtitle:'Nexo and Geno introduce our approach, from understanding needs to supporting professionals on site.',
+    roles:['Nexo · Technical expertise','Nexo & Geno · Industrial process','Geno · Jobsite support'],
+    catalogue:'Explore FENEK products',network:'Find a distributor',
+    ctaLabel:'FROM DESIGN TO THE JOBSITE',notice:'Technical information',
+  },
+};
+const voice=voices[lang];
 ---
 <section class="industrial-approach" aria-labelledby="industrial-approach-heading">
-    <header class="industrial-heading">
+  <header class="industrial-heading">
+    <div class="industrial-heading-copy">
       <span class="industrial-kicker">{edit.aboutKicker}</span>
       <h2 id="industrial-approach-heading">{edit.aboutHeading}</h2>
-      <p>{edit.aboutLead}</p>
-    </header>
-
-    <ol class="industrial-steps">
-      {edit.aboutSteps.map((step,index) => (
-        <li class="industrial-step">
-          <div class="industrial-image">
-            <img src={illustrations[index]} width="400" height="240" alt="" loading="lazy" />
-          </div>
-          <div class="industrial-copy">
-            <span class="industrial-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
-            <h3>{step}</h3>
-            <p>{edit.aboutDetails[index]}</p>
-            <ul class="industrial-tags">
-              {edit.aboutHighlights[index].map(tag => <li>{tag}</li>)}
-            </ul>
-          </div>
-        </li>
-      ))}
-    </ol>
-
-    <div class="industrial-action">
-      <p>{edit.aboutCta}</p>
-      <a class="industrial-link" href={'/'+lang+'/contact/'}>{edit.rangeContact}</a>
+      <p class="industrial-lead">{edit.aboutLead}</p>
+      <p class="industrial-ambassadors-lead">{voice.subtitle}</p>
     </div>
-    <p class="industrial-disclaimer" role="note">{edit.aboutNotice}</p>
+    <div class="industrial-ambassadors" aria-label="Nexo & Geno">
+      <div class="industrial-ambassadors-picture">
+        <img src="/images/Nexo-Geno.webp" alt="" width="150" height="260" loading="lazy" decoding="async"/>
+      </div>
+      <div class="industrial-ambassadors-caption">
+        <strong>Nexo <span aria-hidden="true">&</span> Geno</strong>
+        <span>NextGen Building Solutions</span>
+      </div>
+    </div>
+  </header>
+
+  <ol class="industrial-steps">
+    {edit.aboutSteps.map((step,index) => (
+      <li class="industrial-step">
+        <div class="industrial-image">
+          <img class="industrial-scene" src={illustrations[index]} width="400" height="240" alt="" loading="lazy" decoding="async" />
+          <div class={`industrial-mascot industrial-mascot--${mascotFocus[index]}`} aria-hidden="true">
+            <img src="/images/Nexo-Geno.webp" alt="" width="90" height="160" loading="lazy" decoding="async" />
+          </div>
+        </div>
+        <div class="industrial-copy">
+          <div class="industrial-card-top">
+            <span class="industrial-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+            <span class="industrial-role">{voice.roles[index]}</span>
+          </div>
+          <h3>{step}</h3>
+          <p>{edit.aboutDetails[index]}</p>
+          <ul class="industrial-tags">
+            {edit.aboutHighlights[index].slice(0,2).map(tag => <li>{tag}</li>)}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <div class="industrial-action">
+    <div class="industrial-action-copy">
+      <span class="industrial-action-kicker">{voice.ctaLabel}</span>
+      <p>{edit.aboutCta}</p>
+    </div>
+    <div class="industrial-actions">
+      <a class="industrial-link" href={`/${lang}/catalogue/`}>{voice.catalogue}</a>
+      <a class="industrial-link-secondary" href={`/${lang}/distributeurs/`}>{voice.network}</a>
+      <a class="industrial-link-quiet" href={'/'+lang+'/contact/'}>{edit.rangeContact}</a>
+    </div>
+  </div>
+  <details class="industrial-technical-note">
+    <summary>{voice.notice}</summary>
+    <p>{edit.aboutNotice}</p>
+  </details>
 </section>
 
 <style>
   .industrial-approach{
-    margin:0;
-    padding:clamp(32px,4vw,62px);
-    color:#d7e4f0;
-    background:radial-gradient(ellipse at 72% -12%,#244c7b 0,transparent 58%),linear-gradient(165deg,#0b1b3f,#071226);
-    border-radius:24px;
-    overflow:visible;
+    margin:0;padding:clamp(28px,4vw,56px);position:relative;isolation:isolate;overflow:hidden;
+    color:#e2edf5;border-radius:22px;
+    background:
+      radial-gradient(ellipse at 95% 0%,#21446b9e 0,transparent 45%),
+      radial-gradient(ellipse at 2% 110%,#0b654f50 0,transparent 41%),
+      linear-gradient(147deg,#102b47 0%,#0c1f37 52%,#09192c 100%);
+    box-shadow:0 22px 52px #0b233526;
   }
-  .industrial-kicker{display:block;color:#76edc0;font-size:.74rem;letter-spacing:.14em;font-weight:800;text-transform:uppercase;margin-bottom:13px}
-  .industrial-heading h2{color:white;font-size:clamp(1.9rem,4vw,3rem);line-height:1.12;margin:0}
-  .industrial-heading h2::after{content:"";display:block;width:65px;height:4px;border-radius:10px;background:#2bd98f;margin:17px 0}
-  .industrial-heading p{max-width:78ch;color:#c7d5e7;font-size:1.06rem;line-height:1.6;margin:0}
-  .industrial-steps{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .industrial-approach::before{
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.23;
+    background-image:linear-gradient(135deg,transparent 49.7%,#6cb39f2a 50%,transparent 50.3%);
+    background-size:145px 145px;
+  }
+  .industrial-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;z-index:1}
+  .industrial-heading-copy{min-width:0;flex:1 1 580px}
+  .industrial-kicker{display:block;color:#83ebbd;font-size:.73rem;letter-spacing:.13em;font-weight:800;text-transform:uppercase;margin-bottom:12px}
+  .industrial-heading h2{color:#fff;font-size:clamp(1.9rem,4vw,3rem);line-height:1.12;margin:0;letter-spacing:-.025em}
+  .industrial-heading h2::after{content:'';display:block;width:58px;height:3px;border-radius:9px;background:#35dc9a;margin:17px 0}
+  .industrial-lead{max-width:68ch;color:#d7e4f1;font-size:1.02rem;line-height:1.63;margin:0}
+  .industrial-ambassadors-lead{max-width:67ch;color:#9fd7c6;font-size:.91rem;line-height:1.58;margin:12px 0 0}
+  .industrial-ambassadors{flex:0 0 178px;min-height:146px;display:grid;place-items:center;gap:7px;padding:10px 12px;background:#ffffff0b;border:1px solid #a6d9c244;border-radius:16px;text-align:center}
+  .industrial-ambassadors-picture{height:76px;width:98px;border-radius:48px 48px 20px 20px;overflow:hidden;background:#f4faf7;box-shadow:0 3px 18px #0005}
+  .industrial-ambassadors-picture img{width:100%;height:100%;object-fit:cover;object-position:center 14%;display:block}
+  .industrial-ambassadors-caption{display:grid;gap:2px}
+  .industrial-ambassadors-caption strong{font-size:.93rem;color:#fff;letter-spacing:.01em}
+  .industrial-ambassadors-caption span{font-size:.68rem;color:#bad6d0}
+  .industrial-steps{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
   .industrial-step{
     min-width:0;position:relative;display:flex;flex-direction:column;
-    background:linear-gradient(160deg,#ffffff13,#ffffff07);
-    border:1px solid #7193ad59;border-radius:18px;overflow:visible;
-    box-shadow:0 14px 36px #04101f44;
-    transition:transform .2s ease,border-color .2s ease;
+    background:linear-gradient(160deg,#ffffff12,#ffffff06);
+    border:1px solid #91b3c061;border-radius:17px;overflow:visible;
+    box-shadow:0 14px 32px #010d1c4c;
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
   }
-  .industrial-step:hover{transform:translateY(-3px);border-color:#2bd98f80}
+  .industrial-step:hover{transform:translateY(-3px);border-color:#68e4ad96;box-shadow:0 18px 38px #010d1c70}
   .industrial-step:not(:last-child)::after{
-    content:'›';position:absolute;inset-inline-end:-27px;top:105px;z-index:3;
-    width:32px;height:32px;border-radius:50%;background:#2bd98f;color:#09213a;
-    display:grid;place-items:center;font-size:1.65rem;font-weight:800;line-height:1;
-    box-shadow:0 3px 10px #06172870;
+    content:'';position:absolute;inset-inline-end:-13px;top:101px;z-index:4;
+    width:6px;height:6px;border-radius:50%;background:#60eab1;
+    box-shadow:0 0 0 4px #0d2b43,0 0 0 5px #55c59d70;
   }
-  :global([dir="rtl"]) .industrial-step:not(:last-child)::after{transform:scaleX(-1)}
-  .industrial-image{overflow:hidden;border-radius:18px 18px 0 0;aspect-ratio:5/3;background:#1c416d}
-  .industrial-image img{display:block;width:100%;height:100%;object-fit:cover}
-  .industrial-copy{display:flex;flex:1;flex-direction:column;gap:12px;padding:22px 21px 24px}
-  .industrial-number{align-self:flex-start;color:#69f0bc;font-weight:850;line-height:1.3;background:#0e9a5b33;border-radius:99px;padding:4px 15px}
-  .industrial-copy h3{font-size:clamp(1.19rem,1.9vw,1.43rem);line-height:1.25;color:#fff;margin:0}
-  .industrial-copy p{font-size:.95rem;line-height:1.62;color:#d4deec;margin:0}
+  .industrial-image{position:relative;overflow:hidden;border-radius:16px 16px 0 0;aspect-ratio:5/3;background:#173c61;isolation:isolate}
+  .industrial-image::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,#071b3577);pointer-events:none;z-index:1}
+  .industrial-scene{display:block;width:100%;height:100%;object-fit:cover}
+  .industrial-mascot{
+    position:absolute;inset-inline-end:12px;bottom:8px;z-index:2;
+    width:76px;height:88px;overflow:hidden;
+    border:2px solid #c9f9e0;border-radius:18px;background:#f8fcfa;
+    box-shadow:0 5px 20px #0014297a;transform:rotate(3deg);
+  }
+  .industrial-mascot img{display:block;position:absolute;width:175%;height:auto;max-width:none;top:0;left:0}
+  .industrial-mascot--geno{border-color:#a4c6ff;transform:rotate(-3deg)}
+  .industrial-mascot--geno img{left:-75%}
+  .industrial-mascot--duo{width:91px;border-color:#d2edff;transform:none}
+  .industrial-mascot--duo img{width:100%;left:0}
+  .industrial-copy{display:flex;flex:1;flex-direction:column;gap:10px;padding:19px 18px 21px}
+  .industrial-card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .industrial-number{flex:none;color:#7ef2bc;font-weight:850;line-height:1.25;background:#1da77a26;border-radius:8px;padding:5px 10px;font-size:.8rem}
+  .industrial-role{color:#a0d5ca;font-size:.74rem;font-weight:650;line-height:1.3}
+  .industrial-copy h3{font-size:clamp(1.13rem,1.8vw,1.34rem);line-height:1.3;color:#fff;margin:0}
+  .industrial-copy p{font-size:.91rem;line-height:1.65;color:#d8e5f0;margin:0}
   .industrial-tags{margin:auto 0 0;padding:12px 0 0;list-style:none;display:flex;flex-wrap:wrap;gap:7px}
-  .industrial-tags li{border:1px solid #d4e5f043;border-radius:999px;padding:4px 10px;color:#eef4fa;font-size:.76rem;line-height:1.25;display:inline-flex;align-items:center;gap:7px}
-  .industrial-tags li::before{content:'';width:7px;height:7px;border-radius:50%;background:#36dfa8;flex:none}
-  .industrial-action{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin:28px 0 0;padding:20px 23px;border:1px solid #2bd98f6b;border-radius:14px;background:#0e9a5b1b}
-  .industrial-action p{font-weight:760;font-size:1.09rem;color:white;margin:0;max-width:60ch}
-  .industrial-link{background:#2bd98f;color:#061c2f;font-size:.95rem;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:8px;white-space:nowrap}
-  .industrial-link:hover{background:#81f4ca}
-  .industrial-link:focus-visible{outline:3px solid white;outline-offset:3px}
-  .industrial-disclaimer{color:#b2c4d5;font-size:.78rem;line-height:1.5;margin:17px 0 0}
-  @media(max-width:950px){.industrial-steps{grid-template-columns:1fr;gap:22px}.industrial-step:not(:last-child)::after{display:none}.industrial-image{max-height:280px}}
-  @media(max-width:600px){.industrial-approach{margin-top:0;padding:28px 18px;border-radius:18px}.industrial-image{max-height:210px}.industrial-action{padding:17px}.industrial-link{width:100%;text-align:center;white-space:normal}}
-  @media(prefers-reduced-motion:reduce){.industrial-step{transition:none}.industrial-step:hover{transform:none}}
+  .industrial-tags li{border:1px solid #c7dfe74d;border-radius:999px;padding:5px 9px;color:#e8f4f5;font-size:.74rem;line-height:1.25;display:inline-flex;align-items:center;gap:7px}
+  .industrial-tags li::before{content:'';width:6px;height:6px;border-radius:50%;background:#48e3a4;flex:none}
+  .industrial-action{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:26px 0 0;padding:21px 23px;border:1px solid #49c6a268;border-radius:15px;background:linear-gradient(105deg,#0b5c4d48,#07303c86)}
+  .industrial-action-copy{flex:1 1 250px}
+  .industrial-action-kicker{color:#7be6b1;font-size:.7rem;font-weight:800;letter-spacing:.1em}
+  .industrial-action p{font-weight:760;font-size:1rem;line-height:1.42;color:white;margin:8px 0 0;max-width:46ch}
+  .industrial-actions{flex:1 1 300px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:9px}
+  .industrial-actions a{font-size:.86rem;font-weight:760;text-decoration:none;padding:11px 14px;border-radius:9px;transition:background .18s ease}
+  .industrial-link{background:#35d893;color:#072d30;white-space:normal}
+  .industrial-link:hover{background:#93f7c8}
+  .industrial-link-secondary{color:#ecfff4;background:#ffffff13;border:1px solid #a8daca7d}
+  .industrial-link-secondary:hover{background:#ffffff29}
+  .industrial-link-quiet{color:#d3e9e7;text-decoration:underline!important;text-underline-offset:3px}
+  .industrial-actions a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .industrial-technical-note{margin:15px 0 0;color:#b4cada;font-size:.77rem;line-height:1.55}
+  .industrial-technical-note summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .industrial-technical-note summary:focus-visible{outline:2px solid #8feec4;outline-offset:3px}
+  .industrial-technical-note p{max-width:80ch;margin:8px 0 0}
+  :global([dir="rtl"]) .industrial-mascot{transform:rotate(-3deg)}
+  :global([dir="rtl"]) .industrial-mascot--geno{transform:rotate(3deg)}
+  :global([dir="rtl"]) .industrial-mascot img{left:0}
+  :global([dir="rtl"]) .industrial-mascot--geno img{left:-75%}
+  @media(max-width:970px){
+    .industrial-heading{align-items:flex-start}
+    .industrial-ambassadors{flex-basis:144px}
+    .industrial-steps{gap:12px}
+    .industrial-copy{padding:17px 14px 19px}
+  }
+  @media(max-width:760px){
+    .industrial-steps{grid-template-columns:1fr;gap:21px}
+    .industrial-step:not(:last-child)::after{inset-inline-end:auto;inset-inline-start:50%;top:auto;bottom:-14px}
+    .industrial-image{aspect-ratio:16/8;max-height:280px}
+    .industrial-mascot{width:80px;height:95px}
+    .industrial-actions{justify-content:flex-start}
+  }
+  @media(max-width:560px){
+    .industrial-approach{padding:25px 18px;border-radius:17px}
+    .industrial-heading{display:block}
+    .industrial-ambassadors{display:none}
+    .industrial-image{aspect-ratio:5/3;max-height:215px}
+    .industrial-actions{display:grid;grid-template-columns:1fr}
+    .industrial-actions a{text-align:center}
+    .industrial-action{padding:16px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .industrial-step,.industrial-actions a{transition:none}
+    .industrial-step:hover{transform:none}
+  }
 </style>
