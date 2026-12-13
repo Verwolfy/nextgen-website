@@ -13,6 +13,57 @@ from playwright.sync_api import sync_playwright
 LANGS = ("fr", "ar", "en")
 EXPECTED_LABELS = {"fr": "Rechercher", "ar": "بحث", "en": "Search"}
 
+def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
+    """Read-only estimate: no quote handoff, no uploads, no real requests to sellers."""
+    page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="reduce")
+    methods = []
+    page_errors = []
+    try:
+        page.on("request", lambda request: methods.append((request.method, request.url)))
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        response = page.goto(f"{base}/{lang}/calculateur/", wait_until="domcontentloaded", timeout=30000)
+        assert response is not None and response.status == 200, (lang, width, "calculator HTTP")
+        assert page.locator("html").get_attribute("lang") == lang
+        assert page.locator("html").get_attribute("dir") == ("rtl" if lang == "ar" else "ltr")
+        product = page.locator("#fenek-calc-product")
+        product.wait_for(state="attached", timeout=20000)
+        page.wait_for_function(
+            "() => document.querySelector('#fenek-calc-product')?.options.length > 0",
+            timeout=20000,
+        )
+        product.select_option("fenek-bond-c1t")
+        note = page.locator("#fenek-calc-product-note")
+        assert note.inner_text().strip(), (lang, "missing product description")
+        assert page.locator("#fenek-calc-photo").is_visible()
+        page.locator("#fenek-calc-measure").select_option("direct")
+        area = page.locator("#fenek-calc-fields [data-field='area']")
+        area.fill("40")
+        result = page.locator("#fenek-calc-result")
+        result.wait_for(state="visible", timeout=10000)
+        assert page.locator("#fenek-calc-metrics .fenek-calc-metric").count() == 3
+        assert page.locator("#fenek-calc-packages li").count() >= 1
+        page.locator("#fenek-calc-project-add").click()
+        assert page.locator("#fenek-calc-project-items .fenek-calc-project-line").count() == 1
+        page.locator("#fenek-calc-measure").select_option("zones")
+        zone = page.locator("#fenek-calc-zones .fenek-calc-zone-row").first
+        zone.locator("[data-zone='length']").fill("6")
+        zone.locator("[data-zone='width']").fill("5")
+        zone.locator("[data-zone='openings']").fill("2")
+        result.wait_for(state="visible", timeout=10000)
+        page.locator("#fenek-calc-inverse-count").fill("5")
+        inverse = page.locator("#fenek-calc-inverse-result")
+        assert "m²" in inverse.inner_text(), (lang, "reverse estimate unavailable")
+        assert page.locator("#fenek-calc-project-items .fenek-calc-project-line").count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth-innerWidth") <= 4, (lang, width, "horizontal overflow")
+        assert not page_errors, (lang, width, "javascript errors", page_errors[:3])
+        assert all(method in ("GET", "HEAD") for method, _url in methods), (lang, "unexpected write request")
+        assert not any("supabase.co" in url for _method, url in methods), (lang, "unexpected database call")
+        print(f"PASS live calculator: {lang} {width}px, C1T / zones / inverse / project / no writes")
+    finally:
+        page.close()
+
+
+
 
 def main() -> None:
     ap = argparse.ArgumentParser()
@@ -69,6 +120,7 @@ def main() -> None:
                         print(f"PASS live Chromium: {lang} {width}px, search C1T / Pagefind / keyboard")
                     finally:
                         page.close()
+                    verify_live_calculator(browser, base, lang, width)
         finally:
             browser.close()
 
