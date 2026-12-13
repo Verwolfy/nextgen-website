@@ -1045,8 +1045,8 @@ def check() -> None:
                             caution=page.locator(".catalogue-projects .editorial-caution[role='note']")
                             assert caution.count() == 2, (path, caution.count())
                             assert all(text.strip() for text in caution.all_inner_texts()), path
-                            if lang == "ar":
-                                assert "كتالوج" in page.locator("h1").inner_text(), path
+                            expected_catalogue_title = {"fr": "Gamme FENEK", "ar": "مجموعة FENEK", "en": "FENEK Range"}[lang]
+                            assert page.locator("h1").inner_text().strip() == expected_catalogue_title, path
                         if section == "catalogue":
                             # Lot 31: 27 BOND/PROOF gallery photo renders plus
                             # 11 individual code-matched PAINT WebPs from source board.
