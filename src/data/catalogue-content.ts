@@ -6,22 +6,22 @@ export const catalogueCopy:Record<Lang,{
   rangeVisual:string;paintConceptNote:string;review:string;methodTitle:string;methodDisclaimer:string;
 }>={
 fr:{
- title:'Catalogue des 50 références',lead:'Découvrez les 50 références des gammes FENEK et leurs domaines d’application.',
- status:'Référence FENEK',intro:'Explorez les références FENEK, leurs domaines d’application et leurs visuels.',count:'références',view:'Consulter la fiche',concept:'Gamme FENEK',
+ title:'Gamme FENEK',lead:'Découvrez les 50 références des gammes FENEK et leurs domaines d’application.',
+ status:'Référence FENEK',intro:'Explorez les références FENEK, leurs domaines d’application et leurs visuels.',count:'références',view:'Consulter la fiche',concept:'Nos références',
  format:'Formats présentés',unknownFormat:'Format à préciser',application:'Description du produit',procedure:'Déroulement indicatif',sourceProcedure:'Mode d’emploi source (brouillon français)',sourceNote:'Les mentions « valeur à confirmer » nécessitent des essais. Ne pas utiliser ce texte comme instruction de chantier.',
  back:'Retour au catalogue',pictureNote:'Visuel d’ensemble de la gamme : cette image ne représente pas précisément ce produit ni les conditionnements indiqués.',rangeVisual:'Étude de design · Non contractuelle',paintConceptNote:'Étude graphique propre au code de cette référence. Ce dessin ne représente pas un emballage fabriqué : contenance, étiquette, formulation et couleur restent à valider.',packshotNote:'Maquette graphique propre à cette référence : étiquette, mentions techniques et conditionnement à confirmer avant impression ou commercialisation.',quote:'Voir les contacts',rangeNav:'Explorer par gamme',
  review:'Pour les caractéristiques techniques, la documentation et la disponibilité, contactez NextGen.',methodTitle:'Étapes de préparation à confirmer',methodDisclaimer:'Pour toute question sur l’utilisation d’une référence, contactez notre équipe technique.'
 },
 ar:{
- title:'كتالوج يضم 50 مرجعًا',lead:'اكتشف 50 مرجعًا من مجموعات FENEK ومجالات استخدامها.',
- status:'مرجع FENEK',intro:'تصفّح مجموعات FENEK ومجالات الاستخدام وتصاميم العبوات.',count:'مرجعًا',view:'عرض التفاصيل',concept:'مجموعة FENEK',
+ title:'مجموعة FENEK',lead:'اكتشف 50 مرجعًا من مجموعات FENEK ومجالات استخدامها.',
+ status:'مرجع FENEK',intro:'تصفّح مجموعات FENEK ومجالات الاستخدام وتصاميم العبوات.',count:'مرجعًا',view:'عرض التفاصيل',concept:'منتجاتنا',
  format:'العبوات المعروضة',unknownFormat:'لم يُحدّد حجم العبوة بعد',application:'وصف المنتج',procedure:'خطوات استخدام استرشادية',sourceProcedure:'نص طريقة الاستعمال الأصلي بالفرنسية (مسودة)',sourceNote:'تتضمن المسودة الفرنسية قيمًا لم تُحدّد بعد. لا تُستخدم تعليمات تنفيذ في موقع العمل.',
  back:'العودة إلى الكتالوج',pictureNote:'صورة عامة للمجموعة، ولا تمثل هذا المنتج أو أحجام العبوات الواردة في الوصف.',rangeVisual:'دراسة تصميمية غير تعاقدية',paintConceptNote:'رسم تصوّري يحمل رمز هذا المرجع فقط، ولا يمثل عبوة مصنّعة. يجب تأكيد حجم العبوة والملصق والتركيبة والألوان قبل الاستخدام التجاري.',packshotNote:'تصميم توضيحي خاص بهذا المرجع. يجب مراجعة الملصق والمعلومات التقنية وحجم العبوة قبل التصنيع أو التسويق.',quote:'وسائل التواصل',rangeNav:'تصفح حسب المجموعة',
  review:'للمواصفات الفنية والوثائق والتوفر، يُرجى التواصل مع NextGen.',methodTitle:'خطوات أولية قابلة للمراجعة',methodDisclaimer:'للاستفسار عن استعمال أي مرجع، تواصل مع فريق NextGen.'
 },
 en:{
- title:'Catalogue of 50 references',lead:'Explore 50 FENEK references and their application areas.',
- status:'FENEK reference',intro:'Browse FENEK ranges, application areas and product visuals.',count:'references',view:'Explore concept',concept:'FENEK range',
+ title:'FENEK Range',lead:'Explore 50 FENEK references and their application areas.',
+ status:'FENEK reference',intro:'Browse FENEK ranges, application areas and product visuals.',count:'references',view:'Explore concept',concept:'Our references',
  format:'Packaging formats shown',unknownFormat:'Packaging format to be defined',application:'Product description',procedure:'Indicative workflow',sourceProcedure:'Original French instructions (draft)',sourceNote:'The French draft contains values not yet established by testing. It is not an instruction for site use.',
  back:'Back to catalogue',pictureNote:'Range overview only: the pictured items are not this specific product or its stated packaging sizes.',rangeVisual:'Design study · Non-contractual',paintConceptNote:'Code-specific editorial illustration only, not a manufactured pack. Packaging size, printed label, formulation and colours require approval.',packshotNote:'Product-specific visual concept: label, technical statements and packaging must be reviewed before printing or sale.',quote:'Contact channels',rangeNav:'Browse by range',
  review:'Contact NextGen for technical specifications, documentation and availability.',methodTitle:'Preparation steps pending review',methodDisclaimer:'Contact our team for product-specific application information.'
