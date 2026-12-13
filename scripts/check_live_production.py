@@ -71,6 +71,52 @@ def fetch(origin: str, path: str, timeout: float) -> bytes:
         return result
 
 
+def validate_unauthenticated_distributor_reply(
+    status: int, headers, raw: bytes, endpoint: str
+) -> None:
+    """A private distributor API must fail closed with an uncacheable JSON error."""
+    if status not in (401, 403, 503):
+        raise AssertionError(f"{endpoint}: unexpected anonymous HTTP {status}")
+    cache = (headers.get("Cache-Control") or "").lower().replace(" ", "")
+    if "no-store" not in cache.split(",") or "private" not in cache.split(","):
+        raise AssertionError(f"{endpoint}: anonymous API response not private/no-store")
+    ctype = (headers.get("Content-Type") or "").lower()
+    if not ctype.startswith("application/json"):
+        raise AssertionError(f"{endpoint}: expected JSON, got non-JSON response")
+    vary = (headers.get("Vary") or "").lower()
+    if "authorization" not in vary:
+        raise AssertionError(f"{endpoint}: missing Authorization cache variance")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise AssertionError(f"{endpoint}: invalid JSON") from exc
+    if not isinstance(data, dict) or data.get("ok") is not False:
+        raise AssertionError(f"{endpoint}: unexpected anonymous payload")
+    if not isinstance(data.get("code"), str) or len(data["code"]) > 100:
+        raise AssertionError(f"{endpoint}: missing safe error code")
+    if any(key in data for key in ("orders", "distributors", "memberships", "token", "users")):
+        raise AssertionError(f"{endpoint}: private data in anonymous response")
+
+
+def verify_anonymous_distributor_boundaries(origin: str, timeout: float) -> None:
+    """Read-only GET requests, no credentials, no order or account creation."""
+    for path in ("/api/site-distrib/me", "/api/site-distrib/orders"):
+        req = Request(
+            origin + path,
+            headers={"User-Agent": "NextGen-PrivateBoundaryReadonly/1.0", "Accept": "application/json"},
+            method="GET",
+        )
+        try:
+            with urlopen(req, timeout=timeout) as response:
+                status, headers, payload = response.status, response.headers, response.read(4097)
+        except HTTPError as exc:
+            status, headers, payload = exc.code, exc.headers, exc.read(4097)
+        if len(payload) > 4096:
+            raise AssertionError(f"{path}: oversized anonymous response")
+        validate_unauthenticated_distributor_reply(status, headers, payload, path)
+        print(f"PASS anonymous distributor boundary: {path} HTTP {status}, private/no-store")
+
+
 def validate_marker(raw: bytes, expected_sha: str) -> str:
     """Do not accept an outdated Cloudflare deployment as a successful release."""
     data = json.loads(raw.decode("utf-8"))
@@ -260,6 +306,7 @@ def main() -> int:
             time.sleep(args.interval)
 
     verify_content(origin, args.timeout)
+    verify_anonymous_distributor_boundaries(origin, args.timeout)
     print("PASS LIVE NextGen production checks; no Cloudflare or database mutations")
     return 0
 
