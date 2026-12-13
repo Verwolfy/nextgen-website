@@ -22,3 +22,12 @@ __pycache__/
 
 # Generated verified WebP from the checked-in base64 source
 /public/images/illustrations/application/tile-application-6.webp
+
+# FENEK FDS/SDS work belongs only to private ng-formulation
+/supports/fds/
+/public/fds/
+/public/sds/
+/public/docs/fds/
+/public/docs/sds/
+/.ci-private/
+/.ci-artifacts/fds-travail/
