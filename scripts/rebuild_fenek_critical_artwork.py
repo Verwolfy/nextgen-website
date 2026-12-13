@@ -114,6 +114,20 @@ def build():
   path=ART/(bycode[code]['slug']+'-steps.webp')
   assert path.is_file(),str(path)
   source_hash=hashlib.sha256(path.read_bytes()).hexdigest()
+  if code=='BOND-C2TE-S1' and source_hash=='67aee75546416980147995fa80a3c55a6037435a92e088c3c351e0b5bec1d66a':
+   raw=subprocess.check_output(['git','show','96e7a385b5d14cf27d994336158215b4ead3266b:public/images/illustrations/application-upgraded/fenek-bond-c2te-s1-steps.webp'],cwd=ROOT)
+   original=Image.open(io.BytesIO(raw)).convert('RGB')
+   assert original.size==(1620,720)
+   board=Image.new('RGB',(1620,720),'white')
+   for i in range(6):
+    x,y=(i%3)*540,(i//3)*360
+    tile=original.crop((x+105,y,x+510,y+270))
+    board.paste(tile.resize((540,360),Image.Resampling.LANCZOS),(x,y))
+   board.save(path,format='WEBP',quality=90,method=6)
+   newhash=hashlib.sha256(path.read_bytes()).hexdigest()
+   bycode[code]['sha256']=newhash;byenh[code]['sha256']=newhash
+   print('CLEAN ORIGINAL PHOTO PANELS',code,newhash)
+   continue
   if code=='BOND-C2TE-S1' and source_hash=='de4e31d56ef4b320bc3e9bcc53471576449fded556c7bcf66cc2ee4b7bf77d1d':
    # Recover the untouched historical source image. Cropping x>80 removes
    # AI-generated numeral circles and y<270 removes trilingual raster captions.
