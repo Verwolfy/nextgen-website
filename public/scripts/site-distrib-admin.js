@@ -49,6 +49,7 @@
     if(shopReviews)shopReviews.replaceChildren();
     clearReviewImageBlobs();
     hideStorePreview();
+    closeFenekReview();
     $('ng-admin-panel').hidden=true;
     for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
   }
@@ -181,6 +182,104 @@
       count:n=>n+' reference(s) displayed.'
     },
   }[lang];
+  const fenekWords={
+    fr:{examine:'Examiner',loading:'Chargement de la référence…',error:'Impossible de charger le contrôle FENEK.',real:'Produit réel confirmé',published:'Publication du produit ERP',technical:'Validation technique',commercial:'Validation commerciale',ft:'Fiche technique validée et URL disponible',fds:'FDS validée et URL disponible',sku:'Conditionnements actifs',history:'Historique des autorisations',ready:'Tous les contrôles sont remplis.',blocked:'Contrôles incomplets : autorisation bloquée.',confirm:'Confirmer cette décision sur la référence FENEK ?',done:'Autorisation mise à jour. Aucune offre publiée.',missing:'Sélectionnez au moins un SKU actif.',none:'Aucun conditionnement actif.'},
+    ar:{examine:'فحص',loading:'جار تحميل المرجع…',error:'تعذر تحميل مراجعة FENEK.',real:'تأكيد المنتج الحقيقي',published:'نشر منتج ERP',technical:'الموافقة التقنية',commercial:'الموافقة التجارية',ft:'اعتماد الملف التقني ووجود رابطه',fds:'اعتماد ورقة السلامة ووجود رابطها',sku:'وحدات البيع النشطة',history:'سجل التراخيص',ready:'اكتملت جميع التحققات.',blocked:'التحققات غير مكتملة: الترخيص معطل.',confirm:'تأكيد القرار بشأن مرجع FENEK؟',done:'تم تحديث الترخيص دون نشر عروض.',missing:'اختر وحدة بيع نشطة على الأقل.',none:'لا توجد وحدات نشطة.'},
+    en:{examine:'Examine',loading:'Loading reference…',error:'Unable to load FENEK review.',real:'Real product confirmed',published:'ERP product published',technical:'Technical approval',commercial:'Commercial approval',ft:'Technical sheet approved with URL',fds:'Safety sheet approved with URL',sku:'Active packaging SKUs',history:'Authorization history',ready:'All checks are complete.',blocked:'Missing checks: authorization blocked.',confirm:'Confirm this FENEK authorization decision?',done:'Authorization updated. No offer published.',missing:'Select at least one active SKU.',none:'No active SKUs.'}
+  }[lang];
+  let fenekReviewId=null,fenekReviewData=null,fenekReviewGeneration=0;
+  function closeFenekReview(){
+    fenekReviewGeneration++;
+    fenekReviewId=null;fenekReviewData=null;
+    const box=$('ng-admin-fenek-review');if(box)box.hidden=true;
+    const details=$('ng-admin-fenek-details');if(details)details.replaceChildren();
+  }
+  function appendFenekLine(parent,label,value,ok){
+    const el=document.createElement('div');
+    el.className='ng-fenek-check';
+    if(typeof ok==='boolean')el.dataset.ok=String(ok);
+    el.textContent=(typeof ok==='boolean'?(ok?'✓ ':'✕ '):'')+label+(value?' · '+value:'');
+    parent.append(el);
+  }
+  async function examineFenek(productId){
+    closeFenekReview();
+    const gen=fenekReviewGeneration;
+    fenekReviewId=productId;
+    $('ng-admin-fenek-review').hidden=false;
+    $('ng-admin-fenek-details').textContent=fenekWords.loading;
+    $('ng-admin-fenek-feedback').textContent='';
+    $('ng-admin-fenek-review').scrollIntoView({behavior:'smooth',block:'nearest'});
+    try{
+      const data=await request('admin/fenek-authorization?product='+encodeURIComponent(productId),{auth:true});
+      if(gen!==fenekReviewGeneration)return;
+      fenekReviewData=data;
+      const root=$('ng-admin-fenek-details');
+      root.replaceChildren();
+      const heading=document.createElement('h4');heading.textContent=data.product.pf_id;root.append(heading);
+      const product=data.product;
+      const checks=[
+        [fenekWords.real,product.produit_reel_confirme===true],
+        [fenekWords.published,product.publie===true],
+        [fenekWords.technical,product.statut_technique==='valide'&&!!product.valide_technique_le],
+        [fenekWords.commercial,product.statut_commercial==='valide'&&!!product.valide_commercial_le],
+        [fenekWords.ft,product.fiche_technique_validee===true&&!!product.fiche_technique_url?.trim()],
+        [fenekWords.fds,product.fds_validee===true&&!!product.fds_url?.trim()],
+      ];
+      const ready=checks.every(x=>x[1]);
+      const checkBox=document.createElement('div');checkBox.className='ng-fenek-checks';
+      checks.forEach(([label,ok])=>appendFenekLine(checkBox,label,'',ok));root.append(checkBox);
+      const readiness=document.createElement('p');readiness.textContent=ready?fenekWords.ready:fenekWords.blocked;root.append(readiness);
+      const skuHeading=document.createElement('h4');skuHeading.textContent=fenekWords.sku;root.append(skuHeading);
+      const skus=document.createElement('div');skus.id='ng-fenek-sku-list';root.append(skus);
+      let active=0;
+      for(const sku of data.skus||[]){
+        const enabled=String(sku.actif||'').toUpperCase()==='OUI';
+        if(enabled)active++;
+        const label=document.createElement('label');label.className='ng-fenek-sku';
+        const input=document.createElement('input');input.type='checkbox';input.value=sku.sku_id;
+        input.disabled=!enabled||!ready||data.canDecide!==true;
+        input.checked=enabled&&data.authorizedSkuIds?.includes(sku.sku_id);
+        const caption=document.createElement('span');
+        caption.textContent=sku.sku_id+' · '+[sku.format,sku.poids_net,sku.unite_vente].filter(v=>v!==null&&v!==undefined&&v!=='').join(' ')+' · '+(enabled?'✓':'—');
+        label.append(input,caption);skus.append(label);
+      }
+      if(!active)appendFenekLine(skus,fenekWords.none);
+      const historyTitle=document.createElement('h4');historyTitle.textContent=fenekWords.history;root.append(historyTitle);
+      const history=document.createElement('div');root.append(history);
+      for(const item of data.history||[]){
+        appendFenekLine(history,item.action,(item.created_at||'').slice(0,16)+' · '+(item.sku_ids||[]).join(', '));
+      }
+      $('ng-admin-fenek-authorize').disabled=!ready||!active||data.canDecide!==true;
+      $('ng-admin-fenek-suspend').disabled=data.canDecide!==true;
+    }catch{
+      if(gen!==fenekReviewGeneration)return;
+      $('ng-admin-fenek-details').textContent=fenekWords.error;
+      $('ng-admin-fenek-authorize').disabled=true;
+      $('ng-admin-fenek-suspend').disabled=true;
+    }
+  }
+  async function decideFenek(action){
+    if(!fenekReviewId||!fenekReviewData||fenekReviewData.canDecide!==true)return;
+    const skuIds=action==='authorize'
+      ?[...$('ng-fenek-sku-list').querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value):[];
+    if(action==='authorize'&&!skuIds.length){
+      $('ng-admin-fenek-feedback').textContent=fenekWords.missing;return;
+    }
+    if(!window.confirm(fenekWords.confirm))return;
+    $('ng-admin-fenek-authorize').disabled=true;
+    $('ng-admin-fenek-suspend').disabled=true;
+    const product=fenekReviewId;
+    try{
+      await request('admin/fenek-authorization',{auth:true,method:'POST',body:{product,action,skuIds}});
+      await Promise.all([loadCatalogueProducts(),loadCatalogueReadiness(),loadDraftReview()]);
+      if(fenekReviewId===product)await examineFenek(product);
+      $('ng-admin-fenek-feedback').textContent=fenekWords.done;
+    }catch{
+      $('ng-admin-fenek-feedback').textContent=fenekWords.error;
+      if(fenekReviewId===product)await examineFenek(product);
+    }
+  }
+
   function renderCatalogueProducts(){
     const root=$('ng-admin-product-audit');
     const note=$('ng-admin-product-note');
@@ -204,6 +303,7 @@
       const th=document.createElement('th');
       th.scope='col';th.textContent=label;headings.append(th);
     }
+    const actHeading=document.createElement('th');actHeading.textContent=fenekWords.examine;headings.append(actHeading);
     head.append(headings);table.append(head);
     const body=document.createElement('tbody');
     const flagKeys=['real','published','technical','commercial','technicalSheet','safetySheet'];
@@ -230,6 +330,11 @@
       cell(String(Number(product.sku?.active)||0)+' / '+String(Number(product.sku?.total)||0));
       cell((product.productAuthorized===true?auditCopy.authorized:auditCopy.unauthorized)
         +' · '+auditCopy.skuAuth+': '+String(Number(product.sku?.authorized)||0));
+      const action=document.createElement('td');
+      const button=document.createElement('button');button.type='button';
+      button.className='ng-fenek-examine';button.textContent=fenekWords.examine;
+      button.addEventListener('click',()=>examineFenek(product.id));
+      action.append(button);tr.append(action);
       body.append(tr);
     }
     table.append(body);root.append(table);
@@ -895,6 +1000,9 @@
   });
   $('ng-admin-product-filter').addEventListener('change',renderCatalogueProducts);
   $('ng-admin-product-search').addEventListener('input',renderCatalogueProducts);
+  $('ng-admin-fenek-close').addEventListener('click',closeFenekReview);
+  $('ng-admin-fenek-authorize').addEventListener('click',()=>decideFenek('authorize'));
+  $('ng-admin-fenek-suspend').addEventListener('click',()=>decideFenek('suspend'));
   $('ng-admin-preview-close').addEventListener('click',hideStorePreview);
   $('ng-admin-private-preview').addEventListener('click',()=>showStorePreview(selected()));
   $('ng-admin-refresh').addEventListener('click',()=>Promise.all([
