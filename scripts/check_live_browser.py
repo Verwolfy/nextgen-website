@@ -56,9 +56,15 @@ def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
         assert page.locator("#fenek-calc-project-items .fenek-calc-project-line").count() == 1
         assert page.evaluate("document.documentElement.scrollWidth-innerWidth") <= 4, (lang, width, "horizontal overflow")
         assert not page_errors, (lang, width, "javascript errors", page_errors[:3])
+        # Cloudflare's own browser-insights beacon sends POST /cdn-cgi/rum;
+        # do not treat it as a customer order, but reject EVERY other write.
         unexpected = [(method, urlsplit(url).hostname, urlsplit(url).path)
-                      for method, url in methods if method not in ("GET", "HEAD")]
-        assert not unexpected, (lang, "unexpected write request (method, host, path only)", unexpected[:8])
+                      for method, url in methods
+                      if method not in ("GET", "HEAD")
+                      and not (method == "POST"
+                               and urlsplit(url).hostname == urlsplit(base).netloc
+                               and urlsplit(url).path == "/cdn-cgi/rum")]
+        assert not unexpected, (lang, "unexpected business write (method, host, path only)", unexpected[:8])
         assert not any("supabase.co" in url for _method, url in methods), (lang, "unexpected database call")
         print(f"PASS live calculator: {lang} {width}px, C1T / zones / inverse / project / no writes")
     finally:
