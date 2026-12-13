@@ -46,6 +46,36 @@ class LiveProductionContract(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 live.validate_html(html.replace(b"index,follow", b"noindex,nofollow"), lang, "page")
 
+    def test_unauthenticated_distributor_api_is_private_and_uncacheable(self):
+        headers = {
+            "Cache-Control": "no-store, private",
+            "Content-Type": "application/json; charset=utf-8",
+            "Vary": "Authorization",
+        }
+        denied = json.dumps({"ok": False, "code": "AUTH_REQUIRED"}).encode()
+        for status in (401, 403, 503):
+            live.validate_unauthenticated_distributor_reply(status, headers, denied, "/api/site-distrib/me")
+        for status in (200, 302, 404, 500):
+            with self.assertRaises(AssertionError):
+                live.validate_unauthenticated_distributor_reply(status, headers, denied, "/api/site-distrib/me")
+        for broken in (
+            {"Cache-Control": "public, max-age=60", "Content-Type": "application/json", "Vary": "Authorization"},
+            {"Cache-Control": "private", "Content-Type": "application/json", "Vary": "Authorization"},
+            {"Cache-Control": "no-store, private", "Content-Type": "text/html", "Vary": "Authorization"},
+            {"Cache-Control": "no-store, private", "Content-Type": "application/json"},
+        ):
+            with self.assertRaises(AssertionError):
+                live.validate_unauthenticated_distributor_reply(401, broken, denied, "/api/site-distrib/me")
+        for unsafe in (
+            {"ok": True, "orders": []},
+            {"ok": False, "code": "AUTH_REQUIRED", "users": ["private"]},
+            {"ok": False},
+        ):
+            with self.assertRaises(AssertionError):
+                live.validate_unauthenticated_distributor_reply(
+                    401, headers, json.dumps(unsafe).encode(), "/api/site-distrib/orders"
+                )
+
     def test_marker_and_workflow_have_no_privileged_secrets(self):
         node = (ROOT / "scripts/write_release_marker.mjs").read_text(encoding="utf-8")
         build = (ROOT / "package.json").read_text(encoding="utf-8")
