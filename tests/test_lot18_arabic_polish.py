@@ -6,7 +6,7 @@ class ArabicEditorialPolishTests(unittest.TestCase):
     def test_arabic_terminology(self):
         site=(ROOT/'src/data/site.ts').read_text(encoding='utf8')
         editorial=(ROOT/'src/data/editorial.ts').read_text(encoding='utf8')
-        for term in ('حلول مبتكرة لقطاع البناء','كتالوج FENEK','النشرات الفنية'):
+        for term in ('حلول مبتكرة لقطاع البناء','مجموعة FENEK','النشرات الفنية'):
             self.assertIn(term,site+editorial)
         for term in ('تعرّف على مجموعات FENEK','للحصول على التفاصيل الفنية','الموارد والوثائق الفنية','تواصل معنا'):
             self.assertIn(term,editorial)
