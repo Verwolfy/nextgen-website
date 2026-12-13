@@ -1,5 +1,6 @@
 import type { Lang } from './site';
 import manualEntries from './fenek-v3-manuals.json';
+import criticalEditorial from './fenek-critical-editorial.json';
 
 /**
  * Lot 127 — V3 product-by-product image QA, source: NEXTGEN_modes_emploi_V3.zip.
@@ -133,6 +134,22 @@ const reviewed:Readonly<Record<string,ReviewedV3Guide>>=Object.freeze((()=>{
         description:step.description.fr.startsWith('Schéma') && step.description.fr.includes('FDS FENEK')
           ? {fr:'',ar:'',en:''}
           : step.description
+      }))
+    };
+  }
+  // Editorial corrections for six critical reference-specific sprites.
+  // The original six-stage source archive remains immutable and auditable.
+  const localizedEditorial=criticalEditorial as Record<string,{steps:Array<{title:Localized;description:Localized}>}>;
+  for(const [code,override] of Object.entries(localizedEditorial)){
+    const original=all[code];
+    if(!original || override.steps.length!==6 ||
+       override.steps.some((x)=>!x.title.fr || !x.title.ar || !x.title.en ||
+                                   !x.description.fr || !x.description.ar || !x.description.en))
+      throw Error('Incomplete FENEK critical storyboard '+code);
+    all[code]={
+      ...original,
+      steps:override.steps.map((step,i)=>({
+        image:i+1,icon:original.steps[i].icon,title:step.title,description:step.description
       }))
     };
   }
