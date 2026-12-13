@@ -316,3 +316,22 @@ En cas de régression uniquement due à ce lot : réversion Git des deux commits
 
 ### Limites et retour arrière
 Il s'agit d'une refonte front-end sans changement de la base ERP/Supabase, des politiques RLS, du DNS ni du SSL. Si une régression est constatée, revenir au composant antérieur par un commit de réversion de la refonte sur `main` et contrôler à nouveau Cloudflare. Aucun retour arrière de la base n'est nécessaire.
+
+
+## 20. Rendu industriel approuvé — photographie illustrative intégrée (13 décembre 2026)
+
+**Décision utilisateur :** appliquer à la section `Notre démarche industrielle` la composition graphique expressément fournie (scènes de conception, production et distribution avec personnages) et **ne plus mentionner les noms des deux mascottes dans les textes**.
+
+**Réalisation sur `main` (sans changement des données) :**
+- Panorama illustratif issu du visuel approuvé, **détouré pour n'en conserver que le décor et les personnages**, sans capturer le texte, les encarts ou les CTA dans une image non éditable. Ressource locale `public/images/illustrations/approche/industrial-nextgen-scenes.avif`, largeur 1350 px, **18 328 octets** ; JPEG/PNG de présentation non transféré au domaine public. L'illustration est une mise en scène conceptuelle, **pas une photographie d'une installation industrielle réelle**. Fichier AVIF versionné dans GitHub via objet blob, puis référencé dans le composant public.
+- `src/components/AboutStory.astro` : section agrandie et immersive, décor industriel unifié, trois parties photographiques sans miroir RTL, lueur et ligne de progression ; trois encarts vitrés numérotés conservant les textes éditoriaux réels et les étiquettes, en `<ol>` accessible, et bandeau final de contact. Sur mobile, chaque encart reçoit la partie correspondante du même panorama (une seule ressource en cache). Les textes ne contiennent ni `Nexo`, ni `Geno` (FR, AR, EN). Logo officiel du site inchangé. Le lien de contact ouvre la vraie page locale et non un élément graphique inerte.
+- `src/data/editorial.ts` : texte FR aligné sur la proposition validée (titre, introduction, trois étapes et conclusion) ; variantes AR/EN cohérentes ; autres familles FENEK inchangées.
+- Tests stricts actualisés : `tests/test_about_mascots.py`, `tests/test_lot79_manufacturing_approach.py`, `tests/test_lot80_live_manufacturing_readonly.py`, `tests/test_illustrations_layout.py`, `tests/test_editorial_hubs.py`, `scripts/check_browser_pages.py`, `scripts/check_public_manufacturing_approach.py`. Les tests vérifient que le nouvel asset existe, fait moins de 60 Ko, que les trois images découpées sont affichées, que les trois textes sont authentiques et qu'aucun nom des mascottes n'apparaît dans la section. Le contrôle distant vérifie l'AVIF servi par hash SHA256 exact (pas seulement HTTP 200). Les trois SVG historiques restent en place, sans suppression.
+- Contrôle de source WebP/PNG : un transfert intermédiaire temporaire a été utilisé pour déposer l'AVIF via l'API GitHub ; **le fichier temporaire Google Drive a été placé à la corbeille après dépôt vérifié**, aucun hébergement externe pour le site.
+
+**Tests et publication :**
+- Le premier build de travail a identifié un test d'inventaire obsolète (`approche` comptait trois fichiers, il y en a maintenant quatre), corrigé avec une vérification explicite de l'en-tête AVIF.
+- Nouveau run build et sécurité [49135809279](https://github.com/Verwolfy/nextgen-website/actions/runs/49135809279) : **SUCCESS** sur le commit `2866298270b3ff0b7145a9aff37fee85eb5cb163`.
+- Les contrôles Chromium, production HTTP et Cloudflare Pages de cette livraison doivent être **vérifiés sur le SHA exact du dernier commit**, pas seulement sur une version précédente. Si nécessaire, ne pas présenter comme réussie la recette visuelle sans inspection concrète.
+
+**Retour arrière :** Git revert des commits de cette section sur `main` et vérification du déploiement Cloudflare précédent, sans intervention sur Supabase. Aucun secret, paiement, DNS, SSL, domaine ou donnée ERP modifié.
