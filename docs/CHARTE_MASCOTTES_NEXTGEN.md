@@ -1,52 +1,34 @@
-# Charte d’intégration — mascottes Nexo & Geno
+# Charte d’intégration visuelle — NextGen Building Solutions
 
-**NextGen Building Solutions — 13 décembre 2026.** Version 2 : parcours industriel continu (concept 3 approuvé), appliqué au site sans modification des mascottes ni création de fausses installations.
+**Version 3 — 13 décembre 2026.** Illustration industrielle validée par l'utilisateur, appliquée au composant `src/components/AboutStory.astro`.
 
-## Identité de référence
+## Référence créative
 
-- **Nexo** : fennec en tenue grise à détails verts, tablette à la main, situé à gauche sur la référence d'origine. Rôle : analyse du besoin, dimensionnement, conception, repères techniques.
-- **Geno** : fennec en tenue grise à détails bleus, foulard bleu, casque de chantier à la main, situé à droite sur la référence. Rôle : réalité chantier, mise en œuvre, distribution, accompagnement.
-- **Le duo** : passage de la démarche technique à l'utilisation sur le terrain. Leurs noms, expressions, proportions, couleurs et accessoires ne doivent pas varier arbitrairement.
-- **Référence web officielle réutilisée** : `public/images/Nexo-Geno.webp`. L'illustration est également utilisée en repli de la vidéo de présentation, dont la source `AboutVideo.astro` reste inchangée.
-- Le **logo officiel NextGen** reste indépendant : ne jamais substituer un lettrage inventé dans une image générée au vrai fichier logo.
+Le montage industriel choisi montre les personnages FENEK dans trois scènes coordonnées : conception avec une table de dessin, production avec convoyeur et contrôle technique, distribution près du camion. Le rendu est une **illustration conceptuelle**, non une photographie d'installation réelle de NextGen.
 
-## Premier déploiement : « Notre démarche industrielle »
+Fichier optimisé utilisé par le site : `public/images/illustrations/approche/industrial-nextgen-scenes.avif` (1350 × 306 px, 18,3 Ko). Il provient du visuel validé, recadré pour supprimer les anciens titres et cartes intégrés aux pixels. Les trois visuels SVG antérieurs et l'image de référence `public/images/Nexo-Geno.webp` restent conservés dans le dépôt pour d'autres usages.
 
-Fichier `src/components/AboutStory.astro` :
+## Mise en page de la section
 
-| Étape | Ambassadeur | Visuel industriel conservé |
-| --- | --- | --- |
-| 01 — conception | Nexo | `01-concevoir.svg` |
-| 02 — production | Nexo & Geno | `02-produire.svg` |
-| 03 — distribution | Geno | `03-distribuer.svg` |
+Le composant `AboutStory.astro` affiche un en-tête industriel, une scène panoramique en trois parties parfaitement contiguës, une ligne de progression lumineuse, puis **trois cartes en HTML réel**, numérotées 01, 02 et 03. Les textes, étiquettes et CTA ne sont jamais figés dans une image. Le bandeau se termine par le lien vers `/{lang}/contact/` ; toutes les informations sont localisées en français, arabe et anglais.
 
-**Concept 3 — narration continue :** les trois SVG existants sont fondus dans **un seul panorama industriel** (transitions dégradées, horizon commun et chemin lumineux), sans bordures entre les illustrations ni cadres de mascottes superposés. Le duo officiel Nexo & Geno apparaît **une seule fois dans l'environnement central éclairé**, avec fondu optique ; chaque jalon nomme explicitement son ambassadeur (Nexo, le duo, Geno) sans répéter artificiellement leurs silhouettes. Une frise horizontale en trois étapes prolonge le décor puis devient verticale sur mobile. Les visuels restent ceux de NextGen : **aucune photographie fictive d'usine** présentée comme installation réelle.
+**Consigne éditoriale explicite : aucun nom de mascotte dans les textes de cette section**, y compris dans les sous-titres, les rôles visibles et les trois langues. Leur identité est visuelle. Ne pas réintroduire des libellés nominatifs lors d'une traduction.
 
-Les textes restent dans `src/data/editorial.ts` pour FR/AR/EN ; les rôles et libellés supplémentaires sont traduits dans le composant. Les trois actions mènent au **catalogue**, au **réseau distributeurs** et au **contact**. Deux étiquettes par étape au maximum. La note de portée technique reste disponible dans un élément repliable accessible, sans fausse revendication de validation produit.
+## Charte et intégrité de marque
 
-## Principes d'intégration visuelle approuvés
+- Préserver les personnages dans l'illustration de référence et le vrai logo NextGen présent dans l'en-tête du site. Ne pas présenter les bâtiments et machines illustrés comme des installations réelles.
+- Couleurs : bleu nuit industriel, contrastes blanc clair, accent vert lumineux. Trois étapes faciles à distinguer, sans éléments qui semblent cliquables mais ne le sont pas.
+- **Desktop :** panorama unique avec trois portions issues du même fichier, puis trois cartes vitrées indépendantes pour le texte.
+- **Mobile :** une carte après l'autre, chacune montrant le tiers correspondant du panorama (une seule ressource téléchargée et mise en cache).
+- **Arabe :** lecture et cartes en RTL, sans miroir du texte imprimé dans le décor ni inversion de visage. Centrage logique à vérifier sur chaque format.
+- Sémantique accessible : vraie liste ordonnée, titres de niveaux corrects, texte éditorial maintenu dans le DOM, lien de contact focusable, médias purement décoratifs ou scène globale étiquetée.
+- Ne pas ajouter de JavaScript client ou d'images haute résolution sans justification. Garder un asset compact (cible sous 60 Ko) et privilégier CSS responsive.
 
-- Une **composition cohérente**, pas trois cartes-silos ni des personnages collés en coin : trois scènes fondent en un seul paysage avec tracé lumineux non cliquable.
-- Un **seul fichier mascotte WebP** réutilisé : traitement CSS doux `mix-blend-mode` et `mask-image` pour éviter le rectangle blanc sur fond bleu ; pas de génération de personnages alternatifs non validés.
-- Jalon 01 → 02 → 03, couleurs et typographie cohérentes, découpage par texte et non par cadres illustrés.
-- L'arabe conserve le bon ordre de lecture RTL, les personnages ne sont jamais inversés dans leur photo d'origine, les liens restent localisés.
-- Fond et effets réalisés en CSS/SVG décoratif léger, **sans script client** ni bibliothèque d'animation supplémentaire. Les dimensions des images évitent le déplacement de mise en page.
-- Le rendu pixel par pixel exige encore une inspection visuelle de la production sur plusieurs écrans, distincte des tests de compilation et de contenu.
+## Vérifications et retour arrière
 
-## Règles de présentation
-
-- Conserver la charte bleu nuit, blanc cassé et vert NextGen ; les détails bleus de Geno doivent rester reconnaissables.
-- Mascottes secondaires aux informations produits : ne pas masquer photos d'emballage, références, données ou contrôles d'interface.
-- Aucun discours artificiellement enfantin ; pas de faux rôles d'ingénieur habilité ni de certification non obtenue.
-- Images locales `loading="lazy"`, `decoding="async"`, dimensions explicites ; respecter la réduction des mouvements.
-- Responsive mobile avec ordre 01→02→03, sans navigation horizontale. Respecter le sens AR RTL sans inverser Nexo et Geno à l'intérieur de la photo originale.
-- L’image est décorative (`alt=""`) lorsque son rôle est déjà décrit immédiatement par un texte visible. Les liens restent au clavier avec focus apparent.
-- L'aide technique future du calculateur doit rester **facultative**, non intrusive et ne jamais altérer les coefficients de calcul.
-
-## Recette et suivi
-
-- Test de structure : `tests/test_about_mascots.py`, ajouté à la suite Python GitHub.
-- Contrôle public à lecture seule : `scripts/check_public_manufacturing_approach.py`, vérification des trois langues, des rôles, des trois SVG, du fichier WebP d’origine et de l'indexation publique.
-- Vérifier le build Astro, les tests de structure, la recette navigateur (jalons, trois SVG, panorama unique, trois CTA) et Cloudflare Pages sur le SHA final. Les scores Lighthouse et les contrôles sur les autres pages doivent être présentés comme tels, sans extrapolation.
-- Évolutions ultérieures : scènes 3D complètes conception / fabrication / distribution avec les **mêmes visages et accessoires** à valider sur captures ; extensions calculateur et catalogue seulement après une revue de lisibilité et de performance.
-- Retour arrière en cas de régression : `git revert` des commits du lot sur `main`, sans réécrire l'historique et sans intervention sur la base Supabase.
+- `tests/test_about_mascots.py` : asset local, absence des noms dans les textes du composant, carte et parcours responsive.
+- `tests/test_lot79_manufacturing_approach.py` et `tests/test_illustrations_layout.py` : présence et signature de l'AVIF, conservation des anciennes illustrations.
+- `tests/test_lot80_live_manufacturing_readonly.py` et `scripts/check_public_manufacturing_approach.py` : contrôle sans écriture des trois pages et du SHA256 du fichier réellement servi.
+- `scripts/check_browser_pages.py` : trois cartes, étiquettes, CTA, débordement horizontal, mobile et RTL.
+- `AUDIT.md` et `docs/REPRISE_PROJET_NEXTGEN.md` : mesures, statut CI/Cloudflare, limites et décisions.
+- En cas de régression, utiliser `git revert` du lot front-end et vérifier le déploiement Cloudflare. Aucune opération sur Supabase n'est requise.
