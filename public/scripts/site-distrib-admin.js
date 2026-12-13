@@ -48,6 +48,7 @@
     const shopReviews=$('ng-admin-shop-reviews');
     if(shopReviews)shopReviews.replaceChildren();
     clearReviewImageBlobs();
+    hideStorePreview();
     $('ng-admin-panel').hidden=true;
     for(const id of ['ng-admin-company-list','ng-admin-members','ng-admin-audit']) $(id).replaceChildren();
   }
@@ -382,6 +383,103 @@
       erpClients=[];note.textContent=erpCopy.missing;note.dataset.error='true';
     }
   }
+  const previewCopy={
+    fr:{button:'Aperçu privé',loading:'Chargement de la boutique…',error:'Aperçu indisponible.',empty:'Aucun produit préparé.',fenek:'Produits FENEK préparés',third:'Autres marques',pack:'Conditionnement',price:'Prix',request:'Sur demande',stock:'Stock',minimum:'Commande minimale',contact:'Contact',unpublished:'Non publié',site:'Boutique publique',noProfile:'Profil de boutique à compléter'},
+    ar:{button:'معاينة خاصة',loading:'جار تحميل المتجر…',error:'المعاينة غير متاحة.',empty:'لا توجد منتجات جاهزة.',fenek:'منتجات FENEK المحضرة',third:'ماركات أخرى',pack:'التعبئة',price:'السعر',request:'عند الطلب',stock:'المخزون',minimum:'الحد الأدنى للطلب',contact:'التواصل',unpublished:'غير منشور',site:'المتجر العام',noProfile:'ملف المتجر غير مكتمل'},
+    en:{button:'Private preview',loading:'Loading storefront…',error:'Preview unavailable.',empty:'No products prepared.',fenek:'Prepared FENEK products',third:'Other brands',pack:'Packaging',price:'Price',request:'On request',stock:'Stock',minimum:'Minimum order',contact:'Contact',unpublished:'Not published',site:'Public store',noProfile:'Storefront profile to complete'}
+  }[lang];
+  let previewGeneration=0;
+  const previewBlobs=new Set(),previewControllers=new Set();
+  function hideStorePreview(){
+    previewGeneration++;
+    previewControllers.forEach(controller=>controller.abort());
+    previewControllers.clear();
+    previewBlobs.forEach(url=>URL.revokeObjectURL(url));
+    previewBlobs.clear();
+    $('ng-admin-store-preview').hidden=true;
+    $('ng-admin-preview-body').replaceChildren();
+  }
+  function previewLine(parent,value,className){
+    const p=document.createElement('p');
+    if(className)p.className=className;
+    p.textContent=value||'';
+    parent.append(p);
+    return p;
+  }
+  function previewImage(parent,url,kind,generation){
+    if(typeof url!=='string'||!url.startsWith('/api/site-distrib/media?'))return;
+    const controller=new AbortController();
+    previewControllers.add(controller);
+    fetch(url,{headers:{authorization:'Bearer '+token},credentials:'omit',cache:'no-store',signal:controller.signal})
+      .then(r=>{if(!r.ok)throw Error('IMAGE_DENIED');return r.blob();})
+      .then(blob=>{
+        if(generation!==previewGeneration||controller.signal.aborted)return;
+        if(!blob.type.startsWith('image/')||blob.size>6*1024*1024)return;
+        const objectUrl=URL.createObjectURL(blob);previewBlobs.add(objectUrl);
+        const img=document.createElement('img');
+        img.className='ng-preview-image '+(kind==='cover'?'ng-preview-cover':kind==='logo'?'ng-preview-logo':'');
+        img.alt='';img.src=objectUrl;parent.prepend(img);
+      }).catch(()=>{}).finally(()=>previewControllers.delete(controller));
+  }
+  function previewCard(parent,name,description,price,onRequest,stock,minimum,packaging,imageUrl,generation){
+    const card=document.createElement('article');card.className='ng-preview-product';
+    const heading=document.createElement('strong');heading.textContent=name||'—';card.append(heading);
+    if(description)previewLine(card,description);
+    if(packaging)previewLine(card,previewCopy.pack+': '+packaging,'ng-preview-meta');
+    previewLine(card,previewCopy.price+': '+(onRequest?previewCopy.request:price==null?previewCopy.request:String(price)+' DZD'),'ng-preview-meta');
+    if(stock)previewLine(card,previewCopy.stock+': '+stock,'ng-preview-meta');
+    if(minimum!=null)previewLine(card,previewCopy.minimum+': '+minimum,'ng-preview-meta');
+    previewImage(card,imageUrl,'product',generation);parent.append(card);
+  }
+  async function showStorePreview(id){
+    const company=companies.find(item=>item.id===id);
+    if(!company)return;
+    hideStorePreview();
+    const generation=previewGeneration;
+    const panel=$('ng-admin-store-preview'),body=$('ng-admin-preview-body');
+    panel.hidden=false;
+    body.textContent=previewCopy.loading;
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+    try{
+      const data=await request('admin/store-preview?distributor_id='+encodeURIComponent(id),{auth:true});
+      if(generation!==previewGeneration||!companies.some(x=>x.id===id))return;
+      body.replaceChildren();
+      const hero=document.createElement('div');hero.className='ng-preview-hero';
+      const title=document.createElement('h3');title.textContent=data.distributor.business_name||company.business_name;hero.append(title);
+      previewLine(hero,[data.point?.address,data.point?.commune,data.point?.wilaya].filter(Boolean).join(' · '));
+      const profile=data.profile||{};
+      previewLine(hero,profile['description_'+lang]||profile.description_fr||previewCopy.noProfile);
+      if(profile.contact_phone)previewLine(hero,previewCopy.contact+': '+profile.contact_phone);
+      previewImage(hero,profile.logoUrl,'logo',generation);
+      previewImage(hero,profile.coverUrl,'cover',generation);
+      body.append(hero);
+      const section=(heading,items,render)=>{
+        const h=document.createElement('h3');h.textContent=heading+' ('+items.length+')';body.append(h);
+        const grid=document.createElement('div');grid.className='ng-preview-grid';body.append(grid);
+        if(!items.length)previewLine(grid,previewCopy.empty);
+        items.forEach(item=>render(grid,item));
+      };
+      section(previewCopy.fenek,data.drafts||[],(grid,item)=>
+        previewCard(grid,item.sku,'FENEK',item.price,item.onRequest,item.stock,item.minimum,null,null,generation));
+      section(previewCopy.third,data.products||[],(grid,item)=>{
+        const translated=item.translations?.[lang];
+        previewCard(grid,(translated?.name||item.name)+' · '+(item.brand||''),
+          translated?.description||item.description,item.price,item.onRequest,item.stock,item.minimum,
+          translated?.packaging||item.packaging,item.imageUrl,generation);
+      });
+      const footer=document.createElement('strong');
+      footer.textContent=previewCopy.unpublished+' · '+(data.distributor.status||'')+' · '+(profile.review_status||'');
+      body.append(footer);
+      if(data.distributor.status==='approved'&&data.distributor.visible===true&&
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.distributor.slug||'')){
+        const link=document.createElement('a');link.className='admin-shop-link';
+        link.href='/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(data.distributor.slug);
+        link.target='_blank';link.rel='noopener noreferrer';link.textContent=previewCopy.site;
+        body.append(link);
+      }
+    }catch{if(generation===previewGeneration)body.textContent=previewCopy.error;}
+  }
+
   function updateSelectedDistributor(){
     const company=companies.find(x=>x.id===selected());
     const editor=adminRole==='network_admin';
@@ -395,6 +493,7 @@
     const slug=company?.slug;
     const visible=company?.status==='approved'&&company.visible===true&&
       typeof slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+    $('ng-admin-private-preview').disabled=!company;
     link.hidden=!visible;
     if(visible)link.href='/'+lang+'/distributeurs/boutique/?vendeur='+encodeURIComponent(slug);
     else link.removeAttribute('href');
@@ -412,8 +511,13 @@
       option.value=company.id;
       option.textContent=(company.business_name||'—')+' · '+company.status;
       select.append(option);
-      entry(list,company.business_name,
+      const row=entry(list,company.business_name,
         (company.wilaya||'—')+' · '+(company.rc||'—')+' · '+company.status);
+      const preview=document.createElement('button');
+      preview.type='button';preview.className='btn btn-outline';
+      preview.textContent=previewCopy.button;
+      preview.addEventListener('click',()=>showStorePreview(company.id));
+      row.append(preview);
     }
     if(current && companies.some(x=>x.id===current))select.value=current;
     $('ng-admin-empty').hidden=companies.length!==0;
@@ -791,6 +895,8 @@
   });
   $('ng-admin-product-filter').addEventListener('change',renderCatalogueProducts);
   $('ng-admin-product-search').addEventListener('input',renderCatalogueProducts);
+  $('ng-admin-preview-close').addEventListener('click',hideStorePreview);
+  $('ng-admin-private-preview').addEventListener('click',()=>showStorePreview(selected()));
   $('ng-admin-refresh').addEventListener('click',()=>Promise.all([
     loadNetwork(),loadCatalogueReadiness(),loadCatalogueProducts(),loadDraftReview(),loadShopReviews(),loadErpClients(),
   ]).catch(()=>status(translations.error,true)));
@@ -805,6 +911,7 @@
   });
   $('ng-admin-selected-company').addEventListener('change',()=>{
     $('ng-admin-legal-check').checked=false;
+    hideStorePreview();
     updateSelectedDistributor();
     loadDetails().catch(()=>status(translations.error,true));
   });
