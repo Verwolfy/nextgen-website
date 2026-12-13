@@ -90,6 +90,18 @@ const t = {
             </label>
           </div>
           <div id="ng-admin-product-audit" class="admin-audit-table-shell" aria-live="polite"></div>
+          <section class="ng-fenek-review" id="ng-admin-fenek-review" hidden aria-labelledby="ng-admin-fenek-title">
+            <div class="admin-toolbar"><h3 id="ng-admin-fenek-title">{lang==='fr'?'Examen de référence FENEK':lang==='ar'?'مراجعة مرجع FENEK':'FENEK reference review'}</h3>
+              <button type="button" class="btn btn-outline" id="ng-admin-fenek-close">{lang==='fr'?'Fermer':lang==='ar'?'إغلاق':'Close'}</button>
+            </div>
+            <div id="ng-admin-fenek-details" aria-live="polite"></div>
+            <p class="admin-audit-note">{lang==='fr'?'Les autorisations ne sont possibles qu’après validation réelle des contrôles techniques et documentaires. Aucune offre n’est publiée automatiquement.':lang==='ar'?'لا يمكن الترخيص إلا بعد التحقق الفعلي من الفحوصات والوثائق. لا تُنشر العروض تلقائياً.':'Authorization requires genuine technical and document checks. Offers are never published automatically.'}</p>
+            <div class="admin-actions">
+              <button type="button" class="btn" id="ng-admin-fenek-authorize" disabled>{lang==='fr'?'Autoriser les SKU sélectionnés':lang==='ar'?'ترخيص وحدات البيع المختارة':'Authorize selected SKUs'}</button>
+              <button type="button" class="btn btn-outline" id="ng-admin-fenek-suspend" disabled>{lang==='fr'?'Suspendre les autorisations':lang==='ar'?'تعليق التراخيص':'Suspend authorizations'}</button>
+            </div>
+            <p id="ng-admin-fenek-feedback" role="status" aria-live="polite"></p>
+          </section>
           <p id="ng-admin-product-note" class="admin-audit-note" role="status">{t.auditNoData}</p>
         </section>
         <section class="admin-card" aria-labelledby="ng-admin-draft-review-title">
@@ -198,9 +210,18 @@ const t = {
       <p id="ng-admin-dashboard-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
     </div></div>
   </section>
-  <script is:inline src="/scripts/site-distrib-admin.js?v=20261213-admin-preview" defer></script>
+  <script is:inline src="/scripts/site-distrib-admin.js?v=20261213-fenek-review" defer></script>
 </Layout>
 <style>
+  .ng-fenek-review{margin-top:18px;padding:18px;border:1px solid #b3d2c5;background:#f7fbf9;border-radius:14px}
+  .ng-fenek-review h3{margin:0;color:#123f4e}
+  :global(.ng-fenek-checks){display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:14px 0}
+  :global(.ng-fenek-check){padding:10px;border:1px solid #dde9e4;border-radius:9px;background:white;font-size:.87rem}
+  :global(.ng-fenek-check[data-ok="false"]){border-color:#efc7ab;background:#fff9f5}
+  :global(.ng-fenek-sku){display:flex;align-items:center;gap:9px;border-bottom:1px solid #dde8e3;padding:10px 0}
+  :global(.ng-fenek-sku input){width:18px;height:18px}
+  :global(.ng-fenek-examine){padding:7px 11px;white-space:nowrap;border-radius:8px;border:1px solid #087c59;background:white;color:#075b42;font-weight:700;cursor:pointer}
+
   .ng-store-preview{border:2px solid #b1d7c7}
   :global(.ng-preview-hero){padding:20px;border-radius:15px;background:linear-gradient(120deg,#102f4b,#145849);color:#fff;margin:12px 0 18px}
   :global(.ng-preview-hero h3){color:#fff;margin:4px 0 10px}
