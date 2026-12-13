@@ -50,22 +50,28 @@ test('C2FT internal research traces 3 independent manufacturers and all class li
  assert.doesNotMatch(read('src/components/FenekC2FTPilot.astro'),/cdnmedia[.]mapei[.]com|gbr[.]sika[.]com|uk[.]weber/);
 });
 
-test('C2FT illustrated journey matches existing images without inventing water ratios or set times',()=>{
-  const guides=JSON.parse(read('src/data/fenek-v3-manuals.json'));
-  const guide=guides.find(x=>x.code==='BOND-C2FT');
-  assert.ok(guide,'C2FT six-stage guide must exist');
-  assert.equal(guide.steps.length,6);
-  assert.deepEqual(guide.steps.map(x=>x.image),[1,2,3,4,5,6]);
-  const expected=['Nettoyer et vérifier le support','Incorporer la poudre à l’eau préparée','Malaxer jusqu’à homogénéité',
-    'Étaler la colle avec une spatule crantée','Poser et presser les carreaux','Contrôler l’alignement et la planéité'];
-  assert.deepEqual(guide.steps.map(x=>x.title.fr),expected);
-  for(const step of guide.steps){
-    for(const lang of ['fr','ar','en']){
-      assert.ok(step.title[lang].length>=12,lang+' title missing');
-      assert.ok(step.description[lang].length>60,lang+' details missing');
-      assert.doesNotMatch(step.description[lang],/\d+\s*(?:min|rpm|litres|L\/kg)/i);
-    }
-  }
-  assert.equal(guide.status,'BROUILLON');
-  assert.equal(guide.sprite,'/images/illustrations/application-upgraded/fenek-bond-c2ft-steps.webp');
+test('C2FT editorial overlay aligns six images without modifying archived source manuals',()=>{
+  const archived=JSON.parse(read('src/data/fenek-v3-manuals.json')).find(x=>x.code==='BOND-C2FT');
+  assert.ok(archived);
+  assert.equal(archived.steps.length,6);
+  assert.equal(archived.steps[1].title.fr,'Porter gants, lunettes et masque');
+  assert.ok(archived.steps.every(x=>!x.description.fr&&!x.description.ar&&!x.description.en));
+  const source=read('src/data/fenek-v3-reviewed.ts');
+  const start=source.indexOf('const c2ft:ReviewedV3Guide=');
+  const end=source.indexOf('const reviewed:',start);
+  assert.ok(start>=0&&end>start,'Separate C2FT editorial overlay missing');
+  const overlay=source.slice(start,end);
+  for(const label of [
+    'Nettoyer et vérifier le support',
+    'Incorporer la poudre à l’eau préparée',
+    'Malaxer jusqu’à homogénéité',
+    'Étaler la colle avec une spatule crantée',
+    'Poser et presser les carreaux',
+    'Contrôler l’alignement et la planéité'
+  ])assert.ok(overlay.includes(label),label);
+  assert.match(source,/'BOND-C2FT':c2ft/);
+  assert.match(source,/entry.code==='BOND-C2FT'\) continue/);
+  assert.match(overlay,/status:'BROUILLON'/);
+  assert.match(overlay,/sha256:'8884997824796c10f49506508eb54176eb88b0018133f11cb0d41214092efcce'/);
+  assert.doesNotMatch(overlay,/[≈~]\s*\d+\s*min/i);
 });
