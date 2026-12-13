@@ -83,8 +83,38 @@ const c1te:ReviewedV3Guide={
  * titles below come from C2FT's own legends.csv. Replace by its own full-res
  * assets when the binary upload is available. Never infer C2FT working times.
  */
+// Editorial overlay for C2FT: align captions to actual existing panel contents.
+// Source descriptions/titles in fenek-v3-manuals.json remain unchanged for provenance.
+const c2ft:ReviewedV3Guide={
+ code:'BOND-C2FT',
+ slug:'fenek-bond-c2ft',
+ sprite:'/images/illustrations/application-upgraded/fenek-bond-c2ft-steps.webp',
+ sha256:'8884997824796c10f49506508eb54176eb88b0018133f11cb0d41214092efcce',
+ status:'BROUILLON',
+ steps:[
+  {image:1,icon:'brush',
+    title:l('Nettoyer et vérifier le support','تنظيف السطح والتحقق من صلابته واستوائه','Clean and inspect the substrate'),
+    description:l('Éliminer poussières et résidus ; vérifier la cohésion et la planéité du support. Porter les protections adaptées avant de manipuler le mortier.','إزالة الأتربة والبقايا وفحص تماسك السطح واستوائه. ارتداء معدات الوقاية المناسبة قبل التعامل مع الملاط.','Remove dust and loose residues; check substrate soundness and flatness. Wear suitable protective equipment before handling mortar.')},
+  {image:2,icon:'water',
+    title:l('Incorporer la poudre à l’eau préparée','إضافة المسحوق إلى ماء الخلط المُحضَّر','Add powder to the prepared mixing water'),
+    description:l('Préparer la quantité d’eau indiquée dans la fiche technique applicable, puis verser progressivement la poudre dans le seau propre.','تحضير كمية الماء المحددة في النشرة الفنية المعتمدة، ثم إضافة المسحوق تدريجياً إلى الوعاء النظيف.','Prepare the quantity of water specified in the applicable technical sheet, then gradually add the powder to the clean mixing bucket.')},
+  {image:3,icon:'check',
+    title:l('Malaxer jusqu’à homogénéité','خلط الملاط حتى يصبح متجانساً','Mix to a uniform consistency'),
+    description:l('Malaxer avec un outil adapté pour obtenir une pâte homogène, en respectant la méthode et les délais propres au C2FT.','اخلط باستخدام أداة مناسبة للحصول على عجينة متجانسة، مع احترام طريقة التحضير والأوقات المحددة للمنتج C2FT.','Use a suitable mixer to obtain a uniform paste, following the C2FT-specific method and timing.')},
+  {image:4,icon:'trowel',
+    title:l('Étaler la colle avec une spatule crantée','فرد اللاصق باستخدام مالج مسنن','Spread adhesive with a notched trowel'),
+    description:l('Former des sillons réguliers avec un peigne adapté aux carreaux et au support. Ne préparer que la surface compatible avec le temps ouvert confirmé.','شكّل أخاديد منتظمة بمالج مسنن مناسب للبلاط والسطح. لا تفرد إلا مساحة يمكن تبليطها ضمن الزمن المفتوح المحدد.','Form regular adhesive ridges with a notch suited to the tile and substrate. Spread only the area that can be tiled within the confirmed open time.')},
+  {image:5,icon:'tile',
+    title:l('Poser et presser les carreaux','تركيب البلاط والضغط عليه','Set and press the tiles'),
+    description:l('Positionner les carreaux et les presser dans la colle fraîche dans le délai de pose prévu par la fiche technique.','ضع البلاط واضغطه في اللاصق الطري خلال مدة التركيب المحددة في النشرة الفنية.','Position and press the tiles into fresh adhesive within the placing time specified in the technical sheet.')},
+  {image:6,icon:'level',
+    title:l('Contrôler l’alignement et la planéité','فحص محاذاة البلاط واستوائه','Check alignment and flatness'),
+    description:l('Vérifier les joints, l’alignement et la planéité à l’aide d’un niveau ; contrôler également le transfert de colle selon la procédure prévue.','تحقق من الفواصل والمحاذاة والاستواء باستخدام ميزان مناسب، وافحص انتقال اللاصق وفق طريقة العمل المقررة.','Check joints, alignment and flatness with a suitable level; also verify adhesive transfer using the prescribed method.')}
+ ]
+};
+
 const reviewed:Readonly<Record<string,ReviewedV3Guide>>=Object.freeze((()=>{
-  const all:Record<string,ReviewedV3Guide>={'BOND-C1T':c1t,'BOND-C1TE':c1te};
+  const all:Record<string,ReviewedV3Guide>={'BOND-C1T':c1t,'BOND-C1TE':c1te,'BOND-C2FT':c2ft};
   const seen=new Set<string>();
   for(const entry of manualEntries){
     if(seen.has(entry.code) || !/^[A-Z][A-Z0-9-]+$/.test(entry.code) || !/^fenek-[a-z0-9-]+$/.test(entry.slug))
@@ -93,7 +123,7 @@ const reviewed:Readonly<Record<string,ReviewedV3Guide>>=Object.freeze((()=>{
     if(entry.status!=='BROUILLON' || entry.steps.length!==6 || entry.steps.some((step,i)=>step.image!==i+1))
       throw Error('Incorrect V3 source sequence '+entry.code);
     // Preserve the original approved-for-editorial-display C1T and C1TE assets.
-    if(entry.code==='BOND-C1T' || entry.code==='BOND-C1TE') continue;
+    if(entry.code==='BOND-C1T' || entry.code==='BOND-C1TE' || entry.code==='BOND-C2FT') continue;
     all[entry.code]={
       code:entry.code,slug:entry.slug,sprite:entry.sprite,sha256:entry.sha256,
       status:'BROUILLON',
