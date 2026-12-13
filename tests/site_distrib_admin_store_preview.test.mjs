@@ -25,7 +25,7 @@ test('no private preview survives logout or distributor change',()=>{
   assert.match(script,/function hideStorePreview\(\)/);
   assert.match(script,/previewControllers\.forEach\(controller=>controller\.abort\(\)\)/);
   assert.match(script,/previewBlobs\.forEach\(url=>URL\.revokeObjectURL\(url\)\)/);
-  assert.match(script,/hideStorePreview\(\);\s*\$\('ng-admin-panel'\)\.hidden=true/);
+  assert.match(script,/hideStorePreview\(\);\s*closeFenekReview\(\);\s*\$\('ng-admin-panel'\)\.hidden=true/);
   assert.match(script,/ng-admin-legal-check'\)\.checked=false;\s*hideStorePreview\(\)/);
 });
 test('trilingual preview and disabled orders',()=>{
