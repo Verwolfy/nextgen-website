@@ -763,7 +763,7 @@ def check_about_video_first(browser, base: str) -> None:
                 assert page.locator("[data-about-video]").count()==1, (lang,"duplicate video")
                 assert page.locator("main > .page-head").count()==0, (lang,"redundant heading")
                 assert page.locator("#about-heading").count()==0, (lang,"obsolete mission")
-                assert page.locator(".industrial-step").count()==3, (lang,"3 steps required")
+                assert page.locator(".journey-step").count()==3, (lang,"3 connected steps required")
                 assert hero.locator(".eyebrow").count()==0, (lang,"no redundant NextGen label")
                 assert player.locator("source").count() == 2,lang
                 assert player.locator("source").nth(0).get_attribute("src")=="/videos/nextgen-about-v4.webm",lang
@@ -1118,10 +1118,14 @@ def check() -> None:
                             if lang == "ar":
                                 assert "الملاط" in page.locator(".range-overview").inner_text(), path
                         if section == "a-propos":
-                            assert page.locator(".industrial-step").count() == 3, path
-                            assert page.locator(".industrial-step img[src^='/images/illustrations/approche/']").count() == 3, path
-                            assert page.locator(".industrial-link").get_attribute("href") == f"/{lang}/contact/", path
-                            assert page.locator(".industrial-disclaimer[role='note']").count() == 1, path
+                            assert page.locator(".journey-step").count() == 3, path
+                            assert page.locator(".journey-landscape__scene img[src^='/images/illustrations/approche/']").count() == 3, path
+                            assert page.locator(".journey-landscape__mascots[src='/images/Nexo-Geno.webp']").count() == 1, path
+                            assert page.locator(".journey-landscape__route").count() == 1, path
+                            assert page.locator(".journey-footer__primary").get_attribute("href") == f"/{lang}/catalogue/", path
+                            assert page.locator(".journey-footer__secondary").get_attribute("href") == f"/{lang}/distributeurs/", path
+                            assert page.locator(".journey-footer__contact").get_attribute("href") == f"/{lang}/contact/", path
+                            assert page.locator(".journey-notice summary").count() == 1, path
                         if section == "ressources":
                             assert page.locator(".resource-card").count() == 2, path
                             assert page.locator(".resource-card-demo").count() == 0, path
