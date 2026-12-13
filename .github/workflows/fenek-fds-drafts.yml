@@ -1,0 +1,44 @@
+name: FENEK - 50 dossiers FDS de travail (non valides)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supports/fds/dossiers-travail/**"
+      - "scripts/render_fenek_fds_drafts.py"
+      - "src/data/catalogue-projets.json"
+      - ".github/workflows/fenek-fds-drafts.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-private-fds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-supports.txt
+      - name: Installer le moteur documentaire
+        run: pip install -r requirements-supports.txt
+      - name: Generer les 50 dossiers HTML et PDF hors du site public
+        run: python scripts/render_fenek_fds_drafts.py --pdf --output .ci-artifacts/fds-travail
+      - name: Verifier 50 HTML et 50 PDF, aucun contenu publie
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('.ci-artifacts/fds-travail')
+          assert len(list(p.glob('*.html')))==50
+          assert len(list(p.glob('*.pdf')))==50
+          assert all(f.stat().st_size>3500 and f.read_bytes()[:5]==b'%PDF-' for f in p.glob('*.pdf'))
+          assert not Path('public/docs/fds').exists()
+          print('50 dossiers PDF de travail conformes à la sortie attendue')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fenek-50-fds-brouillons-NON-VALIDES
+          path: .ci-artifacts/fds-travail/
+          retention-days: 7
+          if-no-files-found: error
