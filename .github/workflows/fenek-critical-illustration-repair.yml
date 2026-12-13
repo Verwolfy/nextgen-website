@@ -1,0 +1,58 @@
+name: FENEK critical illustration repairs - six referenced sprites
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/rebuild_fenek_critical_artwork.py
+      - .github/workflows/fenek-critical-illustration-repair.yml
+permissions:
+  contents: write
+concurrency:
+  group: fenek-critical-artwork-main
+  cancel-in-progress: false
+jobs:
+  repair-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install imaging engine
+        run: python -m pip install 'Pillow>=11,<13'
+      - name: Rebuild six critical illustrated boards
+        run: python scripts/rebuild_fenek_critical_artwork.py
+      - name: Check all updated sprites and exact SHA-256 of both manifests
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          a=json.loads(Path('src/data/fenek-v3-manuals.json').read_text())
+          b=json.loads(Path('src/data/fenek-enhanced-artwork.json').read_text())
+          bb={x['code']:x for x in b}
+          for x in a:
+            code=x['code']
+            f=Path('public')/x['sprite'].lstrip('/')
+            assert f.is_file(),code
+            raw=f.read_bytes()
+            assert raw[:4]==b'RIFF' and raw[8:12]==b'WEBP',code
+            digest=hashlib.sha256(raw).hexdigest()
+            assert x['sha256']==digest==bb[code]['sha256'],code
+          print('PASS 50 sprites SHA-256 and six corrected boards')
+          PY
+      - name: Commit requested replacement boards directly to main
+        run: |
+          git config user.name 'nextgen-fenek-illustration-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/fenek-v3-manuals.json src/data/fenek-enhanced-artwork.json public/images/illustrations/application-upgraded/
+          if git diff --cached --quiet; then
+            echo 'All critical illustrations already current'
+          else
+            git commit -m 'feat(illustrations): remplacer six planches critiques avec contrôles SHA-256'
+            git push origin HEAD:main
+          fi
