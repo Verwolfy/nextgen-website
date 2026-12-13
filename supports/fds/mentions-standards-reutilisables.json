@@ -1,0 +1,88 @@
+{
+  "version": "2026-12-13",
+  "scope": "50 brouillons FDS FENEK : mentions communes documentaires et de prudence, non validées comme consignes définitives",
+  "source_reglementaire": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32020R0878",
+  "safety_note": "Ces mentions complètent les brouillons : elles n'établissent ni composition, ni danger, ni propriétés physico-chimiques, ni conformité juridique.",
+  "rubriques": {
+    "1": {
+      "status": "documentable",
+      "title": "Coordonnées et identification documentaire",
+      "text": "Fabricant / responsable du catalogue : NEXTGEN BUILDING SOLUTIONS. Contact général : contact@nextgen-buildingsolutions.com. Site : https://nextgen-buildingsolutions.com. Le numéro d'appel d'urgence, l'adresse légale et l'identité du responsable de la FDS doivent être confirmés avant toute émission officielle."
+    },
+    "2": {
+      "status": "reserve",
+      "title": "Évaluation des dangers",
+      "text": "Le classement du mélange, les pictogrammes SGH, les mentions H/P, le mot d'avertissement et les autres dangers ne peuvent pas être déterminés à partir de la seule désignation commerciale ou d'une FDS concurrente. À compléter par analyse des composants réels."
+    },
+    "3": {
+      "status": "reserve",
+      "title": "Traçabilité des matières premières",
+      "text": "Compléter à partir de la formule réelle : nom des substances concernées, identifiants CAS/CE pertinents, plages de concentration, impuretés et facteurs influençant la classification. Les formulations multicomposants exigent l'instruction de chaque partie fournie."
+    },
+    "4": {
+      "status": "precaution_generale",
+      "title": "Organisation de l'assistance",
+      "text": "En cas d'exposition suspectée, interrompre l'activité, prévenir le responsable sécurité et solliciter une assistance médicale ou antipoison adaptée à la situation. Mettre l'identification du produit et les informations disponibles à disposition des secours. Les gestes de premiers secours spécifiques à chaque voie d'exposition restent à déterminer."
+    },
+    "5": {
+      "status": "reserve",
+      "title": "Préparation d'une réponse à l'incendie",
+      "text": "Les moyens d'extinction adaptés, les produits de décomposition et la protection des intervenants doivent être déterminés selon le mélange réel et les matières présentes à proximité. Ne pas conclure que le produit est ininflammable sans caractérisation pertinente."
+    },
+    "6": {
+      "status": "precaution_generale",
+      "title": "Organisation d'un nettoyage accidentel",
+      "text": "Écarter les personnes non indispensables et faire intervenir un personnel informé des risques du produit. Éviter de disperser inutilement les matières et organiser la collecte des résidus dans des récipients compatibles, à qualifier après l'évaluation HSE. La procédure précise de confinement dépend de la formulation et de l'état physique."
+    },
+    "7": {
+      "status": "precaution_generale",
+      "title": "Hygiène et gestion des contenants",
+      "text": "Appliquer les règles générales d'hygiène au poste de travail : ne pas manger, boire ou fumer pendant la manipulation ; se laver les mains après usage ; garder l'étiquette lisible et conserver la traçabilité du lot. Les températures et incompatibilités de stockage restent à établir pour la formule réelle."
+    },
+    "8": {
+      "status": "precaution_generale",
+      "title": "Prévention des expositions",
+      "text": "Privilégier une organisation de travail limitant les émissions et les contacts ; sélectionner les équipements de protection uniquement après détermination des dangers et des conditions d'exposition. Les limites d'exposition, les gants, les filtres respiratoires et les matériaux de protection précis ne peuvent pas être fixés sans données sur la composition."
+    },
+    "9": {
+      "status": "reserve",
+      "title": "Paramètres à mesurer",
+      "text": "Renseigner séparément les données physico-chimiques pertinentes pour le produit fourni (et chaque composant des kits) : apparence, pH le cas échéant, densité, état physique, viscosité, inflammabilité et autres paramètres exigés. Ne pas reprendre les valeurs mesurées d'un concurrent."
+    },
+    "10": {
+      "status": "reserve",
+      "title": "Stabilité et compatibilités",
+      "text": "Documenter stabilité, réactions dangereuses, conditions à éviter, matières incompatibles et produits de décomposition à partir des matières premières et de la formulation réelle. Pour les systèmes réactifs, instruire aussi les conditions de mélange et de cure."
+    },
+    "11": {
+      "status": "reserve",
+      "title": "Données sanitaires",
+      "text": "Toxicité aiguë, irritation, corrosion, sensibilisation, effets chroniques et autres catégories de dangers sanitaires : statut non déterminé tant que les données sur les substances et le mélange FENEK ne sont pas disponibles. Absence de données n'est pas une preuve d'absence de danger."
+    },
+    "12": {
+      "status": "reserve",
+      "title": "Données environnementales",
+      "text": "Le comportement écologique et les éventuels dangers aquatiques, PBT/vPvB et de perturbation endocrinienne doivent être instruits à partir des composants et des éléments scientifiques disponibles. Aucune conclusion de non-dangerosité environnementale n'est déduite des produits comparables."
+    },
+    "13": {
+      "status": "precaution_generale",
+      "title": "Gestion documentaire des déchets",
+      "text": "Prévoir une collecte identifiée des résidus et des emballages, sans rejet non maîtrisé. Les filières et codes déchets sont attribués après identification de la formulation, du niveau de durcissement et des règles locales applicables."
+    },
+    "14": {
+      "status": "reserve",
+      "title": "Évaluation du transport",
+      "text": "Numéro ONU, désignation officielle, classe, groupe d'emballage et dangers environnementaux : à déterminer à partir de la classification du produit effectivement transporté. La mention « non réglementé » ne peut pas être attribuée par analogie."
+    },
+    "15": {
+      "status": "reserve",
+      "title": "Référentiel juridique",
+      "text": "La structure de cette fiche de travail reprend les 16 rubriques des pratiques SGH et de l'annexe II de REACH (modifiée par le règlement UE 2020/878), uniquement comme référence documentaire. Vérifier séparément les textes applicables en Algérie et sur chaque marché de commercialisation."
+    },
+    "16": {
+      "status": "documentable",
+      "title": "État du dossier et traçabilité",
+      "text": "Version : brouillon documentaire non approuvé, préparé à partir du catalogue FENEK. Les sources d'autres fabricants ont pour seul rôle d'orienter la collecte ; elles ne constituent pas des preuves de classification FENEK. La version officielle, la date d'émission, les modifications, les abréviations et la signature du responsable HSE seront ajoutées après revue."
+    }
+  }
+}
