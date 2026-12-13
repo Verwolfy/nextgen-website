@@ -237,3 +237,25 @@ Dernier échec navigateur constaté sur commit `01fba261` antérieur à relance 
 Pour toute régression du code, conserver les données Supabase intactes. Faire un `git revert` du/des commits de `main` concernés (sans force push) puis vérifier le nouveau déploiement Cloudflare. Le déploiement Pages antérieur au lot est identifié par `4077f8a7-b6fc-41e7-94bf-2f8d57a5affc` (commit `b6ab4d925e7e`). Ne pas restaurer la base sans plan de reprise des données.
 
 **État opérationnel :** lot de code et déploiement clôturés avec tests verts. L'audit de l'intégralité des performances terrain, de la sécurité Auth et des index de production reste **ouvert**, et ne peut pas être déclaré satisfait sans nouvelles preuves.
+
+
+## 16. Reprise et clôture opérationnelle du lot — 13 décembre 2026 (UTC)
+
+**Relecture de la situation réelle (et non de l'ancien état de la PR) :** [PR #165](https://github.com/Verwolfy/nextgen-website/pull/165) est **fusionnée et fermée** ; sa branche a été supprimée. Le dernier code du lot de sécurité/SEO Astro 7.5.1 était déjà en production sur `main`, déploiement Pages vérifié au commit `8a577b1ee49b902d0ddf00a6a2e2ec1771a83a3d`, stage **SUCCESS**, et ses trois workflows de build, recette navigateur et smoke HTTP étaient **SUCCESS**. Les avertissements historiques plus haut affirmant « PR brouillon/non déployée » sont dépassés.
+
+**Nouveau lot livré sans migration DB** : extension de `scripts/check_live_browser.py` pour une recette **sur le domaine réel**, dans les trois langues FR/AR/EN et deux largeurs (390 et 1440 px), en lecture seule :
+- Recherche Pagefind C1T, navigation au clavier et absence de connexion directe Supabase.
+- Calculateur : référence FENEK-BOND C1T, description affichée, saisie de 40 m², résultat et conditionnements, ajout à un projet, plusieurs zones avec déduction d'ouverture, calcul inverse et absence de débordement horizontal.
+- Contrôle des erreurs JavaScript non interceptées, des langues et de l'orientation RTL, et interdiction de toute requête HTTP d'écriture métier durant le parcours.
+- Exception strictement limitée à `POST https://nextgen-buildingsolutions.com/cdn-cgi/rum`, balise native Cloudflare Browser Insights observée durant le test. Aucune autre méthode d'écriture permise dans l'assertion. Aucun devis, commande, e-mail ou paiement effectué.
+
+**Preuves vérifiées :**
+- Commit `b85063e19374cb8a71670e68f2e2f6b6d743e9b3` déployé automatiquement sur `main`.
+- [GitHub Actions build + sécurité, run 49093898740](https://github.com/Verwolfy/nextgen-website/actions/runs/49093898740) : **SUCCESS**, y compris `npm audit --omit=dev --audit-level=high`.
+- [GitHub Actions smoke de production, run 49093898739](https://github.com/Verwolfy/nextgen-website/actions/runs/49093898739) : **SUCCESS** ; log observé avec 6 lignes « PASS live calculator » et 6 lignes « PASS live Chromium » pour FR/AR/EN × 390/1440 px, vérification release SHA et assets publics.
+- Les tests navigateur **locaux** du commit documenté peuvent se terminer indépendamment ; ne pas assimiler le test d'accueil et calculateur réel aux parcours distributeur connecté.
+- Au contrôle Cloudflare, le commit de production `97ddc2d475c55b17722029f9f5d42c4956ff02ed` était SUCCESS ; vérifier le déploiement du commit ultérieur `b85063e1` après mise à jour de cette entrée.
+
+**Supabase — nouveaux conseillers relus** : sécurité 1 INFO (`rls_enabled_no_policy`) + 1 WARN (`auth_leaked_password_protection`), performance 2 INFO (`unindexed_foreign_keys`, `unused_index`), santé 0. Les 106 tables sans policies explicites et les 45 clés étrangères sans index couverts sont un **inventaire de recommandations**, pas des vulnérabilités démontrées. Aucun changement SQL/DML/DDL exécuté ; RLS conservée. Aucune fonction disponible dans l'accès actuel ne permet d'activer proprement l'option de protection contre mots de passe compromis et d'en réaliser un test de non-régression avec utilisateur de test.
+
+**Limites réelles / critères de clôture :** deux passes Lighthouse de labo sur six scénarios ont dépassé 95, le dernier build et smoke public sont réussis ; cela **ne constitue pas** une mesure field-INP <200 ms, ni une preuve zéro erreur sur toutes les pages, toutes les sessions authentifiées, toutes les offres/commandes ou toutes les requêtes Supabase. L'avertissement Supabase Auth reste ouvert et la sauvegarde restaurable n'a pas été effectuée, acceptée comme non obligatoire pendant la phase de tests, sans prétendre que les données sont sauvegardées. Les changements courants passent directement sur `main` comme demandé ; restent interdits suppression de données, désactivation RLS, modifications DNS/SSL et migration risquée. Si régression, faire un commit de revert du dernier lot, contrôler Cloudflare (précédent commit production vérifié `8a577b1e`) ; aucun rollback de base nécessaire pour ce lot (aucune écriture DB).
