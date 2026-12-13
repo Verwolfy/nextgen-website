@@ -25,7 +25,7 @@ class TestSupports(unittest.TestCase):
   fds=list((ROOT/'supports/fds').glob('*.pdf'))
   self.assertEqual(len(pdfs),9)
   self.assertEqual(len(fds),0)  # All FDS moved to private ng-formulation.
-  self.assertFalse((ROOT/'supports/fds/dossiers-travail').exists())
+  self.assertEqual(len(list((ROOT/'supports/fds/dossiers-travail').glob('*.md'))),50)
   self.assertFalse((ROOT/'scripts/render_fenek_fds_drafts.py').exists())
   for pdf in pdfs+fds:
    doc=PdfReader(str(pdf))
