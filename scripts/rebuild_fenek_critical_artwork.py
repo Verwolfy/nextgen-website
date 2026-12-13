@@ -7,7 +7,7 @@ stylized, original technical schematic instead of presenting a fabricated photo
 as an actual test. Do not insert embedded labels in visual panels.
 """
 from __future__ import annotations
-import hashlib, json, math, os
+import hashlib, json, math, os, io, subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -114,6 +114,23 @@ def build():
   path=ART/(bycode[code]['slug']+'-steps.webp')
   assert path.is_file(),str(path)
   source_hash=hashlib.sha256(path.read_bytes()).hexdigest()
+  if code=='BOND-C2TE-S1' and source_hash=='de4e31d56ef4b320bc3e9bcc53471576449fded556c7bcf66cc2ee4b7bf77d1d':
+   # Recover the untouched historical source image. Cropping x>80 removes
+   # AI-generated numeral circles and y<270 removes trilingual raster captions.
+   original_path='public/images/illustrations/application-upgraded/fenek-bond-c2te-s1-steps.webp'
+   raw=subprocess.check_output(['git','show','96e7a385b5d14cf27d994336158215b4ead3266b:'+original_path],cwd=ROOT)
+   original=Image.open(io.BytesIO(raw)).convert('RGB')
+   assert original.size==(1620,720)
+   board=Image.new('RGB',(1620,720),'white')
+   for i in range(6):
+    x,y=(i%3)*540,(i//3)*360
+    tile=original.crop((x+80,y,x+485,y+270))
+    board.paste(tile.resize((540,360),Image.Resampling.LANCZOS),(x,y))
+   board.save(path,format='WEBP',quality=90,method=6)
+   newhash=hashlib.sha256(path.read_bytes()).hexdigest()
+   bycode[code]['sha256']=newhash;byenh[code]['sha256']=newhash
+   print('FULL SOURCE PHOTO RECROP',code,newhash)
+   continue
   if code=='BOND-C2TE-S1' and source_hash=='c60a79f7bbbe5c530de6113c50020304b21b1a87e51a4d8edf8144daf1e0e43b':
    image=Image.open(path).convert('RGB')
    assert image.size==(1620,720)
