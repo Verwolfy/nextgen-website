@@ -5,6 +5,7 @@ on:
     paths:
       - "supports/fds/dossiers-travail/**"
       - "supports/fds/matrice-hse-50.json"
+      - "supports/fds/mentions-standards-reutilisables.json"
       - "scripts/render_fenek_fds_drafts.py"
       - "tests/test_fds_document_workflow.py"
       - "src/data/catalogue-projets.json"
@@ -37,6 +38,7 @@ jobs:
           assert len(list(p.glob('*.html')))==50
           assert len(list(p.glob('*.pdf')))==50
           assert all("Points FENEK à instruire" in f.read_text(encoding="utf8") for f in p.glob("*.html"))
+          assert all(f.read_text(encoding="utf8").count("Socle rédactionnel commun") == 16 for f in p.glob("*.html"))
           assert all(f.stat().st_size>3500 and f.read_bytes()[:5]==b'%PDF-' for f in p.glob('*.pdf'))
           assert not Path('public/docs/fds').exists()
           print('50 dossiers PDF de travail conformes à la sortie attendue')
