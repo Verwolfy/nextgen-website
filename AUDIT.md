@@ -296,3 +296,23 @@ En cas de régression uniquement due à ce lot : réversion Git des deux commits
 **Mesures et vérifications** : build Astro et audit npm GitHub sur le commit `db4c3321a7f64e110521c4325f4e7d21b7e9a077` **SUCCESS** ([run 49123676767](https://github.com/Verwolfy/nextgen-website/actions/runs/49123676767)). Contrôle public des trois langues **SUCCESS** ([run 49123676747](https://github.com/Verwolfy/nextgen-website/actions/runs/49123676747)). Cloudflare Pages production avait confirmé SUCCESS pour le commit `5ab036f1f68f4340ba24eaef7cf821e2a7883f91` et doit être contrôlé sur le dernier commit de documentation avant clôture. **Ne pas déduire une réussite visuelle Pixel Perfect, un score Lighthouse particulier ou une recette complète à partir de la compilation** ; ceux-ci nécessitent leur preuve séparée.
 
 **Risques restant ouverts** : qualité exacte de la composition des vignettes sur les appareils réels à confirmer sur captures, performances terrain INP non mesurées ; l'authentification et les avertissements Supabase sont inchangés. Retour arrière : `git revert` sélectif des commits de la section et du texte éditorial, sans impact base de données.
+
+
+## 19. Refonte graphique « Notre démarche industrielle » — concept 3 (13 décembre 2026)
+
+**Demande utilisateur : appliquer le troisième rendu validé, un parcours industriel continu (storytelling), et éliminer l'effet collage dû aux miniatures de Nexo/Geno sur les trois cartes.**
+
+### Modification sur `main`
+- `src/components/AboutStory.astro` : remplacement des trois cartes illustrées indépendantes par **un seul paysage panoramique** réunissant les trois illustrations SVG officielles dans une même ambiance, via fondus progressifs et un horizon bleu commun. Chemin lumineux courbe SVG décoratif avec trois jalons alignés (01 étude/conception, 02 production, 03 distribution). Sous le paysage, trois textes réunis dans une frise commune et reliés par un trait de progression, pas des cartes à bordures séparées.
+- Le fichier original `public/images/Nexo-Geno.webp` est affiché **une seule fois**, au centre du panorama, avec halo lumineux, fondu radial et mélange des couches CSS ; plus de mosaïque de vignettes découpées autour des illustrations. Les rôles des personnages restent explicitement annoncés au niveau des trois étapes, dans FR/AR/EN. Logo NextGen, images industrielles SVG et véritable présentation des personnages restent inchangés.
+- Trois liens vers catalogue, distributeurs et contact, affichage adaptatif desktop/mobile, frise verticale sous 700 px, adaptation RTL sans inversion de la photo d'origine, focus clavier, note technique accessible par `<details>`. Aucun nouveau script client, aucune API, aucune nouvelle ressource externe ni intervention sur la base Supabase.
+- `tests/test_about_mascots.py` vérifie l'unité panoramique, l'image officielle, l'absence d'anciennes vignettes et la frise mobile ; `scripts/check_browser_pages.py` vérifie trois jalons, trois scènes SVG, mascottes uniques, trajet lumineux et CTA ; `tests/test_editorial_hubs.py` a été aligné sur les nouveaux jalons. Ancienne assertion de lien contact conservée par une modification purement syntaxique.
+- La charte `docs/CHARTE_MASCOTTES_NEXTGEN.md` est passée en version 2, cohérente avec ce rendu.
+
+### État des vérifications
+- Le premier commit de maquette `656ccd6b` a nécessité une correction de compatibilité avec les tests anciens, puis les tests ont été adaptés à la nouvelle structure. Le commit `2af3d5b4` a passé le build + sécurité GitHub, avant la mise à jour documentaire.
+- Les workflows complets GitHub (build, navigateur, Lighthouse laboratoire, contrôle public) et Cloudflare du **dernier commit documentaire** doivent être vérifiés sur leur SHA exact ; ne pas prétendre que la recette visuelle est passée avant constat.
+- Le contrôle dédié de production sur l'ancienne maquette Nexo/Geno restait compatible avec les trois rôles, les trois SVG et l'image officielle, désormais conservés dans une composition commune. Pour juger la fidélité pixel à pixel au concept illustré, une inspection de captures réelles desktop/mobile demeure souhaitable.
+
+### Limites et retour arrière
+Il s'agit d'une refonte front-end sans changement de la base ERP/Supabase, des politiques RLS, du DNS ni du SSL. Si une régression est constatée, revenir au composant antérieur par un commit de réversion de la refonte sur `main` et contrôler à nouveau Cloudflare. Aucun retour arrière de la base n'est nécessaire.
