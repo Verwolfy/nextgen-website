@@ -22,9 +22,16 @@ class ManufacturingApproach(unittest.TestCase):
         self.assertIn("aboutKicker",self.editorial)
 
     def test_images_are_local_vector_illustrations_not_external_loads(self):
+        scene=ROOT/"public/images/illustrations/approche/industrial-nextgen-scenes.avif"
+        self.assertTrue(scene.is_file())
+        self.assertLess(scene.stat().st_size,60000)
+        self.assertIn("/images/illustrations/approche/industrial-nextgen-scenes.avif",self.about)
+        self.assertIn("industrial-scene__slice--1",self.about)
+        self.assertIn("industrial-scene__slice--2",self.about)
+        self.assertIn("industrial-scene__slice--3",self.about)
+        # Retained source drawings must remain intact for other site uses.
         for number,slug in enumerate(("concevoir","produire","distribuer"),1):
             relative=f"images/illustrations/approche/{number:02d}-{slug}.svg"
-            self.assertIn("/"+relative,self.about)
             data=(ROOT/"public"/relative).read_text(encoding="utf-8")
             self.assertIn("<svg",data)
             self.assertIn("viewBox",data)
