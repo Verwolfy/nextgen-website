@@ -159,9 +159,9 @@ def check_lot129_v3_c2ft(browser, base: str) -> None:
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
                 panels=guide.locator("[data-v3-step]")
                 assert [x.get_attribute("data-v3-step") for x in panels.all()]==[str(i) for i in range(1,7)]
-                fourth={"fr":"Remalaxer conformément à la fiche",
-                        "en":"Remix as specified in the technical sheet",
-                        "ar":"أعد الخلط وفق النشرة دون تأخير"}[lang]
+                fourth={"fr":"Étaler la colle avec une spatule crantée",
+                        "en":"Spread adhesive with a notched trowel",
+                        "ar":"فرد اللاصق باستخدام مالج مسنن"}[lang]
                 assert fourth in guide.inner_text(),(lang,width,"C2FT step 04 instructions")
                 first=panels.nth(0);first.scroll_into_view_if_needed()
                 bg=first.evaluate("(el)=>getComputedStyle(el).backgroundImage")
