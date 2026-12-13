@@ -16,6 +16,15 @@ ART=ROOT/'public/images/illustrations/application-upgraded'
 MAN=ROOT/'src/data/fenek-v3-manuals.json'
 ENH=ROOT/'src/data/fenek-enhanced-artwork.json'
 CODES=['BOND-C2TE-S1','PROOF-EP-PRIM','PROOF-EP-SR','FLOW-SP-PF','FLOW-RT','FLOW-AC']
+ORIGINAL_SHA={
+ 'BOND-C2TE-S1':'145bc6fb9cd9d20e78c6060a59226004224fc5e84fed3e3fb6be964e12cac9f9',
+ 'PROOF-EP-PRIM':'24c86388db34e223b693587db97ce0acef1f29fc5ef0bbd98ada9b804fa759f4',
+ 'PROOF-EP-SR':'56b22f44b6e717878c7fac1b9d0d189260c6790de3c5a8977d071cac14e0654b',
+ 'FLOW-SP-PF':'ce9d645d4001828f6723db171eeacd106643e11a511118e63575a3d01358c0dc',
+ 'FLOW-RT':'96647a20bdb763fa94d5defaca8e7acecdbb6a4668a7001eb27a315d117d0c6f',
+ 'FLOW-AC':'e46687824a062f1bf4541993bb7db7477e3a74dc0408c43e0b437cc5dc54811f',
+}
+
 NAVY=(13,51,90);GREEN=(8,142,100);INK=(28,62,76);LIGHT=(238,245,245)
 
 def box(d,xy,fill,radius=16,outline=None,width=1):
@@ -104,6 +113,12 @@ def build():
   assert code in bycode and code in byenh, code
   path=ART/(bycode[code]['slug']+'-steps.webp')
   assert path.is_file(),str(path)
+  source_hash=hashlib.sha256(path.read_bytes()).hexdigest()
+  if source_hash!=ORIGINAL_SHA[code]:
+   if bycode[code]['sha256']==source_hash and byenh[code]['sha256']==source_hash:
+    print('ALREADY UPDATED',code,source_hash)
+    continue
+   raise AssertionError('Unexpected illustration revision: '+code)
   original=Image.open(path).convert('RGB')
   assert original.size==(1620,720),(code,original.size)
   panels=[]
