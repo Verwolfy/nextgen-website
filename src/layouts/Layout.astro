@@ -23,8 +23,8 @@ const canonical=publicOrigin+Astro.url.pathname;
 // disregards robots.txt. This is NOT an authorization mechanism.
 const privateShell=/^\/(?:fr|ar|en)\/(?:admin|espace-distributeur|espace-pro)(?:\/|$)/.test(Astro.url.pathname);
 const whats=`https://wa.me/${brand.whatsapp}`;
-const navSections = ['a-propos','catalogue','calculateur','ressources','contact','distributeurs'] as const;
-const calcLabel:Record<Lang,string>={fr:'Calculateur de chantier',ar:'حاسبة كميات مواد البناء',en:'Material calculator'};
+const navSections = ['a-propos','catalogue','ressources','contact','distributeurs','calculateur'] as const;
+const calcLabel:Record<Lang,string>={fr:'Calculateur Chantier',ar:'حاسبة الورشة',en:'Jobsite Calculator'};
 const navText=(s:typeof navSections[number])=>s==='calculateur'?calcLabel[lang]:t.menu[s];
 const professionalLabel:Record<Lang,string>={fr:'Espace pro',ar:'الفضاء المهني',en:'Pro area'};
 const professionalHref=`/${lang}/espace-pro/`;
@@ -139,7 +139,7 @@ const skipLabel:Record<Lang,string>={fr:'Aller au contenu principal',ar:'الا�
   :global(.header .mobile-shop-label){display:inline-flex;align-items:center;gap:9px}
   :global(html[data-theme='dark'] .header .nav a.nav-shop-icon){background:#183d35;border-color:#376c5d;color:#b5eacf}
   :global(html[data-theme='dark'] .header .nav a.nav-shop-icon[aria-current=page]){background:#15664c;color:#fff}
-  /* Six destinations: a compact calculator icon and the shop icon keep desktop navigation balanced. */
+  /* Six destinations: the calculator immediately follows the distributor icon on desktop and mobile. */
   :global(.header .nav a.nav-calculator-icon){width:42px;min-width:42px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#145377;background:#e8f1f5;border:1px solid #c1dbe4;border-radius:11px;align-self:center}
   :global(.header .nav a.nav-calculator-icon:hover){color:#0b3e5b;background:#d8e8f0;text-decoration:none}
   :global(.header .nav a.nav-calculator-icon[aria-current=page]){background:#174e66;color:#fff;border-color:#174e66}
