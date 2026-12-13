@@ -16,9 +16,10 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 INPUT=ROOT/"supports/fds/dossiers-travail"
 CATALOGUE=ROOT/"src/data/catalogue-projets.json"
+HSE_MATRIX=ROOT/"supports/fds/matrice-hse-50.json"
 LOGO=ROOT/"supports/assets/Logo1.jpg"
 FORBIDDEN=[ROOT/"public",ROOT/"dist",ROOT/"src"]
-BANNER="DOSSIER FDS DE TRAVAIL · NON VALIDÉ · DIFFUSION INTERDITE"
+BANNER="BROUILLON FDS · NON VALIDÉ · NE PAS UTILISER COMME DOCUMENT DE SÉCURITÉ"
 
 CSS=r"""
 @page {
@@ -42,6 +43,9 @@ html,body{margin:0;font-family:"DejaVu Sans",Arial,sans-serif;font-size:9pt;line
 h2{font-size:10pt;color:#fff;background:#0d335a;border-left:4px solid #07965b;padding:7px 9px;margin:11px 0 6px;break-after:avoid}
 p{margin:5px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 section{break-inside:avoid-page}
+.investigation{margin:8px 0;padding:10px 12px;border-left:3px solid #07965b;background:#eff6f3;font-size:8.2pt}
+.investigation strong{color:#075944}
+.investigation p{margin:3px 0}
 .muted{color:#587080}
 .source{background:#edf4f1;border-left:3px solid #07965b;padding:8px 10px;margin-top:12px;font-size:8pt}
 ul{margin:4px 0 10px;padding-left:20px}
@@ -77,7 +81,7 @@ def para(lines:list[str])->str:
             chunks.append("<p>"+html.escape(clean)+"</p>")
     return "\n".join(chunks)
 
-def render(product:dict, logo_data:str, dossier:Path)->str:
+def render(product:dict, logo_data:str, dossier:Path, hse:dict)->str:
     _,head,sections=parse_dossier(dossier)
     parts=[]
     for heading,lines in sections:
@@ -85,7 +89,13 @@ def render(product:dict, logo_data:str, dossier:Path)->str:
             li="".join('<li>'+html.escape(x.removeprefix("- [ ] ").strip())+"</li>"
                        for x in lines if x.startswith("- [ ] "))
             parts.append("<section><h2>"+html.escape(heading)+"</h2><ul>"+li+"</ul></section>")
-        else:parts.append("<section><h2>"+html.escape(heading)+"</h2>"+para(lines)+"</section>")
+        else:
+            match=re.match(r"^(\\d+)\\.",heading)
+            number=int(match.group(1)) if match else -1
+            key={3:"verification_rubrique_3",8:"verification_rubrique_8",9:"verification_rubrique_9"}.get(number)
+            audit=("<div class='investigation'><strong>Points FENEK à instruire (non qualifiés) :</strong><p>"
+                   +html.escape(hse[key])+"</p></div>") if key else ""
+            parts.append("<section><h2>"+html.escape(heading)+"</h2>"+para(lines)+audit+"</section>")
     desc=html.escape(product["contenu"]["fr"]["accroche"])
     packs=html.escape(", ".join(p["format"] for p in product["conditionnements"]))
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{html.escape(product['nom'])} – Dossier FDS interne</title><style>{CSS}</style></head>
@@ -111,6 +121,11 @@ def main():
     if not LOGO.is_file():raise SystemExit("Official logo missing")
     data=json.loads(CATALOGUE.read_text(encoding="utf-8"))
     assert len(data)==50 and len({p["code"] for p in data})==50
+    matrix=json.loads(HSE_MATRIX.read_text(encoding="utf-8"))
+    hse={p["code"]:p for p in matrix["products"]}
+    assert len(hse)==50 and set(hse)=={p["code"] for p in data}
+    assert all(not p["classification_confirmee"] and not p["formulation_confirmee"]
+               for p in hse.values()),"Working files must not claim verified formulations"
     logo=base64.b64encode(LOGO.read_bytes()).decode("ascii")
     if args.pdf:
         from weasyprint import HTML
@@ -118,7 +133,7 @@ def main():
     for product in data:
         source=INPUT/(product["code"].lower()+".md")
         if not source.is_file():raise SystemExit(f"Dossier missing: {source}")
-        markup=render(product,logo,source)
+        markup=render(product,logo,source,hse[product["code"]])
         dest=out/(product["code"].lower()+".html")
         dest.write_text(markup,encoding="utf-8")
         if args.pdf:
