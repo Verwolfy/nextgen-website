@@ -362,78 +362,78 @@
         "image": 1,
         "title": {
           "fr": "Nettoyer et vérifier le support",
-          "ar": "تنظيف السطح والتحقق من صلابته واستوائه",
+          "ar": "نظّف السطح وتحقق من ثباته",
           "en": "Clean and inspect the substrate"
         },
         "description": {
-          "fr": "Éliminer poussières et résidus ; vérifier la cohésion et la planéité du support. Porter les protections adaptées avant de manipuler le mortier.",
-          "ar": "إزالة الأتربة والبقايا وفحص تماسك السطح واستوائه. ارتداء معدات الوقاية المناسبة قبل التعامل مع الملاط.",
-          "en": "Remove dust and loose residues; check substrate soundness and flatness. Wear suitable protective equipment before handling mortar."
+          "fr": "",
+          "ar": "",
+          "en": ""
         }
       },
       {
         "image": 2,
         "title": {
-          "fr": "Incorporer la poudre à l’eau préparée",
-          "ar": "إضافة المسحوق إلى ماء الخلط المُحضَّر",
-          "en": "Add powder to the prepared mixing water"
+          "fr": "Porter gants, lunettes et masque",
+          "ar": "ارتدِ القفازات والنظارات والكمامة",
+          "en": "Wear gloves, goggles and a mask"
         },
         "description": {
-          "fr": "Préparer la quantité d’eau indiquée dans la fiche technique applicable, puis verser progressivement la poudre dans le seau propre.",
-          "ar": "تحضير كمية الماء المحددة في النشرة الفنية المعتمدة، ثم إضافة المسحوق تدريجياً إلى الوعاء النظيف.",
-          "en": "Prepare the quantity of water specified in the applicable technical sheet, then gradually add the powder to the clean mixing bucket."
+          "fr": "",
+          "ar": "",
+          "en": ""
         }
       },
       {
         "image": 3,
         "title": {
-          "fr": "Malaxer jusqu’à homogénéité",
-          "ar": "خلط الملاط حتى يصبح متجانساً",
-          "en": "Mix to a uniform consistency"
+          "fr": "Ajouter l’eau selon la fiche technique",
+          "ar": "أضف الماء حسب النشرة الفنية",
+          "en": "Add water according to the technical sheet"
         },
         "description": {
-          "fr": "Malaxer avec un outil adapté pour obtenir une pâte homogène, en respectant la méthode et les délais propres au C2FT.",
-          "ar": "اخلط باستخدام أداة مناسبة للحصول على عجينة متجانسة، مع احترام طريقة التحضير والأوقات المحددة للمنتج C2FT.",
-          "en": "Use a suitable mixer to obtain a uniform paste, following the C2FT-specific method and timing."
+          "fr": "",
+          "ar": "",
+          "en": ""
         }
       },
       {
         "image": 4,
         "title": {
-          "fr": "Étaler la colle avec une spatule crantée",
-          "ar": "فرد اللاصق باستخدام مالج مسنن",
-          "en": "Spread adhesive with a notched trowel"
+          "fr": "Remalaxer conformément à la fiche",
+          "ar": "أعد الخلط وفق النشرة دون تأخير",
+          "en": "Remix as specified in the technical sheet"
         },
         "description": {
-          "fr": "Former des sillons réguliers avec un peigne adapté aux carreaux et au support. Ne préparer que la surface compatible avec le temps ouvert confirmé.",
-          "ar": "شكّل أخاديد منتظمة بمالج مسنن مناسب للبلاط والسطح. لا تفرد إلا مساحة يمكن تبليطها ضمن الزمن المفتوح المحدد.",
-          "en": "Form regular adhesive ridges with a notch suited to the tile and substrate. Spread only the area that can be tiled within the confirmed open time."
+          "fr": "",
+          "ar": "",
+          "en": ""
         }
       },
       {
         "image": 5,
         "title": {
-          "fr": "Poser et presser les carreaux",
-          "ar": "تركيب البلاط والضغط عليه",
-          "en": "Set and press the tiles"
+          "fr": "Étaler avec une spatule crantée",
+          "ar": "وزّع اللاصق بمالج مسنن",
+          "en": "Spread with a notched trowel"
         },
         "description": {
-          "fr": "Positionner les carreaux et les presser dans la colle fraîche dans le délai de pose prévu par la fiche technique.",
-          "ar": "ضع البلاط واضغطه في اللاصق الطري خلال مدة التركيب المحددة في النشرة الفنية.",
-          "en": "Position and press the tiles into fresh adhesive within the placing time specified in the technical sheet."
+          "fr": "",
+          "ar": "",
+          "en": ""
         }
       },
       {
         "image": 6,
         "title": {
-          "fr": "Contrôler l’alignement et la planéité",
-          "ar": "فحص محاذاة البلاط واستوائه",
-          "en": "Check alignment and flatness"
+          "fr": "Poser dans le temps prescrit",
+          "ar": "ركّب البلاط ضمن زمن العمل المحدد",
+          "en": "Set tiles within the prescribed working time"
         },
         "description": {
-          "fr": "Vérifier les joints, l’alignement et la planéité à l’aide d’un niveau ; contrôler également le transfert de colle selon la procédure prévue.",
-          "ar": "تحقق من الفواصل والمحاذاة والاستواء باستخدام ميزان مناسب، وافحص انتقال اللاصق وفق طريقة العمل المقررة.",
-          "en": "Check joints, alignment and flatness with a suitable level; also verify adhesive transfer using the prescribed method."
+          "fr": "",
+          "ar": "",
+          "en": ""
         }
       }
     ],
