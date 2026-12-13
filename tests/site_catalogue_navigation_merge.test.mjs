@@ -3,17 +3,21 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
-test('public header has a single FENEK catalogue entry followed by the shop icon after contact',()=>{
+test('public header has FENEK range and the calculator icon after the distributor icon',()=>{
   const layout=read('src/layouts/Layout.astro');
   const site=read('src/data/site.ts');
-  assert.match(layout,/const navSections = \['a-propos','catalogue','calculateur','ressources','contact','distributeurs'\] as const/);
+  assert.match(layout,/const navSections = \['a-propos','catalogue','ressources','contact','distributeurs','calculateur'\] as const/);
   assert.doesNotMatch(layout,/const navSections = \[[^\n]*'gammes'/);
   assert.match(layout,/class=\{s==='distributeurs'\?'nav-shop-icon':s==='calculateur'\?'nav-calculator-icon':undefined\}/);
   assert.match(layout,/aria-label=\{s==='distributeurs'\|\|s==='calculateur'\?navText\(s\):undefined\}/);
   assert.match(layout,/class="mobile-shop-label"/);
-  assert.match(site,/catalogue:'Catalogue FENEK'/);
-  assert.match(site,/catalogue:'كتالوج FENEK'/);
-  assert.match(site,/catalogue:'FENEK Catalogue'/);
+  assert.match(layout,/const calcLabel:Record<Lang,string>=\{fr:'Calculateur Chantier'/);
+  assert.match(site,/'a-propos':'À propos'/);
+  assert.match(site,/'a-propos':'من نحن'/);
+  assert.match(site,/'a-propos':'About'/);
+  assert.match(site,/catalogue:'Gamme FENEK'/);
+  assert.match(site,/catalogue:'مجموعة FENEK'/);
+  assert.match(site,/catalogue:'FENEK Range'/);
 });
 
 test('merged catalogue shows four technical range cards and keeps all 50 product packshots',()=>{
