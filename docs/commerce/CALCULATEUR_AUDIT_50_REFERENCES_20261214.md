@@ -67,3 +67,10 @@ Le nombre de couches prérempli est une hypothèse de comparaison modifiable (2 
 - Les deux kits 20+10 et 10+3 kg sont autorisés uniquement pour les deux codes cités ; les kits d'injection et les adhésifs structurels demeurent bloqués.
 - Les quatre méthodes de mortier-colle demeurent connectées aux consommations et au nombre de conditionnements.
 - Audit technique source/usage distinct du contrôle navigateur, du build et de la publication en production.
+
+
+## Recette finale de production — 14 décembre 2026
+
+Après remplacement des anciens champs conservés lors du passage à une référence non calculable, le pipeline de recette [GitHub Actions 49336741833](https://github.com/Verwolfy/nextgen-website/actions/runs/49336741833) s'est terminé **avec succès** : 50 références sélectionnées dans chacune des langues FR, AR et EN ; vérification du lien fabricant et du préremplissage des données pour les 43 références sourcées ; absence de formulaire pour six cas nécessitant étude ; calcul géométrique pour PROOF-PU-SEAL ; absence d'erreur JavaScript et d'appel Supabase. Le parcours C1T est aussi testé à 390 px et 1440 px sur les trois langues (méthodes de peignage, zones, calcul inverse, projet). Build + sécurité réussis sur la même version.
+
+La mesure est un **contrôle logiciel**, pas une confirmation d'essai labo ou de conformité fabricant FENEK. Les valeurs restent des standards comparables, et la prescription réelle exige la fiche technique produit approuvée et la qualification de la formulation.
