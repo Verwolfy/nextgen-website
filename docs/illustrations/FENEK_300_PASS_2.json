@@ -2200,73 +2200,73 @@
     },
     {
       "code": "FLOW-SP-PF",
-      "size": 181646,
-      "sha256": "7db5c227015bd0c937815e3f874b2b0904efaa290ed612e131a1a4a721fc91eb",
+      "size": 178732,
+      "sha256": "3b973eede5058ef2b3c349529ff0d55da7b884043e09de61d6ff23404047a963",
       "panels": [
         {
-          "unique_colors": 6348,
-          "luminance": 126.96,
-          "contrast": 63.03,
-          "edge": 60.96,
+          "unique_colors": 6383,
+          "luminance": 127.0,
+          "contrast": 63.02,
+          "edge": 60.97,
           "rgb_mean": [
-            131.45,
-            125.26,
-            123.91
+            131.39,
+            125.39,
+            123.81
           ]
         },
         {
-          "unique_colors": 6354,
-          "luminance": 139.41,
-          "contrast": 60.18,
-          "edge": 54.55,
+          "unique_colors": 6374,
+          "luminance": 139.47,
+          "contrast": 60.15,
+          "edge": 54.54,
           "rgb_mean": [
             139.04,
-            139.19,
-            141.56
+            139.31,
+            141.48
           ]
         },
         {
-          "unique_colors": 6136,
-          "luminance": 128.3,
-          "contrast": 73.79,
-          "edge": 50.14,
+          "unique_colors": 6162,
+          "luminance": 128.32,
+          "contrast": 73.77,
+          "edge": 50.09,
           "rgb_mean": [
-            125.69,
-            130.1,
-            125.83
+            125.63,
+            130.19,
+            125.69
           ]
         },
         {
-          "unique_colors": 5894,
-          "luminance": 104.08,
-          "contrast": 66.91,
+          "unique_colors": 5904,
+          "luminance": 104.13,
+          "contrast": 66.9,
           "edge": 44.6,
           "rgb_mean": [
-            109.4,
-            102.69,
-            97.37
+            109.36,
+            102.8,
+            97.29
           ]
         },
         {
-          "unique_colors": 6161,
-          "luminance": 104.58,
-          "contrast": 56.52,
-          "edge": 57.19,
+          "unique_colors": 6158,
+          "luminance": 104.64,
+          "contrast": 56.53,
+          "edge": 57.17,
           "rgb_mean": [
-            106.44,
-            104.15,
-            101.98
+            106.42,
+            104.27,
+            101.92
           ]
         },
         {
-          "unique_colors": 4855,
-          "luminance": 127.6,
-          "contrast": 75.25,
-          "edge": 39.79,
+          "unique_colors": 4798,
+          "luminance": 127.05,
+          "contrast": 52.95,
+          "edge": 34.47,
           "rgb_mean": [
-            136.07,
-            125.5,
-            116.13
+            133.01,
+            125.73,
+            118.12
           ]
         }
       ]

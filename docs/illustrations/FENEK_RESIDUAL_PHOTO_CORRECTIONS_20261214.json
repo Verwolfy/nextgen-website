@@ -13,17 +13,28 @@
     },
     "FLOW-SP-PF": {
       "step": 6,
-      "action": "photographic exposure/white-balance harmonization only",
-      "image_source": "original public-domain compression-machine photograph, not a FENEK result",
-      "median_of_other_five": 126.92,
-      "luminance_before": 89.96,
-      "luminance_after": 127.56,
-      "difference_before": 36.96,
-      "difference_after": 0.64,
-      "brightness_factor": 1.48,
+      "action": "gamma tone mapping of original public-domain compression photo, reduced clipping",
+      "image_source": "same documented original lab press, no simulated test result",
+      "luminance_target": 126.96,
+      "luminance_after": 126.96,
+      "highlight_fraction_before": 0.14082,
+      "highlight_fraction_after": 0.00346,
+      "gamma": 0.61,
       "quality": 84,
-      "sha256": "7db5c227015bd0c937815e3f874b2b0904efaa290ed612e131a1a4a721fc91eb",
-      "bytes": 181646
+      "sha256": "3b973eede5058ef2b3c349529ff0d55da7b884043e09de61d6ff23404047a963",
+      "bytes": 178732
     }
+  },
+  "tonemap_refinement": {
+    "source": "Original documentary compression photograph at Git commit b9958bdf, same press and specimen",
+    "process": "gamma tone curve rather than linear light multiplication",
+    "gamma": 0.61,
+    "luminance_target": 126.96,
+    "luminance_after": 126.96,
+    "highlight_fraction_245_before": 0.14082,
+    "highlight_fraction_245_after": 0.00346,
+    "quality": 84,
+    "sha256": "3b973eede5058ef2b3c349529ff0d55da7b884043e09de61d6ff23404047a963",
+    "bytes": 178732
   }
 }

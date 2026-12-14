@@ -121,3 +121,8 @@ Les trois rapports `FENEK_300_PASS_1..3.json` restent la preuve des seuils pixel
 - C2TE case 5 : remplacement des rainures courbes par la photographie existante C2TE-S1 case 5, avec sillons parallèles droits et sans emballage visible. Deux références restent distinctes ; il ne s'agit pas d'une validation du transfert de colle.
 - FLOW-SP-PF case 6 : même photographie documentaire de presse, lumière et dominante adaptées ; valeurs avant/après consignées dans le rapport FENEK_RESIDUAL_PHOTO_CORRECTIONS_20261214.json. Aucune valeur d'essai FENEK inventée.
 - Deux manifestes SHA-256 synchronisés. Trois passes complètes de 50 planches et 300 vignettes relancées par le workflow. Critères métier et EPI non certifiés par les tests de pixels.
+
+
+### Seconde passe : conservation des détails sur la presse FLOW-SP-PF
+
+La première harmonisation linéaire éclaircissait excessivement les reflets du cylindre. Retour à la photographie originale, ajustement gamma des tons moyens sans remplacer l'équipement, puis contrôle de la proportion de hautes lumières et de l'écart de luminance. Indicateurs chiffrés dans FENEK_RESIDUAL_PHOTO_CORRECTIONS_20261214.json. Deux passes automatisées sans alerte à reconfirmer par le workflow.
