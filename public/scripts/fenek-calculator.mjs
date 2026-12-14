@@ -317,6 +317,9 @@ function setupCalculator(){
     showMode();
   }
   function showMode(){
+    // Hide the previous reference's controls BEFORE deciding if the new
+    // product needs a technical study. Never leave stale inputs available.
+    one('#fenek-calc-form').hidden=true;
     result.hidden=true;feedback.textContent='';
     one('#fenek-calc-result-source').hidden=true;
     const p=products.find(p=>p.slug===select.value);

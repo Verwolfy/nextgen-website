@@ -203,3 +203,14 @@ test('selected tile-adhesive method prints a human-readable label',()=>{
   assert.match(script,/application:one\('#fenek-calc-application'\)\?\.selectedOptions/);
   assert.match(route,/fenek-calculator\.mjs\?v=20261214-verified-50-v6/);
 });
+
+test('switching from a calculable product to an unsupported reference immediately hides stale inputs',()=>{
+  const js=src('public/scripts/fenek-calculator.mjs');
+  const at=js.indexOf('function showMode(){');
+  const guard=js.indexOf("one('#fenek-calc-form').hidden=true;",at);
+  const earlyReturn=js.indexOf("if(mode==='unsupported')return;",at);
+  const end=js.indexOf("one('#fenek-calc-form').hidden=false;",at);
+  assert.ok(at>=0&&guard>at&&earlyReturn>guard&&end>earlyReturn);
+  assert.equal(modeForProduct(converted(byCode('FLOW-CI'))),'unsupported');
+  assert.equal(modeForProduct(converted(byCode('PROOF-EP-ANC'))),'unsupported');
+});
