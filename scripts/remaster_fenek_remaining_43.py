@@ -54,9 +54,10 @@ def main():
             panel=ImageEnhance.Color(panel).enhance(1.015)
             panel=panel.filter(ImageFilter.UnsharpMask(radius=1.0,percent=92,threshold=4))
             board.paste(panel,(x,y))
-        board.save(path,'WEBP',quality=87,method=6)
-        if path.stat().st_size>=245000:
-            board.save(path,'WEBP',quality=83,method=6)
+        for quality in (87,83,79,75,71):
+            board.save(path,'WEBP',quality=quality,method=6)
+            if path.stat().st_size<245000:
+                break
         out=path.read_bytes()
         assert out[:4]==b'RIFF' and out[8:12]==b'WEBP'
         assert 30000<len(out)<250000,(code,len(out))
