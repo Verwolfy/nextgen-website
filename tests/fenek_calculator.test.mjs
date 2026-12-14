@@ -188,3 +188,12 @@ test('trowel selection changes the editable rate, estimate source and inverse re
   assert.match(srcJs,/rateInput[.]dispatchEvent\(new Event\('input',\{bubbles:true\}\)\)/);
   assert.match(srcJs,/const benchmark=activeBenchmark\(p\)/);
 });
+
+// The method is rendered in the project report using its localized label,
+// not the internal selector key ("u6", "u9", "double").
+test('selected tile-adhesive method prints a human-readable label',()=>{
+  const script=src('public/scripts/fenek-calculator.mjs');
+  const route=src('src/pages/[lang]/calculateur/index.astro');
+  assert.match(script,/application:one\('#fenek-calc-application'\)\?\.selectedOptions/);
+  assert.match(route,/fenek-calculator\.mjs\?v=20261214-application-rates-v5/);
+});

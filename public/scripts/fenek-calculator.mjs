@@ -510,7 +510,7 @@ function setupCalculator(){
       one('#fenek-calc-optimal-note').textContent=t.notOptimal;
       ui.resultChanged({product:p,calculation,packing,
         context:(Number(data.area)>0?fmt(data.area)+' m²':'')+(Number(data.thickness)>0?' · '+fmt(data.thickness)+' mm':''),
-        application:one('#fenek-calc-application')?.value||''});
+        application:one('#fenek-calc-application')?.selectedOptions?.[0]?.textContent||''});
       result.hidden=false;status.textContent=t.help;
     }catch{status.textContent=t.invalid;ui.computeInverse();}
   }
