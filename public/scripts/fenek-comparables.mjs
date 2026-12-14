@@ -33,3 +33,23 @@ export function comparableFor(product){
   if(!product||typeof product.code!=='string')return null;
   return comparableConsumption[product.code]||null;
 }
+
+// Application-method benchmarks from an independently published manufacturer
+// reference, not FENEK performance tests. Keep the reference rate separately:
+// "standard" is product-specific and can legitimately equal a selected trowel
+// preset for some products. A method change always updates the editable rate.
+const TILE_ADHESIVE_CODES=new Set([
+  'BOND-C1T','BOND-C1TE','BOND-C2FT','BOND-C2TE','BOND-C2TE-S1'
+]);
+export const tileAdhesiveMethodRates=Object.freeze({
+  u6:Object.freeze({rate:3.5,unit:'kg/m²',product:'SikaCeram®-105 M',method:'Simple encollage, peigne U6 (6 mm)',source:'https://mar.sika.com/fr/construction/pose-des-carreaux/colle-a-carreaux/sikaceram-105-m.html'}),
+  u9:Object.freeze({rate:4.5,unit:'kg/m²',product:'SikaCeram®-105 M',method:'Simple encollage, peigne U9 (9 mm)',source:'https://mar.sika.com/fr/construction/pose-des-carreaux/colle-a-carreaux/sikaceram-105-m.html'}),
+  double:Object.freeze({rate:7,unit:'kg/m²',product:'SikaCeram®-105 M',method:'Double encollage au peigne U9 (9 mm)',source:'https://mar.sika.com/fr/construction/pose-des-carreaux/colle-a-carreaux/sikaceram-105-m.html'})
+});
+export function comparableForApplication(product,method='reference'){
+  const base=comparableFor(product);
+  if(!base)return null;
+  if(!TILE_ADHESIVE_CODES.has(product.code))return base;
+  const preset=tileAdhesiveMethodRates[method];
+  return preset?{...preset}:base;
+}

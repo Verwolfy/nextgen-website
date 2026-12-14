@@ -42,6 +42,23 @@ def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
         result.wait_for(state="visible", timeout=10000)
         assert page.locator("#fenek-calc-metrics .fenek-calc-metric").count() == 3
         assert page.locator("#fenek-calc-packages li").count() >= 1
+        # The same dimensions must yield a different amount for each trowel/bonding method.
+        picker = page.locator("#fenek-calc-application")
+        rate_input = page.locator("#fenek-calc-fields [data-field='rate']")
+        observed = []
+        for method, expected_rate in (
+            ("reference", "3"), ("u6", "3.5"), ("u9", "4.5"), ("double", "7")
+        ):
+            picker.select_option(method)
+            assert rate_input.input_value() == expected_rate, (lang, width, method, "rate")
+            base = page.locator("#fenek-calc-metrics .fenek-calc-metric").first.locator("strong").inner_text()
+            observed.append(base)
+            assert page.locator("#fenek-calc-result-source").inner_text(), (lang, width, "method source")
+        assert len(set(observed)) == 4, (lang, width, "all methods produced the same theoretical quantity", observed)
+        rate_input.fill("4.2")  # Explicit manual consumption remains editable.
+        assert rate_input.input_value() == "4.2"
+        picker.select_option("reference")
+        assert rate_input.input_value() == "3"
         page.locator("#fenek-calc-project-add").click()
         assert page.locator("#fenek-calc-project-items .fenek-calc-project-line").count() == 1
         page.locator("#fenek-calc-measure").select_option("zones")

@@ -1,4 +1,4 @@
-import {comparableFor} from './fenek-comparables.mjs';
+import {comparableFor,comparableForApplication} from './fenek-comparables.mjs';
 import {createZonesField,readZones,setupCalculatorUi} from './fenek-calculator-ui.mjs';
 /* NextGen / FENEK — browser-only, deterministic construction estimate.
  * Comparable-product benchmark rates may prefill the input, with an explicit
@@ -256,12 +256,15 @@ function setupCalculator(){
   const photo=one('#fenek-calc-photo'),detail=one('#fenek-calc-detail');
   const feedback=one('#fenek-calc-feedback'),copyButton=one('#fenek-calc-copy');
   const sourceBox=one('#fenek-calc-source'),sourceLink=one('#fenek-calc-source-link');
-  const currentBenchmark=()=>comparableFor(products.find(p=>p.slug===select.value));
+  // The active reference follows the selected trowel / bonding method.
+  // The editable rate may still be overwritten for the actual jobsite.
+  const activeBenchmark=(p)=>comparableForApplication(p,one('#fenek-calc-application')?.value||'reference');
+  const currentBenchmark=()=>activeBenchmark(products.find(p=>p.slug===select.value));
   const shareText=()=>[root.dataset.title,select.selectedOptions[0]?.textContent,
     summary.innerText,...(currentBenchmark()?[t.reference+': '+currentBenchmark().product,
       currentBenchmark().method,currentBenchmark().source]:[]),t.help].filter(Boolean).join('\n');
   let products=[];
-  const ui=setupCalculatorUi({root,lang,panel,select,products,packageOptions,modeForProduct,unitForProduct,comparableFor});
+  const ui=setupCalculatorUi({root,lang,panel,select,products,packageOptions,modeForProduct,unitForProduct,comparableFor:activeBenchmark});
   let areaVariant='direct';
   let thicknessVariant='layer';
   try{
@@ -373,8 +376,26 @@ function setupCalculator(){
       label.textContent=lang==='fr'?'Méthode de pose (ajuster la consommation)':lang==='ar'?'طريقة التطبيق (عدل الاستهلاك)':'Application method (adjust consumption)';
       wrap.append(label);
       const picker=document.createElement('select');picker.id='fenek-calc-application';
-      const options=lang==='fr'?['Pose courante','Peigne 6 mm','Peigne 9 mm','Double encollage']:lang==='ar'?['تطبيق عادي','مشط 6 مم','مشط 9 مم','لصق مزدوج']:['Standard application','6 mm trowel','9 mm trowel','Double bonding'];
-      for(const name of options){const opt=document.createElement('option');opt.value=name;opt.textContent=name;picker.append(opt);}
+      const options={
+        fr:{reference:'Pose courante (référence)',u6:'Peigne 6 mm · simple encollage',u9:'Peigne 9 mm · simple encollage',double:'Double encollage · peigne 9 mm'},
+        ar:{reference:'تطبيق عادي (مرجعي)',u6:'مشط 6 مم · لصق مفرد',u9:'مشط 9 مم · لصق مفرد',double:'لصق مزدوج · مشط 9 مم'},
+        en:{reference:'Standard application (reference)',u6:'6 mm trowel · single bonding',u9:'9 mm trowel · single bonding',double:'Double bonding · 9 mm trowel'}
+      }[lang]||{};
+      for(const [value,name] of Object.entries(options)){
+        const opt=document.createElement('option');opt.value=value;opt.textContent=name;picker.append(opt);
+      }
+      picker.addEventListener('change',()=>{
+        const rateInput=panel.querySelector('input[data-field="rate"]');
+        const reference=activeBenchmark(p);
+        if(!rateInput||!reference)return;
+        rateInput.value=String(reference.rate);
+        // Update the link, all three result metrics, packaging, project and inverse calculator.
+        sourceLink.href=reference.source;
+        const sourceLabel=t.openSource+' — '+reference.product+' · '+reference.method;
+        sourceLink.setAttribute('aria-label',sourceLabel);
+        sourceLink.title=sourceLabel;
+        rateInput.dispatchEvent(new Event('input',{bubbles:true}));
+      });
       wrap.append(picker);fields.push(wrap);
     }
     if(mode==='surface'){
@@ -476,10 +497,15 @@ function setupCalculator(){
       ].filter(([key])=>data[key]!==undefined)
         .map(([key,label])=>label+' : '+fmt(data[key]));
       one('#fenek-calc-hypotheses').textContent=rates.length?assumptionLabel+' · '+rates.join(' · '):'';
-      const benchmark=comparableFor(p);
+      const benchmark=activeBenchmark(p);
       const resultReference=one('#fenek-calc-result-source');
       resultReference.hidden=!benchmark;
-      if(benchmark)resultReference.textContent=t.reference+': '+benchmark.product+' · '+benchmark.method;
+      if(benchmark){
+        const customized=Number.isFinite(data.rate)&&Number.isFinite(benchmark.rate)
+          &&Math.abs(data.rate-benchmark.rate)>1e-9;
+        const userNote=customized?(lang==='fr'?' · Consommation personnalisée':lang==='ar'?' · استهلاك معدل':' · Custom consumption'):'';
+        resultReference.textContent=t.reference+': '+benchmark.product+' · '+benchmark.method+userNote;
+      }
       one('#fenek-calc-optimal-note').hidden=packing.optimized;
       one('#fenek-calc-optimal-note').textContent=t.notOptimal;
       ui.resultChanged({product:p,calculation,packing,

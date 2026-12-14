@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {calculateDemand,rectangleArea,planPackages,packageOptions,modeForProduct,unitForProduct} from '../public/scripts/fenek-calculator.mjs';
+import {comparableFor,comparableForApplication,tileAdhesiveMethodRates} from '../public/scripts/fenek-comparables.mjs';
 
 const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const catalogue=JSON.parse(src('src/data/catalogue-projets.json'));
@@ -155,4 +156,35 @@ test('trilingual route and zero Supabase calls for client-side computations',()=
   assert.match(script,/const selected=selectionHint\|\|select\.value/);
   assert.match(script,/selectionHint=''/);
   assert.doesNotMatch(script,/supabase|https?:\/\/.*api\//i);
+});
+
+test('tile adhesive method presets recalculate quantity using published comparable rates',()=>{
+  assert.deepEqual(['u6','u9','double'].map(k=>tileAdhesiveMethodRates[k].rate),[3.5,4.5,7]);
+  const c1t=converted(byCode('BOND-C1T'));
+  const baselines=['reference','u6','u9','double'].map(method=>comparableForApplication(c1t,method));
+  assert.deepEqual(baselines.map(x=>x.rate),[3,3.5,4.5,7]);
+  const demands=baselines.map(x=>calculateDemand('surface',{area:40,rate:x.rate,coats:1,waste:0}));
+  assert.deepEqual(demands.map(x=>x.base),[120,140,180,280]);
+  assert.equal(new Set(demands.map(x=>x.base)).size,4);
+  assert.ok(baselines.every(x=>x.source.startsWith('https://')));
+  assert.match(baselines[3].method,/Double encollage/);
+  // A reference method can legitimately equal a specified trowel method.
+  const c2te=converted(byCode('BOND-C2TE'));
+  assert.equal(comparableForApplication(c2te,'reference').rate,4.5);
+  assert.equal(comparableForApplication(c2te,'u9').rate,4.5);
+  for(const code of ['BOND-C1TE','BOND-C2FT','BOND-C2TE-S1']){
+    const p=converted(byCode(code));
+    assert.equal(comparableForApplication(p,'u6').rate,3.5);
+    assert.equal(comparableForApplication(p,'u9').rate,4.5);
+    assert.equal(comparableForApplication(p,'double').rate,7);
+  }
+  const paint=converted(byCode('PAINT-INT-M'));
+  assert.deepEqual(comparableForApplication(paint,'double'),comparableFor(paint));
+});
+test('trowel selection changes the editable rate, estimate source and inverse results',()=>{
+  const srcJs=src('public/scripts/fenek-calculator.mjs');
+  assert.match(srcJs,/picker[.]addEventListener\('change',/);
+  assert.match(srcJs,/rateInput[.]value=String\(reference[.]rate\)/);
+  assert.match(srcJs,/rateInput[.]dispatchEvent\(new Event\('input',\{bubbles:true\}\)\)/);
+  assert.match(srcJs,/const benchmark=activeBenchmark\(p\)/);
 });
