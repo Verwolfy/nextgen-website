@@ -1,0 +1,762 @@
+{
+  "version": "2026-12-14",
+  "kind": "corrections editorial images-to-captions for non-critical products",
+  "status": "BROUILLON",
+  "actions": {
+    "water": {
+      "title": {
+        "fr": "Préparer et doser l’eau de gâchage",
+        "ar": "تحضير ماء الخلط وقياسه",
+        "en": "Prepare and measure mixing water"
+      },
+      "description": {
+        "fr": "Utiliser un récipient propre et la quantité d’eau réellement prévue dans la fiche technique ; ne pas estimer le dosage.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "powder": {
+      "title": {
+        "fr": "Incorporer progressivement la poudre",
+        "ar": "إضافة المسحوق تدريجياً",
+        "en": "Gradually add the powder"
+      },
+      "description": {
+        "fr": "Verser la poudre au mélange sans provoquer de dispersion inutile et respecter les prescriptions de gâchage.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "mix": {
+      "title": {
+        "fr": "Malaxer jusqu’à homogénéité",
+        "ar": "الخلط حتى يصبح المزيج متجانساً",
+        "en": "Mix until uniform"
+      },
+      "description": {
+        "fr": "Employer un malaxeur adapté ; ne pas ajouter d’eau non prévue après le début de la prise.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "checkPaste": {
+      "title": {
+        "fr": "Contrôler la pâte préparée",
+        "ar": "فحص قوام العجينة المحضرة",
+        "en": "Inspect the prepared mortar"
+      },
+      "description": {
+        "fr": "Vérifier visuellement l’homogénéité, sans attribuer de valeur de consistance non mesurée.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "comb": {
+      "title": {
+        "fr": "Peigner régulièrement la colle",
+        "ar": "تمشيط اللاصق بانتظام",
+        "en": "Comb adhesive into even ridges"
+      },
+      "description": {
+        "fr": "Utiliser une spatule crantée adaptée au carrelage et vérifier le transfert de colle.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "butter": {
+      "title": {
+        "fr": "Encoller le dos du carreau si requis",
+        "ar": "وضع اللاصق على ظهر البلاط عند الحاجة",
+        "en": "Back-butter tiles where needed"
+      },
+      "description": {
+        "fr": "N’appliquer la méthode de double encollage que si la géométrie et le système de pose l’exigent.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "prime": {
+      "title": {
+        "fr": "Appliquer le primaire adapté",
+        "ar": "تطبيق البرايمر المناسب",
+        "en": "Apply the appropriate primer"
+      },
+      "description": {
+        "fr": "Utiliser uniquement un primaire compatible avec le support et le système prévu.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "humid": {
+      "title": {
+        "fr": "Humidifier le support sans eau libre",
+        "ar": "ترطيب السطح دون ماء راكد",
+        "en": "Dampen the substrate without standing water"
+      },
+      "description": {
+        "fr": "Humidifier seulement lorsque la méthode de mise en œuvre le prévoit, sans laisser d’eau stagnante.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "finish": {
+      "title": {
+        "fr": "Dresser et finir la surface",
+        "ar": "تسوية السطح وإنهاؤه",
+        "en": "Level and finish the surface"
+      },
+      "description": {
+        "fr": "Régulariser la couche avec l’outil approprié, conformément à la méthode du système.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "protect": {
+      "title": {
+        "fr": "Protéger la surface fraîche",
+        "ar": "حماية السطح الحديث",
+        "en": "Protect the fresh surface"
+      },
+      "description": {
+        "fr": "Éviter les sollicitations précoces et appliquer la protection prévue pour les conditions du chantier.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "pour": {
+      "title": {
+        "fr": "Verser le mélange préparé",
+        "ar": "صبّ الخليط المحضّر",
+        "en": "Pour the prepared mixture"
+      },
+      "description": {
+        "fr": "Procéder au coulage ou au versement de manière contrôlée sans inventer de durée de prise.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "debubble": {
+      "title": {
+        "fr": "Passer le rouleau débulleur si requis",
+        "ar": "تمرير الأسطوانة لإزالة الفقاعات عند الحاجة",
+        "en": "De-air with the appropriate roller if required"
+      },
+      "description": {
+        "fr": "Utiliser le rouleau adapté uniquement lorsque la procédure du produit le recommande.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "steel": {
+      "title": {
+        "fr": "Nettoyer et examiner les armatures",
+        "ar": "تنظيف قضبان التسليح وفحصها",
+        "en": "Clean and inspect exposed reinforcement"
+      },
+      "description": {
+        "fr": "Déterminer l’état des aciers et le traitement approprié avant leur recouvrement.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "grout": {
+      "title": {
+        "fr": "Réaliser le jointoiement",
+        "ar": "ملء الفواصل بالملاط",
+        "en": "Fill and finish the joints"
+      },
+      "description": {
+        "fr": "Remplir les joints proprement et respecter les conditions de nettoyage et de cure.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "mixTwo": {
+      "title": {
+        "fr": "Préparer les composants selon la fiche",
+        "ar": "تحضير المكونين وفق النشرة الفنية",
+        "en": "Prepare the components as specified"
+      },
+      "description": {
+        "fr": "Respecter la préparation des composants et le rapport de mélange propre au système, sans valeur inventée.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "coat": {
+      "title": {
+        "fr": "Appliquer la couche de revêtement",
+        "ar": "تطبيق طبقة الطلاء أو العزل",
+        "en": "Apply a coating layer"
+      },
+      "description": {
+        "fr": "Respecter la préparation et les conditions de recouvrement propres au système.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "reinforce": {
+      "title": {
+        "fr": "Renforcer les angles et relevés",
+        "ar": "تدعيم الزوايا والحواف المرتفعة",
+        "en": "Reinforce corners and upstands"
+      },
+      "description": {
+        "fr": "Mettre en place l’armature aux points singuliers si le système le prévoit.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "tileAfter": {
+      "title": {
+        "fr": "Poser le carrelage après cure contrôlée",
+        "ar": "تركيب البلاط بعد التحقق من اكتمال المعالجة",
+        "en": "Tile only after checking curing"
+      },
+      "description": {
+        "fr": "Ne recouvrir le système qu’une fois les conditions de cure et de recouvrement confirmées.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "membraneRoll": {
+      "title": {
+        "fr": "Répartir la membrane au rouleau",
+        "ar": "توزيع غشاء العزل بالأسطوانة",
+        "en": "Roll out the membrane coating"
+      },
+      "description": {
+        "fr": "Former une couche continue avec l’outil prévu et contrôler les points singuliers.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "cart": {
+      "title": {
+        "fr": "Préparer et purger la cartouche",
+        "ar": "تحضير الخرطوشة والتخلص من أول مادة",
+        "en": "Prepare and purge the cartridge"
+      },
+      "description": {
+        "fr": "Suivre la procédure de purge du système avant l’injection dans le support.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "packer": {
+      "title": {
+        "fr": "Positionner ou contrôler les injecteurs",
+        "ar": "تثبيت أو فحص منافذ الحقن",
+        "en": "Set or inspect injection packers"
+      },
+      "description": {
+        "fr": "Assurer le positionnement et l’étanchéité des points d’injection suivant la méthode.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "backer": {
+      "title": {
+        "fr": "Mettre en place le fond de joint",
+        "ar": "تركيب حشوة قاع الفاصل",
+        "en": "Fit the joint backing material"
+      },
+      "description": {
+        "fr": "Installer le fond de joint adapté aux dimensions et à la géométrie de l’assemblage.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "waterFlow": {
+      "title": {
+        "fr": "Contrôler l’eau de la formulation",
+        "ar": "فحص ماء الخلط في التركيبة",
+        "en": "Check the mix-water supply"
+      },
+      "description": {
+        "fr": "Vérifier les indications du circuit d’eau par rapport à la formulation de béton.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "dose": {
+      "title": {
+        "fr": "Doser l’adjuvant selon la formulation",
+        "ar": "قياس جرعة المضاف حسب التركيبة",
+        "en": "Dose the admixture for the mix design"
+      },
+      "description": {
+        "fr": "Respecter la dose définie par la formulation du béton, sans transposer celle d’un produit concurrent.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "mixer": {
+      "title": {
+        "fr": "Introduire et répartir l’adjuvant",
+        "ar": "إضافة المضاف وتوزيعه في الخلاطة",
+        "en": "Introduce and distribute the admixture"
+      },
+      "description": {
+        "fr": "Incorporer le produit au stade prescrit et assurer une homogénéisation suffisante.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "placeConcrete": {
+      "title": {
+        "fr": "Mettre en place le béton préparé",
+        "ar": "صبّ الخرسانة المحضرة",
+        "en": "Place the prepared concrete"
+      },
+      "description": {
+        "fr": "Réaliser la mise en place selon les règles de compactage et de cure du chantier.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "vibrate": {
+      "title": {
+        "fr": "Compacter le béton préparé",
+        "ar": "دمك الخرسانة المحضرة",
+        "en": "Compact the prepared concrete"
+      },
+      "description": {
+        "fr": "Adapter le compactage à la consistance du béton et à la géométrie du coffrage.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "trial": {
+      "title": {
+        "fr": "Observer et consigner les contrôles",
+        "ar": "ملاحظة نتائج الفحص وتسجيلها",
+        "en": "Observe and record the checks"
+      },
+      "description": {
+        "fr": "Un constat visuel ou un carnet ne remplace pas les essais prescrits du béton frais ou durci.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "spray": {
+      "title": {
+        "fr": "Pulvériser le produit de cure",
+        "ar": "رش مادة المعالجة",
+        "en": "Spray the curing compound"
+      },
+      "description": {
+        "fr": "Appliquer sur la surface prévue avec le matériel approprié et une couverture régulière.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "mask": {
+      "title": {
+        "fr": "Protéger et masquer les zones adjacentes",
+        "ar": "حماية وتغطية الأجزاء المجاورة",
+        "en": "Mask adjoining areas"
+      },
+      "description": {
+        "fr": "Protéger les éléments qui ne doivent pas recevoir de produit avant de commencer l’application.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "patch": {
+      "title": {
+        "fr": "Réparer les défauts du support",
+        "ar": "إصلاح عيوب السطح",
+        "en": "Repair substrate defects"
+      },
+      "description": {
+        "fr": "Traiter les défauts compatibles avec le système avant la finition.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "preparePaint": {
+      "title": {
+        "fr": "Préparer et homogénéiser le produit",
+        "ar": "تحضير المنتج وخلطه حتى يتجانس",
+        "en": "Prepare and homogenize the product"
+      },
+      "description": {
+        "fr": "Mélanger conformément à la fiche technique sans dilution non prévue.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "rechamp": {
+      "title": {
+        "fr": "Réaliser le réchampissage",
+        "ar": "طلاء الحواف والزوايا بالفرشاة",
+        "en": "Cut in edges and corners"
+      },
+      "description": {
+        "fr": "Traiter les angles et bords avec un outil approprié avant ou pendant la finition.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "roller": {
+      "title": {
+        "fr": "Appliquer au rouleau régulièrement",
+        "ar": "تطبيق الطلاء بالأسطوانة بانتظام",
+        "en": "Apply the coating evenly with a roller"
+      },
+      "description": {
+        "fr": "Réaliser une couche uniforme et éviter les surépaisseurs.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "tape": {
+      "title": {
+        "fr": "Retirer les protections de masquage",
+        "ar": "إزالة شرائط الحماية",
+        "en": "Remove masking protection"
+      },
+      "description": {
+        "fr": "Retirer les protections au stade approprié sans dégrader les arêtes de peinture.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "sand": {
+      "title": {
+        "fr": "Poncer et aspirer les poussières",
+        "ar": "صنفرة السطح وشفط الغبار",
+        "en": "Sand and vacuum the surface"
+      },
+      "description": {
+        "fr": "Attendre le séchage approprié avant ponçage puis dépoussiérer soigneusement.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "levelFloor": {
+      "title": {
+        "fr": "Contrôler l’humidité et la planéité du sol",
+        "ar": "فحص رطوبة الأرضية واستوائها",
+        "en": "Check floor moisture and flatness"
+      },
+      "description": {
+        "fr": "Utiliser les instruments adaptés pour contrôler l’état du support avant revêtement.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "mark": {
+      "title": {
+        "fr": "Protéger et baliser la zone",
+        "ar": "حماية المنطقة ووضع العلامات",
+        "en": "Protect and mark off the area"
+      },
+      "description": {
+        "fr": "Restreindre l’accès jusqu’à la remise en service prévue par la méthode.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "cut": {
+      "title": {
+        "fr": "Préparer le support par purge localisée",
+        "ar": "تهيئة السطح بإزالة الأجزاء التالفة",
+        "en": "Remove unsound substrate material"
+      },
+      "description": {
+        "fr": "Éliminer les parties non adhérentes sans endommager le support sain.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "wash": {
+      "title": {
+        "fr": "Nettoyer et humidifier le support",
+        "ar": "تنظيف السطح وترطيبه",
+        "en": "Clean and dampen the substrate"
+      },
+      "description": {
+        "fr": "Éliminer les résidus et respecter la préparation humide sans eau libre.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "press": {
+      "title": {
+        "fr": "Poser puis presser les carreaux",
+        "ar": "تركيب البلاط والضغط عليه",
+        "en": "Set and press the tiles"
+      },
+      "description": {
+        "fr": "Poser dans la colle fraîche selon le temps ouvert confirmé et contrôler l’alignement.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "jointProtect": {
+      "title": {
+        "fr": "Finir les joints puis protéger",
+        "ar": "إنهاء الفواصل ثم حمايتها",
+        "en": "Finish joints and protect the work"
+      },
+      "description": {
+        "fr": "Réaliser la finition puis mettre en œuvre la protection requise sans confondre les deux opérations.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "mixPump": {
+      "title": {
+        "fr": "Préparer le mélange et le matériel",
+        "ar": "تحضير المزيج والمعدات",
+        "en": "Prepare the mixture and equipment"
+      },
+      "description": {
+        "fr": "Vérifier le matériel avant application selon la procédure et les conditions de sécurité du produit.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "checkCoat": {
+      "title": {
+        "fr": "Examiner la continuité de la couche",
+        "ar": "فحص استمرارية طبقة الطلاء",
+        "en": "Check coating continuity"
+      },
+      "description": {
+        "fr": "Contrôler visuellement l’uniformité ; l’examen ne remplace pas les essais prévus.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "waterproofCoat": {
+      "title": {
+        "fr": "Étaler la couche d’étanchéité",
+        "ar": "فرد طبقة العزل المائي",
+        "en": "Spread the waterproofing coating"
+      },
+      "description": {
+        "fr": "Répartir le produit préparé selon les prescriptions des couches du système.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    },
+    "jointSmooth": {
+      "title": {
+        "fr": "Lisser le mastic appliqué",
+        "ar": "تنعيم مادة سد الفواصل",
+        "en": "Tool the applied sealant"
+      },
+      "description": {
+        "fr": "Lisser sans créer de lacunes et protéger le joint durant sa prise.",
+        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
+        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+      }
+    }
+  },
+  "products": {
+    "BOND-C1T": {
+      "2": "water",
+      "3": "mix",
+      "4": "checkPaste"
+    },
+    "BOND-C1TE": {
+      "2": "water",
+      "3": "mix",
+      "4": "checkPaste"
+    },
+    "BOND-C2TE": {
+      "2": "powder",
+      "3": "mix",
+      "4": "comb",
+      "5": "butter"
+    },
+    "BOND-CG1": {
+      "2": "powder",
+      "3": "mix"
+    },
+    "BOND-CG2WA": {
+      "2": "powder",
+      "3": "mix"
+    },
+    "BOND-CT-C25-F5": {
+      "2": "prime",
+      "5": "debubble",
+      "6": "protect"
+    },
+    "BOND-R2": {
+      "2": "humid",
+      "3": "powder",
+      "4": "mix"
+    },
+    "BOND-R3": {
+      "2": "steel"
+    },
+    "BOND-R4": {
+      "2": "steel"
+    },
+    "BOND-GR-HR": {
+      "3": "powder",
+      "4": "mix",
+      "5": "pour"
+    },
+    "BOND-GP-CSII": {
+      "2": "humid",
+      "6": "finish"
+    },
+    "BOND-OC-CSIII": {
+      "2": "humid",
+      "6": "finish"
+    },
+    "BOND-M5": {
+      "2": "humid",
+      "6": "jointProtect"
+    },
+    "BOND-M10": {
+      "2": "humid",
+      "6": "jointProtect"
+    },
+    "PROOF-CM-O1P": {
+      "2": "powder",
+      "3": "waterproofCoat",
+      "6": "tileAfter"
+    },
+    "PROOF-CM-O2P": {
+      "2": "mixTwo",
+      "3": "waterproofCoat",
+      "6": "tileAfter"
+    },
+    "PROOF-PU-1K": {
+      "2": "membraneRoll",
+      "4": "prime",
+      "5": "reinforce",
+      "6": "membraneRoll"
+    },
+    "PROOF-ACR-RF": {
+      "2": "membraneRoll",
+      "4": "reinforce",
+      "5": "membraneRoll"
+    },
+    "PROOF-EP-SB": {
+      "2": "steel"
+    },
+    "PROOF-EP-INJ": {
+      "2": "packer",
+      "6": "jointProtect"
+    },
+    "PROOF-EP-ANC": {
+      "3": "cart",
+      "6": "protect"
+    },
+    "PROOF-PU-INJ": {
+      "2": "packer",
+      "6": "jointProtect"
+    },
+    "PROOF-PU-SEAL": {
+      "2": "backer",
+      "5": "jointSmooth"
+    },
+    "FLOW-WR-N": {
+      "2": "waterFlow"
+    },
+    "FLOW-SP-HR": {
+      "2": "waterFlow"
+    },
+    "FLOW-SP-RT": {
+      "2": "waterFlow",
+      "5": "trial"
+    },
+    "FLOW-AE": {
+      "2": "waterFlow",
+      "4": "dose"
+    },
+    "FLOW-WP": {
+      "2": "waterFlow",
+      "4": "dose",
+      "5": "vibrate"
+    },
+    "FLOW-VMA": {
+      "2": "waterFlow",
+      "6": "trial"
+    },
+    "FLOW-CI": {
+      "2": "waterFlow",
+      "5": "vibrate",
+      "6": "trial"
+    },
+    "FLOW-CURE": {
+      "2": "protect",
+      "4": "mixPump",
+      "5": "spray"
+    },
+    "FLOW-LAT": {
+      "1": "cut",
+      "2": "wash"
+    },
+    "PAINT-INT-M": {
+      "2": "prime",
+      "3": "preparePaint",
+      "4": "rechamp",
+      "6": "tape"
+    },
+    "PAINT-INT-S": {
+      "2": "prime",
+      "3": "preparePaint",
+      "4": "rechamp",
+      "6": "tape"
+    },
+    "PAINT-INT-WA": {
+      "1": "wash",
+      "2": "patch",
+      "3": "prime",
+      "4": "preparePaint",
+      "6": "roller"
+    },
+    "PAINT-FAC-M": {
+      "2": "patch",
+      "5": "rechamp",
+      "6": "roller"
+    },
+    "PAINT-FAC-EL": {
+      "2": "patch",
+      "5": "rechamp",
+      "6": "roller"
+    },
+    "PAINT-FAC-SX": {
+      "2": "patch",
+      "5": "rechamp",
+      "6": "roller"
+    },
+    "PAINT-PRIM-A": {
+      "2": "patch",
+      "3": "mask",
+      "4": "preparePaint",
+      "5": "rechamp",
+      "6": "roller"
+    },
+    "PAINT-PRIM-FX": {
+      "2": "patch",
+      "3": "mask",
+      "4": "preparePaint",
+      "5": "rechamp",
+      "6": "checkCoat"
+    },
+    "PAINT-TXT-F": {
+      "2": "prime",
+      "6": "checkCoat"
+    },
+    "PAINT-SOL-A": {
+      "2": "levelFloor",
+      "3": "prime",
+      "4": "preparePaint",
+      "6": "mark"
+    },
+    "PAINT-ENT-L": {
+      "2": "patch",
+      "5": "finish",
+      "6": "sand"
+    }
+  }
+}
