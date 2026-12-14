@@ -54,8 +54,8 @@ def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
         ):
             picker.select_option(method)
             assert rate_input.input_value() == expected_rate, (lang, width, method, "rate")
-            base = page.locator("#fenek-calc-metrics .fenek-calc-metric").first.locator("strong").inner_text()
-            observed.append(base)
+            theoretical_text = page.locator("#fenek-calc-metrics .fenek-calc-metric").first.locator("strong").inner_text()
+            observed.append(theoretical_text)
             assert page.locator("#fenek-calc-result-source").inner_text(), (lang, width, "method source")
         assert len(set(observed)) == 4, (lang, width, "all methods produced the same theoretical quantity", observed)
         rate_input.fill("4.2")  # Explicit manual consumption remains editable.
