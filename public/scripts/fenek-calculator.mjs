@@ -295,7 +295,7 @@ function setupCalculator(){
     }
     select.replaceChildren();
     for(const p of products.filter(p=>(!range.value||p.range===range.value)
-      &&(!query||[p.name,p.code,p.description].some(text=>String(text||'').toLocaleLowerCase().includes(query)))){
+      &&(!query||[p.name,p.code,p.description].some(text=>String(text||'').toLocaleLowerCase().includes(query))))){
       const opt=document.createElement('option');opt.value=p.slug;
       opt.textContent=p.name;select.append(opt);
     }
