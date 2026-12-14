@@ -181,6 +181,15 @@ export function planPackages(quantity,unit,options){
       .filter(p=>p.count>0)
   };
 }
+/* Distinguish a manufacturer-comparable coefficient from an amount edited
+ * by the customer. All four calculator dimensions use the same transparent
+ * provenance logic, not only adhesive rate. */
+export function wasComparableAdjusted(values,benchmark){
+  if(!values||!benchmark)return false;
+  return ['rate','volRate','dose','density'].some(key=>
+    Number.isFinite(values[key])&&Number.isFinite(benchmark[key])
+    &&Math.abs(values[key]-benchmark[key])>1e-9);
+}
 /* The DOM layer is intentionally not run during Node.js mathematical tests. */
 if(typeof document!=='undefined')setupCalculator();
 
@@ -518,8 +527,7 @@ function setupCalculator(){
       const resultReference=one('#fenek-calc-result-source');
       resultReference.hidden=!benchmark;
       if(benchmark){
-        const customized=Number.isFinite(data.rate)&&Number.isFinite(benchmark.rate)
-          &&Math.abs(data.rate-benchmark.rate)>1e-9;
+        const customized=wasComparableAdjusted(data,benchmark);
         const userNote=customized?(lang==='fr'?' · Consommation personnalisée':lang==='ar'?' · استهلاك معدل':' · Custom consumption'):'';
         resultReference.textContent=t.reference+': '+benchmark.product+' · '+benchmark.method+userNote;
       }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {calculateDemand,rectangleArea,planPackages,packageOptions,modeForProduct,unitForProduct} from '../public/scripts/fenek-calculator.mjs';
+import {calculateDemand,rectangleArea,planPackages,packageOptions,modeForProduct,unitForProduct,wasComparableAdjusted} from '../public/scripts/fenek-calculator.mjs';
 import {comparableFor,comparableForApplication,tileAdhesiveMethodRates} from '../public/scripts/fenek-comparables.mjs';
 
 const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -223,4 +223,18 @@ test('a zero-result product search clears the prior manufacturer source and form
   const source=code.indexOf('sourceBox.hidden=true;',at);
   const link=code.indexOf("sourceLink.removeAttribute('href');",at);
   assert.ok(at>=0&&form>at&&source>form&&link>source&&missing>link);
+});
+
+test('edited consumption, liquid admixture dose, grout density and bulk volume are all labeled as customized',()=>{
+  assert.equal(wasComparableAdjusted({rate:1.5},{rate:1.5}),false);
+  assert.equal(wasComparableAdjusted({rate:1.7},{rate:1.5}),true);
+  assert.equal(wasComparableAdjusted({dose:0.9},{dose:0.8}),true);
+  assert.equal(wasComparableAdjusted({density:1.7},{density:1.6}),true);
+  assert.equal(wasComparableAdjusted({volRate:1800},{volRate:1600}),true);
+  assert.equal(wasComparableAdjusted({dose:0.8},{dose:0.8}),false);
+  assert.equal(wasComparableAdjusted({area:100},{rate:2}),false);
+  assert.equal(wasComparableAdjusted({rate:2},null),false);
+  assert.equal(wasComparableAdjusted(null,{rate:2}),false);
+  const script=src('public/scripts/fenek-calculator.mjs');
+  assert.ok(script.includes('const customized=wasComparableAdjusted(data,benchmark);'));
 });
