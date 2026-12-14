@@ -554,6 +554,30 @@
         "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
         "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
       }
+    },
+    "platePrep": {
+      "title": {
+        "fr": "Préparer et rugosifier les faces à assembler",
+        "ar": "تحضير وتخشين سطحي الربط",
+        "en": "Prepare and roughen the bonding faces"
+      },
+      "description": {
+        "fr": "Nettoyer et préparer les surfaces de l'assemblage avant l'application de la résine, selon le système prévu.",
+        "ar": "نظّف وهيئ سطحي الربط قبل استخدام الراتنج وفق طريقة النظام المحددة.",
+        "en": "Clean and prepare both assembly faces before applying resin, according to the specified system."
+      }
+    },
+    "packerRemove": {
+      "title": {
+        "fr": "Retirer les injecteurs et reprendre les points d'injection",
+        "ar": "إزالة منافذ الحقن وترميم ثقوبها",
+        "en": "Remove the packers and repair injection points"
+      },
+      "description": {
+        "fr": "Retirer les injecteurs lorsque la procédure le permet, puis reboucher et finir les points d'injection.",
+        "ar": "أزل منافذ الحقن عندما تسمح الطريقة بذلك، ثم أغلق الثقوب وأنهِ سطحها.",
+        "en": "Remove injection packers when permitted by the method, then fill and finish injection points."
+      }
     }
   },
   "products": {
@@ -640,11 +664,11 @@
       "5": "membraneRoll"
     },
     "PROOF-EP-SB": {
-      "2": "steel"
+      "2": "platePrep"
     },
     "PROOF-EP-INJ": {
       "2": "packer",
-      "6": "jointProtect"
+      "6": "packerRemove"
     },
     "PROOF-EP-ANC": {
       "3": "cart",
@@ -652,7 +676,7 @@
     },
     "PROOF-PU-INJ": {
       "2": "packer",
-      "6": "jointProtect"
+      "6": "packerRemove"
     },
     "PROOF-PU-SEAL": {
       "2": "backer",
