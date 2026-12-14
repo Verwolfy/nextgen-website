@@ -75,7 +75,8 @@ test('high-uncertainty formulations without directly compatible sources remain m
 test('FR/AR/EN source remains accessible via icon and included in copied or printed estimate',()=>{
   const js=read('public/scripts/fenek-calculator.mjs');
   const page=read('src/pages/[lang]/calculateur/index.astro');
-  assert.match(js,/import \{comparableFor\} from '\.\/fenek-comparables\.mjs'/);
+  assert.match(js,/import \{comparableFor,comparableForApplication\} from '\.\/fenek-comparables\.mjs'/);
+  assert.match(js,/const activeBenchmark=\(p\)=>comparableForApplication/);
   assert.match(js,/const benchmark=comparableFor\(p\)/);
   assert.match(js,/sourceLink\.href=benchmark\.source/);
   assert.match(js,/const sourceLabel=t\.openSource\+' — '\+benchmark\.product/);
