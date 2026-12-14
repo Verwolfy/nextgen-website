@@ -11,6 +11,7 @@ DIST=ROOT/"dist"
 CATALOGUE=json.loads((ROOT/"src/data/catalogue-projets.json").read_text(encoding="utf8"))
 MANUALS=json.loads((ROOT/"src/data/fenek-v3-manuals.json").read_text(encoding="utf8"))
 CRITICAL=json.loads((ROOT/"src/data/fenek-critical-editorial.json").read_text(encoding="utf8"))
+REMAINING=json.loads((ROOT/'src/data/fenek-remaining-editorial.json').read_text(encoding='utf8'))
 UPGRADES=json.loads((ROOT/"src/data/fenek-enhanced-artwork.json").read_text(encoding="utf8"))
 LEGACY={
     "BOND-C1T":"9ba666ddca06c036e4f84c19416b03ea5f75e51d2ea55129d3527d58a4e166e3",
@@ -82,6 +83,9 @@ def main():
             assert [s[0] for s in parser.v3]==[str(i) for i in range(1,7)],(lang,code,'V3 step order')
             for i,(_,aria,role) in enumerate(parser.v3):
                 title=(CRITICAL[code]['steps'][i]['title'][lang] if code in CRITICAL else manual['steps'][i]['title'][lang])
+                action_id=REMAINING['products'].get(code,{}).get(str(i+1))
+                if action_id:
+                    title=REMAINING['actions'][action_id]['title'][lang]
                 if code in LEGACY or code=='BOND-C2FT':
                     # C1T/C1TE have dedicated text; C2FT now has a reviewed editorial overlay.
                     # Compare the rendered accessible label against the visible text via the C2FT pilot test.
