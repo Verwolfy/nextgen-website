@@ -179,7 +179,7 @@
     "code": "BOND-C2TE",
     "slug": "fenek-bond-c2te",
     "sprite": "/images/illustrations/application-upgraded/fenek-bond-c2te-steps.webp",
-    "sha256": "2633de65dfb5fd76a4af9f183fbadebe65e814578b550063416709c439208e64",
+    "sha256": "fac205e3e3cc53ba73c0fc50894522534136ac59cb48c6618de4ddcaf8c7fcf9",
     "status": "BROUILLON",
     "steps": [
       {
@@ -2643,7 +2643,7 @@
     "code": "FLOW-SP-PF",
     "slug": "fenek-flow-sp-pf",
     "sprite": "/images/illustrations/application-upgraded/fenek-flow-sp-pf-steps.webp",
-    "sha256": "4cc4e98302b8945d6fbe707aa7ee53a407f05444f360db0a8b91cbeda04cf9d2",
+    "sha256": "7db5c227015bd0c937815e3f874b2b0904efaa290ed612e131a1a4a721fc91eb",
     "status": "BROUILLON",
     "steps": [
       {

@@ -114,3 +114,10 @@ La recette navigateur C2FT vérifiait encore « Étaler la colle avec une spatul
 Les trois rapports `FENEK_300_PASS_1..3.json` restent la preuve des seuils pixel antérieurs (0 avertissement), **pas** une certification de geste ou une double validation métier. Un contrôle photo des lignes de colle sur les dos des carreaux C2TE/C2TE-S1 et du décor de la presse FLOW-SP-PF demeure recommandé. Les dosages, FDS, temps ouverts et méthodes normées ne sont pas inventés. Modification sur `main` uniquement ; aucune écriture Supabase, aucun TinyFish.
 
 **Recette navigateur à revérifier sur le commit de cette correction** : le contrôle GitHub précédent avait échoué sur un intitulé C2FT obsolète, non sur la photographie du produit.
+
+
+## Reprise C2TE / FLOW-SP-PF du 14/12/2026
+
+- C2TE case 5 : remplacement des rainures courbes par la photographie existante C2TE-S1 case 5, avec sillons parallèles droits et sans emballage visible. Deux références restent distinctes ; il ne s'agit pas d'une validation du transfert de colle.
+- FLOW-SP-PF case 6 : même photographie documentaire de presse, lumière et dominante adaptées ; valeurs avant/après consignées dans le rapport FENEK_RESIDUAL_PHOTO_CORRECTIONS_20261214.json. Aucune valeur d'essai FENEK inventée.
+- Deux manifestes SHA-256 synchronisés. Trois passes complètes de 50 planches et 300 vignettes relancées par le workflow. Critères métier et EPI non certifiés par les tests de pixels.

@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-14",
+  "scope": "two sprite corrections; 50 photosheets retained",
+  "caveat": "Neither photorealism nor pixel QA certifies mortar dosage, PPE, adhesion or EN performance",
+  "changes": {
+    "BOND-C2TE": {
+      "step": 5,
+      "action": "replace curved tile-back grooves with straight parallel grooves",
+      "image_source": "BOND-C2TE-S1 preexisting family scene 5",
+      "quality": 84,
+      "sha256": "fac205e3e3cc53ba73c0fc50894522534136ac59cb48c6618de4ddcaf8c7fcf9",
+      "bytes": 205728
+    },
+    "FLOW-SP-PF": {
+      "step": 6,
+      "action": "photographic exposure/white-balance harmonization only",
+      "image_source": "original public-domain compression-machine photograph, not a FENEK result",
+      "median_of_other_five": 126.92,
+      "luminance_before": 89.96,
+      "luminance_after": 127.56,
+      "difference_before": 36.96,
+      "difference_after": 0.64,
+      "brightness_factor": 1.48,
+      "quality": 84,
+      "sha256": "7db5c227015bd0c937815e3f874b2b0904efaa290ed612e131a1a4a721fc91eb",
+      "bytes": 181646
+    }
+  }
+}

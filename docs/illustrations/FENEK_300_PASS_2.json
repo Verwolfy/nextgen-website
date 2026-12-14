@@ -156,73 +156,73 @@
     },
     {
       "code": "BOND-C2TE",
-      "size": 220946,
-      "sha256": "2633de65dfb5fd76a4af9f183fbadebe65e814578b550063416709c439208e64",
+      "size": 205728,
+      "sha256": "fac205e3e3cc53ba73c0fc50894522534136ac59cb48c6618de4ddcaf8c7fcf9",
       "panels": [
         {
-          "unique_colors": 5389,
-          "luminance": 138.1,
-          "contrast": 61.68,
-          "edge": 39.98,
+          "unique_colors": 5431,
+          "luminance": 138.16,
+          "contrast": 61.66,
+          "edge": 39.94,
           "rgb_mean": [
-            142.42,
-            137.12,
-            131.92
+            142.46,
+            137.18,
+            132.0
           ]
         },
         {
-          "unique_colors": 5952,
-          "luminance": 115.6,
-          "contrast": 67.36,
-          "edge": 48.09,
+          "unique_colors": 5966,
+          "luminance": 115.61,
+          "contrast": 67.33,
+          "edge": 48.06,
           "rgb_mean": [
-            112.77,
-            118.09,
-            110.19
+            112.76,
+            118.12,
+            110.14
           ]
         },
         {
-          "unique_colors": 5355,
-          "luminance": 117.2,
-          "contrast": 60.94,
-          "edge": 44.01,
+          "unique_colors": 5395,
+          "luminance": 117.24,
+          "contrast": 60.93,
+          "edge": 43.92,
           "rgb_mean": [
-            118.98,
-            117.62,
-            110.44
+            118.99,
+            117.67,
+            110.49
           ]
         },
         {
-          "unique_colors": 4437,
-          "luminance": 120.07,
-          "contrast": 51.16,
-          "edge": 56.12,
+          "unique_colors": 4448,
+          "luminance": 120.12,
+          "contrast": 51.14,
+          "edge": 56.07,
           "rgb_mean": [
-            124.37,
-            119.46,
-            112.26
+            124.38,
+            119.54,
+            112.27
           ]
         },
         {
-          "unique_colors": 5117,
-          "luminance": 125.33,
-          "contrast": 55.37,
-          "edge": 41.0,
+          "unique_colors": 4864,
+          "luminance": 117.12,
+          "contrast": 52.55,
+          "edge": 56.47,
           "rgb_mean": [
-            129.44,
-            124.61,
-            118.32
+            120.33,
+            116.94,
+            109.63
           ]
         },
         {
-          "unique_colors": 5023,
-          "luminance": 156.22,
+          "unique_colors": 5082,
+          "luminance": 156.27,
           "contrast": 48.61,
-          "edge": 42.29,
+          "edge": 42.25,
           "rgb_mean": [
-            163.85,
-            154.11,
-            147.14
+            163.87,
+            154.18,
+            147.17
           ]
         }
       ]
@@ -2200,73 +2200,73 @@
     },
     {
       "code": "FLOW-SP-PF",
-      "size": 171714,
-      "sha256": "4cc4e98302b8945d6fbe707aa7ee53a407f05444f360db0a8b91cbeda04cf9d2",
+      "size": 181646,
+      "sha256": "7db5c227015bd0c937815e3f874b2b0904efaa290ed612e131a1a4a721fc91eb",
       "panels": [
         {
-          "unique_colors": 6374,
-          "luminance": 126.92,
+          "unique_colors": 6348,
+          "luminance": 126.96,
           "contrast": 63.03,
-          "edge": 60.99,
+          "edge": 60.96,
           "rgb_mean": [
-            131.52,
-            125.14,
-            124.05
+            131.45,
+            125.26,
+            123.91
           ]
         },
         {
-          "unique_colors": 6383,
-          "luminance": 139.38,
-          "contrast": 60.21,
-          "edge": 54.62,
+          "unique_colors": 6354,
+          "luminance": 139.41,
+          "contrast": 60.18,
+          "edge": 54.55,
           "rgb_mean": [
-            139.09,
-            139.09,
-            141.7
+            139.04,
+            139.19,
+            141.56
           ]
         },
         {
-          "unique_colors": 6176,
-          "luminance": 128.26,
-          "contrast": 73.82,
-          "edge": 50.26,
+          "unique_colors": 6136,
+          "luminance": 128.3,
+          "contrast": 73.79,
+          "edge": 50.14,
           "rgb_mean": [
-            125.75,
-            129.99,
-            125.98
+            125.69,
+            130.1,
+            125.83
           ]
         },
         {
-          "unique_colors": 5987,
-          "luminance": 104.04,
-          "contrast": 66.93,
-          "edge": 44.66,
+          "unique_colors": 5894,
+          "luminance": 104.08,
+          "contrast": 66.91,
+          "edge": 44.6,
           "rgb_mean": [
-            109.45,
-            102.57,
-            97.49
+            109.4,
+            102.69,
+            97.37
           ]
         },
         {
-          "unique_colors": 6207,
-          "luminance": 104.56,
-          "contrast": 56.55,
-          "edge": 57.27,
+          "unique_colors": 6161,
+          "luminance": 104.58,
+          "contrast": 56.52,
+          "edge": 57.19,
           "rgb_mean": [
-            106.48,
-            104.06,
-            102.09
+            106.44,
+            104.15,
+            101.98
           ]
         },
         {
-          "unique_colors": 5001,
-          "luminance": 89.96,
-          "contrast": 55.96,
-          "edge": 32.03,
+          "unique_colors": 4855,
+          "luminance": 127.6,
+          "contrast": 75.25,
+          "edge": 39.79,
           "rgb_mean": [
-            97.35,
-            88.08,
-            80.2
+            136.07,
+            125.5,
+            116.13
           ]
         }
       ]
