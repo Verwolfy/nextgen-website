@@ -50,6 +50,9 @@ def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
         zone.locator("[data-zone='width']").fill("5")
         zone.locator("[data-zone='openings']").fill("2")
         result.wait_for(state="visible", timeout=10000)
+        # Chantier Pro keeps the optional reverse calculation collapsed by default.
+        page.locator("#fenek-calc-inverse summary").click()
+        assert page.locator("#fenek-calc-inverse").get_attribute("open") is not None
         page.locator("#fenek-calc-inverse-count").fill("5")
         inverse = page.locator("#fenek-calc-inverse-result")
         assert "m²" in inverse.inner_text(), (lang, "reverse estimate unavailable")
