@@ -208,10 +208,10 @@ def check_lot131_v3_c2te(browser, base: str) -> None:
                 assert guide.locator(".is-caption-cropped").count()==0,(lang,width,"source captions must be visible")
                 panels=guide.locator("[data-v3-step]")
                 assert [x.get_attribute("data-v3-step") for x in panels.all()]==[str(i) for i in range(1,7)]
-                fourth={"fr":"Laisser reposer puis remalaxer",
-                        "en":"Allow to rest and remix if specified",
-                        "ar":"اترك الخليط يرتاح ثم أعد الخلط"}[lang]
-                assert fourth in guide.inner_text(),(lang,width,"C2TE step 04 instructions")
+                fourth={"fr":"Peigner régulièrement la colle",
+                        "en":"Comb adhesive into even ridges",
+                        "ar":"تمشيط اللاصق بانتظام"}[lang]
+                assert fourth in guide.inner_text(),(lang,width,"C2TE step 04 photo/title alignment")
                 first=panels.nth(0);first.scroll_into_view_if_needed()
                 bg=first.evaluate("(el)=>getComputedStyle(el).backgroundImage")
                 assert display_sprite in bg and "fenek-bond-c2ft-steps.webp" not in bg,(lang,width)
