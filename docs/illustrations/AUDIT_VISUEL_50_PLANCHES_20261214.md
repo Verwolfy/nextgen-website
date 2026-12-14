@@ -137,3 +137,10 @@ La dernière remise en qualité en production est sur le commit `de579d1bf47d319
 **Limites explicites :** cette clôture n'est pas une certification d'absence d'erreurs techniques dans chaque geste, de conformité HSE/EPI, d'authenticité des logos générés ou de validité fabricant des dosages. Ces critères visuels nécessitent une approbation métier sur pièces. Deux scènes peuvent rester photographiquement distinctes pour une raison légitime de lieu (atelier de pose et laboratoire d'essai). Les sources et chiffres d'essais ne sont pas inventés.
 
 **Suite éventuelle :** aucune action demandée à l'utilisateur pour ce lot ; si de nouvelles incohérences sont relevées par un contrôleur métier, rouvrir une passe ciblée en conservant les deux manifestes et les rapports reproductibles. Supabase principal inchangé ; aucune branche auxiliaire ni TinyFish.
+
+
+## Reprise CM-O2P — malaxage bicomposant (14/12/2026)
+
+La deuxième vignette montrait un malaxeur non tenu, de la poudre et du liquide versés simultanément. La photo générée de remplacement montre une seule tâche crédible : les deux mains tiennent les poignées du malaxeur, les emballages liquide/poudre sont posés au sol, les EPI et le casque sont visibles. Le nouveau master de 540 x 360 px a été inséré dans le sprite 1620 x 720 px. Les cinq autres scènes ont été préservées avec une différence moyenne RGB limitée aux artéfacts de recompression. Les deux manifestes SHA-256 sont synchronisés. Il s'agit d'une illustration IA, et non d'une preuve de procédure validée.
+
+Source et statistiques : CM_O2P_MALAXAGE_CORRECTION_20261214.json.
