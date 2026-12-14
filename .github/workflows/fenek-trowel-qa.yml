@@ -1,0 +1,59 @@
+name: FENEK — Pose correcte des colles / QA photographique
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/replace_fenek_trowels.py'
+      - 'scripts/visual-qa-sources/**'
+      - '.github/workflows/fenek-trowel-qa.yml'
+permissions:
+  contents: write
+concurrency:
+  group: fenek-trowel-remediation-main
+  cancel-in-progress: false
+
+jobs:
+  replace-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install photographic QA tooling
+        run: python -m pip install --disable-pip-version-check pillow
+      - name: Replace five incorrect or ambiguous combing scenes
+        run: python scripts/replace_fenek_trowels.py
+      - name: Check all 50 sprites and detailed 300-frame QA in two identical validation passes
+        shell: bash
+        run: |
+          python -m unittest discover -s tests -p test_fenek_photo_continuity.py -v
+          node --test tests/c1t_pilot.test.mjs tests/c1te_pilot.test.mjs tests/c2ft_pilot.test.mjs tests/c2te_pilot.test.mjs tests/c2tes1_pilot.test.mjs
+          python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_1.json
+          python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_2.json
+          python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_3.json
+          python scripts/compare_fenek_visual_passes.py docs/illustrations/FENEK_300_PASS_{1,2,3}.json
+          git diff --check
+      - name: Commit five corrected sprites, manifests, and audit proof to main
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp
+          git add public/images/illustrations/application-upgraded/fenek-bond-c1te-steps.webp
+          git add public/images/illustrations/application-upgraded/fenek-bond-c2ft-steps.webp
+          git add public/images/illustrations/application-upgraded/fenek-bond-c2te-steps.webp
+          git add public/images/illustrations/application-upgraded/fenek-bond-c2te-s1-steps.webp
+          git add src/data/fenek-v3-manuals.json src/data/fenek-enhanced-artwork.json src/data/fenek-v3-reviewed.ts
+          git add docs/illustrations/FENEK_TROWEL_REPLACEMENT_20261214.json docs/illustrations/FENEK_300_PASS_*.json
+          if git diff --cached --quiet; then echo "No further measurable image gain."; else
+            git commit -m "fix(fenek): proper notch-edge troweling in five tile adhesive guides"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
