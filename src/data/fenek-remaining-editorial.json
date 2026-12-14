@@ -590,6 +590,18 @@
         "ar": "إزالة الغبار والأجزاء غير المتماسكة بالفرشاة والمكنسة الكهربائية، ثم تحضير السطح وفق تعليمات نظام العزل المائي.",
         "en": "Remove dust and loose material using a brush and vacuum. Then prepare the substrate according to the waterproofing system instructions."
       }
+    },
+    "mixCmO2p": {
+      "title": {
+        "fr": "Malaxer les deux composants",
+        "ar": "خلط المكوّنين حتى التجانس",
+        "en": "Mix the two components"
+      },
+      "description": {
+        "fr": "Après incorporation du liquide et de la poudre dans l’ordre prévu, tenir fermement le malaxeur à deux mains et mélanger jusqu’à obtenir une pâte homogène.",
+        "ar": "بعد إضافة المكوّن السائل والمسحوق بالترتيب المحدد، أمسك الخلّاط بكلتا اليدين وامزج حتى يصبح القوام متجانساً.",
+        "en": "After combining the liquid and powder in the prescribed order, hold both mixer grips securely and mix until the mortar is uniform."
+      }
     }
   },
   "products": {
@@ -661,7 +673,7 @@
     },
     "PROOF-CM-O2P": {
       "1": "cleanCmO2p",
-      "2": "mixTwo",
+      "2": "mixCmO2p",
       "3": "waterproofCoat",
       "6": "tileAfter"
     },
