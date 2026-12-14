@@ -27,8 +27,9 @@ jobs:
         run: python -m pip install --disable-pip-version-check pillow numpy
       - name: Corriger cinq planches et synchroniser les empreintes
         run: python scripts/repair_fenek_visual_breaks.py
-      - name: Contrôler structure et données éditoriales
+      - name: Contrôler structure, 50 sprites et données éditoriales
         run: |
+          python -m unittest discover -s tests -p test_fenek_photo_continuity.py
           node --test tests/fenek_remaining_editorial.test.mjs
           node --test tests/other_ranges_pilots.test.mjs
           git diff --check
