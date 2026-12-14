@@ -96,6 +96,8 @@ export function setupCalculatorUi({root,lang,panel,select,products,packageOption
   }
   function invalidate(){current=null;}
   const render=()=>{
+    const badge=$('fenek-calc-project-count');
+    if(badge)badge.textContent=String(project.length);
     const target=$('fenek-calc-project-items');target.replaceChildren();
     if(!project.length){
       const p=document.createElement('p');p.className='fenek-calc-caption';p.textContent=words.empty;target.append(p);return;
@@ -116,6 +118,7 @@ export function setupCalculatorUi({root,lang,panel,select,products,packageOption
     if(!current){status.textContent=words.missing;return;}
     if(project.length>=40){status.textContent=words.limit;return;}
     project.push(normalizeProjectLine(current));render();status.textContent=words.added;
+    const projectDetails=$('fenek-calc-project');if(projectDetails)projectDetails.open=true;
   });
   const report=()=>{
     const lines=linesForAction();if(!lines.length){status.textContent=words.missing;return;}

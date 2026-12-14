@@ -7,11 +7,11 @@ const lang=Astro.params.lang as Lang;
 const dict={
   fr:{
     title:'Calculateur Chantier',meta:'Estimez les quantités et conditionnements des références FENEK à partir de vos propres paramètres de chantier. Simulations non contractuelles.',
-    eyebrow:'OUTIL DE DIMENSIONNEMENT',hero:'Calculez votre besoin en matériaux',
+    eyebrow:'OUTIL DE DIMENSIONNEMENT',hero:'Votre chantier, les bonnes quantités.',
     lead:'Choisissez votre référence et les dimensions du chantier. Le calculateur propose des consommations en fonction des sources techniques disponibles.',
     step1:'01 · Votre produit',step2:'02 · Vos dimensions',step3:'03 · Votre estimation',
     range:'Gamme FENEK',product:'Référence',preview:'Conditionnement de présentation',
-    dimensionIntro:'Les champs s’adaptent au produit. Les consommations de référence sont préremplies pour les usages documentés et restent ajustables.',
+    dimensionIntro:'Indiquez vos dimensions. Les champs s’adaptent au produit sélectionné.',
     go:'Consulter les références FENEK',contact:'Demander conseil à NextGen',
     help:'Les conditionnements sont des présentations du catalogue et ne constituent pas une confirmation de disponibilité commerciale.',
     resultHelp:'Estimation des besoins à partir des dimensions, consommations et conditionnements affichés.',
@@ -24,11 +24,11 @@ const dict={
   },
   ar:{
     title:'حاسبة الورشة',meta:'احسب كميات المواد والعبوات بصورة إرشادية باستخدام قياساتك وافتراضات الاستهلاك التي تدخلها.',
-    eyebrow:'أداة تقدير الكميات',hero:'احسب كميات المواد اللازمة لمشروعك',
+    eyebrow:'أداة تقدير الكميات',hero:'المواد المناسبة بالكميات المناسبة لمشروعك',
     lead:'اختر المرجع وأبعاد موقع العمل. تقترح الحاسبة معدلات استهلاك وفقًا للمصادر التقنية المتاحة.',
     step1:'01 · اختيار المنتج',step2:'02 · قياسات المشروع',step3:'03 · النتيجة',
     range:'مجموعة FENEK',product:'المرجع',preview:'عبوة توضيحية',
-    dimensionIntro:'تتغير الحقول حسب نوع المنتج. معدلات الاستهلاك المرجعية معبأة تلقائياً عند توفر مصادر ويمكن تعديلها.',
+    dimensionIntro:'أدخل أبعاد المشروع. تتكيف الحقول مع المنتج المحدد.',
     go:'تصفح مراجع FENEK',contact:'اطلب مساعدة NextGen',
     help:'العبوات المعروضة في الكتالوج توضيحية ولا تؤكد التوفر التجاري.',
     resultHelp:'تقدير الكميات اعتماداً على الأبعاد والاستهلاك والعبوات المعروضة.',
@@ -41,11 +41,11 @@ const dict={
   },
   en:{
     title:'Jobsite Calculator',meta:'Estimate FENEK material and pack quantities using site dimensions and your own consumption assumptions; non-contractual scenario.',
-    eyebrow:'PROJECT ESTIMATOR',hero:'Estimate your construction materials',
+    eyebrow:'PROJECT ESTIMATOR',hero:'The right quantities for your jobsite.',
     lead:'Choose your product reference and site dimensions. The calculator suggests consumption rates based on available technical sources.',
     step1:'01 · Your product',step2:'02 · Site dimensions',step3:'03 · Your estimate',
     range:'FENEK range',product:'Reference',preview:'Illustrative pack',
-    dimensionIntro:'Fields adapt to the product. Reference consumption values are prefilled for documented applications and remain editable.',
+    dimensionIntro:'Enter your measurements. Fields adapt to the selected product.',
     go:'Explore FENEK references',contact:'Ask NextGen for advice',
     help:'The package formats are catalogue presentations, not confirmation of commercial availability.',
     resultHelp:'A material estimate based on the displayed measurements, consumption values and package formats.',
@@ -70,23 +70,50 @@ const data=catalogueProjects.map(p=>({
 }));
 const safeJson=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 const rangeOrder=['bond','proof','flow','paint'] as Range[];
+const ux={
+ fr:{local:'Calcul en direct',catalog:'50 références FENEK',multi:'Projet multiproduit',product:'Produit',measure:'Dimensions',result:'Estimation',all:'Toutes',search:'Rechercher une référence',searchHint:'Ex. C2TE, étanchéité, mortier-colle',source:'Base de calcul et source',assumptions:'Hypothèses de calcul',stock:'Je connais mon stock : quelle surface puis-je couvrir ?',products:'produit(s)',family:{bond:'Collage et réparation',proof:'Étanchéité',flow:'Béton et sols',paint:'Peintures et finitions'}},
+ ar:{local:'حساب فوري',catalog:'50 مرجعًا من FENEK',multi:'مشروع متعدد المنتجات',product:'المنتج',measure:'الأبعاد',result:'التقدير',all:'الكل',search:'البحث عن منتج',searchHint:'مثال C2TE أو العزل المائي',source:'أساس الحساب والمصدر',assumptions:'فرضيات الحساب',stock:'لدي مخزون: ما المساحة التي يغطيها؟',products:'منتج',family:{bond:'اللصق والإصلاح',proof:'العزل المائي',flow:'الخرسانة والأرضيات',paint:'الدهانات والتشطيبات'}},
+ en:{local:'Live estimates',catalog:'50 FENEK references',multi:'Multi-product project',product:'Product',measure:'Measurements',result:'Estimate',all:'All',search:'Find a product reference',searchHint:'E.g. C2TE, waterproofing, tile adhesive',source:'Calculation basis and source',assumptions:'Calculation assumptions',stock:'I know my stock: what area can it cover?',products:'product(s)',family:{bond:'Adhesives and repairs',proof:'Waterproofing',flow:'Concrete and floors',paint:'Paints and finishes'}}
+}[lang];
 ---
 <Layout lang={lang} title={dict.title} description={dict.meta}>
   <div class="fenek-calc" data-fenek-calculator data-lang={lang} data-title={dict.title}>
     <section class="fenek-calc-hero">
       <div class="container fenek-calc-hero-inner">
-        <span class="fenek-calc-eyebrow"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h10M7 12h3m4 0h3M7 17h3m4 0h3"/></svg>{dict.eyebrow}</span>
-        <h1>{dict.hero}</h1>
-        <p>{dict.lead}</p>
+        <div class="fenek-calc-hero-copy">
+          <span class="fenek-calc-eyebrow"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h10M7 12h3m4 0h3M7 17h3m4 0h3"/></svg>{dict.eyebrow}</span>
+          <h1>{dict.hero}</h1><p>{dict.lead}</p>
+          <div class="fenek-calc-hero-proof">
+            {[ux.local,ux.catalog,ux.multi].map(item=><span><b aria-hidden="true">✓</b>{item}</span>)}
+          </div>
+        </div>
+        <div class="fenek-calc-hero-product" aria-hidden="true">
+          <span class="fenek-calc-hero-watermark">FENEK</span>
+          <img src={conceptPackshot(catalogueProjects[0],'card')} alt="" width="240" height="240" loading="eager" decoding="async"/>
+          <div class="fenek-calc-hero-product-tag"><b>FENEK</b><span>{dict.title}</span></div>
+        </div>
       </div>
     </section>
     <div class="container fenek-calc-content">
+      <nav class="fenek-calc-stepnav" aria-label={lang==='fr'?'Étapes du calcul':lang==='ar'?'مراحل الحساب':'Calculation steps'}>
+        <a href="#fenek-calc-step1"><b>01</b><span>{ux.product}</span></a>
+        <a href="#fenek-calc-step2"><b>02</b><span>{ux.measure}</span></a>
+        <a href="#fenek-calc-step3"><b>03</b><span>{ux.result}</span></a>
+      </nav>
       <div class="fenek-calc-layout">
         <div class="fenek-calc-workflow">
-          <section class="fenek-calc-card" aria-labelledby="fenek-calc-step1">
+          <section class="fenek-calc-card fenek-calc-product-card" aria-labelledby="fenek-calc-step1">
             <h2 id="fenek-calc-step1">{dict.step1}</h2>
+            <div class="fenek-calc-families" role="group" aria-label={dict.range}>
+              <button type="button" class="fenek-calc-family is-selected" data-fenek-calc-range="" aria-pressed="true"><span class="fenek-calc-family-icon" aria-hidden="true">✦</span><strong>{ux.all}</strong></button>
+              {rangeOrder.map(r=><button type="button" class="fenek-calc-family" data-fenek-calc-range={r} aria-pressed="false">
+                <span class="fenek-calc-family-icon" aria-hidden="true">{r.slice(0,1).toUpperCase()}</span>
+                <strong>FENEK-{r.toUpperCase()}</strong><small>{ux.family[r]}</small>
+              </button>)}
+            </div>
+            <label class="fenek-calc-search"><span>{ux.search}</span><input id="fenek-calc-search" type="search" placeholder={ux.searchHint} autocomplete="off"/></label>
             <div class="fenek-calc-choice">
-              <label class="fenek-calc-field" for="fenek-calc-range">
+              <label class="fenek-calc-field fenek-calc-native-range" for="fenek-calc-range">
                 <span>{dict.range}</span>
                 <select id="fenek-calc-range">
                   <option value="">—</option>
@@ -112,7 +139,7 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
               </div>
             </div>
           </section>
-          <section class="fenek-calc-card" aria-labelledby="fenek-calc-step2">
+          <section class="fenek-calc-card fenek-calc-measure-card" aria-labelledby="fenek-calc-step2">
             <h2 id="fenek-calc-step2">{dict.step2}</h2>
             <p class="fenek-calc-caption">{dict.dimensionIntro}</p>
             <div class="fenek-calc-levels" role="group" aria-label={lang==='fr'?'Niveau de réglage':lang==='ar'?'مستوى الإعداد':'Settings level'}>
@@ -123,7 +150,7 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
               <div id="fenek-calc-fields" class="fenek-calc-inputs"></div>
             </form>
             <div id="fenek-calc-source" class="fenek-calc-source" hidden>
-              <a id="fenek-calc-source-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Consulter la référence fabricant" title="Consulter la référence fabricant">?</a>
+              <a id="fenek-calc-source-link" href="#" target="_blank" rel="noopener noreferrer">{ux.source} <span aria-hidden="true">↗</span></a>
             </div>
             <p id="fenek-calc-status" class="fenek-calc-status" role="status" aria-live="polite"></p>
           </section>
@@ -134,14 +161,18 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
             <p class="fenek-calc-caption">{dict.resultHelp}</p>
             <div id="fenek-calc-result" hidden>
               <h3 id="fenek-calc-result-title"></h3>
-              <div id="fenek-calc-metrics" class="fenek-calc-metrics"></div>
-              <div class="fenek-calc-pack-head">
-                <strong id="fenek-calc-pack-title"></strong>
-                <span><b id="fenek-calc-count">0</b> <small id="fenek-calc-unit-label"></small></span>
+              <div class="fenek-calc-result-highlight">
+                <img id="fenek-calc-result-photo" src={conceptPackshot(catalogueProjects[0],'card')} width="74" height="74" alt="" loading="lazy"/>
+                <div class="fenek-calc-result-highlight-copy">
+                  <strong id="fenek-calc-pack-title"></strong>
+                  <div class="fenek-calc-pack-head"><b id="fenek-calc-count">0</b><span id="fenek-calc-unit-label"></span></div>
+                </div>
               </div>
+              <div id="fenek-calc-metrics" class="fenek-calc-metrics"></div>
               <ul id="fenek-calc-packages" class="fenek-calc-packs"></ul>
               <p id="fenek-calc-optimal-note" hidden></p>
               <p id="fenek-calc-summary" class="fenek-calc-summary"></p>
+              <p id="fenek-calc-hypotheses" class="fenek-calc-assumptions" aria-label={ux.assumptions}></p>
               <p id="fenek-calc-result-source" class="fenek-calc-result-source" hidden></p>
               <div class="fenek-calc-actions">
                 <button type="button" id="fenek-calc-project-add" class="btn btn-outline">{lang==='fr'?'Ajouter au projet':lang==='ar'?'أضف إلى المشروع':'Add to project'}</button>
@@ -150,17 +181,18 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
               </div>
               <p id="fenek-calc-feedback" aria-live="polite" role="status"></p>
             </div>
-            <div class="fenek-calc-empty" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 11h16M4 16h10"/><circle cx="19" cy="17" r="4"/><path d="m17.5 17 1 1 2-2"/></svg><p>{dict.noRate}</p></div>
+            <div class="fenek-calc-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 11h16M4 16h10"/><circle cx="19" cy="17" r="4"/><path d="m17.5 17 1 1 2-2"/></svg><p>{dict.noRate}</p></div>
           </section>
-          <section id="fenek-calc-inverse" class="fenek-calc-card fenek-calc-inverse">
-            <h2>{lang==='fr'?'Calcul inverse':lang==='ar'?'الحساب العكسي':'Reverse calculation'}</h2>
-            <p class="fenek-calc-caption">{lang==='fr'?'Quelle surface peut-on couvrir avec les conditionnements disponibles ?':lang==='ar'?'ما المساحة الممكن تغطيتها بالعبوات المتاحة؟':'How much area can the available packs cover?'}</p>
+          <details id="fenek-calc-inverse" class="fenek-calc-card fenek-calc-inverse">
+            <summary><span class="fenek-calc-inverse-icon" aria-hidden="true">⇄</span><span><strong>{lang==='fr'?'Calcul inverse':lang==='ar'?'الحساب العكسي':'Reverse calculation'}</strong><small>{ux.stock}</small></span><span class="fenek-calc-toggle-arrow" aria-hidden="true">⌄</span></summary>
+            <div class="fenek-calc-inverse-body">
             <div class="fenek-calc-inputs">
               <label class="fenek-calc-field" for="fenek-calc-inverse-count"><span>{lang==='fr'?'Nombre de conditionnements':lang==='ar'?'عدد العبوات':'Number of packs'}</span><input id="fenek-calc-inverse-count" type="number" value="5" min="1" max="100000" step="1"/></label>
               <label class="fenek-calc-field" for="fenek-calc-inverse-pack"><span>{lang==='fr'?'Format':lang==='ar'?'حجم العبوة':'Pack size'}</span><select id="fenek-calc-inverse-pack"></select></label>
             </div>
             <p id="fenek-calc-inverse-result" role="status" aria-live="polite" class="fenek-calc-inverse-answer"></p>
-          </section>
+            </div>
+          </details>
           <div class="fenek-calc-advice">
             <strong>{dict.important}</strong>
             <p>{dict.importantText}</p>
@@ -168,8 +200,9 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
           </div>
         </aside>
       </div>
-      <section id="fenek-calc-project" class="fenek-calc-card fenek-calc-project" aria-labelledby="fenek-calc-project-title">
-        <h2 id="fenek-calc-project-title">{lang==='fr'?'Mon projet · plusieurs produits':lang==='ar'?'مشروعي · عدة منتجات':'My project · multiple products'}</h2>
+      <details id="fenek-calc-project" class="fenek-calc-card fenek-calc-project" aria-labelledby="fenek-calc-project-title">
+        <summary class="fenek-calc-project-head"><span><small>04 · {ux.multi}</small><strong id="fenek-calc-project-title">{lang==='fr'?'Mon projet · plusieurs produits':lang==='ar'?'مشروعي · عدة منتجات':'My project · multiple products'}</strong></span><span class="fenek-calc-project-badge"><b id="fenek-calc-project-count">0</b> {ux.products} <span aria-hidden="true">⌄</span></span></summary>
+        <div class="fenek-calc-project-body">
         <p class="fenek-calc-caption">{lang==='fr'?'Ajoutez chaque produit avec ses propres dimensions. La compatibilité d’un système associant plusieurs produits doit être confirmée techniquement.':lang==='ar'?'أضف كل منتج بأبعاده الخاصة. يجب التأكد تقنيًا من توافق المنتجات المستخدمة في نظام واحد.':'Add each product with its own measurements. Technical compatibility of products within a system must be confirmed.'}</p>
         <label class="fenek-calc-field" for="fenek-calc-project-name"><span>{lang==='fr'?'Nom du chantier (facultatif)':lang==='ar'?'اسم المشروع (اختياري)':'Project name (optional)'}</span><input id="fenek-calc-project-name" maxlength="100" placeholder={lang==='fr'?'Ex. Résidence A — 1er étage':lang==='ar'?'مثال: مبنى أ':'E.g. Building A'}/></label>
         <div id="fenek-calc-project-items" class="fenek-calc-project-items" aria-live="polite"></div>
@@ -179,7 +212,8 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
           <button type="button" class="btn btn-outline" id="fenek-calc-project-quote">{lang==='fr'?'Contacter un distributeur':lang==='ar'?'الاتصال بموزع':'Contact a distributor'}</button>
         </div>
         <p id="fenek-calc-project-status" role="status" aria-live="polite"></p>
-      </section>
+        </div>
+      </details>
       <section id="fenek-calc-print-report" class="fenek-calc-print-report" aria-hidden="true">
         <p class="fenek-print-brand">NEXTGEN BUILDING SOLUTIONS · FENEK</p>
         <h2>{lang==='fr'?'Estimation de chantier':lang==='ar'?'تقدير كميات المشروع':'Project material estimate'}</h2>
@@ -200,7 +234,7 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
       </section>
     </div>
     <script type="application/json" id="fenek-calc-data" set:html={safeJson}></script>
-    <script type="module" src="/scripts/fenek-calculator.mjs?v=20261212-project-v1" is:inline></script>
+    <script type="module" src="/scripts/fenek-calculator.mjs?v=20261214-chantier-pro-v4" is:inline></script>
   </div>
 </Layout>
 <style>
@@ -302,4 +336,96 @@ const rangeOrder=['bond','proof','flow','paint'] as Range[];
     :global(.header),:global(.footer),.fenek-calc-hero,.fenek-calc-workflow,.fenek-calc-explainer,.fenek-calc-advice,.fenek-calc-actions{display:none!important}
     .fenek-calc-layout{display:block}.fenek-calc-aside{width:100%}.fenek-calc-result{box-shadow:none;border:1px solid #8eaba1}
   }
+
+  /* FENEK Chantier Pro. Controls are generated by browser JS: global selectors are required. */
+  .fenek-calc{background:linear-gradient(#edf5f1,#f8faf9 640px,#f2f7f5);--calc-green:#087956}
+  .fenek-calc-hero{background:radial-gradient(circle at 80% 40%,#146b5b 0,transparent 36%),linear-gradient(110deg,#0b243b,#113f4a 64%,#0d5c4f)}
+  .fenek-calc-hero::before{inset:0;width:100%;opacity:.08;transform:none;background:repeating-linear-gradient(90deg,transparent 0 37px,#fff 38px 39px),repeating-linear-gradient(0deg,transparent 0 37px,#fff 38px 39px)}
+  .fenek-calc-hero-inner{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.65fr);align-items:center;gap:34px;padding-block:clamp(38px,5vw,72px)}
+  .fenek-calc-hero h1{font-size:clamp(2.12rem,4.3vw,3.65rem);letter-spacing:-.025em}
+  .fenek-calc-hero p{margin-bottom:0}
+  .fenek-calc-hero-proof{display:flex;flex-wrap:wrap;gap:13px 20px;margin-top:23px}
+  .fenek-calc-hero-proof span{display:inline-flex;gap:7px;align-items:center;font-size:.78rem;color:#e1f6eb;font-weight:700}
+  .fenek-calc-hero-proof b{color:#8aecb5}
+  .fenek-calc-hero-product{position:relative;width:100%;max-width:360px;min-height:292px;display:grid;place-items:center;border-radius:25px;border:1px solid #d8fff32d;background:linear-gradient(130deg,#ffffff1d,#ffffff08);box-shadow:0 20px 70px #001c283f;overflow:hidden}
+  .fenek-calc-hero-product::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#71d8a837;filter:blur(29px)}
+  .fenek-calc-hero-product img{z-index:1;width:75%;max-width:215px;height:235px;object-fit:contain;filter:drop-shadow(0 12px 17px #001b2a8c)}
+  .fenek-calc-hero-watermark{position:absolute;top:20px;inset-inline-end:19px;font-size:2rem;letter-spacing:.12em;font-weight:900;color:#ffffff20}
+  .fenek-calc-hero-product-tag{position:absolute;z-index:2;bottom:12px;inset-inline:15px;border-radius:10px;padding:9px 12px;background:#fff;color:#17434b;display:flex;justify-content:space-between;gap:8px;font-size:.78rem}
+  .fenek-calc-hero-product-tag b{color:#07825e}
+  .fenek-calc-content{padding-block:clamp(20px,3vw,40px)}
+  .fenek-calc-stepnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+  .fenek-calc-stepnav a{min-height:57px;padding:11px 16px;border:1px solid #d2e5dc;border-radius:12px;background:#fff;color:#244d53;text-decoration:none;display:flex;align-items:center;gap:12px;font-size:.85rem;font-weight:800}
+  .fenek-calc-stepnav a:hover,.fenek-calc-stepnav a:focus-visible{border-color:#0e9165;background:#f1faf4}
+  .fenek-calc-stepnav a b{display:grid;place-items:center;width:35px;height:35px;flex:none;border-radius:9px;background:#e4f3e9;color:#087153}
+  .fenek-calc-layout{grid-template-columns:minmax(0,1.42fr) minmax(315px,.9fr)}
+  .fenek-calc-card{border-radius:18px;border:1px solid #d5e5dd;box-shadow:0 12px 36px #0e443c0c}
+  .fenek-calc-card h2{font-size:clamp(1.2rem,2vw,1.45rem);letter-spacing:-.02em;margin-bottom:14px}
+  .fenek-calc-families{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 18px}
+  .fenek-calc-family{min-height:103px;min-width:0;border:1px solid #d3e6dc;border-radius:12px;padding:10px 6px;background:#f9fcfa;color:#315453;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font:inherit;transition:background .15s,border-color .15s}
+  .fenek-calc-family:hover,.fenek-calc-family:focus-visible{background:#f0faf4;border-color:#138e68}
+  .fenek-calc-family.is-selected{background:#e5f5e9;border-color:#087b59;box-shadow:inset 0 0 0 1px #087b59}
+  .fenek-calc-family-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#e5f0e9;color:#0a7355;font-weight:850}
+  .fenek-calc-family.is-selected .fenek-calc-family-icon{background:#0b7857;color:white}
+  .fenek-calc-family strong{font-size:.7rem;line-height:1.22;text-align:center;overflow-wrap:anywhere}
+  .fenek-calc-family small{font-size:.62rem;line-height:1.2;text-align:center;color:#608179}
+  .fenek-calc-native-range{display:none!important}
+  .fenek-calc-choice{grid-template-columns:1fr}
+  .fenek-calc-search{display:grid;gap:7px;margin-bottom:14px}
+  .fenek-calc-search span{font-size:.82rem;color:#315b60;font-weight:790}
+  .fenek-calc-search input{width:100%;min-height:49px;padding:10px 13px;background:#fff;border:1px solid #aecfc0;color:#183d48;border-radius:11px;font:inherit;font-size:.92rem}
+  .fenek-calc-search input:focus-visible{outline:3px solid #afe3c9;outline-offset:2px}
+  :global(.fenek-calc .fenek-calc-field select),:global(.fenek-calc .fenek-calc-field input){width:100%;min-width:0;min-height:49px;padding:10px 13px;border:1px solid #adccbf;border-radius:11px;background-color:white;color:#173e48;font:inherit;font-size:.94rem;line-height:1.35;box-shadow:0 1px 1px #284a3410}
+  :global(.fenek-calc .fenek-calc-field select){appearance:none;padding-inline-end:37px;background-image:linear-gradient(45deg,transparent 50%,#2c6655 50%),linear-gradient(135deg,#2c6655 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+  :global([dir="rtl"] .fenek-calc .fenek-calc-field select){background-position:17px 50%,12px 50%;padding-inline-start:37px;padding-inline-end:12px}
+  :global(.fenek-calc .fenek-calc-field input:focus-visible),:global(.fenek-calc .fenek-calc-field select:focus-visible){outline:3px solid #b4e6cd;outline-offset:2px;border-color:#168768}
+  .fenek-calc-current{margin-top:16px;padding:13px;border-radius:13px;border:1px solid #e0eee7;background:linear-gradient(110deg,#f8fcfa,#edf7f0)}
+  .fenek-calc-product-visual{width:108px;height:108px;background:white;border:1px solid #e1ebe5}
+  .fenek-calc-product-visual img{height:100px;width:100px}
+  .fenek-calc-levels{display:inline-flex;max-width:100%;padding:4px;gap:3px;border:1px solid #d3e6dc;background:#edf5f0;border-radius:12px}
+  .fenek-calc-level{border-color:transparent;background:transparent;border-radius:9px;padding:8px 13px;min-height:39px}
+  .fenek-calc-level.active{background:#087657;border-color:#087657;box-shadow:0 3px 10px #0b6d532e}
+  .fenek-calc-status{min-height:0;margin:14px 0 0;padding-inline-start:12px;border-inline-start:2px solid #b6dccc}
+  .fenek-calc-source{justify-content:flex-start;margin-top:12px}
+  .fenek-calc-source a{width:auto;height:auto;min-height:36px;border-radius:9px;padding:8px 11px;font-size:.78rem;font-weight:770;gap:6px;line-height:1.2}
+  .fenek-calc-result{border-top:4px solid #0a8c60}
+  .fenek-calc-result h3{font-size:.88rem;margin:5px 0 13px;color:#53766b}
+  .fenek-calc-result-highlight{display:flex;align-items:center;gap:13px;padding:15px;border-radius:15px;color:white;background:linear-gradient(108deg,#0d3547,#0e6b53)}
+  .fenek-calc-result-highlight img{width:74px;height:74px;flex:none;object-fit:contain;border-radius:10px;background:#ffffffef;padding:5px}
+  .fenek-calc-result-highlight-copy{display:grid;gap:7px;min-width:0}
+  #fenek-calc-pack-title{font-size:.8rem;color:#dcfaeb;font-weight:700}
+  .fenek-calc-pack-head{padding:0;gap:10px;justify-content:flex-start}
+  #fenek-calc-count{font-size:2.5rem;color:white;line-height:1;letter-spacing:-.05em}
+  #fenek-calc-unit-label{font-size:.91rem;color:#d5f4e6}
+  .fenek-calc-metrics{margin-top:15px}
+  :global(.fenek-calc-metric){background:#eef7f1;border:1px solid #e0ede5;padding:12px}
+  :global(.fenek-calc-metric strong){font-size:clamp(1rem,1.7vw,1.22rem)}
+  .fenek-calc-assumptions{font-size:.78rem;color:#376855;line-height:1.6;padding:10px 12px;background:#f4faf6;border:1px solid #e0eee5;border-radius:10px}
+  .fenek-calc-assumptions:empty{display:none}
+  #fenek-calc-project-add{background:#0b7555;border-color:#0b7555;color:#fff}
+  .fenek-calc-inverse{padding:0;overflow:hidden}
+  .fenek-calc-inverse summary{display:flex;align-items:center;gap:11px;cursor:pointer;list-style:none;padding:18px}
+  .fenek-calc-inverse summary::-webkit-details-marker{display:none}
+  .fenek-calc-inverse-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;background:#e5f3e9;border-radius:11px;color:#0a7959;font-size:1.5rem}
+  .fenek-calc-inverse summary>span:nth-child(2){flex:1;display:grid;gap:4px}
+  .fenek-calc-inverse summary strong{color:#193f4d;font-size:.95rem}
+  .fenek-calc-inverse summary small{color:#617b73;font-size:.78rem;line-height:1.35}
+  .fenek-calc-toggle-arrow{font-size:1.4rem;color:#0b7757}
+  .fenek-calc-inverse[open] .fenek-calc-toggle-arrow{transform:rotate(180deg)}
+  .fenek-calc-inverse-body{padding:15px 18px;border-top:1px solid #e0ece4}
+  .fenek-calc-project{padding:0;overflow:hidden}
+  .fenek-calc-project-head{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:21px 25px;list-style:none}
+  .fenek-calc-project-head::-webkit-details-marker{display:none}
+  .fenek-calc-project-head>span:first-child{display:grid;gap:5px}
+  .fenek-calc-project-head small{font-size:.7rem;color:#07825e;letter-spacing:.06em;font-weight:820}
+  .fenek-calc-project-head strong{font-size:1.12rem;color:#153e4a}
+  .fenek-calc-project-badge{padding:8px 11px;background:#e6f4eb;color:#0c7151;border-radius:40px;white-space:nowrap;font-size:.78rem;font-weight:740}
+  .fenek-calc-project-body{padding:4px 25px 23px;border-top:1px solid #e1ece5}
+  @media(min-width:1050px){.fenek-calc-result{position:sticky;top:90px}}
+  @media(max-width:1180px){.fenek-calc-families{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:900px){.fenek-calc-hero-inner{grid-template-columns:minmax(0,1fr) 220px;gap:15px}.fenek-calc-hero-product{min-height:245px}.fenek-calc-hero-product img{height:180px}.fenek-calc-layout{grid-template-columns:1fr}.fenek-calc-families{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  @media(max-width:720px){.fenek-calc-hero-inner{grid-template-columns:1fr}.fenek-calc-hero-product{display:none}.fenek-calc-families{display:none}.fenek-calc-native-range{display:flex!important}.fenek-calc-stepnav{gap:6px}.fenek-calc-stepnav a{padding:9px;gap:7px;font-size:.78rem}.fenek-calc-stepnav a b{height:28px;width:28px}}
+  @media(max-width:480px){.fenek-calc-stepnav a{flex-direction:column;text-align:center;gap:4px;font-size:.72rem}.fenek-calc-hero h1{font-size:2.15rem}.fenek-calc-hero-proof{gap:10px}.fenek-calc-project-head{padding:18px;gap:7px}.fenek-calc-project-body{padding:4px 17px 20px}.fenek-calc-project-badge{padding:7px;font-size:.7rem}.fenek-calc-result-highlight img{width:64px;height:64px}}
+  @media(prefers-reduced-motion:reduce){.fenek-calc-family{transition:none}}
+  @media print{.fenek-calc-stepnav{display:none!important}}
 </style>

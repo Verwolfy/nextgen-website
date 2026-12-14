@@ -287,8 +287,15 @@ function setupCalculator(){
   function showProducts(){
     const selected=selectionHint||select.value;
     selectionHint='';
+    const query=(one('#fenek-calc-search')?.value||'').trim().toLocaleLowerCase();
+    for(const chip of root.querySelectorAll('[data-fenek-calc-range]')){
+      const active=(chip.dataset.fenekCalcRange||'')===range.value;
+      chip.classList.toggle('is-selected',active);
+      chip.setAttribute('aria-pressed',String(active));
+    }
     select.replaceChildren();
-    for(const p of products.filter(p=>!range.value||p.range===range.value)){
+    for(const p of products.filter(p=>(!range.value||p.range===range.value)
+      &&(!query||[p.name,p.code,p.description].some(text=>String(text||'').toLocaleLowerCase().includes(query)))){
       const opt=document.createElement('option');opt.value=p.slug;
       opt.textContent=p.name;select.append(opt);
     }
@@ -320,6 +327,8 @@ function setupCalculator(){
     detail.hidden=false;detail.href='/'+lang+'/catalogue/'+encodeURIComponent(p.slug)+'/';
     if(/^\/images\/illustrations\/produits\/[a-z0-9-]+\.webp$/.test(p.image)){
       photo.src=p.image;photo.alt=p.name;photo.hidden=false;
+      const resultPhoto=one('#fenek-calc-result-photo');
+      if(resultPhoto){resultPhoto.src=p.image;resultPhoto.alt=p.name;}
     }
     one('#fenek-calc-mode').textContent=mode==='thickness'&&thicknessVariant==='volume'
       ?t.thicknessMethod.volume:t.mode[mode];
@@ -453,6 +462,14 @@ function setupCalculator(){
       one('#fenek-calc-pack-title').textContent=t.pack;
       summary.textContent=p.name+' · '+fmt(calculation.quantity)+' '+calculation.unit
         +' · '+packing.items.map(x=>x.count+' × '+x.format).join(' + ');
+      const assumptionLabel=lang==='fr'?'Hypothèses de calcul':lang==='ar'?'فرضيات الحساب':'Calculation assumptions';
+      const rates=[
+        ['rate',mode==='thickness'?t.fields.rateThickness:data.unit==='L'?t.fields.rateL:t.fields.rateKg],
+        ['volRate',t.fields.volRate],['coats',t.fields.coats],['thickness',t.fields.thickness],
+        ['density',t.fields.density],['waste',t.fields.waste]
+      ].filter(([key])=>data[key]!==undefined)
+        .map(([key,label])=>label+' : '+fmt(data[key]));
+      one('#fenek-calc-hypotheses').textContent=rates.length?assumptionLabel+' · '+rates.join(' · '):'';
       const benchmark=comparableFor(p);
       const resultReference=one('#fenek-calc-result-source');
       resultReference.hidden=!benchmark;
@@ -465,6 +482,19 @@ function setupCalculator(){
       result.hidden=false;status.textContent=t.help;
     }catch{status.textContent=t.invalid;ui.computeInverse();}
   }
+  for(const chip of root.querySelectorAll('[data-fenek-calc-range]')){
+    chip.addEventListener('click',()=>{
+      range.value=chip.dataset.fenekCalcRange||'';
+      range.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+  }
+  one('#fenek-calc-search')?.addEventListener('input',()=>{
+    showProducts();
+    if(select.value){
+      const url=new URL(location.href);url.searchParams.set('produit',select.value);
+      history.replaceState(null,'',url.pathname+url.search);
+    }
+  });
   range.addEventListener('change',()=>{
     showProducts();
     if(select.value){

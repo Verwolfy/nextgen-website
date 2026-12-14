@@ -79,3 +79,22 @@ test('product note follows the chosen catalogue reference in FR AR EN',()=>{
   assert.match(js,/fenek-calc-product-note'\)\.textContent=p\.description/);
   assert.doesNotMatch(page,/<p id="fenek-calc-product-note"[^>]*>\{dict\.help\}/);
 });
+
+test('Chantier Pro visual controls are trilingual and keep the calculator engine unchanged',()=>{
+  const page=read('src/pages/[lang]/calculateur/index.astro');
+  const js=read('public/scripts/fenek-calculator.mjs');
+  const ui=read('public/scripts/fenek-calculator-ui.mjs');
+  for(const marker of ['fenek-calc-stepnav','fenek-calc-search','data-fenek-calc-range',
+    'fenek-calc-result-highlight','fenek-calc-result-photo','fenek-calc-hypotheses',
+    'fenek-calc-inverse','fenek-calc-project-count'])
+    assert.ok(page.includes(marker),'Missing visual control: '+marker);
+  for(const locale of ['fr','ar','en'])assert.match(page,new RegExp(locale+':\\{local:'));
+  assert.match(page,/:global\\(\\.fenek-calc \\.fenek-calc-field select\\)/);
+  assert.match(js,/query=\\(one\\('#fenek-calc-search'\\)/);
+  assert.match(js,/chip\\.setAttribute\\('aria-pressed'/);
+  assert.match(js,/one\\('#fenek-calc-hypotheses'\\)\\.textContent/);
+  assert.match(ui,/projectDetails\\.open=true/);
+  assert.match(page,/<details id="fenek-calc-inverse"/);
+  assert.match(page,/<details id="fenek-calc-project"/);
+  assert.doesNotMatch(js,/supabase\\.from|createClient\\(/);
+});
