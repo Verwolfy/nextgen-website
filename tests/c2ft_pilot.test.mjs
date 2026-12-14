@@ -72,6 +72,6 @@ test('C2FT editorial overlay aligns six images without modifying archived source
   assert.match(source,/'BOND-C2FT':c2ft/);
   assert.match(source,/entry.code==='BOND-C2FT'\) continue/);
   assert.match(overlay,/status:'BROUILLON'/);
-  assert.match(overlay,/sha256:'4c2bb8e1ce1bce422f0c7946de98e53e85191769618234a1d78965bd788eb0a5'/);
+  assert.match(overlay,/sha256:'89ffa256147021903fe3b4785f617975477622ffbe07d189ee9f27b9a147232a'/);
   assert.doesNotMatch(overlay,/[≈~]\s*\d+\s*min/i);
 });

@@ -90,7 +90,7 @@ const c2ft:ReviewedV3Guide={
  code:'BOND-C2FT',
  slug:'fenek-bond-c2ft',
  sprite:'/images/illustrations/application-upgraded/fenek-bond-c2ft-steps.webp',
- sha256:'4c2bb8e1ce1bce422f0c7946de98e53e85191769618234a1d78965bd788eb0a5',
+ sha256:'89ffa256147021903fe3b4785f617975477622ffbe07d189ee9f27b9a147232a',
  status:'BROUILLON',
  steps:[
   {image:1,icon:'brush',
