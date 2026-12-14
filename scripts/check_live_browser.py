@@ -43,7 +43,10 @@ def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
         assert page.locator("#fenek-calc-metrics .fenek-calc-metric").count() == 3
         assert page.locator("#fenek-calc-packages li").count() >= 1
         # The same dimensions must yield a different amount for each trowel/bonding method.
+        # The trowel selector is deliberately under advanced parameters in the UI.
+        page.locator("#fenek-calc-expert").click()
         picker = page.locator("#fenek-calc-application")
+        assert picker.is_visible(), (lang, width, "trowel selector should be visible in advanced mode")
         rate_input = page.locator("#fenek-calc-fields [data-field='rate']")
         observed = []
         for method, expected_rate in (
