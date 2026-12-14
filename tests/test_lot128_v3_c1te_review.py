@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CODE="BOND-C1TE"
 SLUG="fenek-bond-c1te"
-SHA="e306e47fde984f437a37529c4ccccd5aa4458b7fef60d06e598de8d73f232525"
+SHA=next(x["sha256"] for x in json.loads((ROOT/"src/data/fenek-v3-manuals.json").read_text(encoding="utf8")) if x["code"]==CODE)
 
 class C1TE_VisualReview(unittest.TestCase):
     def test_correct_product(self):

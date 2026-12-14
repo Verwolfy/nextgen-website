@@ -76,3 +76,30 @@ L'absence de rupture de style ne vaut **pas validation technique des 300 gestes*
 | PAINT-ENT-L | Continuité photographique observée | Contrôle de spécialité requis | Photographique ; vérifier supports, outillage, conditions de recouvrement et gestes. |
 
 **Revue visuelle : 50/50 planches observées. Reprise technique : non clôturée.**
+
+## Deuxième itération — correction du peignage, contrôles globaux et condition d'arrêt (14/12/2026)
+
+### Corrections visuelles effectivement appliquées sur `main`
+1. BOND-C1T : étape **5** ; la première image régénérée gardait des dents visibles sur la mauvaise arête. Une seconde reprise a retenu la photographie où les dents de l'arête verticale sont visiblement au contact de la colle, avec des sillons horizontaux parallèles. La photographie a été orientée sans inscriptions retournées.
+2. BOND-C1TE : étape **5** ; remplacement par une photographie où les dents et le sens des rainures sont lisibles.
+3. BOND-C2FT : étape **5** ; remplacement par une photographie de peignage au sol ; les intitulés FR/AR/EN des étapes **4–6** ont été réalignés avec les scènes (contrôle de pâte, peignage, pose et vérification).
+4. BOND-C2TE : étape **4** ; remplacement par une photographie de peignage mural, sillons d'un seul sens.
+5. BOND-C2TE-S1 : étape **4** ; remplacement par une photographie de peignage mural, sans retourner aux visuels à bande parasite du premier lot.
+
+Les sources sont stockées sous `scripts/visual-qa-sources/` et non dans le dossier public. Les empreintes des trois manifestes / références statiques sont synchronisées. Le script précédent de quatre planches ne doit plus reconstruire C2TE-S1 à partir d'une source antérieure et défaire son nouveau peignage.
+
+### Grille des quatre critères — conclusion honnête
+| Critère | Ce qui est vérifié | Limite résiduelle |
+|---|---|---|
+| 1. Rupture graphique | Contrôle visuel des 50 planches, contrôle automatisé de texture/contraste/exposition sur les 300 photos ; aucun panneau vide ou schématique évident restant dans ces 50 planches. | FLOW-SP-PF, case 6 : photographie documentaire d'une presse, avec éclairage et environnement différents ; garder une attention sur l'harmonisation de cette case. |
+| 2. Gestes techniques | Cinq vues principales de peignage corrigées ; deux revues rapprochées de C1T. | L'orientation des peignages sur les **dos de carreaux** dans C2TE/C2TE-S1 peut seulement être certifiée par une prise de vue de chantier ou une vérification humaine détaillée de l'opération. |
+| 3. Séquence technique | 50 séquences × 6 examinées ; correction de l'ordre des titres C2FT ; geste d'encollage principal et de pose désormais raccord. | Aucun test d'image ne peut valider les dosages, le protocole d'essai des bétons, le délai d'attente d'étanchéité ou le temps ouvert. Les données FENEK sont à contrôler sur la FT applicable. |
+| 4. Cohérence visuelle de marque | Tenues sombres avec accents verts, photos réelles ou réalistes, format 540×360 par vignette, planche 1620×720 ; 50 fichiers de moins de 250 Ko. | Les textes microscopiques sur sacs/bidons issus des rendus d'origine ne sont **pas une preuve** de fidélité à l'emballage fabricant ; ne pas certifier leur graphisme sans master d'impression. |
+
+### Mesure des passes
+- `docs/illustrations/FENEK_300_PASS_1.json` : **50/50 planches**, **300/300 photos**, **0 alerte pixel** selon les seuils de l'outil.
+- `docs/illustrations/FENEK_300_PASS_2.json` : même résultat.
+- `docs/illustrations/FENEK_300_PASS_3.json` : même résultat.
+- **Condition d'arrêt atteinte : deux passes consécutives sans gain mesurable sur les critères automatiques.** Cela n'équivaudra jamais à deux validations humaines complètes des quatre critères. Ne pas reformuler « 0 alerte pixel » comme « 0 anomalie métier ». Les risques restant à contrôler sont conservés ci-dessus.
+
+Le contrôle a été exécuté sur **main**, sans TinyFish et sans modifier les tables de la base Supabase.

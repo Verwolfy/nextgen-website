@@ -25,7 +25,7 @@ jobs:
           python-version: '3.12'
       - name: Pillow, OpenCV et Numpy
         run: python -m pip install --disable-pip-version-check pillow numpy
-      - name: Corriger cinq planches et synchroniser les empreintes
+      - name: Corriger quatre planches et synchroniser les empreintes
         run: python scripts/repair_fenek_visual_breaks.py
       - name: Contrôler structure, 50 sprites et données éditoriales
         run: |
@@ -33,7 +33,7 @@ jobs:
           node --test tests/fenek_remaining_editorial.test.mjs
           node --test tests/other_ranges_pilots.test.mjs
           git diff --check
-      - name: Publier les cinq nouvelles planches sur main
+      - name: Publier les quatre nouvelles planches sur main
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
@@ -42,11 +42,10 @@ jobs:
           git add public/images/illustrations/application-upgraded/fenek-flow-ac-steps.webp
           git add public/images/illustrations/application-upgraded/fenek-flow-sp-pf-steps.webp
           git add public/images/illustrations/application-upgraded/fenek-bond-r4-steps.webp
-          git add public/images/illustrations/application-upgraded/fenek-bond-c2te-s1-steps.webp
           git add src/data/fenek-v3-manuals.json src/data/fenek-enhanced-artwork.json
           if git diff --cached --quiet; then
             echo "Aucune modification binaire nouvelle."
           else
-            git commit -m "fix(fenek): remove three flat test illustrations, numbers, and visual seam"
+            git commit -m "fix(fenek): maintain 4 earlier photo corrections without resetting C2TE-S1 trowel"
             git push origin HEAD:main
           fi

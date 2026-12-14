@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repair proven visual breaks in five FENEK six-panel photographic sprites.
+"""Repair proven visual breaks in four FENEK six-panel photographic sprites.
 
 Preserves their 3x2 / 1620x720 layout and re-synchronizes the two SHA-256
 manifests. Never fabricates FENEK test results or changes product specifications.
@@ -39,7 +39,6 @@ CODES = {
     "FLOW-AC": "fenek-flow-ac",
     "FLOW-SP-PF": "fenek-flow-sp-pf",
     "BOND-R4": "fenek-bond-r4",
-    "BOND-C2TE-S1": "fenek-bond-c2te-s1",
 }
 
 def frame(image: Image.Image) -> Image.Image:
@@ -150,7 +149,7 @@ def main() -> None:
     patch_hashes(changes)
     for code, newhash in changes.items():
         print(f"UPDATED {code} -> {newhash}")
-    print("Five corrected sprites, identical 3x2 dimensions, two synchronized hash manifests.")
+    print("Four corrected sprites, identical 3x2 dimensions, two synchronized hash manifests.")
 
 if __name__ == "__main__":
     main()

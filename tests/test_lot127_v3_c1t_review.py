@@ -14,7 +14,7 @@ CAT=ROOT/"src/data/catalogue-projets.json"
 COMPONENT=ROOT/"src/components/FenekApplicationGuide.astro"
 MANIFEST=ROOT/"src/data/fenek-v3-reviewed.ts"
 SPRITE=ROOT/"public/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp"
-SHA="3c3736c8e9cc3688c6473d1e9bb9e2a3546841f9060b633f13b11c71206c035a"
+SHA=next(x["sha256"] for x in json.loads((ROOT/"src/data/fenek-v3-manuals.json").read_text(encoding="utf8")) if x["code"]=="BOND-C1T")
 
 class V3_C1T_Quality(unittest.TestCase):
     def test_canonical_identity_and_guardrails(self):
