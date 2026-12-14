@@ -322,6 +322,10 @@ function setupCalculator(){
     one('#fenek-calc-form').hidden=true;
     result.hidden=true;feedback.textContent='';
     one('#fenek-calc-result-source').hidden=true;
+    // A search yielding no products must not retain the previous product's
+    // technical source (or an outdated external link).
+    sourceBox.hidden=true;
+    sourceLink.removeAttribute('href');
     const p=products.find(p=>p.slug===select.value);
     panel.replaceChildren();
     photo.hidden=true;

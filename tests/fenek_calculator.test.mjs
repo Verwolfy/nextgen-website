@@ -214,3 +214,13 @@ test('switching from a calculable product to an unsupported reference immediatel
   assert.equal(modeForProduct(converted(byCode('FLOW-CI'))),'unsupported');
   assert.equal(modeForProduct(converted(byCode('PROOF-EP-ANC'))),'unsupported');
 });
+
+test('a zero-result product search clears the prior manufacturer source and form',()=>{
+  const code=src('public/scripts/fenek-calculator.mjs');
+  const at=code.indexOf('function showMode(){');
+  const missing=code.indexOf('if(!p){status.textContent=t.none;',at);
+  const form=code.indexOf("one('#fenek-calc-form').hidden=true;",at);
+  const source=code.indexOf('sourceBox.hidden=true;',at);
+  const link=code.indexOf("sourceLink.removeAttribute('href');",at);
+  assert.ok(at>=0&&form>at&&source>form&&link>source&&missing>link);
+});
