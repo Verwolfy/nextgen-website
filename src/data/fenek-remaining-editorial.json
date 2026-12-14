@@ -653,15 +653,14 @@
       "6": "tileAfter"
     },
     "PROOF-PU-1K": {
-      "2": "membraneRoll",
-      "4": "prime",
+      "2": "prime",
+      "4": "membraneRoll",
       "5": "reinforce",
       "6": "membraneRoll"
     },
     "PROOF-ACR-RF": {
-      "2": "membraneRoll",
-      "4": "reinforce",
-      "5": "membraneRoll"
+      "2": "prime",
+      "4": "reinforce"
     },
     "PROOF-EP-SB": {
       "2": "platePrep"
