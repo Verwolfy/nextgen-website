@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           python -m unittest discover -s tests -p test_fenek_photo_continuity.py -v
-          node --test tests/c1t_pilot.test.mjs tests/c1te_pilot.test.mjs tests/c2ft_pilot.test.mjs tests/c2te_pilot.test.mjs tests/c2tes1_pilot.test.mjs
+          node --test tests/c1t_pilot.test.mjs tests/c1te_pilot.test.mjs tests/c2ft_pilot.test.mjs tests/c2te_pilot.test.mjs tests/c2tes1_pilot.test.mjs tests/fenek_remaining_editorial.test.mjs
           python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_1.json
           python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_2.json
           python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_3.json

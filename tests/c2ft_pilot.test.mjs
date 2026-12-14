@@ -65,13 +65,13 @@ test('C2FT editorial overlay aligns six images without modifying archived source
     'Nettoyer et vérifier le support',
     'Incorporer la poudre à l’eau préparée',
     'Malaxer jusqu’à homogénéité',
-    'Étaler la colle avec une spatule crantée',
-    'Poser et presser les carreaux',
-    'Contrôler l’alignement et la planéité'
+    'Contrôler la pâte préparée',
+    'Peigner la colle avec une spatule crantée',
+    'Poser, presser et contrôler les carreaux'
   ])assert.ok(overlay.includes(label),label);
   assert.match(source,/'BOND-C2FT':c2ft/);
   assert.match(source,/entry.code==='BOND-C2FT'\) continue/);
   assert.match(overlay,/status:'BROUILLON'/);
-  assert.match(overlay,/sha256:'89ffa256147021903fe3b4785f617975477622ffbe07d189ee9f27b9a147232a'/);
+  assert.ok(overlay.includes("sha256:'"+archived.sha256+"'"),'C2FT sprite hash must match the live 50-row manifest');
   assert.doesNotMatch(overlay,/[≈~]\s*\d+\s*min/i);
 });

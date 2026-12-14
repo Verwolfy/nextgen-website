@@ -77,13 +77,14 @@ const c1te:ReviewedV3Guide={
 };
 
 /**
- * C2FT / C1TE: six SOURCE illustrations have strictly identical RGB pixels
+ * C2FT / C1TE: the original SOURCE illustrations have strictly identical RGB pixels
  * in rows [0..1589] of every 2048×2048 PNG; only the embedded AR/FR captions
  * (from row 1590) differ. Proof: SHA-256 of concatenated six RGB crops:
  * 6ea7fb90b80a57a5b0f293ba95e79afea2063765d5e2601563ca974758c0d321.
- * Reuse the already reviewed 6-panel bitmap ONLY with embedded captions cropped;
- * titles below come from C2FT's own legends.csv. Replace by its own full-res
- * assets when the binary upload is available. Never infer C2FT working times.
+ * The source archive is kept for provenance; the current published six-panel
+ * WebP has a distinct correctly oriented combing photo in stage 5. Captions are
+ * product-specific and match each observed stage. Do not revert to the original
+ * duplicated SOURCE images. Historical note from the binary upload is available. Never infer C2FT working times.
  */
 // Editorial overlay for C2FT: align captions to actual existing panel contents.
 // Source descriptions/titles in fenek-v3-manuals.json remain unchanged for provenance.
@@ -103,15 +104,16 @@ const c2ft:ReviewedV3Guide={
   {image:3,icon:'check',
     title:l('Malaxer jusqu’à homogénéité','خلط الملاط حتى يصبح متجانساً','Mix to a uniform consistency'),
     description:l('Malaxer avec un outil adapté pour obtenir une pâte homogène, en respectant la méthode et les délais propres au C2FT.','اخلط باستخدام أداة مناسبة للحصول على عجينة متجانسة، مع احترام طريقة التحضير والأوقات المحددة للمنتج C2FT.','Use a suitable mixer to obtain a uniform paste, following the C2FT-specific method and timing.')},
-  {image:4,icon:'trowel',
-    title:l('Étaler la colle avec une spatule crantée','فرد اللاصق باستخدام مالج مسنن','Spread adhesive with a notched trowel'),
-    description:l('Former des sillons réguliers avec un peigne adapté aux carreaux et au support. Ne préparer que la surface compatible avec le temps ouvert confirmé.','شكّل أخاديد منتظمة بمالج مسنن مناسب للبلاط والسطح. لا تفرد إلا مساحة يمكن تبليطها ضمن الزمن المفتوح المحدد.','Form regular adhesive ridges with a notch suited to the tile and substrate. Spread only the area that can be tiled within the confirmed open time.')},
-  {image:5,icon:'tile',
-    title:l('Poser et presser les carreaux','تركيب البلاط والضغط عليه','Set and press the tiles'),
-    description:l('Positionner les carreaux et les presser dans la colle fraîche dans le délai de pose prévu par la fiche technique.','ضع البلاط واضغطه في اللاصق الطري خلال مدة التركيب المحددة في النشرة الفنية.','Position and press the tiles into fresh adhesive within the placing time specified in the technical sheet.')},
-  {image:6,icon:'level',
-    title:l('Contrôler l’alignement et la planéité','فحص محاذاة البلاط واستوائه','Check alignment and flatness'),
-    description:l('Vérifier les joints, l’alignement et la planéité à l’aide d’un niveau ; contrôler également le transfert de colle selon la procédure prévue.','تحقق من الفواصل والمحاذاة والاستواء باستخدام ميزان مناسب، وافحص انتقال اللاصق وفق طريقة العمل المقررة.','Check joints, alignment and flatness with a suitable level; also verify adhesive transfer using the prescribed method.')}
+  {image:4,icon:'check',
+    title:l('Contrôler la pâte préparée','التحقق من قوام اللاصق المحضّر','Check the prepared adhesive'),
+    description:l('Vérifier visuellement une pâte homogène et utilisable sans inventer de valeur de consistance ; respecter la méthode de préparation propre au C2FT.','تحقق بصرياً من تجانس معجون اللاصق وصلاحيته للاستعمال دون افتراض قيم غير مقاسة، مع اتباع طريقة تحضير C2FT.','Visually check a uniform, workable adhesive without inventing consistency values; follow the C2FT preparation method.')},
+  {image:5,icon:'trowel',
+    title:l('Peigner la colle avec une spatule crantée','تمشيط اللاصق بمالج مسنن','Comb adhesive using a notched trowel'),
+    description:l('Engager la colle avec la face lisse, puis peigner au bord cranté réellement en contact, en sillons droits et parallèles dans un seul sens.','افرد اللاصق بالحافة الملساء أولاً ثم مشّطه بالحافة المسننة الملامسة للمادة بخطوط مستقيمة متوازية وفي اتجاه واحد.','Key in adhesive with the flat edge, then comb with the notched edge in actual contact, creating straight parallel ridges in a single direction.')},
+  {image:6,icon:'tile',
+    title:l('Poser, presser et contrôler les carreaux','تركيب البلاط والضغط عليه والتحقق منه','Set, press and check the tiles'),
+    description:l('Poser sur la colle fraîche, presser et déplacer les carreaux transversalement aux sillons pour les écraser ; contrôler l’alignement et le transfert de colle.','ضع البلاط في اللاصق الطري واضغط عليه وحركه عمودياً على الخطوط لدمجها، ثم تحقق من المحاذاة وانتقال اللاصق.','Set tiles in fresh adhesive, press and shift them across the ridges to collapse them, then check alignment and adhesive transfer.')}
+
  ]
 };
 
