@@ -1,0 +1,69 @@
+# Audit du calculateur FENEK — 50 références (14 décembre 2026)
+
+## Règle de preuve
+**20 valeurs standard ajoutées** sont appuyées par des rendements, rapports de mélange ou plages de dosage publiés par des fabricants **d'autres marques**. Elles sont des hypothèses d'estimation, **pas des mesures certifiées FENEK**. Les 23 références existantes restent des références comparables préalablement sourcées. Les 7 autres références ne doivent jamais recevoir un coefficient inventé : six sont bloquées, une (PU-SEAL) est calculée géométriquement.
+
+Les modes sont exprimés en kg/m²/couche, kg/m²/mm, L/m² pour une barbotine d'1 mm, L/100 kg de liant ou mL de joint. Le code distingue les unités; les mélanges béton nécessitent toujours volume et teneur en ciment. Les kits CM-O2P et EP-PRIM sont traités comme ensembles indivisibles de 30 kg et 13 kg seulement, lorsque leurs **deux masses sont explicitement présentes dans le catalogue**, sans valider le ratio de mélange FENEK.
+
+Le nombre de couches prérempli est une hypothèse de comparaison modifiable (2 pour CM-O2P, PU-1K, certains produits PAINT ; 1 pour un primaire et barbotine). Marge de chantier initiale 0 %, modifiable jusqu'à 50 %. **Pour la pose réelle, la Fiche Technique propre à FENEK prévaut et la formulation doit être qualifiée en laboratoire.**
+
+## Matrice de traçabilité complète
+| Référence | Statut | Valeur dans le calculateur | Source, destination et limites |
+|---|---|---|---|
+| BOND-C1T | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-C1TE | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-C2FT | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-C2TE | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-C2TE-S1 | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-CG1 | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-CG2WA | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-CT-C25-F5 | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-GP-CSII | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-GR-HR | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-M10 | **Standard comparable sourcé** | rate=1.85 | [Lafarge Mortier prêt à l’emploi](https://www.lafarge.fr/mortier-et-beton-prets-a-emploi-pour-petits-travaux-courants-de-maconnerie) — 25 kg de poudre pour ~13,5 L de mortier préparé, équivalence volumique ~1,85 kg/L; ne prouve pas la classe M10 |
+| BOND-M5 | **Standard comparable sourcé** | rate=1.85 | [Lafarge Mortier prêt à l’emploi](https://www.lafarge.fr/mortier-et-beton-prets-a-emploi-pour-petits-travaux-courants-de-maconnerie) — 25 kg de poudre pour ~13,5 L de mortier préparé, équivalence volumique ~1,85 kg/L; ne prouve pas la classe M5 |
+| BOND-OC-CSIII | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-R2 | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-R3 | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| BOND-R4 | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| FLOW-AC | **Standard comparable sourcé** | dose=0.73 | [SikaRapid-3](https://gbr.sika.com/en/construction/concrete/admixtures-for-precast/accelerators/sikarapid-3.html) — Dose calculée : 1 % en masse de liant à densité 1,37 kg/L (~0,73 L/100 kg), dans la plage 0,5–3 % massique ; essais de compatibilité obligatoires |
+| FLOW-AE | **Standard comparable sourcé** | dose=0.1 | [Sika AIR](https://usa.sika.com/en/construction-products/concrete/concrete-admixtures/durability-enhancement/air-entrainers/sika-air.html) — 0,10 L/100 kg dans la plage fabricant 0,007–0,400 L/100 kg ; taux d'air à mesurer sur gâchée d'essai |
+| FLOW-CI | **Étude technique requise** | Pas de coefficient universel validé | Inhibiteur de corrosion : prescription liée à la teneur en chlorures, à l'exposition et à la nature des armatures ; pas de dose L/100 kg universelle vérifiable. |
+| FLOW-CURE | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| FLOW-LAT | **Standard comparable sourcé** | rate=0.12 | [SikaLatex-360](https://fra.sika.com/fr/construction/tp-voirie-genie-civil/assainissement/sikalatex-360.html) — Barbotine d'accrochage d'épaisseur 1 mm UNIQUEMENT : 0,120 L/m²/mm ; pas un rendement pour mortier adjuvanté |
+| FLOW-RT | **Standard comparable sourcé** | dose=0.255 | [SikaCem Retardateur](https://fra.sika.com/fr/construction/adjuvants-additifs-betons/adjuvants/retardateurs/sikacem-retardateur.html) — 0,3 % massique / densité 1,175 kg/L = 0,255 L/100 kg ; dosage réel dépend de la température et d'essais de prise |
+| FLOW-SP-HR | **Standard comparable sourcé** | dose=0.8 | [Sika ViscoCrete-8590](https://vnm.sika.com/en/construction/concrete-admixtures/precast/super-plasticizers/sika-viscocrete-8590.html) — 0,8 L/100 kg de liant, plage fabricant 0,5–2,0 L/100 kg ; réduction d'eau à qualifier par essais |
+| FLOW-SP-PF | **Standard comparable sourcé** | dose=1 | [Sika ViscoCrete-8590](https://vnm.sika.com/en/construction/concrete-admixtures/precast/super-plasticizers/sika-viscocrete-8590.html) — Préfabriqué : 1,0 L/100 kg, au milieu de la plage fabricant 0,8–1,2 L/100 kg pour éléments centrifugés; essais requis |
+| FLOW-SP-RT | **Standard comparable sourcé** | dose=1 | [Sika ViscoCrete-1050 SA](https://gcc.sika.com/en/construction/concrete/water-reducers/pce-based-super-plasticizers/sika-viscocrete-1050sa.html) — 1 L/100 kg de liant, plage fabricant 0,5–2,0 L/100 kg ; ouvrabilité et compatibilité à vérifier sur béton |
+| FLOW-VMA | **Standard comparable sourcé** | dose=0.25 | [Sika Stabilizer-4 R](https://can.sika.com/fr/construction/adjuvants-pour-beton/adjuvants-pour-applicationsspeciales/adjuvants-modificateursdeviscositeapplications-sous-marines/sika-stabilizer-4r.html) — 0,25 L/100 kg dans plage fabricant 0,065–0,455 L/100 kg ; stabilité à vérifier sur béton |
+| FLOW-WP | **Standard comparable sourcé** | dose=1 | [Hydrofuge Sika Liquide](https://fra.sika.com/fr/construction/adjuvants-additifs-betons/adjuvants/hydrofuges-masse/hydrofuge-sika-liquide.html) — 1,0 L/100 kg de ciment au sein de la plage fabricant 0,7–2,0 L/100 kg; absorption et perméabilité à tester |
+| FLOW-WR-N | **Standard comparable sourcé** | dose=0.5 | [SikaPlast V-210](https://zaf.sika.com/en/construction-chemicalsolutions/concrete-admixtures/concrete-technologies/sika-watertight-concrete/water-reducer/sikaplast-v-210.html) — 0,5 L/100 kg au sein de la plage fabricant 0,2–0,8 L/100 kg ; essais réducteur d'eau nécessaires |
+| PAINT-ENT-L | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PAINT-FAC-EL | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PAINT-FAC-M | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PAINT-FAC-SX | **Standard comparable sourcé** | rate=0.225 | [Zolpan Ermocryl Siloxane](https://www.zolpan.fr/catalogue-produits/peintures/facade-et-ite/peintures-classe-d2/ermocryl-siloxane) — Rendement 4–5 m²/kg/couche, valeur médiane ~0,225 kg/m²/couche sur fond lisse; hors qualification FENEK |
+| PAINT-INT-M | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PAINT-INT-S | **Standard comparable sourcé** | rate=0.133 | [Zolpan Ermocryl Satin](https://www.zolpan.fr/catalogue-produits/peintures/interieur/peintures-satinees/ermocryl-satin) — Rendement 7–8 m²/kg/couche, environ 0,133 kg/m²/couche sur support préparé |
+| PAINT-INT-WA | **Standard comparable sourcé** | rate=0.133 | [Zolpan Ermocryl Satin](https://www.zolpan.fr/catalogue-produits/peintures/interieur/peintures-satinees/ermocryl-satin) — Comparable peinture acrylique satinée : 7–8 m²/kg/couche; aucune classe de lessivabilité ou d'abrasion humide FENEK validée |
+| PAINT-PRIM-A | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PAINT-PRIM-FX | **Standard comparable sourcé** | rate=0.11 | [Sikagard-552 W Aquaprimer](https://fra.sika.com/fr/construction/nettoyage-protection/protection-exterieure-ouvrages-beton/sikagard-552-w-aquaprimer.html) — Primaire aqueux : milieu de plage 0,10–0,12 kg/m² ; ne certifie pas le pouvoir fixant FENEK |
+| PAINT-SOL-A | **Standard comparable sourcé** | rate=0.25 | [Sikafloor Garage](https://fra.sika.com/fr/construction/preparation-supports-collage-revetements/revetement-de-solsetbalcons/sikafloor-garage.html) — Revêtement filmogène lisse : point médian 0,20–0,30 kg/m²/couche; ne valide pas le classement trafic FENEK |
+| PAINT-TXT-F | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PROOF-ACR-RF | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PROOF-CM-O1P | **Comparatif existant** | Source produit comparable préexistante | Consommation sourcée dans fenek-comparables.mjs ; contrôle produit fabricant FENEK restant à faire |
+| PROOF-CM-O2P | **Standard comparable sourcé** | rate=1.5 | [Sikalastic-155](https://fra.sika.com/fr/construction/preparation-supports-collage-revetements/pose-carrelage/sikalastic-155.html) — Système bicomposant 20+10 kg : 2,7–3 kg/m² pour DEUX couches; 1,5 kg/m²/couche de comparaison, classement O2/P FENEK non inféré |
+| PROOF-EP-ANC | **Étude technique requise** | Pas de coefficient universel validé | Scellement chimique structurel : quantité par trou, diamètre/profondeur et homologation d'ancrage ; calcul séparé requis. |
+| PROOF-EP-INJ | **Étude technique requise** | Pas de coefficient universel validé | Injection de fissure : quantité dépend du réseau, de la porosité et des pertes, non de la surface. |
+| PROOF-EP-PRIM | **Standard comparable sourcé** | rate=0.4 | [Sikafloor-150 Plus](https://fra.sika.com/fr/construction/sols-coules/solutions-parkings-helistations/sikafloor-150-plus.html) — Primaire époxy comparatif 0,3–0,5 kg/m²/couche; le ratio des deux composants FENEK doit être confirmé |
+| PROOF-EP-SB | **Étude technique requise** | Pas de coefficient universel validé | Collage structurel : ratio et géométrie de joint à valider selon le système et l'emploi. |
+| PROOF-EP-SR | **Étude technique requise** | Pas de coefficient universel validé | Revêtement de sol époxy autolissant : filler/quartz et épaisseur modifient le rendement résine ; non extrapolable du kit seul. |
+| PROOF-PU-1K | **Standard comparable sourcé** | rate=1.4 | [Sikalastic-612](https://mar.sika.com/fr/construction/toitures/etancheite-liquide/sikalastic-612.html) — Membrane liquide mono-PU comparable : ≥1,4 kg/m² en couche de base et ≥1,4 kg/m² en finition, primaire et renfort selon procédé |
+| PROOF-PU-INJ | **Étude technique requise** | Pas de coefficient universel validé | Injection PU réactive à l'eau : expansion, volume de vides et conditions d'injection non définis. |
+| PROOF-PU-SEAL | **Calcul géométrique** | m × mm × mm → mL | Mastic joint : aucun coefficient nécessaire ; calcul géométrique longueur × largeur × profondeur et cartouches de 300 mL. |
+
+## Tests et protections
+- Recherche des 50 codes et exhaustivité 43 comparables + 6 bloquées + 1 joint linéaire.
+- En admix béton, `dose` doit être en **L/100 kg de liant** ; pas de conversion depuis un % massique sans densité documentée.
+- Les deux kits 20+10 et 10+3 kg sont autorisés uniquement pour les deux codes cités ; les kits d'injection et les adhésifs structurels demeurent bloqués.
+- Les quatre méthodes de mortier-colle demeurent connectées aux consommations et au nombre de conditionnements.
+- Audit technique source/usage distinct du contrôle navigateur, du build et de la publication en production.

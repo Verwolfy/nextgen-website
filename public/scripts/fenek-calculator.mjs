@@ -15,8 +15,9 @@ export function modeForProduct(product){
   if(/^BOND-CG[12]/.test(code))return 'grout';
   if(/^BOND-/.test(code)&&!/^BOND-C[12]/.test(code))return 'thickness';
   if(code==='PROOF-PU-SEAL')return 'linear';
+  if(code==='PROOF-CM-O2P'||code==='PROOF-EP-PRIM'||code==='FLOW-LAT')return 'surface';
+  if(code==='FLOW-CI')return 'unsupported';
   if(/^PROOF-(EP|PU)-/.test(code)&&code!=='PROOF-PU-1K')return 'unsupported';
-  if(code==='PROOF-CM-O2P')return 'unsupported';
   if(/^PAINT-ENT-/.test(code))return 'thickness';
   if(code==='FLOW-CURE')return 'surface';
   return rangeModes[product?.range]||'unsupported';
@@ -96,7 +97,16 @@ export function packageOptions(product){
     let unit=null,capacity=null;
     // A resin kit is indivisible and its total usable yield/ratiometry has
     // not yet been qualified. Do NOT guess from component labels.
-    if(/^(Kit|طقم)/i.test(rawFormat)||item?.type==='KIT')continue;
+    if(/^(Kit|طقم)/i.test(rawFormat)||item?.type==='KIT'){
+      // Only these two catalogue kits contain TWO explicit masses and a
+      // documented analogous complete-kit yield. Other kits stay unquantified.
+      if(!['PROOF-CM-O2P','PROOF-EP-PRIM'].includes(product.code))continue;
+      const constituents=[...rawFormat.matchAll(/(\d+(?:[.,]\d+)?)\s*kg\b/gi)]
+        .map(match=>Number(match[1].replace(',','.')));
+      if(constituents.length===2&&constituents.every(x=>finitePositive(x,1e5)))
+        options.push({format,unit:'kg',capacity:constituents[0]+constituents[1]});
+      continue;
+    }
     if(Number.isFinite(mass)&&mass>0&&mass<100000){
       unit='kg';capacity=mass;
     }else if(/\b(?:bidon|f[uû]t|ibc)\s*(\d+(?:[.,]\d+)?)\s*l\b/i.test(rawFormat)){
@@ -195,7 +205,7 @@ function setupCalculator(){
         tileWidth:'Largeur du carreau (mm)',gap:'Largeur du joint (mm)',
         depth:'Profondeur du joint (mm)',density:'Masse volumique utilisée (kg/L)',
         length:'Longueur totale des joints (m)',concrete:'Volume de béton (m³)',
-        binder:'Dosage ciment/liant (kg/m³)',dose:'Dose déclarée du produit (L/100 kg de liant)',
+        binder:'Dosage ciment/liant (kg/m³)',dose:'Dose de référence utilisée (L/100 kg de liant)',
         waste:'Marge chantier (%)'},
       reference:'Consommation de référence · produit comparable',openSource:'Voir la source fabricant',
       help:'Estimation établie d’après les dimensions et les paramètres affichés. Les conditionnements dépendent des formats indiqués au catalogue.',
@@ -218,7 +228,7 @@ function setupCalculator(){
         tileWidth:'عرض البلاطة (مم)',gap:'عرض الفاصل (مم)',
         depth:'عمق الفاصل (مم)',density:'الكثافة المستخدمة (كغ/لتر)',
         length:'طول الفواصل الكلي (م)',concrete:'حجم الخرسانة (م³)',
-        binder:'كمية الإسمنت/الرابط (كغ/م³)',dose:'جرعة المنتج المدخلة (لتر/100 كغ رابط)',
+        binder:'كمية الإسمنت/الرابط (كغ/م³)',dose:'الجرعة المرجعية المستخدمة (لتر/100 كغ رابط)',
         waste:'هامش المشروع (%)'},
       reference:'معدل استهلاك مرجعي · منتج مماثل',openSource:'المصدر التقني للشركة المصنعة',
       help:'التقدير مبني على القياسات والمعايير المعروضة. العبوات حسب الصيغ الواردة في الكتالوج.',
@@ -240,7 +250,7 @@ function setupCalculator(){
         tileLength:'Tile length (mm)',tileWidth:'Tile width (mm)',gap:'Joint width (mm)',
         depth:'Joint depth (mm)',density:'Density used (kg/L)',
         length:'Total joint length (m)',concrete:'Concrete volume (m³)',
-        binder:'Binder content (kg/m³)',dose:'Entered product dose (L/100 kg binder)',
+        binder:'Binder content (kg/m³)',dose:'Reference dose used (L/100 kg binder)',
         waste:'Site allowance (%)'},
       reference:'Reference consumption · comparable product',openSource:'Manufacturer source',
       help:'Estimate based on the displayed site dimensions and parameters. Packs correspond to listed catalogue formats.',
@@ -401,7 +411,7 @@ function setupCalculator(){
     if(mode==='surface'){
       fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,
         {max:1e5,value:benchmark?.rate}));
-      const coats=benchmark&&['PROOF-ACR-RF','PROOF-CM-O1P','PAINT-FAC-EL','PAINT-FAC-M','PAINT-INT-M'].includes(p.code)?2:1;
+      const coats=benchmark&&['PROOF-ACR-RF','PROOF-CM-O1P','PROOF-CM-O2P','PROOF-PU-1K','PAINT-FAC-EL','PAINT-FAC-M','PAINT-FAC-SX','PAINT-INT-M','PAINT-INT-S','PAINT-INT-WA'].includes(p.code)?2:1;
       const coatField=field('coats',t.fields.coats,{min:1,max:10,step:1,value:coats});
       coatField.classList.add('fenek-calc-coat-field');
       const coatHint=document.createElement('small');coatHint.className='fenek-calc-coats-hint';
@@ -430,7 +440,7 @@ function setupCalculator(){
     }else if(mode==='admixture'){
       fields.push(field('concrete',t.fields.concrete,{max:1e6}));
       fields.push(field('binder',t.fields.binder,{max:1500}));
-      fields.push(field('dose',t.fields.dose,{max:1000}));
+      fields.push(field('dose',t.fields.dose,{max:1000,value:benchmark?.dose}));
     }
     fields.push(field('waste',t.fields.waste,{min:0,max:50,step:1,value:0}));
     panel.append(...fields);
@@ -492,7 +502,7 @@ function setupCalculator(){
       const assumptionLabel=lang==='fr'?'Hypothèses de calcul':lang==='ar'?'فرضيات الحساب':'Calculation assumptions';
       const rates=[
         ['rate',mode==='thickness'?t.fields.rateThickness:data.unit==='L'?t.fields.rateL:t.fields.rateKg],
-        ['volRate',t.fields.volRate],['coats',t.fields.coats],['thickness',t.fields.thickness],
+        ['volRate',t.fields.volRate],['dose',t.fields.dose],['coats',t.fields.coats],['thickness',t.fields.thickness],
         ['density',t.fields.density],['waste',t.fields.waste]
       ].filter(([key])=>data[key]!==undefined)
         .map(([key,label])=>label+' : '+fmt(data[key]));
