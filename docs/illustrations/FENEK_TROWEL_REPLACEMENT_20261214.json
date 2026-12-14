@@ -1,0 +1,83 @@
+{
+  "origin_commit": "473cf1196e9cb1bc5237e6d5c71c0823545ab9eb",
+  "status": "image_replacements_applied",
+  "scope": "five precise tile adhesive combing photo frames; other 295 untouched in content before re-encoding",
+  "limitations": "photographic review is not proof of validated FENEK mix ratios, coverage or laboratory performance",
+  "replacements": [
+    {
+      "code": "BOND-C1T",
+      "step": 5,
+      "file": "public/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp",
+      "sha256": "2719bccddbde432c45c4b12b609e4c1a12fa3421e5e0abf2a6238311922f7a19",
+      "bytes": 202162,
+      "quality": 84,
+      "technical": {
+        "source": "generated close-up subject to visual QA",
+        "notched_edge_visible": true,
+        "straight_parallel_ridges": true,
+        "subject": "notched mortar combing",
+        "does_not_claim_product_performance": true
+      }
+    },
+    {
+      "code": "BOND-C1TE",
+      "step": 5,
+      "file": "public/images/illustrations/application-upgraded/fenek-bond-c1te-steps.webp",
+      "sha256": "41778fe0951f724d972f1d2b62e60d9d44df31fd18479ec565d31b13e0d82c43",
+      "bytes": 215870,
+      "quality": 84,
+      "technical": {
+        "source": "generated close-up subject to visual QA",
+        "notched_edge_visible": true,
+        "straight_parallel_ridges": true,
+        "subject": "notched mortar combing",
+        "does_not_claim_product_performance": true
+      }
+    },
+    {
+      "code": "BOND-C2FT",
+      "step": 5,
+      "file": "public/images/illustrations/application-upgraded/fenek-bond-c2ft-steps.webp",
+      "sha256": "7e06d405f61db7ca4e3ca42fa5e0e1acd249972dc7e44ea24f57f6f1619d42a0",
+      "bytes": 135828,
+      "quality": 84,
+      "technical": {
+        "source": "generated close-up subject to visual QA",
+        "notched_edge_visible": true,
+        "straight_parallel_ridges": true,
+        "subject": "notched mortar combing",
+        "does_not_claim_product_performance": true
+      }
+    },
+    {
+      "code": "BOND-C2TE",
+      "step": 4,
+      "file": "public/images/illustrations/application-upgraded/fenek-bond-c2te-steps.webp",
+      "sha256": "2633de65dfb5fd76a4af9f183fbadebe65e814578b550063416709c439208e64",
+      "bytes": 220946,
+      "quality": 84,
+      "technical": {
+        "source": "generated close-up subject to visual QA",
+        "notched_edge_visible": true,
+        "straight_parallel_ridges": true,
+        "subject": "notched mortar combing",
+        "does_not_claim_product_performance": true
+      }
+    },
+    {
+      "code": "BOND-C2TE-S1",
+      "step": 4,
+      "file": "public/images/illustrations/application-upgraded/fenek-bond-c2te-s1-steps.webp",
+      "sha256": "f56dfc115617b207c20e653406462daa3230c888e0506ed83b36037d85f8917a",
+      "bytes": 171080,
+      "quality": 84,
+      "technical": {
+        "source": "generated close-up subject to visual QA",
+        "notched_edge_visible": true,
+        "straight_parallel_ridges": true,
+        "subject": "notched mortar combing",
+        "does_not_claim_product_performance": true
+      }
+    }
+  ]
+}

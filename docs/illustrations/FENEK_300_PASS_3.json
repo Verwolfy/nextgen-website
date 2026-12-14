@@ -1,0 +1,3662 @@
+{
+  "scope": "50 six-panel sprites; 300 pixel samples",
+  "qa_disclaimer": "Pixel metrics cannot verify hand grip, correct trowel geometry, EPI, mix ratios, or labels; qualitative visual inspection remains necessary.",
+  "counts": {
+    "products": 50,
+    "panels": 300,
+    "warnings": 0
+  },
+  "warnings": [],
+  "products": [
+    {
+      "code": "BOND-C1T",
+      "size": 202162,
+      "sha256": "2719bccddbde432c45c4b12b609e4c1a12fa3421e5e0abf2a6238311922f7a19",
+      "panels": [
+        {
+          "unique_colors": 5767,
+          "luminance": 120.91,
+          "contrast": 61.49,
+          "edge": 45.94,
+          "rgb_mean": [
+            127.15,
+            119.8,
+            110.34
+          ]
+        },
+        {
+          "unique_colors": 5621,
+          "luminance": 110.71,
+          "contrast": 71.46,
+          "edge": 43.52,
+          "rgb_mean": [
+            109.64,
+            111.04,
+            111.83
+          ]
+        },
+        {
+          "unique_colors": 5670,
+          "luminance": 103.88,
+          "contrast": 59.06,
+          "edge": 43.26,
+          "rgb_mean": [
+            106.9,
+            103.15,
+            99.77
+          ]
+        },
+        {
+          "unique_colors": 5162,
+          "luminance": 85.43,
+          "contrast": 53.95,
+          "edge": 34.36,
+          "rgb_mean": [
+            85.76,
+            84.48,
+            89.51
+          ]
+        },
+        {
+          "unique_colors": 5255,
+          "luminance": 111.43,
+          "contrast": 57.52,
+          "edge": 61.51,
+          "rgb_mean": [
+            116.39,
+            109.83,
+            106.62
+          ]
+        },
+        {
+          "unique_colors": 5426,
+          "luminance": 160.02,
+          "contrast": 53.45,
+          "edge": 45.17,
+          "rgb_mean": [
+            170.21,
+            156.8,
+            149.91
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-C1TE",
+      "size": 215870,
+      "sha256": "41778fe0951f724d972f1d2b62e60d9d44df31fd18479ec565d31b13e0d82c43",
+      "panels": [
+        {
+          "unique_colors": 5230,
+          "luminance": 136.58,
+          "contrast": 48.47,
+          "edge": 41.77,
+          "rgb_mean": [
+            140.06,
+            135.63,
+            132.29
+          ]
+        },
+        {
+          "unique_colors": 5850,
+          "luminance": 104.65,
+          "contrast": 67.19,
+          "edge": 47.76,
+          "rgb_mean": [
+            100.97,
+            106.51,
+            104.68
+          ]
+        },
+        {
+          "unique_colors": 5497,
+          "luminance": 96.35,
+          "contrast": 58.99,
+          "edge": 45.01,
+          "rgb_mean": [
+            94.98,
+            96.78,
+            97.6
+          ]
+        },
+        {
+          "unique_colors": 5156,
+          "luminance": 85.46,
+          "contrast": 53.95,
+          "edge": 34.27,
+          "rgb_mean": [
+            85.86,
+            84.46,
+            89.64
+          ]
+        },
+        {
+          "unique_colors": 4398,
+          "luminance": 103.37,
+          "contrast": 48.94,
+          "edge": 59.95,
+          "rgb_mean": [
+            106.11,
+            102.85,
+            99.09
+          ]
+        },
+        {
+          "unique_colors": 5086,
+          "luminance": 150.78,
+          "contrast": 50.71,
+          "edge": 44.84,
+          "rgb_mean": [
+            162.28,
+            147.47,
+            137.8
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-C2TE",
+      "size": 220946,
+      "sha256": "2633de65dfb5fd76a4af9f183fbadebe65e814578b550063416709c439208e64",
+      "panels": [
+        {
+          "unique_colors": 5389,
+          "luminance": 138.1,
+          "contrast": 61.68,
+          "edge": 39.98,
+          "rgb_mean": [
+            142.42,
+            137.12,
+            131.92
+          ]
+        },
+        {
+          "unique_colors": 5952,
+          "luminance": 115.6,
+          "contrast": 67.36,
+          "edge": 48.09,
+          "rgb_mean": [
+            112.77,
+            118.09,
+            110.19
+          ]
+        },
+        {
+          "unique_colors": 5355,
+          "luminance": 117.2,
+          "contrast": 60.94,
+          "edge": 44.01,
+          "rgb_mean": [
+            118.98,
+            117.62,
+            110.44
+          ]
+        },
+        {
+          "unique_colors": 4437,
+          "luminance": 120.07,
+          "contrast": 51.16,
+          "edge": 56.12,
+          "rgb_mean": [
+            124.37,
+            119.46,
+            112.26
+          ]
+        },
+        {
+          "unique_colors": 5117,
+          "luminance": 125.33,
+          "contrast": 55.37,
+          "edge": 41.0,
+          "rgb_mean": [
+            129.44,
+            124.61,
+            118.32
+          ]
+        },
+        {
+          "unique_colors": 5023,
+          "luminance": 156.22,
+          "contrast": 48.61,
+          "edge": 42.29,
+          "rgb_mean": [
+            163.85,
+            154.11,
+            147.14
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-C2TE-S1",
+      "size": 171080,
+      "sha256": "f56dfc115617b207c20e653406462daa3230c888e0506ed83b36037d85f8917a",
+      "panels": [
+        {
+          "unique_colors": 5647,
+          "luminance": 134.71,
+          "contrast": 58.0,
+          "edge": 48.49,
+          "rgb_mean": [
+            136.94,
+            134.42,
+            130.38
+          ]
+        },
+        {
+          "unique_colors": 5795,
+          "luminance": 115.02,
+          "contrast": 74.71,
+          "edge": 61.6,
+          "rgb_mean": [
+            107.52,
+            117.4,
+            122.38
+          ]
+        },
+        {
+          "unique_colors": 5479,
+          "luminance": 102.26,
+          "contrast": 61.06,
+          "edge": 43.02,
+          "rgb_mean": [
+            100.17,
+            103.64,
+            100.57
+          ]
+        },
+        {
+          "unique_colors": 4642,
+          "luminance": 113.61,
+          "contrast": 50.33,
+          "edge": 64.27,
+          "rgb_mean": [
+            116.27,
+            113.47,
+            107.54
+          ]
+        },
+        {
+          "unique_colors": 4755,
+          "luminance": 117.24,
+          "contrast": 52.39,
+          "edge": 56.51,
+          "rgb_mean": [
+            120.76,
+            116.89,
+            109.86
+          ]
+        },
+        {
+          "unique_colors": 5378,
+          "luminance": 142.03,
+          "contrast": 53.4,
+          "edge": 47.4,
+          "rgb_mean": [
+            147.54,
+            140.99,
+            132.95
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-C2FT",
+      "size": 135828,
+      "sha256": "7e06d405f61db7ca4e3ca42fa5e0e1acd249972dc7e44ea24f57f6f1619d42a0",
+      "panels": [
+        {
+          "unique_colors": 5551,
+          "luminance": 92.4,
+          "contrast": 59.19,
+          "edge": 39.28,
+          "rgb_mean": [
+            94.05,
+            90.78,
+            96.54
+          ]
+        },
+        {
+          "unique_colors": 5018,
+          "luminance": 98.86,
+          "contrast": 56.83,
+          "edge": 36.78,
+          "rgb_mean": [
+            100.13,
+            97.41,
+            103.17
+          ]
+        },
+        {
+          "unique_colors": 5077,
+          "luminance": 104.99,
+          "contrast": 65.08,
+          "edge": 37.22,
+          "rgb_mean": [
+            106.43,
+            104.15,
+            105.67
+          ]
+        },
+        {
+          "unique_colors": 5189,
+          "luminance": 85.39,
+          "contrast": 53.95,
+          "edge": 34.35,
+          "rgb_mean": [
+            85.72,
+            84.46,
+            89.45
+          ]
+        },
+        {
+          "unique_colors": 4958,
+          "luminance": 125.82,
+          "contrast": 56.79,
+          "edge": 42.67,
+          "rgb_mean": [
+            130.91,
+            124.6,
+            118.88
+          ]
+        },
+        {
+          "unique_colors": 5071,
+          "luminance": 115.1,
+          "contrast": 64.81,
+          "edge": 37.79,
+          "rgb_mean": [
+            118.62,
+            113.2,
+            115.59
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-CG1",
+      "size": 240824,
+      "sha256": "84abaed7717fe6304f78cdb0f017062f6782abcbbdc7f2683683c14db7841d51",
+      "panels": [
+        {
+          "unique_colors": 5923,
+          "luminance": 114.12,
+          "contrast": 64.83,
+          "edge": 47.5,
+          "rgb_mean": [
+            119.8,
+            112.23,
+            108.91
+          ]
+        },
+        {
+          "unique_colors": 5901,
+          "luminance": 121.18,
+          "contrast": 74.69,
+          "edge": 51.64,
+          "rgb_mean": [
+            118.94,
+            124.0,
+            112.46
+          ]
+        },
+        {
+          "unique_colors": 5483,
+          "luminance": 118.5,
+          "contrast": 63.44,
+          "edge": 42.24,
+          "rgb_mean": [
+            122.34,
+            117.66,
+            112.75
+          ]
+        },
+        {
+          "unique_colors": 5097,
+          "luminance": 149.36,
+          "contrast": 59.34,
+          "edge": 33.46,
+          "rgb_mean": [
+            159.26,
+            146.34,
+            138.93
+          ]
+        },
+        {
+          "unique_colors": 5809,
+          "luminance": 127.75,
+          "contrast": 63.32,
+          "edge": 34.7,
+          "rgb_mean": [
+            140.39,
+            123.9,
+            114.36
+          ]
+        },
+        {
+          "unique_colors": 5420,
+          "luminance": 136.7,
+          "contrast": 64.04,
+          "edge": 30.61,
+          "rgb_mean": [
+            145.16,
+            133.63,
+            130.34
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-CG2WA",
+      "size": 205786,
+      "sha256": "42e88de5b55438979be91c35a998c9a0705e6c6227dbab786ef1fbeb943ad4c3",
+      "panels": [
+        {
+          "unique_colors": 5947,
+          "luminance": 103.9,
+          "contrast": 61.85,
+          "edge": 45.47,
+          "rgb_mean": [
+            111.78,
+            101.84,
+            93.83
+          ]
+        },
+        {
+          "unique_colors": 5928,
+          "luminance": 124.58,
+          "contrast": 71.72,
+          "edge": 51.21,
+          "rgb_mean": [
+            123.61,
+            126.78,
+            115.81
+          ]
+        },
+        {
+          "unique_colors": 5390,
+          "luminance": 113.71,
+          "contrast": 57.18,
+          "edge": 40.6,
+          "rgb_mean": [
+            116.54,
+            113.7,
+            106.39
+          ]
+        },
+        {
+          "unique_colors": 4622,
+          "luminance": 132.73,
+          "contrast": 54.1,
+          "edge": 31.85,
+          "rgb_mean": [
+            141.95,
+            130.89,
+            118.0
+          ]
+        },
+        {
+          "unique_colors": 5216,
+          "luminance": 127.32,
+          "contrast": 55.87,
+          "edge": 33.27,
+          "rgb_mean": [
+            139.21,
+            124.2,
+            112.22
+          ]
+        },
+        {
+          "unique_colors": 4713,
+          "luminance": 122.48,
+          "contrast": 54.65,
+          "edge": 31.1,
+          "rgb_mean": [
+            132.32,
+            119.57,
+            111.51
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-CT-C25-F5",
+      "size": 197576,
+      "sha256": "e494d0df2a7e85f0579e810082850e16bbf52a7cd60c47b88603c6f900ae022d",
+      "panels": [
+        {
+          "unique_colors": 5784,
+          "luminance": 112.88,
+          "contrast": 66.02,
+          "edge": 50.7,
+          "rgb_mean": [
+            116.72,
+            111.51,
+            109.87
+          ]
+        },
+        {
+          "unique_colors": 4681,
+          "luminance": 137.64,
+          "contrast": 43.31,
+          "edge": 32.81,
+          "rgb_mean": [
+            137.14,
+            137.35,
+            140.57
+          ]
+        },
+        {
+          "unique_colors": 5765,
+          "luminance": 118.8,
+          "contrast": 63.47,
+          "edge": 49.04,
+          "rgb_mean": [
+            116.73,
+            121.14,
+            112.25
+          ]
+        },
+        {
+          "unique_colors": 5044,
+          "luminance": 117.02,
+          "contrast": 56.43,
+          "edge": 36.49,
+          "rgb_mean": [
+            119.28,
+            116.07,
+            116.12
+          ]
+        },
+        {
+          "unique_colors": 4034,
+          "luminance": 134.08,
+          "contrast": 40.84,
+          "edge": 34.18,
+          "rgb_mean": [
+            134.45,
+            133.84,
+            134.39
+          ]
+        },
+        {
+          "unique_colors": 4314,
+          "luminance": 145.02,
+          "contrast": 32.3,
+          "edge": 31.35,
+          "rgb_mean": [
+            145.99,
+            144.91,
+            143.25
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-R2",
+      "size": 223322,
+      "sha256": "c48ec016bad0129e0910f7098e63a1fd173dfeb2c5ff009b37e9fd8e1e8c4ab1",
+      "panels": [
+        {
+          "unique_colors": 4920,
+          "luminance": 147.86,
+          "contrast": 56.05,
+          "edge": 41.02,
+          "rgb_mean": [
+            152.95,
+            145.82,
+            145.03
+          ]
+        },
+        {
+          "unique_colors": 5370,
+          "luminance": 138.45,
+          "contrast": 52.49,
+          "edge": 39.34,
+          "rgb_mean": [
+            141.54,
+            137.45,
+            135.53
+          ]
+        },
+        {
+          "unique_colors": 5906,
+          "luminance": 130.64,
+          "contrast": 71.62,
+          "edge": 49.12,
+          "rgb_mean": [
+            128.29,
+            133.46,
+            122.34
+          ]
+        },
+        {
+          "unique_colors": 5371,
+          "luminance": 109.77,
+          "contrast": 60.26,
+          "edge": 43.54,
+          "rgb_mean": [
+            111.76,
+            110.42,
+            101.28
+          ]
+        },
+        {
+          "unique_colors": 5013,
+          "luminance": 138.77,
+          "contrast": 49.29,
+          "edge": 38.75,
+          "rgb_mean": [
+            144.59,
+            136.94,
+            133.07
+          ]
+        },
+        {
+          "unique_colors": 5464,
+          "luminance": 144.03,
+          "contrast": 46.79,
+          "edge": 37.75,
+          "rgb_mean": [
+            149.73,
+            142.63,
+            136.32
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-R3",
+      "size": 219680,
+      "sha256": "1b1c4222a4a0e3242c143e538f191bb78e600360fa45d40fe80e5fb67160a420",
+      "panels": [
+        {
+          "unique_colors": 5674,
+          "luminance": 124.32,
+          "contrast": 52.74,
+          "edge": 46.9,
+          "rgb_mean": [
+            134.09,
+            121.69,
+            112.28
+          ]
+        },
+        {
+          "unique_colors": 5616,
+          "luminance": 118.11,
+          "contrast": 48.83,
+          "edge": 44.11,
+          "rgb_mean": [
+            127.26,
+            116.08,
+            104.57
+          ]
+        },
+        {
+          "unique_colors": 5622,
+          "luminance": 125.69,
+          "contrast": 47.97,
+          "edge": 40.46,
+          "rgb_mean": [
+            135.73,
+            123.38,
+            111.27
+          ]
+        },
+        {
+          "unique_colors": 5943,
+          "luminance": 119.7,
+          "contrast": 64.87,
+          "edge": 50.91,
+          "rgb_mean": [
+            120.88,
+            121.87,
+            105.4
+          ]
+        },
+        {
+          "unique_colors": 5442,
+          "luminance": 128.12,
+          "contrast": 47.98,
+          "edge": 42.07,
+          "rgb_mean": [
+            137.74,
+            125.84,
+            114.73
+          ]
+        },
+        {
+          "unique_colors": 5139,
+          "luminance": 139.98,
+          "contrast": 37.52,
+          "edge": 35.12,
+          "rgb_mean": [
+            148.92,
+            137.59,
+            128.91
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-R4",
+      "size": 199546,
+      "sha256": "ea3b9a62bbdf0408b9f8ff2e82d8ad4176e5639e01ccdd94f426427221fd641f",
+      "panels": [
+        {
+          "unique_colors": 5980,
+          "luminance": 150.12,
+          "contrast": 63.94,
+          "edge": 56.99,
+          "rgb_mean": [
+            154.22,
+            148.73,
+            146.53
+          ]
+        },
+        {
+          "unique_colors": 5856,
+          "luminance": 150.71,
+          "contrast": 60.24,
+          "edge": 56.28,
+          "rgb_mean": [
+            153.05,
+            151.24,
+            141.9
+          ]
+        },
+        {
+          "unique_colors": 5748,
+          "luminance": 147.6,
+          "contrast": 62.97,
+          "edge": 46.52,
+          "rgb_mean": [
+            147.94,
+            147.66,
+            146.42
+          ]
+        },
+        {
+          "unique_colors": 5586,
+          "luminance": 120.54,
+          "contrast": 75.96,
+          "edge": 46.85,
+          "rgb_mean": [
+            116.75,
+            122.46,
+            120.59
+          ]
+        },
+        {
+          "unique_colors": 4754,
+          "luminance": 140.7,
+          "contrast": 47.02,
+          "edge": 37.38,
+          "rgb_mean": [
+            144.8,
+            140.65,
+            130.39
+          ]
+        },
+        {
+          "unique_colors": 4907,
+          "luminance": 168.69,
+          "contrast": 36.96,
+          "edge": 48.92,
+          "rgb_mean": [
+            163.93,
+            171.33,
+            167.42
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-GR-HR",
+      "size": 227000,
+      "sha256": "504e588d256685e013f702012615517823d1bf9108048f72ddb7cb26e33b9c56",
+      "panels": [
+        {
+          "unique_colors": 5773,
+          "luminance": 101.89,
+          "contrast": 66.01,
+          "edge": 48.36,
+          "rgb_mean": [
+            107.36,
+            100.4,
+            95.16
+          ]
+        },
+        {
+          "unique_colors": 5354,
+          "luminance": 101.31,
+          "contrast": 67.43,
+          "edge": 39.78,
+          "rgb_mean": [
+            103.71,
+            100.67,
+            98.33
+          ]
+        },
+        {
+          "unique_colors": 6003,
+          "luminance": 129.96,
+          "contrast": 71.56,
+          "edge": 51.46,
+          "rgb_mean": [
+            126.48,
+            132.98,
+            123.59
+          ]
+        },
+        {
+          "unique_colors": 5723,
+          "luminance": 107.46,
+          "contrast": 67.68,
+          "edge": 43.43,
+          "rgb_mean": [
+            111.19,
+            106.97,
+            100.15
+          ]
+        },
+        {
+          "unique_colors": 5287,
+          "luminance": 82.71,
+          "contrast": 57.22,
+          "edge": 35.54,
+          "rgb_mean": [
+            87.26,
+            81.26,
+            78.34
+          ]
+        },
+        {
+          "unique_colors": 5462,
+          "luminance": 122.11,
+          "contrast": 58.69,
+          "edge": 39.66,
+          "rgb_mean": [
+            126.15,
+            120.35,
+            120.68
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-GP-CSII",
+      "size": 210528,
+      "sha256": "800c4aabba27df8a11c1ee5ab2e0009661ae3bb7916bb5dccb24debb26f8b283",
+      "panels": [
+        {
+          "unique_colors": 5158,
+          "luminance": 142.59,
+          "contrast": 52.87,
+          "edge": 38.89,
+          "rgb_mean": [
+            146.87,
+            141.19,
+            138.6
+          ]
+        },
+        {
+          "unique_colors": 5510,
+          "luminance": 129.04,
+          "contrast": 50.55,
+          "edge": 37.77,
+          "rgb_mean": [
+            134.19,
+            127.16,
+            125.25
+          ]
+        },
+        {
+          "unique_colors": 6088,
+          "luminance": 123.59,
+          "contrast": 67.46,
+          "edge": 52.78,
+          "rgb_mean": [
+            119.58,
+            127.12,
+            115.9
+          ]
+        },
+        {
+          "unique_colors": 5378,
+          "luminance": 126.83,
+          "contrast": 44.91,
+          "edge": 40.26,
+          "rgb_mean": [
+            135.67,
+            124.39,
+            116.28
+          ]
+        },
+        {
+          "unique_colors": 4770,
+          "luminance": 131.35,
+          "contrast": 45.35,
+          "edge": 35.08,
+          "rgb_mean": [
+            137.87,
+            129.47,
+            123.9
+          ]
+        },
+        {
+          "unique_colors": 4053,
+          "luminance": 128.78,
+          "contrast": 45.09,
+          "edge": 28.94,
+          "rgb_mean": [
+            134.9,
+            127.46,
+            119.51
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-OC-CSIII",
+      "size": 240554,
+      "sha256": "11611727938a23737c0ff32de7338ef1d47cffaa12570657b446d73ce49f0696",
+      "panels": [
+        {
+          "unique_colors": 5872,
+          "luminance": 135.99,
+          "contrast": 49.74,
+          "edge": 43.66,
+          "rgb_mean": [
+            139.33,
+            133.89,
+            137.97
+          ]
+        },
+        {
+          "unique_colors": 6169,
+          "luminance": 141.9,
+          "contrast": 54.74,
+          "edge": 45.3,
+          "rgb_mean": [
+            150.19,
+            139.59,
+            132.01
+          ]
+        },
+        {
+          "unique_colors": 6174,
+          "luminance": 133.53,
+          "contrast": 65.64,
+          "edge": 54.53,
+          "rgb_mean": [
+            136.7,
+            136.02,
+            112.34
+          ]
+        },
+        {
+          "unique_colors": 5894,
+          "luminance": 138.28,
+          "contrast": 45.01,
+          "edge": 43.91,
+          "rgb_mean": [
+            154.87,
+            134.3,
+            115.39
+          ]
+        },
+        {
+          "unique_colors": 5206,
+          "luminance": 141.65,
+          "contrast": 46.39,
+          "edge": 34.85,
+          "rgb_mean": [
+            166.72,
+            135.98,
+            105.17
+          ]
+        },
+        {
+          "unique_colors": 4824,
+          "luminance": 152.24,
+          "contrast": 45.21,
+          "edge": 34.26,
+          "rgb_mean": [
+            174.62,
+            146.9,
+            121.2
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-M5",
+      "size": 243362,
+      "sha256": "b460900f2c46cb947a4db482e12f503a4e642687223954ac4aaecfc148bd02c0",
+      "panels": [
+        {
+          "unique_colors": 6196,
+          "luminance": 126.39,
+          "contrast": 68.05,
+          "edge": 60.23,
+          "rgb_mean": [
+            131.07,
+            125.09,
+            120.81
+          ]
+        },
+        {
+          "unique_colors": 6045,
+          "luminance": 118.74,
+          "contrast": 58.96,
+          "edge": 49.53,
+          "rgb_mean": [
+            121.93,
+            117.65,
+            116.06
+          ]
+        },
+        {
+          "unique_colors": 6267,
+          "luminance": 119.01,
+          "contrast": 66.57,
+          "edge": 59.12,
+          "rgb_mean": [
+            118.74,
+            119.94,
+            114.94
+          ]
+        },
+        {
+          "unique_colors": 5937,
+          "luminance": 127.7,
+          "contrast": 60.06,
+          "edge": 55.92,
+          "rgb_mean": [
+            132.41,
+            126.2,
+            123.18
+          ]
+        },
+        {
+          "unique_colors": 5505,
+          "luminance": 137.38,
+          "contrast": 49.32,
+          "edge": 48.53,
+          "rgb_mean": [
+            142.78,
+            135.94,
+            130.69
+          ]
+        },
+        {
+          "unique_colors": 5890,
+          "luminance": 139.66,
+          "contrast": 47.93,
+          "edge": 46.06,
+          "rgb_mean": [
+            144.86,
+            137.47,
+            137.4
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BOND-M10",
+      "size": 227352,
+      "sha256": "04c9ab356d644600fa7d44a92cc00b04fbf9fe177a81a617ab634f6396b7664d",
+      "panels": [
+        {
+          "unique_colors": 6050,
+          "luminance": 122.33,
+          "contrast": 64.11,
+          "edge": 51.31,
+          "rgb_mean": [
+            127.04,
+            121.33,
+            115.1
+          ]
+        },
+        {
+          "unique_colors": 5953,
+          "luminance": 124.5,
+          "contrast": 54.37,
+          "edge": 45.78,
+          "rgb_mean": [
+            129.5,
+            123.11,
+            118.57
+          ]
+        },
+        {
+          "unique_colors": 6269,
+          "luminance": 114.0,
+          "contrast": 65.91,
+          "edge": 56.97,
+          "rgb_mean": [
+            115.33,
+            114.86,
+            106.08
+          ]
+        },
+        {
+          "unique_colors": 5589,
+          "luminance": 123.46,
+          "contrast": 57.48,
+          "edge": 46.51,
+          "rgb_mean": [
+            129.42,
+            121.67,
+            117.09
+          ]
+        },
+        {
+          "unique_colors": 5482,
+          "luminance": 123.41,
+          "contrast": 47.91,
+          "edge": 44.02,
+          "rgb_mean": [
+            128.87,
+            122.16,
+            115.62
+          ]
+        },
+        {
+          "unique_colors": 5808,
+          "luminance": 145.72,
+          "contrast": 49.97,
+          "edge": 45.64,
+          "rgb_mean": [
+            148.29,
+            144.26,
+            146.54
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-CM-O1P",
+      "size": 229868,
+      "sha256": "920a3596833256e0294534cb1f39d2bde22d9b6477988b2236c3afdf8c40e521",
+      "panels": [
+        {
+          "unique_colors": 5552,
+          "luminance": 121.91,
+          "contrast": 57.28,
+          "edge": 42.77,
+          "rgb_mean": [
+            129.36,
+            119.57,
+            114.45
+          ]
+        },
+        {
+          "unique_colors": 5994,
+          "luminance": 117.59,
+          "contrast": 64.76,
+          "edge": 49.27,
+          "rgb_mean": [
+            118.17,
+            118.32,
+            112.38
+          ]
+        },
+        {
+          "unique_colors": 5302,
+          "luminance": 118.08,
+          "contrast": 52.27,
+          "edge": 36.29,
+          "rgb_mean": [
+            123.28,
+            116.45,
+            112.83
+          ]
+        },
+        {
+          "unique_colors": 5458,
+          "luminance": 114.97,
+          "contrast": 52.01,
+          "edge": 35.71,
+          "rgb_mean": [
+            119.29,
+            113.17,
+            113.01
+          ]
+        },
+        {
+          "unique_colors": 4698,
+          "luminance": 114.65,
+          "contrast": 49.92,
+          "edge": 33.1,
+          "rgb_mean": [
+            119.0,
+            113.05,
+            111.71
+          ]
+        },
+        {
+          "unique_colors": 5151,
+          "luminance": 134.91,
+          "contrast": 53.03,
+          "edge": 39.18,
+          "rgb_mean": [
+            145.06,
+            131.91,
+            123.77
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-CM-O2P",
+      "size": 203600,
+      "sha256": "6ecaf43a9b2022d1d7d7e1e0ea5e6d9028a4490a0d8afc1e9fa68616871fb29f",
+      "panels": [
+        {
+          "unique_colors": 5750,
+          "luminance": 93.58,
+          "contrast": 61.58,
+          "edge": 42.06,
+          "rgb_mean": [
+            96.72,
+            93.0,
+            88.28
+          ]
+        },
+        {
+          "unique_colors": 5963,
+          "luminance": 125.43,
+          "contrast": 74.48,
+          "edge": 53.74,
+          "rgb_mean": [
+            123.0,
+            128.8,
+            114.48
+          ]
+        },
+        {
+          "unique_colors": 5294,
+          "luminance": 101.71,
+          "contrast": 55.2,
+          "edge": 29.87,
+          "rgb_mean": [
+            106.47,
+            100.43,
+            95.76
+          ]
+        },
+        {
+          "unique_colors": 5486,
+          "luminance": 104.62,
+          "contrast": 52.22,
+          "edge": 30.72,
+          "rgb_mean": [
+            109.53,
+            102.68,
+            101.82
+          ]
+        },
+        {
+          "unique_colors": 4587,
+          "luminance": 109.61,
+          "contrast": 46.9,
+          "edge": 26.43,
+          "rgb_mean": [
+            111.78,
+            108.6,
+            109.19
+          ]
+        },
+        {
+          "unique_colors": 5230,
+          "luminance": 133.82,
+          "contrast": 61.1,
+          "edge": 40.34,
+          "rgb_mean": [
+            142.1,
+            131.32,
+            125.07
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-PU-1K",
+      "size": 238876,
+      "sha256": "59994f2e6b4626bc3e4b0d9f8f77ae00816dd8b623fd1a21fef3e086b8dabd6d",
+      "panels": [
+        {
+          "unique_colors": 5791,
+          "luminance": 112.83,
+          "contrast": 65.91,
+          "edge": 48.44,
+          "rgb_mean": [
+            119.41,
+            111.0,
+            104.93
+          ]
+        },
+        {
+          "unique_colors": 5861,
+          "luminance": 115.21,
+          "contrast": 60.41,
+          "edge": 40.5,
+          "rgb_mean": [
+            123.9,
+            112.38,
+            106.96
+          ]
+        },
+        {
+          "unique_colors": 5600,
+          "luminance": 114.75,
+          "contrast": 73.89,
+          "edge": 45.94,
+          "rgb_mean": [
+            110.78,
+            117.36,
+            111.74
+          ]
+        },
+        {
+          "unique_colors": 4542,
+          "luminance": 123.99,
+          "contrast": 47.83,
+          "edge": 29.66,
+          "rgb_mean": [
+            123.98,
+            123.09,
+            128.67
+          ]
+        },
+        {
+          "unique_colors": 5276,
+          "luminance": 117.57,
+          "contrast": 54.12,
+          "edge": 29.41,
+          "rgb_mean": [
+            122.44,
+            115.54,
+            115.27
+          ]
+        },
+        {
+          "unique_colors": 4081,
+          "luminance": 127.36,
+          "contrast": 50.0,
+          "edge": 26.95,
+          "rgb_mean": [
+            125.28,
+            126.77,
+            135.97
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-ACR-RF",
+      "size": 224450,
+      "sha256": "8f58a40d84c8259d377c5bf9a334cc1fd5f6d0a91f62c3b225928c5f3493520a",
+      "panels": [
+        {
+          "unique_colors": 5814,
+          "luminance": 120.0,
+          "contrast": 70.52,
+          "edge": 45.87,
+          "rgb_mean": [
+            123.29,
+            119.1,
+            116.02
+          ]
+        },
+        {
+          "unique_colors": 5859,
+          "luminance": 118.27,
+          "contrast": 63.04,
+          "edge": 40.69,
+          "rgb_mean": [
+            123.43,
+            116.7,
+            112.75
+          ]
+        },
+        {
+          "unique_colors": 5509,
+          "luminance": 140.92,
+          "contrast": 68.36,
+          "edge": 43.0,
+          "rgb_mean": [
+            141.39,
+            141.02,
+            139.09
+          ]
+        },
+        {
+          "unique_colors": 5773,
+          "luminance": 124.29,
+          "contrast": 64.75,
+          "edge": 35.62,
+          "rgb_mean": [
+            130.49,
+            122.29,
+            118.42
+          ]
+        },
+        {
+          "unique_colors": 4754,
+          "luminance": 151.53,
+          "contrast": 62.0,
+          "edge": 36.1,
+          "rgb_mean": [
+            155.85,
+            150.35,
+            146.37
+          ]
+        },
+        {
+          "unique_colors": 3975,
+          "luminance": 172.86,
+          "contrast": 66.09,
+          "edge": 36.72,
+          "rgb_mean": [
+            170.7,
+            172.84,
+            178.67
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-EP-PRIM",
+      "size": 183192,
+      "sha256": "81d12a0ed3572c2f11452858ecdc39d10dd66f03a493ec09075995e9059babcd",
+      "panels": [
+        {
+          "unique_colors": 5509,
+          "luminance": 132.06,
+          "contrast": 58.29,
+          "edge": 48.07,
+          "rgb_mean": [
+            135.27,
+            130.51,
+            131.77
+          ]
+        },
+        {
+          "unique_colors": 5738,
+          "luminance": 107.97,
+          "contrast": 67.71,
+          "edge": 48.8,
+          "rgb_mean": [
+            113.88,
+            105.99,
+            102.63
+          ]
+        },
+        {
+          "unique_colors": 5356,
+          "luminance": 128.08,
+          "contrast": 71.37,
+          "edge": 44.69,
+          "rgb_mean": [
+            128.18,
+            128.47,
+            125.84
+          ]
+        },
+        {
+          "unique_colors": 4826,
+          "luminance": 132.99,
+          "contrast": 65.73,
+          "edge": 39.56,
+          "rgb_mean": [
+            135.35,
+            132.64,
+            128.52
+          ]
+        },
+        {
+          "unique_colors": 4747,
+          "luminance": 140.3,
+          "contrast": 52.94,
+          "edge": 36.22,
+          "rgb_mean": [
+            145.28,
+            139.0,
+            133.97
+          ]
+        },
+        {
+          "unique_colors": 4528,
+          "luminance": 143.06,
+          "contrast": 47.73,
+          "edge": 33.6,
+          "rgb_mean": [
+            146.86,
+            141.64,
+            140.35
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-EP-SR",
+      "size": 173758,
+      "sha256": "07a318384a7d74fe71c8ecd3e57e019724db01d7d7304c0cba5aa8fbe08617e7",
+      "panels": [
+        {
+          "unique_colors": 5668,
+          "luminance": 128.46,
+          "contrast": 58.96,
+          "edge": 50.92,
+          "rgb_mean": [
+            129.43,
+            127.34,
+            131.76
+          ]
+        },
+        {
+          "unique_colors": 5443,
+          "luminance": 132.99,
+          "contrast": 49.92,
+          "edge": 36.7,
+          "rgb_mean": [
+            135.35,
+            131.76,
+            133.18
+          ]
+        },
+        {
+          "unique_colors": 5708,
+          "luminance": 111.43,
+          "contrast": 67.84,
+          "edge": 45.25,
+          "rgb_mean": [
+            109.8,
+            113.19,
+            106.76
+          ]
+        },
+        {
+          "unique_colors": 5535,
+          "luminance": 128.87,
+          "contrast": 56.59,
+          "edge": 36.55,
+          "rgb_mean": [
+            131.32,
+            127.42,
+            130.0
+          ]
+        },
+        {
+          "unique_colors": 5116,
+          "luminance": 141.73,
+          "contrast": 53.23,
+          "edge": 39.72,
+          "rgb_mean": [
+            142.79,
+            141.17,
+            141.94
+          ]
+        },
+        {
+          "unique_colors": 4438,
+          "luminance": 145.65,
+          "contrast": 48.13,
+          "edge": 33.59,
+          "rgb_mean": [
+            146.0,
+            145.11,
+            147.47
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-EP-SB",
+      "size": 216918,
+      "sha256": "ae163c31e38fdb24c6544312e5215e63a58c4debddd997d4f07e3db741911f42",
+      "panels": [
+        {
+          "unique_colors": 5772,
+          "luminance": 125.72,
+          "contrast": 60.86,
+          "edge": 45.97,
+          "rgb_mean": [
+            130.21,
+            124.36,
+            120.88
+          ]
+        },
+        {
+          "unique_colors": 5857,
+          "luminance": 115.47,
+          "contrast": 61.13,
+          "edge": 45.62,
+          "rgb_mean": [
+            118.46,
+            114.53,
+            112.49
+          ]
+        },
+        {
+          "unique_colors": 5249,
+          "luminance": 116.47,
+          "contrast": 66.99,
+          "edge": 40.78,
+          "rgb_mean": [
+            114.99,
+            117.71,
+            113.93
+          ]
+        },
+        {
+          "unique_colors": 5539,
+          "luminance": 123.9,
+          "contrast": 61.47,
+          "edge": 44.2,
+          "rgb_mean": [
+            126.45,
+            123.25,
+            120.61
+          ]
+        },
+        {
+          "unique_colors": 6057,
+          "luminance": 119.91,
+          "contrast": 61.31,
+          "edge": 48.19,
+          "rgb_mean": [
+            124.46,
+            118.17,
+            116.96
+          ]
+        },
+        {
+          "unique_colors": 5773,
+          "luminance": 126.83,
+          "contrast": 59.01,
+          "edge": 47.99,
+          "rgb_mean": [
+            131.18,
+            125.4,
+            122.83
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-EP-INJ",
+      "size": 220338,
+      "sha256": "a73dd16540cc08fb0b7482ccc1954c203b6e7c21ca6ce052b50c04bae2dcf991",
+      "panels": [
+        {
+          "unique_colors": 5824,
+          "luminance": 111.75,
+          "contrast": 66.83,
+          "edge": 46.82,
+          "rgb_mean": [
+            115.97,
+            110.79,
+            105.71
+          ]
+        },
+        {
+          "unique_colors": 5833,
+          "luminance": 126.41,
+          "contrast": 65.96,
+          "edge": 43.62,
+          "rgb_mean": [
+            132.58,
+            124.66,
+            119.22
+          ]
+        },
+        {
+          "unique_colors": 5680,
+          "luminance": 129.44,
+          "contrast": 65.62,
+          "edge": 43.27,
+          "rgb_mean": [
+            133.69,
+            128.19,
+            124.81
+          ]
+        },
+        {
+          "unique_colors": 5598,
+          "luminance": 121.84,
+          "contrast": 74.29,
+          "edge": 49.32,
+          "rgb_mean": [
+            117.3,
+            125.13,
+            116.86
+          ]
+        },
+        {
+          "unique_colors": 5260,
+          "luminance": 124.49,
+          "contrast": 66.53,
+          "edge": 42.41,
+          "rgb_mean": [
+            127.67,
+            123.63,
+            120.47
+          ]
+        },
+        {
+          "unique_colors": 5226,
+          "luminance": 133.01,
+          "contrast": 60.79,
+          "edge": 34.13,
+          "rgb_mean": [
+            141.0,
+            130.66,
+            124.22
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-EP-ANC",
+      "size": 222064,
+      "sha256": "242b13ead4a1da3b1ff5d66117eb87583c8cb96350c03bbe5d1a07155d3ace92",
+      "panels": [
+        {
+          "unique_colors": 5840,
+          "luminance": 119.84,
+          "contrast": 61.2,
+          "edge": 44.35,
+          "rgb_mean": [
+            121.58,
+            118.91,
+            120.05
+          ]
+        },
+        {
+          "unique_colors": 5876,
+          "luminance": 133.9,
+          "contrast": 59.95,
+          "edge": 45.1,
+          "rgb_mean": [
+            140.3,
+            132.0,
+            126.93
+          ]
+        },
+        {
+          "unique_colors": 5887,
+          "luminance": 111.57,
+          "contrast": 69.11,
+          "edge": 49.33,
+          "rgb_mean": [
+            114.51,
+            111.53,
+            104.14
+          ]
+        },
+        {
+          "unique_colors": 5764,
+          "luminance": 134.12,
+          "contrast": 58.12,
+          "edge": 47.17,
+          "rgb_mean": [
+            137.61,
+            133.38,
+            128.77
+          ]
+        },
+        {
+          "unique_colors": 5817,
+          "luminance": 131.64,
+          "contrast": 61.12,
+          "edge": 41.8,
+          "rgb_mean": [
+            137.63,
+            129.69,
+            125.99
+          ]
+        },
+        {
+          "unique_colors": 5550,
+          "luminance": 159.33,
+          "contrast": 44.59,
+          "edge": 43.19,
+          "rgb_mean": [
+            176.5,
+            152.83,
+            147.8
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-PU-INJ",
+      "size": 229480,
+      "sha256": "51abfb7cddf77ae126768450b684fd81164d7d7d5b0d935b431ba3675e8c600a",
+      "panels": [
+        {
+          "unique_colors": 5986,
+          "luminance": 107.56,
+          "contrast": 56.73,
+          "edge": 39.97,
+          "rgb_mean": [
+            112.72,
+            105.86,
+            102.8
+          ]
+        },
+        {
+          "unique_colors": 5391,
+          "luminance": 105.09,
+          "contrast": 58.58,
+          "edge": 39.55,
+          "rgb_mean": [
+            111.09,
+            103.32,
+            98.49
+          ]
+        },
+        {
+          "unique_colors": 5717,
+          "luminance": 119.66,
+          "contrast": 60.6,
+          "edge": 43.32,
+          "rgb_mean": [
+            121.88,
+            119.32,
+            115.63
+          ]
+        },
+        {
+          "unique_colors": 5240,
+          "luminance": 108.28,
+          "contrast": 55.05,
+          "edge": 36.76,
+          "rgb_mean": [
+            113.5,
+            106.98,
+            101.31
+          ]
+        },
+        {
+          "unique_colors": 5363,
+          "luminance": 112.35,
+          "contrast": 58.23,
+          "edge": 35.49,
+          "rgb_mean": [
+            119.34,
+            110.44,
+            103.94
+          ]
+        },
+        {
+          "unique_colors": 5513,
+          "luminance": 119.87,
+          "contrast": 58.14,
+          "edge": 36.37,
+          "rgb_mean": [
+            129.33,
+            117.13,
+            109.19
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PROOF-PU-SEAL",
+      "size": 227878,
+      "sha256": "79aee6b52c1f656f31516023ca46b31118f10a06654470d17d5aed5c7f02be2f",
+      "panels": [
+        {
+          "unique_colors": 5664,
+          "luminance": 116.81,
+          "contrast": 67.49,
+          "edge": 49.49,
+          "rgb_mean": [
+            119.44,
+            115.62,
+            116.03
+          ]
+        },
+        {
+          "unique_colors": 5365,
+          "luminance": 136.66,
+          "contrast": 63.54,
+          "edge": 42.26,
+          "rgb_mean": [
+            142.26,
+            134.65,
+            132.43
+          ]
+        },
+        {
+          "unique_colors": 5472,
+          "luminance": 129.21,
+          "contrast": 63.31,
+          "edge": 47.65,
+          "rgb_mean": [
+            127.49,
+            129.13,
+            134.18
+          ]
+        },
+        {
+          "unique_colors": 5655,
+          "luminance": 126.72,
+          "contrast": 58.38,
+          "edge": 49.0,
+          "rgb_mean": [
+            126.9,
+            127.37,
+            122.88
+          ]
+        },
+        {
+          "unique_colors": 4955,
+          "luminance": 132.1,
+          "contrast": 50.56,
+          "edge": 32.09,
+          "rgb_mean": [
+            131.29,
+            131.55,
+            136.92
+          ]
+        },
+        {
+          "unique_colors": 4154,
+          "luminance": 147.13,
+          "contrast": 64.8,
+          "edge": 43.34,
+          "rgb_mean": [
+            152.82,
+            144.5,
+            145.65
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-WR-N",
+      "size": 209462,
+      "sha256": "70e0c973f2c9fff6cf845e3f72c91d186fdf4bb0cfdcd3f80432d7d6212adca7",
+      "panels": [
+        {
+          "unique_colors": 6258,
+          "luminance": 126.81,
+          "contrast": 60.46,
+          "edge": 56.23,
+          "rgb_mean": [
+            132.44,
+            125.33,
+            119.68
+          ]
+        },
+        {
+          "unique_colors": 5888,
+          "luminance": 109.7,
+          "contrast": 64.3,
+          "edge": 49.15,
+          "rgb_mean": [
+            111.28,
+            109.28,
+            107.74
+          ]
+        },
+        {
+          "unique_colors": 5665,
+          "luminance": 130.73,
+          "contrast": 67.91,
+          "edge": 47.73,
+          "rgb_mean": [
+            131.2,
+            131.44,
+            125.84
+          ]
+        },
+        {
+          "unique_colors": 5944,
+          "luminance": 96.41,
+          "contrast": 59.34,
+          "edge": 43.73,
+          "rgb_mean": [
+            104.4,
+            94.59,
+            84.83
+          ]
+        },
+        {
+          "unique_colors": 4646,
+          "luminance": 98.6,
+          "contrast": 45.44,
+          "edge": 44.64,
+          "rgb_mean": [
+            108.1,
+            96.72,
+            83.51
+          ]
+        },
+        {
+          "unique_colors": 5839,
+          "luminance": 117.33,
+          "contrast": 68.08,
+          "edge": 47.36,
+          "rgb_mean": [
+            121.24,
+            116.12,
+            113.31
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-SP-HR",
+      "size": 213338,
+      "sha256": "cd93d126496460d5428ceffffb90fe86591e2418e956e32e37476dc037b18b75",
+      "panels": [
+        {
+          "unique_colors": 6333,
+          "luminance": 131.82,
+          "contrast": 63.04,
+          "edge": 63.94,
+          "rgb_mean": [
+            138.37,
+            130.09,
+            123.54
+          ]
+        },
+        {
+          "unique_colors": 6239,
+          "luminance": 108.37,
+          "contrast": 58.26,
+          "edge": 53.54,
+          "rgb_mean": [
+            110.24,
+            107.71,
+            106.89
+          ]
+        },
+        {
+          "unique_colors": 5996,
+          "luminance": 128.57,
+          "contrast": 69.85,
+          "edge": 55.25,
+          "rgb_mean": [
+            129.38,
+            129.24,
+            122.98
+          ]
+        },
+        {
+          "unique_colors": 6058,
+          "luminance": 100.91,
+          "contrast": 63.51,
+          "edge": 44.51,
+          "rgb_mean": [
+            109.73,
+            99.02,
+            87.52
+          ]
+        },
+        {
+          "unique_colors": 4957,
+          "luminance": 101.39,
+          "contrast": 56.41,
+          "edge": 33.92,
+          "rgb_mean": [
+            108.32,
+            100.12,
+            89.84
+          ]
+        },
+        {
+          "unique_colors": 5432,
+          "luminance": 132.56,
+          "contrast": 55.83,
+          "edge": 42.52,
+          "rgb_mean": [
+            138.54,
+            130.67,
+            126.72
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-SP-RT",
+      "size": 220976,
+      "sha256": "a089ceda4146cfffdf63d0787a5694ed1f5532c2a78526a41a42c587f859dc7a",
+      "panels": [
+        {
+          "unique_colors": 6379,
+          "luminance": 131.58,
+          "contrast": 61.59,
+          "edge": 60.79,
+          "rgb_mean": [
+            136.36,
+            130.62,
+            123.92
+          ]
+        },
+        {
+          "unique_colors": 6353,
+          "luminance": 112.74,
+          "contrast": 58.27,
+          "edge": 55.86,
+          "rgb_mean": [
+            115.0,
+            112.5,
+            108.07
+          ]
+        },
+        {
+          "unique_colors": 5864,
+          "luminance": 129.94,
+          "contrast": 69.35,
+          "edge": 54.43,
+          "rgb_mean": [
+            129.06,
+            131.86,
+            122.42
+          ]
+        },
+        {
+          "unique_colors": 5946,
+          "luminance": 95.67,
+          "contrast": 59.93,
+          "edge": 46.3,
+          "rgb_mean": [
+            105.12,
+            93.88,
+            80.19
+          ]
+        },
+        {
+          "unique_colors": 6259,
+          "luminance": 121.93,
+          "contrast": 63.23,
+          "edge": 56.43,
+          "rgb_mean": [
+            127.52,
+            121.68,
+            108.58
+          ]
+        },
+        {
+          "unique_colors": 5531,
+          "luminance": 128.93,
+          "contrast": 68.81,
+          "edge": 44.52,
+          "rgb_mean": [
+            134.2,
+            127.53,
+            122.36
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-SP-PF",
+      "size": 171714,
+      "sha256": "4cc4e98302b8945d6fbe707aa7ee53a407f05444f360db0a8b91cbeda04cf9d2",
+      "panels": [
+        {
+          "unique_colors": 6374,
+          "luminance": 126.92,
+          "contrast": 63.03,
+          "edge": 60.99,
+          "rgb_mean": [
+            131.52,
+            125.14,
+            124.05
+          ]
+        },
+        {
+          "unique_colors": 6383,
+          "luminance": 139.38,
+          "contrast": 60.21,
+          "edge": 54.62,
+          "rgb_mean": [
+            139.09,
+            139.09,
+            141.7
+          ]
+        },
+        {
+          "unique_colors": 6176,
+          "luminance": 128.26,
+          "contrast": 73.82,
+          "edge": 50.26,
+          "rgb_mean": [
+            125.75,
+            129.99,
+            125.98
+          ]
+        },
+        {
+          "unique_colors": 5987,
+          "luminance": 104.04,
+          "contrast": 66.93,
+          "edge": 44.66,
+          "rgb_mean": [
+            109.45,
+            102.57,
+            97.49
+          ]
+        },
+        {
+          "unique_colors": 6207,
+          "luminance": 104.56,
+          "contrast": 56.55,
+          "edge": 57.27,
+          "rgb_mean": [
+            106.48,
+            104.06,
+            102.09
+          ]
+        },
+        {
+          "unique_colors": 5001,
+          "luminance": 89.96,
+          "contrast": 55.96,
+          "edge": 32.03,
+          "rgb_mean": [
+            97.35,
+            88.08,
+            80.2
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-RT",
+      "size": 189990,
+      "sha256": "6a6fd9af9e062324235004ca8ce2fca7f0b0e2b4f099a49730c5b63a91f2d54d",
+      "panels": [
+        {
+          "unique_colors": 6327,
+          "luminance": 136.53,
+          "contrast": 65.88,
+          "edge": 64.61,
+          "rgb_mean": [
+            140.88,
+            135.0,
+            133.01
+          ]
+        },
+        {
+          "unique_colors": 6396,
+          "luminance": 127.25,
+          "contrast": 59.5,
+          "edge": 57.68,
+          "rgb_mean": [
+            129.97,
+            126.21,
+            125.44
+          ]
+        },
+        {
+          "unique_colors": 6033,
+          "luminance": 140.43,
+          "contrast": 71.49,
+          "edge": 52.18,
+          "rgb_mean": [
+            143.0,
+            140.12,
+            135.19
+          ]
+        },
+        {
+          "unique_colors": 6221,
+          "luminance": 105.88,
+          "contrast": 65.03,
+          "edge": 49.79,
+          "rgb_mean": [
+            113.2,
+            103.98,
+            96.51
+          ]
+        },
+        {
+          "unique_colors": 6014,
+          "luminance": 115.92,
+          "contrast": 62.89,
+          "edge": 56.9,
+          "rgb_mean": [
+            126.25,
+            113.48,
+            101.4
+          ]
+        },
+        {
+          "unique_colors": 5272,
+          "luminance": 123.49,
+          "contrast": 60.12,
+          "edge": 45.14,
+          "rgb_mean": [
+            124.32,
+            123.17,
+            123.05
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-AC",
+      "size": 183802,
+      "sha256": "9a175a7406d623693e437967cc39f947fa15b32e39b96a39bce811f2c4a84504",
+      "panels": [
+        {
+          "unique_colors": 6304,
+          "luminance": 142.36,
+          "contrast": 61.91,
+          "edge": 60.35,
+          "rgb_mean": [
+            146.59,
+            140.97,
+            138.39
+          ]
+        },
+        {
+          "unique_colors": 6315,
+          "luminance": 117.84,
+          "contrast": 61.72,
+          "edge": 59.27,
+          "rgb_mean": [
+            117.92,
+            117.69,
+            118.38
+          ]
+        },
+        {
+          "unique_colors": 5992,
+          "luminance": 136.05,
+          "contrast": 68.87,
+          "edge": 54.84,
+          "rgb_mean": [
+            133.43,
+            137.87,
+            133.64
+          ]
+        },
+        {
+          "unique_colors": 5826,
+          "luminance": 98.17,
+          "contrast": 64.19,
+          "edge": 45.81,
+          "rgb_mean": [
+            103.51,
+            97.1,
+            89.61
+          ]
+        },
+        {
+          "unique_colors": 6011,
+          "luminance": 121.67,
+          "contrast": 62.48,
+          "edge": 58.33,
+          "rgb_mean": [
+            125.48,
+            120.56,
+            117.47
+          ]
+        },
+        {
+          "unique_colors": 5164,
+          "luminance": 118.65,
+          "contrast": 60.63,
+          "edge": 44.33,
+          "rgb_mean": [
+            119.36,
+            118.41,
+            117.92
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-AE",
+      "size": 217794,
+      "sha256": "275d70af4c1f93328ec8eec8d3a3b351b942762cc58c4351e6352f578544e75e",
+      "panels": [
+        {
+          "unique_colors": 6306,
+          "luminance": 142.61,
+          "contrast": 68.24,
+          "edge": 63.64,
+          "rgb_mean": [
+            149.17,
+            140.71,
+            135.2
+          ]
+        },
+        {
+          "unique_colors": 6412,
+          "luminance": 123.78,
+          "contrast": 61.09,
+          "edge": 58.55,
+          "rgb_mean": [
+            127.23,
+            122.51,
+            121.34
+          ]
+        },
+        {
+          "unique_colors": 5878,
+          "luminance": 130.51,
+          "contrast": 76.0,
+          "edge": 50.09,
+          "rgb_mean": [
+            131.22,
+            131.49,
+            123.57
+          ]
+        },
+        {
+          "unique_colors": 6416,
+          "luminance": 123.11,
+          "contrast": 61.36,
+          "edge": 59.64,
+          "rgb_mean": [
+            127.0,
+            122.05,
+            118.37
+          ]
+        },
+        {
+          "unique_colors": 6044,
+          "luminance": 120.26,
+          "contrast": 64.91,
+          "edge": 55.98,
+          "rgb_mean": [
+            127.17,
+            118.66,
+            110.5
+          ]
+        },
+        {
+          "unique_colors": 6044,
+          "luminance": 129.24,
+          "contrast": 72.67,
+          "edge": 54.63,
+          "rgb_mean": [
+            135.01,
+            127.1,
+            125.13
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-WP",
+      "size": 234056,
+      "sha256": "54c598bd408b9377625c7bc261efcef6d9571acb2fe0076fe32b0701e1d3d3b9",
+      "panels": [
+        {
+          "unique_colors": 6371,
+          "luminance": 123.8,
+          "contrast": 69.05,
+          "edge": 62.74,
+          "rgb_mean": [
+            127.72,
+            122.66,
+            119.34
+          ]
+        },
+        {
+          "unique_colors": 6418,
+          "luminance": 115.42,
+          "contrast": 57.17,
+          "edge": 60.2,
+          "rgb_mean": [
+            119.05,
+            114.41,
+            111.14
+          ]
+        },
+        {
+          "unique_colors": 5980,
+          "luminance": 131.82,
+          "contrast": 74.02,
+          "edge": 55.6,
+          "rgb_mean": [
+            129.21,
+            134.06,
+            127.17
+          ]
+        },
+        {
+          "unique_colors": 6424,
+          "luminance": 120.55,
+          "contrast": 59.09,
+          "edge": 57.44,
+          "rgb_mean": [
+            121.15,
+            120.68,
+            118.3
+          ]
+        },
+        {
+          "unique_colors": 5862,
+          "luminance": 121.88,
+          "contrast": 57.52,
+          "edge": 66.46,
+          "rgb_mean": [
+            129.09,
+            120.16,
+            111.87
+          ]
+        },
+        {
+          "unique_colors": 5986,
+          "luminance": 151.98,
+          "contrast": 65.31,
+          "edge": 49.95,
+          "rgb_mean": [
+            155.25,
+            150.35,
+            151.79
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-VMA",
+      "size": 234718,
+      "sha256": "2cb77bca0fd80b3a06662965e6ca9897aa453fad439b42970e8396e143c59c02",
+      "panels": [
+        {
+          "unique_colors": 6377,
+          "luminance": 128.63,
+          "contrast": 65.88,
+          "edge": 64.39,
+          "rgb_mean": [
+            132.66,
+            127.09,
+            125.98
+          ]
+        },
+        {
+          "unique_colors": 6457,
+          "luminance": 122.88,
+          "contrast": 58.59,
+          "edge": 61.35,
+          "rgb_mean": [
+            124.27,
+            122.04,
+            123.56
+          ]
+        },
+        {
+          "unique_colors": 6000,
+          "luminance": 128.67,
+          "contrast": 72.78,
+          "edge": 58.51,
+          "rgb_mean": [
+            124.01,
+            131.54,
+            126.12
+          ]
+        },
+        {
+          "unique_colors": 6027,
+          "luminance": 104.22,
+          "contrast": 65.2,
+          "edge": 51.43,
+          "rgb_mean": [
+            110.75,
+            103.0,
+            93.45
+          ]
+        },
+        {
+          "unique_colors": 5143,
+          "luminance": 115.51,
+          "contrast": 57.77,
+          "edge": 45.24,
+          "rgb_mean": [
+            121.47,
+            113.74,
+            109.04
+          ]
+        },
+        {
+          "unique_colors": 5847,
+          "luminance": 122.61,
+          "contrast": 67.34,
+          "edge": 48.77,
+          "rgb_mean": [
+            126.35,
+            121.25,
+            119.75
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-CI",
+      "size": 229950,
+      "sha256": "8237c7360bbab2ecacc243b1d0412d35781008d2adf019ec9739856dd1b659f0",
+      "panels": [
+        {
+          "unique_colors": 6224,
+          "luminance": 114.09,
+          "contrast": 70.32,
+          "edge": 58.94,
+          "rgb_mean": [
+            117.14,
+            112.76,
+            112.93
+          ]
+        },
+        {
+          "unique_colors": 6320,
+          "luminance": 107.5,
+          "contrast": 61.8,
+          "edge": 58.95,
+          "rgb_mean": [
+            106.23,
+            107.96,
+            108.52
+          ]
+        },
+        {
+          "unique_colors": 6149,
+          "luminance": 125.58,
+          "contrast": 66.12,
+          "edge": 53.78,
+          "rgb_mean": [
+            122.64,
+            127.37,
+            124.14
+          ]
+        },
+        {
+          "unique_colors": 6339,
+          "luminance": 117.36,
+          "contrast": 62.95,
+          "edge": 56.72,
+          "rgb_mean": [
+            115.33,
+            118.17,
+            118.62
+          ]
+        },
+        {
+          "unique_colors": 6261,
+          "luminance": 115.34,
+          "contrast": 61.78,
+          "edge": 65.48,
+          "rgb_mean": [
+            120.24,
+            114.3,
+            107.82
+          ]
+        },
+        {
+          "unique_colors": 6034,
+          "luminance": 136.99,
+          "contrast": 73.32,
+          "edge": 51.26,
+          "rgb_mean": [
+            134.33,
+            136.42,
+            146.91
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-CURE",
+      "size": 223728,
+      "sha256": "f3e6c181202ff81a5c3d85286bc11fa39033a1025db44316602cb16ad647b954",
+      "panels": [
+        {
+          "unique_colors": 5847,
+          "luminance": 120.09,
+          "contrast": 61.8,
+          "edge": 47.61,
+          "rgb_mean": [
+            125.52,
+            118.46,
+            114.28
+          ]
+        },
+        {
+          "unique_colors": 6294,
+          "luminance": 136.2,
+          "contrast": 57.51,
+          "edge": 45.82,
+          "rgb_mean": [
+            136.77,
+            135.06,
+            140.56
+          ]
+        },
+        {
+          "unique_colors": 5870,
+          "luminance": 142.13,
+          "contrast": 63.43,
+          "edge": 53.26,
+          "rgb_mean": [
+            145.53,
+            141.64,
+            135.79
+          ]
+        },
+        {
+          "unique_colors": 5909,
+          "luminance": 143.88,
+          "contrast": 70.72,
+          "edge": 55.22,
+          "rgb_mean": [
+            141.93,
+            146.36,
+            136.25
+          ]
+        },
+        {
+          "unique_colors": 5133,
+          "luminance": 150.49,
+          "contrast": 55.1,
+          "edge": 47.26,
+          "rgb_mean": [
+            150.5,
+            150.23,
+            151.77
+          ]
+        },
+        {
+          "unique_colors": 5373,
+          "luminance": 160.75,
+          "contrast": 54.02,
+          "edge": 39.49,
+          "rgb_mean": [
+            170.46,
+            156.18,
+            158.87
+          ]
+        }
+      ]
+    },
+    {
+      "code": "FLOW-LAT",
+      "size": 214792,
+      "sha256": "f911d7fe0a60d789fe653735f56a63fd1a80dbc28e0813871570885a0c336ca1",
+      "panels": [
+        {
+          "unique_colors": 6188,
+          "luminance": 111.25,
+          "contrast": 64.41,
+          "edge": 57.36,
+          "rgb_mean": [
+            114.36,
+            110.69,
+            105.97
+          ]
+        },
+        {
+          "unique_colors": 6061,
+          "luminance": 130.9,
+          "contrast": 66.91,
+          "edge": 51.66,
+          "rgb_mean": [
+            133.34,
+            130.06,
+            128.82
+          ]
+        },
+        {
+          "unique_colors": 6064,
+          "luminance": 129.72,
+          "contrast": 67.14,
+          "edge": 53.76,
+          "rgb_mean": [
+            127.88,
+            131.21,
+            126.91
+          ]
+        },
+        {
+          "unique_colors": 5873,
+          "luminance": 129.18,
+          "contrast": 66.0,
+          "edge": 46.22,
+          "rgb_mean": [
+            133.95,
+            127.39,
+            125.94
+          ]
+        },
+        {
+          "unique_colors": 5832,
+          "luminance": 124.79,
+          "contrast": 61.33,
+          "edge": 47.91,
+          "rgb_mean": [
+            129.22,
+            123.2,
+            121.44
+          ]
+        },
+        {
+          "unique_colors": 5682,
+          "luminance": 139.7,
+          "contrast": 62.26,
+          "edge": 42.83,
+          "rgb_mean": [
+            143.71,
+            138.08,
+            137.58
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-INT-M",
+      "size": 174600,
+      "sha256": "8d849ee7f3e2597094109c1e15a7d24aae05bb8f837c26de0aa4ada8d1a7386d",
+      "panels": [
+        {
+          "unique_colors": 5631,
+          "luminance": 139.19,
+          "contrast": 65.47,
+          "edge": 41.31,
+          "rgb_mean": [
+            141.72,
+            138.06,
+            138.34
+          ]
+        },
+        {
+          "unique_colors": 4492,
+          "luminance": 152.57,
+          "contrast": 58.5,
+          "edge": 33.76,
+          "rgb_mean": [
+            155.2,
+            151.86,
+            149.52
+          ]
+        },
+        {
+          "unique_colors": 5801,
+          "luminance": 134.44,
+          "contrast": 72.37,
+          "edge": 50.86,
+          "rgb_mean": [
+            131.37,
+            136.32,
+            132.8
+          ]
+        },
+        {
+          "unique_colors": 3940,
+          "luminance": 166.4,
+          "contrast": 50.28,
+          "edge": 31.26,
+          "rgb_mean": [
+            171.92,
+            164.5,
+            161.73
+          ]
+        },
+        {
+          "unique_colors": 3393,
+          "luminance": 172.91,
+          "contrast": 55.42,
+          "edge": 28.6,
+          "rgb_mean": [
+            171.9,
+            172.74,
+            176.83
+          ]
+        },
+        {
+          "unique_colors": 4596,
+          "luminance": 161.59,
+          "contrast": 66.55,
+          "edge": 35.14,
+          "rgb_mean": [
+            163.53,
+            161.28,
+            158.19
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-INT-S",
+      "size": 172516,
+      "sha256": "6cd215ec3ed4bc08389a8a4c65336ca5bdd87428519ae6a6fd1b2d540cad653b",
+      "panels": [
+        {
+          "unique_colors": 5685,
+          "luminance": 122.12,
+          "contrast": 63.75,
+          "edge": 40.77,
+          "rgb_mean": [
+            127.72,
+            120.41,
+            116.22
+          ]
+        },
+        {
+          "unique_colors": 4547,
+          "luminance": 155.54,
+          "contrast": 58.74,
+          "edge": 35.92,
+          "rgb_mean": [
+            156.22,
+            155.26,
+            155.21
+          ]
+        },
+        {
+          "unique_colors": 5798,
+          "luminance": 130.19,
+          "contrast": 71.73,
+          "edge": 50.9,
+          "rgb_mean": [
+            128.73,
+            131.3,
+            128.28
+          ]
+        },
+        {
+          "unique_colors": 4521,
+          "luminance": 161.09,
+          "contrast": 51.16,
+          "edge": 33.62,
+          "rgb_mean": [
+            168.85,
+            158.75,
+            152.97
+          ]
+        },
+        {
+          "unique_colors": 4051,
+          "luminance": 160.45,
+          "contrast": 53.83,
+          "edge": 31.11,
+          "rgb_mean": [
+            158.36,
+            160.44,
+            166.06
+          ]
+        },
+        {
+          "unique_colors": 4709,
+          "luminance": 158.06,
+          "contrast": 54.4,
+          "edge": 34.04,
+          "rgb_mean": [
+            161.54,
+            157.27,
+            153.07
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-INT-WA",
+      "size": 206248,
+      "sha256": "73f815c0a1cc43f111a94304e5fd6572934dab477ba0c7dc1bb4850d149bea55",
+      "panels": [
+        {
+          "unique_colors": 5765,
+          "luminance": 131.9,
+          "contrast": 66.83,
+          "edge": 44.99,
+          "rgb_mean": [
+            131.48,
+            132.29,
+            130.99
+          ]
+        },
+        {
+          "unique_colors": 5181,
+          "luminance": 138.73,
+          "contrast": 60.9,
+          "edge": 40.49,
+          "rgb_mean": [
+            137.73,
+            139.19,
+            139.07
+          ]
+        },
+        {
+          "unique_colors": 5180,
+          "luminance": 151.59,
+          "contrast": 57.77,
+          "edge": 38.78,
+          "rgb_mean": [
+            151.95,
+            152.01,
+            148.55
+          ]
+        },
+        {
+          "unique_colors": 6072,
+          "luminance": 134.1,
+          "contrast": 61.16,
+          "edge": 53.54,
+          "rgb_mean": [
+            135.67,
+            134.24,
+            129.33
+          ]
+        },
+        {
+          "unique_colors": 4522,
+          "luminance": 158.42,
+          "contrast": 51.42,
+          "edge": 33.57,
+          "rgb_mean": [
+            161.99,
+            157.59,
+            153.39
+          ]
+        },
+        {
+          "unique_colors": 3975,
+          "luminance": 163.93,
+          "contrast": 57.9,
+          "edge": 29.68,
+          "rgb_mean": [
+            163.64,
+            164.26,
+            162.95
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-FAC-M",
+      "size": 233144,
+      "sha256": "9d86a79a1b24ade9dac9f0c6a595c1ab1c4b5289c92784a526d4871cc6afa342",
+      "panels": [
+        {
+          "unique_colors": 5705,
+          "luminance": 140.11,
+          "contrast": 61.27,
+          "edge": 47.95,
+          "rgb_mean": [
+            139.52,
+            141.09,
+            136.73
+          ]
+        },
+        {
+          "unique_colors": 5297,
+          "luminance": 142.01,
+          "contrast": 58.72,
+          "edge": 43.81,
+          "rgb_mean": [
+            142.34,
+            141.88,
+            141.69
+          ]
+        },
+        {
+          "unique_colors": 5767,
+          "luminance": 152.68,
+          "contrast": 56.22,
+          "edge": 45.73,
+          "rgb_mean": [
+            150.94,
+            152.93,
+            156.0
+          ]
+        },
+        {
+          "unique_colors": 5399,
+          "luminance": 151.79,
+          "contrast": 60.33,
+          "edge": 52.22,
+          "rgb_mean": [
+            149.34,
+            153.43,
+            149.78
+          ]
+        },
+        {
+          "unique_colors": 5148,
+          "luminance": 157.78,
+          "contrast": 55.04,
+          "edge": 39.21,
+          "rgb_mean": [
+            157.57,
+            158.2,
+            156.23
+          ]
+        },
+        {
+          "unique_colors": 4891,
+          "luminance": 160.22,
+          "contrast": 63.18,
+          "edge": 44.56,
+          "rgb_mean": [
+            158.99,
+            160.64,
+            161.55
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-FAC-EL",
+      "size": 222212,
+      "sha256": "ea809af169754e71a1f5d6da78bbfe22be7b4a539153f6d58e8df23eb122d9e8",
+      "panels": [
+        {
+          "unique_colors": 6185,
+          "luminance": 137.09,
+          "contrast": 66.71,
+          "edge": 52.63,
+          "rgb_mean": [
+            136.5,
+            138.19,
+            132.95
+          ]
+        },
+        {
+          "unique_colors": 5469,
+          "luminance": 148.42,
+          "contrast": 63.06,
+          "edge": 42.72,
+          "rgb_mean": [
+            147.86,
+            148.11,
+            151.48
+          ]
+        },
+        {
+          "unique_colors": 5800,
+          "luminance": 146.95,
+          "contrast": 61.03,
+          "edge": 45.05,
+          "rgb_mean": [
+            144.21,
+            147.21,
+            152.67
+          ]
+        },
+        {
+          "unique_colors": 5967,
+          "luminance": 147.21,
+          "contrast": 64.29,
+          "edge": 54.56,
+          "rgb_mean": [
+            142.31,
+            149.11,
+            150.33
+          ]
+        },
+        {
+          "unique_colors": 5091,
+          "luminance": 164.05,
+          "contrast": 55.34,
+          "edge": 37.07,
+          "rgb_mean": [
+            164.66,
+            164.02,
+            162.74
+          ]
+        },
+        {
+          "unique_colors": 4652,
+          "luminance": 159.72,
+          "contrast": 63.42,
+          "edge": 38.18,
+          "rgb_mean": [
+            156.25,
+            160.08,
+            166.79
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-FAC-SX",
+      "size": 215200,
+      "sha256": "8627b8bc6d12265c84b4a34238902a76c4fc521da1718d7fdde5db3e5c1e58d7",
+      "panels": [
+        {
+          "unique_colors": 5852,
+          "luminance": 141.72,
+          "contrast": 65.32,
+          "edge": 48.85,
+          "rgb_mean": [
+            140.05,
+            142.83,
+            140.46
+          ]
+        },
+        {
+          "unique_colors": 5314,
+          "luminance": 149.84,
+          "contrast": 58.96,
+          "edge": 45.06,
+          "rgb_mean": [
+            150.85,
+            149.72,
+            147.56
+          ]
+        },
+        {
+          "unique_colors": 5284,
+          "luminance": 154.56,
+          "contrast": 59.4,
+          "edge": 43.41,
+          "rgb_mean": [
+            154.5,
+            154.92,
+            152.76
+          ]
+        },
+        {
+          "unique_colors": 6048,
+          "luminance": 136.55,
+          "contrast": 60.71,
+          "edge": 55.49,
+          "rgb_mean": [
+            133.88,
+            138.14,
+            135.48
+          ]
+        },
+        {
+          "unique_colors": 5195,
+          "luminance": 165.58,
+          "contrast": 51.31,
+          "edge": 38.79,
+          "rgb_mean": [
+            167.78,
+            165.37,
+            160.82
+          ]
+        },
+        {
+          "unique_colors": 4433,
+          "luminance": 160.75,
+          "contrast": 62.44,
+          "edge": 41.53,
+          "rgb_mean": [
+            158.23,
+            161.88,
+            161.7
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-PRIM-A",
+      "size": 196058,
+      "sha256": "600df07453fac431830d5715c7b972cbdec85378d48c48a3175c7780d8aad71f",
+      "panels": [
+        {
+          "unique_colors": 5115,
+          "luminance": 143.55,
+          "contrast": 68.54,
+          "edge": 45.55,
+          "rgb_mean": [
+            145.53,
+            143.4,
+            138.97
+          ]
+        },
+        {
+          "unique_colors": 5136,
+          "luminance": 140.69,
+          "contrast": 66.11,
+          "edge": 39.84,
+          "rgb_mean": [
+            143.5,
+            139.62,
+            138.84
+          ]
+        },
+        {
+          "unique_colors": 5545,
+          "luminance": 141.4,
+          "contrast": 68.61,
+          "edge": 44.2,
+          "rgb_mean": [
+            142.62,
+            140.92,
+            140.62
+          ]
+        },
+        {
+          "unique_colors": 5252,
+          "luminance": 148.63,
+          "contrast": 64.89,
+          "edge": 46.6,
+          "rgb_mean": [
+            149.92,
+            148.83,
+            144.25
+          ]
+        },
+        {
+          "unique_colors": 5528,
+          "luminance": 151.05,
+          "contrast": 57.05,
+          "edge": 38.06,
+          "rgb_mean": [
+            154.85,
+            150.06,
+            146.25
+          ]
+        },
+        {
+          "unique_colors": 4010,
+          "luminance": 167.47,
+          "contrast": 60.23,
+          "edge": 31.38,
+          "rgb_mean": [
+            169.06,
+            166.63,
+            167.7
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-PRIM-FX",
+      "size": 242694,
+      "sha256": "56dc58eff61d4eb47c405467f835016193279906c53b4cbec148fd5721110a17",
+      "panels": [
+        {
+          "unique_colors": 5769,
+          "luminance": 145.77,
+          "contrast": 63.28,
+          "edge": 43.09,
+          "rgb_mean": [
+            148.9,
+            144.47,
+            144.28
+          ]
+        },
+        {
+          "unique_colors": 5402,
+          "luminance": 136.54,
+          "contrast": 63.75,
+          "edge": 46.79,
+          "rgb_mean": [
+            138.82,
+            136.47,
+            130.99
+          ]
+        },
+        {
+          "unique_colors": 5966,
+          "luminance": 146.04,
+          "contrast": 61.66,
+          "edge": 47.22,
+          "rgb_mean": [
+            147.72,
+            145.66,
+            143.59
+          ]
+        },
+        {
+          "unique_colors": 5936,
+          "luminance": 138.44,
+          "contrast": 63.82,
+          "edge": 50.21,
+          "rgb_mean": [
+            139.96,
+            139.03,
+            131.33
+          ]
+        },
+        {
+          "unique_colors": 5702,
+          "luminance": 149.81,
+          "contrast": 56.1,
+          "edge": 39.42,
+          "rgb_mean": [
+            155.56,
+            148.5,
+            141.53
+          ]
+        },
+        {
+          "unique_colors": 5173,
+          "luminance": 152.91,
+          "contrast": 59.21,
+          "edge": 39.93,
+          "rgb_mean": [
+            156.64,
+            151.95,
+            148.26
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-TXT-F",
+      "size": 232450,
+      "sha256": "895b690a02f5409e79ad4ad0c1976bbbf88e6d9878bd30712b07ea7f07fbd7db",
+      "panels": [
+        {
+          "unique_colors": 5668,
+          "luminance": 146.13,
+          "contrast": 64.2,
+          "edge": 42.75,
+          "rgb_mean": [
+            148.52,
+            145.08,
+            145.44
+          ]
+        },
+        {
+          "unique_colors": 5546,
+          "luminance": 151.54,
+          "contrast": 62.86,
+          "edge": 39.47,
+          "rgb_mean": [
+            151.91,
+            151.29,
+            151.83
+          ]
+        },
+        {
+          "unique_colors": 6290,
+          "luminance": 135.03,
+          "contrast": 65.0,
+          "edge": 59.57,
+          "rgb_mean": [
+            132.23,
+            137.01,
+            132.19
+          ]
+        },
+        {
+          "unique_colors": 5399,
+          "luminance": 151.62,
+          "contrast": 65.59,
+          "edge": 40.95,
+          "rgb_mean": [
+            153.28,
+            151.5,
+            147.96
+          ]
+        },
+        {
+          "unique_colors": 4666,
+          "luminance": 152.93,
+          "contrast": 64.57,
+          "edge": 36.26,
+          "rgb_mean": [
+            157.88,
+            151.98,
+            144.94
+          ]
+        },
+        {
+          "unique_colors": 4107,
+          "luminance": 166.63,
+          "contrast": 57.96,
+          "edge": 37.08,
+          "rgb_mean": [
+            170.47,
+            166.14,
+            159.13
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-SOL-A",
+      "size": 231356,
+      "sha256": "3de461e6e2ef23c732cf8e9546ef796facba97097655a2e9fdfced64d2438945",
+      "panels": [
+        {
+          "unique_colors": 5648,
+          "luminance": 126.18,
+          "contrast": 55.24,
+          "edge": 55.71,
+          "rgb_mean": [
+            129.75,
+            125.65,
+            119.46
+          ]
+        },
+        {
+          "unique_colors": 5794,
+          "luminance": 117.86,
+          "contrast": 62.4,
+          "edge": 44.56,
+          "rgb_mean": [
+            122.59,
+            116.42,
+            112.93
+          ]
+        },
+        {
+          "unique_colors": 5009,
+          "luminance": 136.49,
+          "contrast": 50.73,
+          "edge": 38.82,
+          "rgb_mean": [
+            139.23,
+            135.73,
+            133.38
+          ]
+        },
+        {
+          "unique_colors": 5543,
+          "luminance": 133.15,
+          "contrast": 62.4,
+          "edge": 47.18,
+          "rgb_mean": [
+            135.06,
+            133.77,
+            124.91
+          ]
+        },
+        {
+          "unique_colors": 4470,
+          "luminance": 143.84,
+          "contrast": 47.63,
+          "edge": 29.85,
+          "rgb_mean": [
+            145.81,
+            143.07,
+            142.72
+          ]
+        },
+        {
+          "unique_colors": 5231,
+          "luminance": 136.52,
+          "contrast": 51.76,
+          "edge": 37.88,
+          "rgb_mean": [
+            138.19,
+            136.15,
+            134.13
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PAINT-ENT-L",
+      "size": 217528,
+      "sha256": "6ef5ec5c8a7d64662f33e59b0b727a56eb04aa13995c4d7cebbda159170ea07c",
+      "panels": [
+        {
+          "unique_colors": 5606,
+          "luminance": 143.66,
+          "contrast": 69.69,
+          "edge": 44.34,
+          "rgb_mean": [
+            148.09,
+            142.55,
+            137.68
+          ]
+        },
+        {
+          "unique_colors": 5045,
+          "luminance": 153.5,
+          "contrast": 64.73,
+          "edge": 41.15,
+          "rgb_mean": [
+            157.11,
+            152.49,
+            149.24
+          ]
+        },
+        {
+          "unique_colors": 5556,
+          "luminance": 152.55,
+          "contrast": 63.97,
+          "edge": 49.56,
+          "rgb_mean": [
+            151.69,
+            153.73,
+            148.8
+          ]
+        },
+        {
+          "unique_colors": 5066,
+          "luminance": 156.46,
+          "contrast": 68.21,
+          "edge": 37.72,
+          "rgb_mean": [
+            159.58,
+            155.48,
+            153.28
+          ]
+        },
+        {
+          "unique_colors": 4823,
+          "luminance": 159.46,
+          "contrast": 64.21,
+          "edge": 37.74,
+          "rgb_mean": [
+            162.02,
+            158.56,
+            157.3
+          ]
+        },
+        {
+          "unique_colors": 5217,
+          "luminance": 154.95,
+          "contrast": 64.38,
+          "edge": 44.9,
+          "rgb_mean": [
+            157.46,
+            155.33,
+            146.37
+          ]
+        }
+      ]
+    }
+  ]
+}
