@@ -98,3 +98,14 @@ test('Chantier Pro visual controls are trilingual and keep the calculator engine
   assert.ok(page.includes('<details id="fenek-calc-project"'));
   assert.doesNotMatch(js,/supabase[.]from|createClient[(]/);
 });
+
+test('The essentials coat row uses a localized companion hint, not a blank grid cell',()=>{
+  const js=read('public/scripts/fenek-calculator.mjs');
+  const page=read('src/pages/[lang]/calculateur/index.astro');
+  assert.ok(js.includes("coatField.classList.add('fenek-calc-coat-field')"));
+  assert.ok(js.includes("coatField.append(coatHint)"));
+  for(const word of ['Ajustez le nombre de couches','اضبط عدد الطبقات','Adjust the number of coats'])
+    assert.ok(js.includes(word));
+  assert.ok(page.includes('grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'));
+  assert.ok(page.includes('fenek-calc-coats-hint'));
+});

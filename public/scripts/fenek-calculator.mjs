@@ -381,7 +381,13 @@ function setupCalculator(){
       fields.push(field('rate',unit==='L'?t.fields.rateL:t.fields.rateKg,
         {max:1e5,value:benchmark?.rate}));
       const coats=benchmark&&['PROOF-ACR-RF','PROOF-CM-O1P','PAINT-FAC-EL','PAINT-FAC-M','PAINT-INT-M'].includes(p.code)?2:1;
-      fields.push(field('coats',t.fields.coats,{min:1,max:10,step:1,value:coats}));
+      const coatField=field('coats',t.fields.coats,{min:1,max:10,step:1,value:coats});
+      coatField.classList.add('fenek-calc-coat-field');
+      const coatHint=document.createElement('small');coatHint.className='fenek-calc-coats-hint';
+      coatHint.textContent=lang==='fr'?'Ajustez le nombre de couches selon le système et sa fiche technique.':
+        lang==='ar'?'اضبط عدد الطبقات وفق نظام التطبيق والنشرة الفنية.':
+        'Adjust the number of coats to the system and its technical sheet.';
+      coatField.append(coatHint);fields.push(coatField);
     }else if(mode==='thickness'){
       if(thicknessVariant==='volume'){
         fields.push(field('bulkVolume',t.fields.bulkVolume,{max:1e6}));

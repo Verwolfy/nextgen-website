@@ -428,4 +428,12 @@ const ux={
   @media(max-width:480px){.fenek-calc-stepnav a{flex-direction:column;text-align:center;gap:4px;font-size:.72rem}.fenek-calc-hero h1{font-size:2.15rem}.fenek-calc-hero-proof{gap:10px}.fenek-calc-project-head{padding:18px;gap:7px}.fenek-calc-project-body{padding:4px 17px 20px}.fenek-calc-project-badge{padding:7px;font-size:.7rem}.fenek-calc-result-highlight img{width:64px;height:64px}}
   @media(prefers-reduced-motion:reduce){.fenek-calc-family{transition:none}}
   @media print{.fenek-calc-stepnav{display:none!important}}
+
+  /* Intentional two-column coat setting in Essentials: number on the left, guidance on the right. */
+  :global(.fenek-calc-inputs:not(.is-expert) .fenek-calc-coat-field){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:15px;align-items:end}
+  :global(.fenek-calc-inputs:not(.is-expert) .fenek-calc-coat-field > span){grid-column:1;grid-row:1}
+  :global(.fenek-calc-inputs:not(.is-expert) .fenek-calc-coat-field > input){grid-column:1;grid-row:2}
+  :global(.fenek-calc-inputs:not(.is-expert) .fenek-calc-coat-field > small){grid-column:2;grid-row:2}
+  :global(.fenek-calc-coats-hint){font-size:.79rem;line-height:1.5;color:#547369;padding:10px 12px;border:1px solid #dcebe2;border-radius:10px;background:#f7fbf9;align-self:stretch;display:flex;align-items:center}
+  @media(max-width:580px){:global(.fenek-calc-inputs:not(.is-expert) .fenek-calc-coat-field){grid-template-columns:1fr}:global(.fenek-calc-inputs:not(.is-expert) .fenek-calc-coat-field > small){grid-column:1;grid-row:3}}
 </style>
