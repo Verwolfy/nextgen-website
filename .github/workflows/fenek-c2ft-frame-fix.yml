@@ -1,0 +1,53 @@
+name: FENEK C2FT - cadrage final six scenes
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/fix_fenek_c2ft_frame.py
+      - .github/workflows/fenek-c2ft-frame-fix.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fenek-c2ft-frame-main
+  cancel-in-progress: false
+jobs:
+  correct-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "Pillow>=11,<13"
+      - name: Correct six source-frame crops
+        run: python scripts/fix_fenek_c2ft_frame.py
+      - name: Validate C2FT and all 50 manifests
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          a=json.loads(Path('src/data/fenek-v3-manuals.json').read_text())
+          b={x['code']:x for x in json.loads(Path('src/data/fenek-enhanced-artwork.json').read_text())}
+          for x in a:
+            p=Path('public')/x['sprite'].lstrip('/')
+            digest=hashlib.sha256(p.read_bytes()).hexdigest()
+            assert digest==x['sha256']==b[x['code']]['sha256'],x['code']
+          print('50 sprite hashes match both manifests')
+          PY
+          node --test tests/c2ft_pilot.test.mjs
+      - name: Commit corrected WebP and content hashes
+        run: |
+          git config user.name 'nextgen-fenek-illustration-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/images/illustrations/application-upgraded/fenek-bond-c2ft-steps.webp src/data/fenek-v3-manuals.json src/data/fenek-enhanced-artwork.json src/data/fenek-v3-reviewed.ts tests/c2ft_pilot.test.mjs
+          if ! git diff --cached --quiet; then
+            git commit -m 'fix(illustrations): cadrage net C2FT en six photos 3:2'
+            git push origin HEAD:main
+          else
+            echo 'No C2FT framing adjustment needed'
+          fi
