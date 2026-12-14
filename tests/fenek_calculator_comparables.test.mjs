@@ -149,3 +149,26 @@ test('new defaults remain source labelled and units match pack formats',()=>{
   assert.ok(code.includes('value:benchmark?.dose'));
   assert.ok(code.includes('fenek-calculator'));
 });
+
+test('each of the 43 sourced reference scenarios produces a positive unit-compatible full-pack estimate',()=>{
+  const tracked=Object.keys(comparableConsumption);
+  assert.equal(tracked.length,43);
+  for(const code of tracked){
+    const p=model(code),b=comparableFor(p),mode=modeForProduct(p);
+    const options=packageOptions(p);
+    let values;
+    if(mode==='surface')values={area:28,rate:b.rate,coats:1,waste:7,unit:unitForProduct(p,mode)};
+    else if(mode==='thickness')values={area:28,thickness:3,rate:b.rate,waste:7};
+    else if(mode==='grout')values={area:28,tileLength:300,tileWidth:300,gap:3,depth:8,density:b.density,waste:7};
+    else if(mode==='admixture')values={concrete:7,binder:350,dose:b.dose,waste:7};
+    else throw Error('Unsupported active source: '+code);
+    const result=calculateDemand(mode,values);
+    assert.ok(Number.isFinite(result.quantity)&&result.quantity>0,code);
+    assert.equal(result.unit,unitForProduct(p,mode),code);
+    const packages=planPackages(result.quantity,result.unit,options);
+    assert.ok(packages&&packages.count>=1,code);
+    assert.ok(packages.total>=result.quantity-1e-6,code);
+    assert.ok(packages.items.every(pack=>Number.isInteger(pack.count)&&pack.count>0),code);
+    assert.ok(b.product&&b.source&&b.method,code);
+  }
+});
