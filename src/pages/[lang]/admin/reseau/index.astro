@@ -213,22 +213,118 @@ const t = {
   <script is:inline src="/scripts/site-distrib-admin.js?v=20261213-fenek-controls" defer></script>
 </Layout>
 <style>
-  :global(.ng-fenek-progress){display:flex;align-items:center;gap:14px;font-weight:800;color:#07583f;margin:15px 0}
-  :global(.ng-fenek-progress progress){width:min(260px,45%);height:14px;accent-color:#0d8668}
-  :global(.ng-fenek-control-form){border:1px solid #d0e1dc;border-radius:10px;padding:12px 14px;margin:9px 0;background:white}
-  :global(.ng-fenek-control-form summary){cursor:pointer;font-weight:740;min-height:28px;color:#193e4b}
-  :global(.ng-fenek-control-form textarea),:global(.ng-fenek-control-form input){display:block;width:100%;border:1px solid #afc9c1;border-radius:8px;margin:10px 0;padding:11px;font:inherit;color:#173f48}
-  :global(.ng-fenek-control-form .admin-actions){margin-top:10px}
-  :global(.ng-fenek-erp){padding:12px;border-radius:9px;background:#eaf3f1;color:#295a57}
-
-  .ng-fenek-review{margin-top:18px;padding:18px;border:1px solid #b3d2c5;background:#f7fbf9;border-radius:14px}
-  .ng-fenek-review h3{margin:0;color:#123f4e}
-  :global(.ng-fenek-checks){display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:14px 0}
-  :global(.ng-fenek-check){padding:10px;border:1px solid #dde9e4;border-radius:9px;background:white;font-size:.87rem}
-  :global(.ng-fenek-check[data-ok="false"]){border-color:#efc7ab;background:#fff9f5}
-  :global(.ng-fenek-sku){display:flex;align-items:center;gap:9px;border-bottom:1px solid #dde8e3;padding:10px 0}
-  :global(.ng-fenek-sku input){width:18px;height:18px}
-  :global(.ng-fenek-examine){padding:7px 11px;white-space:nowrap;border-radius:8px;border:1px solid #087c59;background:white;color:#075b42;font-weight:700;cursor:pointer}
+  /* FENEK approval workspace: an intentionally light, high-contrast canvas
+     in both appearance modes. The forms and status cells are injected by JS,
+     so dynamic descendants MUST use :global() for Astro scoped CSS. */
+  .ng-fenek-review{
+    margin-top:18px;padding:clamp(16px,2.4vw,26px);border:1px solid #b5d2c6;
+    background:#f7fbf9;color:#173b47;border-radius:15px;line-height:1.5;
+    color-scheme:light;box-shadow:0 14px 38px #082d2411;
+  }
+  .ng-fenek-review h3{margin:0;color:#123f4e;font-size:1.22rem;line-height:1.35}
+  .ng-fenek-review .admin-toolbar{align-items:center;padding-bottom:15px;border-bottom:1px solid #d7e7df}
+  :global(#ng-admin-fenek-details){color:#173b47;min-width:0}
+  :global(#ng-admin-fenek-details h4){color:#173b47;margin:17px 0 10px;font-size:1rem;line-height:1.45}
+  :global(#ng-admin-fenek-details p){color:#375563;line-height:1.55}
+  :global(.ng-fenek-reference-title){
+    display:inline-flex;align-items:center;max-width:100%;padding:8px 12px;
+    border:1px solid #c8dfd4;border-radius:10px;background:#e7f4ed;color:#0a5640!important;
+    font-weight:850;letter-spacing:.025em;overflow-wrap:anywhere;margin:14px 0 5px!important;
+  }
+  :global(.ng-fenek-progress){display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-weight:850;color:#086447;margin:16px 0}
+  :global(.ng-fenek-progress progress){
+    width:clamp(135px,29vw,270px);max-width:100%;height:13px;accent-color:#087d59;
+    border-radius:30px;overflow:hidden;border:1px solid #bdd9ce;background:#e5efe9;
+  }
+  :global(.ng-fenek-progress progress::-webkit-progress-bar){background:#e5efe9;border-radius:30px}
+  :global(.ng-fenek-progress progress::-webkit-progress-value){background:#087d59;border-radius:30px}
+  :global(.ng-fenek-checks){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+  :global(.ng-fenek-check){
+    display:flex;align-items:center;min-height:60px;padding:11px 13px;
+    border:1px solid #cbded3;border-radius:11px;background:#eaf6ef;
+    font-size:.88rem;font-weight:720;line-height:1.45;color:#155b42;
+    overflow-wrap:anywhere;white-space:normal;
+  }
+  :global(.ng-fenek-check[data-ok="true"]){border-color:#95cab1;background:#e1f4e9;color:#075c40}
+  :global(.ng-fenek-check[data-ok="false"]){border-color:#e4c4a9;background:#fff5ec;color:#814511}
+  :global(.ng-fenek-check:not([data-ok])){background:#fff;color:#264a58;border-color:#d5e5dd}
+  :global(.ng-fenek-erp){
+    padding:13px 15px;border:1px solid #c5e0d6;border-radius:10px;
+    background:#eaf4f0;color:#24544f!important;font-size:.87rem;overflow-wrap:anywhere;
+  }
+  :global(.ng-fenek-readiness){
+    margin:12px 0;padding:11px 14px;border-radius:10px;font-size:.88rem;
+    font-weight:760;border:1px solid #a7d3bc;background:#edf8f1;color:#075b40!important;
+  }
+  :global(.ng-fenek-readiness[data-ready="false"]){
+    border-color:#e3ceb0;background:#fff8ef;color:#80501a!important;
+  }
+  :global(.ng-fenek-review-help){
+    margin:16px 0 12px!important;padding:11px 13px;border-inline-start:3px solid #1f8a69;
+    background:#eff6f2;border-radius:0 8px 8px 0;color:#365b58!important;
+    font-size:.85rem;font-weight:600;line-height:1.6;overflow-wrap:anywhere;
+  }
+  :global(.ng-fenek-control-form){
+    border:1px solid #cdded6;border-radius:12px;padding:0;margin:10px 0;
+    background:#fff;color:#173b47;overflow:hidden;
+  }
+  :global(.ng-fenek-control-form[open]){border-color:#83b8a1;box-shadow:0 7px 18px #0c483615}
+  :global(.ng-fenek-control-form summary){
+    display:list-item;cursor:pointer;padding:14px 16px;min-height:49px;
+    border-radius:10px;font-weight:790;line-height:1.4;color:#183f4a;
+    background:#f5faf7;overflow-wrap:anywhere;
+  }
+  :global(.ng-fenek-control-form[open] summary){border-bottom:1px solid #ddebe3;border-radius:10px 10px 0 0}
+  :global(.ng-fenek-control-form summary:hover){background:#eaf5ee}
+  :global(.ng-fenek-control-form textarea),:global(.ng-fenek-control-form input:not([type="checkbox"])){
+    display:block;width:calc(100% - 32px);max-width:none;min-height:48px;
+    margin:14px 16px;padding:11px 13px;border:1px solid #a7c3b8;border-radius:9px;
+    background:#fff!important;color:#173b47!important;-webkit-text-fill-color:#173b47;
+    font:inherit;font-size:.91rem;line-height:1.5;color-scheme:light;
+  }
+  :global(.ng-fenek-control-form textarea){min-height:110px;resize:vertical}
+  :global(.ng-fenek-control-form textarea::placeholder),:global(.ng-fenek-control-form input::placeholder){
+    color:#536b76!important;opacity:1;
+  }
+  :global(.ng-fenek-control-form textarea:disabled),:global(.ng-fenek-control-form input:disabled){
+    background:#eef3f1!important;color:#5c7078!important;-webkit-text-fill-color:#5c7078;
+    opacity:1;cursor:not-allowed;
+  }
+  :global(.ng-fenek-control-form :is(textarea,input,summary,button,a):focus-visible){
+    outline:3px solid #14a16f;outline-offset:3px;
+  }
+  :global(.ng-fenek-control-form > a){display:inline-block;margin:12px 16px 0;color:#075e47;font-weight:760}
+  :global(.ng-fenek-control-form .admin-actions){
+    display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap;
+    padding:0 16px 16px;margin-top:8px;
+  }
+  :global(.ng-fenek-control-form .admin-actions .btn){
+    min-height:43px;margin-top:0;padding:10px 14px;white-space:normal;
+    background:#0b7c58;color:#fff;border-color:#0b7c58;font-weight:770;
+  }
+  :global(#ng-network-admin .ng-fenek-review .ng-fenek-control-form .admin-actions .btn.btn-outline){
+    background:#fff;color:#194c49;border:1px solid #83afa0;
+  }
+  :global(#ng-network-admin .ng-fenek-review .ng-fenek-control-form .admin-actions .btn:disabled){
+    opacity:1;cursor:not-allowed;background:#e9efec!important;color:#60736d!important;
+    border:1px solid #cbd8d1!important;box-shadow:none;
+  }
+  :global(.ng-fenek-sku){
+    display:flex;align-items:center;gap:9px;padding:10px 0;
+    border-bottom:1px solid #dde8e3;color:#193c47;overflow-wrap:anywhere;
+  }
+  :global(.ng-fenek-sku input){width:18px;height:18px;accent-color:#087d59}
+  :global(.ng-fenek-examine){
+    padding:7px 11px;white-space:nowrap;border-radius:8px;border:1px solid #087c59;
+    background:white;color:#075b42;font-weight:700;cursor:pointer;
+  }
+  @media(max-width:950px){:global(.ng-fenek-checks){grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){
+    :global(.ng-fenek-checks){grid-template-columns:minmax(0,1fr)}
+    :global(.ng-fenek-check){min-height:48px}
+    .ng-fenek-review .admin-toolbar{align-items:flex-start}
+    :global(.ng-fenek-control-form .admin-actions .btn){flex:1 1 155px}
+  }
 
   .ng-store-preview{border:2px solid #b1d7c7}
   :global(.ng-preview-hero){padding:20px;border-radius:15px;background:linear-gradient(120deg,#102f4b,#145849);color:#fff;margin:12px 0 18px}

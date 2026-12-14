@@ -18,3 +18,7 @@
 - Faire une recette réelle avec administrateur `network_admin` authentifié (confirmation, enregistrement d'un contrôle, retrait, PDF invalide et document disponible).
 - Les pièces FT/FDS sur le site ne sont pas approuvées automatiquement : vérifier chaque référence avant action.
 - Finaliser ultérieurement la publication effective des offres FENEK côté distributeurs, workflow différent des autorisations SKU.
+
+## 14 décembre 2026 — correction de la lisibilité de l'examen FENEK
+
+La capture de l'espace administration réseau (FLOW-AC, 1/6 contrôles) montrait cinq états presque illisibles et un sixième sur une seconde ligne, ainsi qu'un textarea sombre sans contraste en thème noir et des titres d'aide invisibles. **Correctif de présentation uniquement** : palette claire explicite même en thème sombre ; six états organisés en grille 3×2, 2×3 ou 1×6 selon la largeur ; couleurs lisibles pour les états positifs/négatifs ; référence, progression, statut de blocage et consignes visibles ; textarea blanc et placeholder accessible ; boutons désactivés clairement différenciés. Les classes CSS couvrent explicitement les enfants créés en JavaScript sous Astro. Le workflow de six validations justifiées et l'API restent inchangés. Un test de non-régression statique est ajouté. La recette authentifiée reste à effectuer avec un administrateur réel ; aucun changement de Supabase ni TinyFish.

@@ -297,7 +297,7 @@
       fenekReviewData=data;
       const root=$('ng-admin-fenek-details');
       root.replaceChildren();
-      const heading=document.createElement('h4');heading.textContent=data.product.pf_id;root.append(heading);
+      const heading=document.createElement('h4');heading.className='ng-fenek-reference-title';heading.textContent=data.product.pf_id;root.append(heading);
       const product=data.product;
       const checks=[
         [fenekWords.real,product.produit_reel_confirme===true],
@@ -319,8 +319,8 @@
       const erp=document.createElement('p');erp.className='ng-fenek-erp';
       erp.textContent=fenekControlCopy.erp+': '+product.pf_id+' · '+(product.gamme||'')+' · '+(product.slug||'');
       root.append(erp);
-      const readiness=document.createElement('p');readiness.textContent=ready?fenekWords.ready:fenekWords.blocked;root.append(readiness);
-      const detailsTitle=document.createElement('h4');detailsTitle.textContent=fenekControlCopy.help;root.append(detailsTitle);
+      const readiness=document.createElement('p');readiness.className='ng-fenek-readiness';readiness.dataset.ready=String(ready);readiness.textContent=ready?fenekWords.ready:fenekWords.blocked;root.append(readiness);
+      const detailsTitle=document.createElement('p');detailsTitle.className='ng-fenek-review-help';detailsTitle.textContent=fenekControlCopy.help;root.append(detailsTitle);
       for(const [index,key] of ['real','published','technical','commercial','ft','fds'].entries()){
         fenekReviewForm(root,key,checks[index][0],checks[index][1],product,data);
       }
