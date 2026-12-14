@@ -126,3 +126,14 @@ Les trois rapports `FENEK_300_PASS_1..3.json` restent la preuve des seuils pixel
 ### Seconde passe : conservation des détails sur la presse FLOW-SP-PF
 
 La première harmonisation linéaire éclaircissait excessivement les reflets du cylindre. Retour à la photographie originale, ajustement gamma des tons moyens sans remplacer l'équipement, puis contrôle de la proportion de hautes lumières et de l'écart de luminance. Indicateurs chiffrés dans FENEK_RESIDUAL_PHOTO_CORRECTIONS_20261214.json. Deux passes automatisées sans alerte à reconfirmer par le workflow.
+
+
+## Clôture de la boucle — règle d'arrêt atteinte (14/12/2026)
+
+La dernière remise en qualité en production est sur le commit `de579d1bf47d319ce790fcf07d767dce3d5b1e0b` : C2TE case 5, sillons droits et parallèles sur le dos du carreau ; FLOW-SP-PF case 6, photo d'essai de compression conservée avec ajustement gamma. L'écrêtage des hautes lumières de la dernière vignette est passé de **14,082 % à 0,346 %** avec une luminance de **126,96** pour une médiane de **126,96** sur les cinq autres vignettes. Tous les fichiers de la gamme restent en 3 × 2, soit 50 images WebP et 300 scènes.
+
+**Contrôle de clôture :** les rapports `FENEK_300_PASS_1.json`, `FENEK_300_PASS_2.json` et `FENEK_300_PASS_3.json` sont **strictement identiques octet par octet**, tous à `products=50`, `panels=300`, `warnings=0`. En conséquence, deux passes consécutives n'apportent aucun gain quantifiable **sur les métriques instrumentées**, ce qui satisfait le deuxième critère d'arrêt. Le workflow [Reprise photo C2TE et FLOW-SP-PF](https://github.com/Verwolfy/nextgen-website/actions/runs/49280895667) est vert, et Cloudflare Pages a confirmé une production réussie du commit `de579d1`.
+
+**Limites explicites :** cette clôture n'est pas une certification d'absence d'erreurs techniques dans chaque geste, de conformité HSE/EPI, d'authenticité des logos générés ou de validité fabricant des dosages. Ces critères visuels nécessitent une approbation métier sur pièces. Deux scènes peuvent rester photographiquement distinctes pour une raison légitime de lieu (atelier de pose et laboratoire d'essai). Les sources et chiffres d'essais ne sont pas inventés.
+
+**Suite éventuelle :** aucune action demandée à l'utilisateur pour ce lot ; si de nouvelles incohérences sont relevées par un contrôleur métier, rouvrir une passe ciblée en conservant les deux manifestes et les rapports reproductibles. Supabase principal inchangé ; aucune branche auxiliaire ni TinyFish.
