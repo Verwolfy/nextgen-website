@@ -88,13 +88,13 @@ test('Chantier Pro visual controls are trilingual and keep the calculator engine
     'fenek-calc-result-highlight','fenek-calc-result-photo','fenek-calc-hypotheses',
     'fenek-calc-inverse','fenek-calc-project-count'])
     assert.ok(page.includes(marker),'Missing visual control: '+marker);
-  for(const locale of ['fr','ar','en'])assert.match(page,new RegExp(locale+':\\{local:'));
-  assert.match(page,/:global\\(\\.fenek-calc \\.fenek-calc-field select\\)/);
-  assert.match(js,/query=\\(one\\('#fenek-calc-search'\\)/);
-  assert.match(js,/chip\\.setAttribute\\('aria-pressed'/);
-  assert.match(js,/one\\('#fenek-calc-hypotheses'\\)\\.textContent/);
-  assert.match(ui,/projectDetails\\.open=true/);
-  assert.match(page,/<details id="fenek-calc-inverse"/);
-  assert.match(page,/<details id="fenek-calc-project"/);
-  assert.doesNotMatch(js,/supabase\\.from|createClient\\(/);
+  for(const lang of ['fr','ar','en'])assert.ok(page.includes(lang+':{local:'));
+  assert.ok(page.includes(':global(.fenek-calc .fenek-calc-field select)'));
+  assert.ok(js.includes("one('#fenek-calc-search')"));
+  assert.ok(js.includes("chip.setAttribute('aria-pressed'"));
+  assert.ok(js.includes("one('#fenek-calc-hypotheses').textContent"));
+  assert.ok(ui.includes('projectDetails.open=true'));
+  assert.ok(page.includes('<details id="fenek-calc-inverse"'));
+  assert.ok(page.includes('<details id="fenek-calc-project"'));
+  assert.doesNotMatch(js,/supabase[.]from|createClient[(]/);
 });
