@@ -103,3 +103,14 @@ Les sources sont stockées sous `scripts/visual-qa-sources/` et non dans le doss
 - **Condition d'arrêt atteinte : deux passes consécutives sans gain mesurable sur les critères automatiques.** Cela n'équivaudra jamais à deux validations humaines complètes des quatre critères. Ne pas reformuler « 0 alerte pixel » comme « 0 anomalie métier ». Les risques restant à contrôler sont conservés ci-dessus.
 
 Le contrôle a été exécuté sur **main**, sans TinyFish et sans modifier les tables de la base Supabase.
+
+
+## Passe complémentaire — raccord scène/légende et recette navigateur (14/12/2026)
+
+Inspection directe des sprites de production C1T et C1TE : les cases 2, 3 et 4 montrent respectivement la préparation de l’eau, le malaxage, puis le contrôle de pâte sur la truelle. Les anciens intitulés « Porter les EPI » / « Ajouter l’eau » / « Laisser reposer et remalaxer » ne correspondaient pas à ces photos. Les **six titres et six descriptions FR/AR/EN** sont réalignés dans `fenek-v3-reviewed.ts`, en conservant le rappel EPI général du composant. Aucune image n'atteste d'un délai de repos ni d'une proportion d'eau précise.
+
+La recette navigateur C2FT vérifiait encore « Étaler la colle avec une spatule crantée » en quatrième case alors que l'illustration et l'éditorial montrent un **contrôle de pâte** ; l'assertion a été corrigée dans les trois langues. Le peignage par bord cranté reste en **cinquième** case.
+
+Les trois rapports `FENEK_300_PASS_1..3.json` restent la preuve des seuils pixel antérieurs (0 avertissement), **pas** une certification de geste ou une double validation métier. Un contrôle photo des lignes de colle sur les dos des carreaux C2TE/C2TE-S1 et du décor de la presse FLOW-SP-PF demeure recommandé. Les dosages, FDS, temps ouverts et méthodes normées ne sont pas inventés. Modification sur `main` uniquement ; aucune écriture Supabase, aucun TinyFish.
+
+**Recette navigateur à revérifier sur le commit de cette correction** : le contrôle GitHub précédent avait échoué sur un intitulé C2FT obsolète, non sur la photographie du produit.

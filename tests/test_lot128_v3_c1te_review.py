@@ -39,16 +39,16 @@ class C1TE_VisualReview(unittest.TestCase):
             self.assertIn("image:"+str(i)+",icon:",c1te)
         for title in (
           "Nettoyer et vérifier le support",
-          "Porter gants, lunettes et masque",
-          "Ajouter l’eau selon la fiche technique",
-          "Laisser reposer puis remalaxer",
+          "Préparer l’eau de gâchage",
+          "Ajouter la poudre et malaxer",
+          "Contrôler la pâte préparée",
           "Étaler avec une spatule crantée",
           "Poser avant la fin du temps ouvert",
         ):
             self.assertIn(title,c1te)
         self.assertNotIn("30 min",c1te)
         self.assertNotIn("25 kg",c1te)
-        self.assertIn("only if required by the approved procedure",c1te)
+        self.assertIn("the image does not establish resting time or mix ratio",c1te)
 
 if __name__=="__main__":
     unittest.main()

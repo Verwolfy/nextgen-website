@@ -51,14 +51,14 @@ class V3_C1T_Quality(unittest.TestCase):
         src=MANIFEST.read_text(encoding="utf-8")
         for fr in (
             "Nettoyer et vérifier le support",
-            "Porter gants, lunettes et masque",
-            "Ajouter l’eau selon la fiche technique",
-            "Laisser reposer puis remalaxer",
+            "Préparer l’eau de gâchage",
+            "Malaxer jusqu’à obtenir une pâte homogène",
+            "Contrôler la pâte préparée",
             "Étaler avec une spatule crantée",
             "Poser et presser les carreaux",
         ):
             self.assertIn(fr,src)
-        self.assertIn("only when required by the approved product method",src)
+        self.assertIn("the image does not establish resting time or mix ratio",src)
         self.assertNotIn("Le dosage eau/poudre et la masse de référence restent à confirmer",src)
         self.assertNotIn("25 kg",src)
         self.assertNotIn("minutes",src)
