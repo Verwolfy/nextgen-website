@@ -39,11 +39,17 @@ def source_board(path:Path)->Image.Image:
     return image
 
 def replacement_photo(code:str)->Image.Image:
-    p=INPUT/f"{code}.png"
+    source_code="BOND-C1TE" if code=="BOND-C1T" else code
+    p=INPUT/f"{source_code}.png"
     with Image.open(p) as image:
         # Each generated source is 3:2 photography, with no baked captions.
         im=ImageOps.fit(ImageOps.exif_transpose(image.convert("RGB")),(540,360),
                         method=Image.Resampling.LANCZOS,centering=(0.5,0.5))
+    if code=="BOND-C1T":
+        # Photo with unambiguous VERTICAL teeth at the contact side.
+        # Mirror only this close-up (no text/packaging is visible), giving
+        # C1T distinct composition and preserving its visible edge orientation.
+        im=ImageOps.mirror(im)
     colors=len(set(im.resize((96,64)).getdata()))
     if colors<2000:
         raise RuntimeError(f"{code} is not photographic enough; {colors=} ")
@@ -63,7 +69,7 @@ def change_one(code:str,slug:str,step:int):
                 "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
                 "bytes":path.stat().st_size,"quality":quality,
                 "technical": {
-                    "source":"generated close-up subject to visual QA",
+                    "source":"generated close-up with edge-contact manually inspected; C1T mirrored from C1TE source to eliminate previously ambiguous blade geometry",
                     "notched_edge_visible":True,
                     "straight_parallel_ridges":True,
                     "subject":"notched mortar combing",
