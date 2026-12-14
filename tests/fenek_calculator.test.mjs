@@ -106,8 +106,14 @@ test('mass and volume packaging must never be silently converted',()=>{
   assert.equal(planPackages(10,'kg',liquid),null);
   assert.equal(planPackages(200,'L',liquid).count,1);
 });
-test('kits are indivisible and unvalidated kit yield is never guessed',()=>{
-  for(const code of ['PROOF-CM-O2P','PROOF-EP-PRIM','PROOF-PU-INJ']){
+test('only two explicitly quantified complete kits are available for comparable estimates',()=>{
+  const cm=converted(byCode('PROOF-CM-O2P'));
+  const primer=converted(byCode('PROOF-EP-PRIM'));
+  assert.deepEqual(packageOptions(cm).map(x=>[x.capacity,x.unit]),[[30,'kg']]);
+  assert.deepEqual(packageOptions(primer).map(x=>[x.capacity,x.unit]),[[13,'kg']]);
+  assert.equal(modeForProduct(cm),'surface');
+  assert.equal(modeForProduct(primer),'surface');
+  for(const code of ['PROOF-PU-INJ','PROOF-EP-SR']){
     assert.deepEqual(packageOptions(converted(byCode(code))),[],code);
     assert.equal(modeForProduct(converted(byCode(code))),'unsupported',code);
   }
@@ -195,5 +201,5 @@ test('selected tile-adhesive method prints a human-readable label',()=>{
   const script=src('public/scripts/fenek-calculator.mjs');
   const route=src('src/pages/[lang]/calculateur/index.astro');
   assert.match(script,/application:one\('#fenek-calc-application'\)\?\.selectedOptions/);
-  assert.match(route,/fenek-calculator\.mjs\?v=20261214-application-rates-v5/);
+  assert.match(route,/fenek-calculator\.mjs\?v=20261214-verified-50-v6/);
 });
