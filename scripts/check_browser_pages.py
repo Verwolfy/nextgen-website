@@ -44,10 +44,10 @@ def check_lot127_v3_c1t(browser, base: str) -> None:
                 assert [item.get_attribute("data-v3-step") for item in items.all()] == [
                     str(i) for i in range(1, 7)
                 ], (lang, width, "incorrect V3 stage order")
-                expected = ("Porter gants, lunettes et masque" if lang == "fr"
-                            else "Wear gloves, goggles and dust mask" if lang == "en"
-                            else "ارتدِ القفازات والنظارات والكمامة")
-                assert expected in guide.inner_text(), (lang, width, "unmatched safety stage")
+                expected = ("Avant chaque opération, porter les protections adaptées" if lang == "fr"
+                            else "Before every operation, wear protective equipment" if lang == "en"
+                            else "قبل كل عملية، استخدم وسائل الوقاية المناسبة")
+                assert expected in guide.inner_text(), (lang, width, "missing transversal PPE reminder")
                 item = items.nth(0)
                 item.scroll_into_view_if_needed()
                 info = item.evaluate("""(el) => {
