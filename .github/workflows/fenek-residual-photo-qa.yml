@@ -1,0 +1,58 @@
+name: FENEK — Reprise photo C2TE et FLOW-SP-PF
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/repair_fenek_residual_frames.py'
+      - '.github/workflows/fenek-residual-photo-qa.yml'
+permissions:
+  contents: write
+concurrency:
+  group: fenek-residual-photo-qa-main
+  cancel-in-progress: false
+jobs:
+  photographic-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check pillow
+      - name: Repair photographic discrepancies
+        run: python scripts/repair_fenek_residual_frames.py
+      - name: Verify 50 sprites, 300 panels and two consecutive unchanged passes
+        shell: bash
+        run: |
+          python -m unittest discover -s tests -p test_fenek_photo_continuity.py -v
+          node --test tests/c2te_pilot.test.mjs tests/c2tes1_pilot.test.mjs tests/fenek_remaining_editorial.test.mjs
+          python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_1.json
+          python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_2.json
+          python scripts/score_fenek_visual_panels.py --out docs/illustrations/FENEK_300_PASS_3.json
+          python scripts/compare_fenek_visual_passes.py docs/illustrations/FENEK_300_PASS_{1,2,3}.json
+          git diff --check
+      - name: Publish validated image changes to main
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/illustrations/application-upgraded/fenek-bond-c2te-steps.webp
+          git add public/images/illustrations/application-upgraded/fenek-flow-sp-pf-steps.webp
+          git add src/data/fenek-v3-manuals.json src/data/fenek-enhanced-artwork.json
+          git add docs/illustrations/FENEK_RESIDUAL_PHOTO_CORRECTIONS_20261214.json
+          git add docs/illustrations/FENEK_300_PASS_1.json docs/illustrations/FENEK_300_PASS_2.json docs/illustrations/FENEK_300_PASS_3.json
+          git add docs/illustrations/AUDIT_VISUEL_50_PLANCHES_20261214.md docs/REPRISE_PROJET_NEXTGEN.md
+          if git diff --cached --quiet; then
+            echo "No measurable remaining gain."
+          else
+            git commit -m "fix(fenek): improve C2TE combing and SP-PF photographic continuity"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
