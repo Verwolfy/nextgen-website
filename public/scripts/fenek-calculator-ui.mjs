@@ -1,4 +1,4 @@
-import {netAreaZones,inverseCoverage,normalizeProjectLine,quoteText} from './fenek-calculator-project.mjs';
+import {netAreaZones,inverseCoverage,normalizeProjectLine,quoteText} from './fenek-calculator-project.mjs?v=20261214-traceability-v8';
 /* Optional interface extension. No network call and no automatic order submission. */
 export function createZonesField(doc,labels,recalculate){
   const wrap=doc.createElement('div');wrap.className='fenek-calc-zones';wrap.id='fenek-calc-zones';
@@ -33,9 +33,9 @@ export function readZones(container){
 export function setupCalculatorUi({root,lang,panel,select,products,packageOptions,modeForProduct,unitForProduct,comparableFor}){
   const $=id=>root.querySelector('#'+id);
   const words={
-    fr:{zones:'Zones du chantier',length:'Longueur (m)',width:'Largeur (m)',openings:'Ouvertures à déduire (m²)',remove:'Retirer',add:'+ Ajouter une zone',missing:'Complétez un calcul avant de poursuivre.',added:'Produit ajouté au projet.',empty:'Aucune ligne ajoutée au projet.',coverage:'Surface réalisable',unavailable:'Renseignez une consommation et une épaisseur compatibles pour le calcul inverse.',limit:'Le projet est limité à 40 lignes.',copy:'Récapitulatif copié.',copyError:'La copie est indisponible.',compat:'Compatibilité technique des produits à confirmer.'},
-    ar:{zones:'مناطق المشروع',length:'الطول (م)',width:'العرض (م)',openings:'مساحة الفتحات (م²)',remove:'حذف',add:'+ إضافة منطقة',missing:'أكمل الحساب أولاً.',added:'تمت إضافة المنتج.',empty:'لم تتم إضافة منتجات.',coverage:'المساحة الممكن تغطيتها',unavailable:'أدخل معدلات الاستهلاك والسماكة المناسبة للحساب العكسي.',limit:'الحد الأقصى 40 سطرًا.',copy:'تم نسخ الملخص.',copyError:'تعذر النسخ.',compat:'يجب تأكيد التوافق التقني بين المنتجات.'},
-    en:{zones:'Project zones',length:'Length (m)',width:'Width (m)',openings:'Openings to subtract (m²)',remove:'Remove',add:'+ Add a zone',missing:'Complete a calculation first.',added:'Product added to project.',empty:'No products added yet.',coverage:'Coverage',unavailable:'Enter a valid consumption rate and thickness for reverse calculation.',limit:'Projects are limited to 40 lines.',copy:'Summary copied.',copyError:'Clipboard unavailable.',compat:'Technical compatibility of combined products must be confirmed.'}
+    fr:{zones:'Zones du chantier',length:'Longueur (m)',width:'Largeur (m)',openings:'Ouvertures à déduire (m²)',remove:'Retirer',add:'+ Ajouter une zone',missing:'Complétez un calcul avant de poursuivre.',customized:'Coefficient personnalisé — la source fabricant est uniquement une référence de comparaison.',added:'Produit ajouté au projet.',empty:'Aucune ligne ajoutée au projet.',coverage:'Surface réalisable',unavailable:'Renseignez une consommation et une épaisseur compatibles pour le calcul inverse.',limit:'Le projet est limité à 40 lignes.',copy:'Récapitulatif copié.',copyError:'La copie est indisponible.',compat:'Compatibilité technique des produits à confirmer.'},
+    ar:{zones:'مناطق المشروع',length:'الطول (م)',width:'العرض (م)',openings:'مساحة الفتحات (م²)',remove:'حذف',add:'+ إضافة منطقة',missing:'أكمل الحساب أولاً.',customized:'معامل معدل يدويًا — مصدر الشركة المصنعة مرجع للمقارنة فقط.',added:'تمت إضافة المنتج.',empty:'لم تتم إضافة منتجات.',coverage:'المساحة الممكن تغطيتها',unavailable:'أدخل معدلات الاستهلاك والسماكة المناسبة للحساب العكسي.',limit:'الحد الأقصى 40 سطرًا.',copy:'تم نسخ الملخص.',copyError:'تعذر النسخ.',compat:'يجب تأكيد التوافق التقني بين المنتجات.'},
+    en:{zones:'Project zones',length:'Length (m)',width:'Width (m)',openings:'Openings to subtract (m²)',remove:'Remove',add:'+ Add a zone',missing:'Complete a calculation first.',customized:'Custom rate — the manufacturer source is provided for comparison only.',added:'Product added to project.',empty:'No products added yet.',coverage:'Coverage',unavailable:'Enter a valid consumption rate and thickness for reverse calculation.',limit:'Projects are limited to 40 lines.',copy:'Summary copied.',copyError:'Clipboard unavailable.',compat:'Technical compatibility of combined products must be confirmed.'}
   }[lang]||{};
   let expert=false,current=null,project=[];
   const number=n=>new Intl.NumberFormat(lang==='ar'?'ar-DZ':lang==='en'?'en-US':'fr-FR',{maximumFractionDigits:2}).format(n);
@@ -83,13 +83,14 @@ export function setupCalculatorUi({root,lang,panel,select,products,packageOption
     }
     setExpert(expert);computeInverse();
   }
-  function resultChanged({product,calculation,packing,context,application}){
+  function resultChanged({product,calculation,packing,context,application,customized=false}){
     const benchmark=comparableFor(product);
     current=normalizeProjectLine({
       code:product.code,name:product.name,unit:calculation.unit,
       quantity:calculation.quantity,base:calculation.base,
       packages:packing.items.map(x=>({format:x.format,count:x.count})),
-      method:benchmark?.method,source:benchmark?.source,
+      method:benchmark?[benchmark.product,benchmark.method].filter(Boolean).join(' — '):'',
+      source:benchmark?.source,note:customized?words.customized:'',
       context:context||'',application:application||''
     });
     computeInverse();
@@ -128,7 +129,7 @@ export function setupCalculatorUi({root,lang,panel,select,products,packageOption
     for(const [i,line] of lines.entries()){
       const article=document.createElement('article');article.className='fenek-print-item';
       const head=document.createElement('h3');head.textContent=(i+1)+'. '+line.name;article.append(head);
-      for(const info of [number(line.quantity)+' '+line.unit+' · '+line.packages.map(x=>x.count+' × '+x.format).join(' + '),line.context,line.application,line.method,line.source]){
+      for(const info of [number(line.quantity)+' '+line.unit+' · '+line.packages.map(x=>x.count+' × '+x.format).join(' + '),line.context,line.application,line.method,line.note,line.source]){
         if(info){const p=document.createElement('p');p.textContent=info;article.append(p);}
       }
       list.append(article);
@@ -149,5 +150,6 @@ export function setupCalculatorUi({root,lang,panel,select,products,packageOption
     location.assign('/'+lang+'/distributeurs/?origine=calculateur');
   });
   render();
-  return {words,modeChanged,resultChanged,invalidate,computeInverse};
+  const currentQuoteText=()=>current?quoteText([current],root.dataset.title):'';
+  return {words,modeChanged,resultChanged,invalidate,computeInverse,currentQuoteText};
 }

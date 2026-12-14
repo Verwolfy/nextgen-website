@@ -22,9 +22,60 @@ export function inverseCoverage({mode,packages,capacity,rate,coats=1,thickness=1
     throw Error('INVALID_INVERSE');
   return n*size/(r*(mode==='surface'?c:t)*(1+w/100));
 }
+/* Inputs are recorded alongside every calculated line for print/export/handoff.
+ * Comparable manufacturer sources remain comparators, not verified FENEK yields. */
+export function formatAssumptionContext(mode,values,lang='fr'){
+  const v=values||{};
+  const d={
+    fr:{area:'Surface',rate:'Consommation',coats:'Couches',thickness:'Épaisseur',
+      volume:'Volume de mortier',yield:'Rendement',tile:'Carreau',joint:'Largeur joint',
+      depth:'Profondeur joint',density:'Coefficient joint',length:'Longueur',
+      concrete:'Volume béton',binder:'Liant',dose:'Dosage',waste:'Marge'},
+    ar:{area:'المساحة',rate:'الاستهلاك',coats:'الطبقات',thickness:'السماكة',
+      volume:'حجم الملاط',yield:'المردود',tile:'البلاطة',joint:'عرض الفاصل',
+      depth:'عمق الفاصل',density:'معامل الفواصل',length:'الطول',
+      concrete:'حجم الخرسانة',binder:'المادة الرابطة',dose:'الجرعة',waste:'هامش الهدر'},
+    en:{area:'Area',rate:'Consumption',coats:'Coats',thickness:'Thickness',
+      volume:'Mortar volume',yield:'Yield',tile:'Tile',joint:'Joint width',
+      depth:'Joint depth',density:'Grout coefficient',length:'Length',
+      concrete:'Concrete volume',binder:'Binder',dose:'Dosage',waste:'Waste'}
+  }[lang];
+  if(!d)return '';
+  const locale=lang==='ar'?'ar-DZ':lang==='en'?'en-US':'fr-FR';
+  const fmt=n=>new Intl.NumberFormat(locale,{maximumFractionDigits:4}).format(n);
+  const parts=[];
+  const add=(label,key,unit='')=>{
+    const n=Number(v[key]);
+    if(v[key]!==undefined&&v[key]!==null&&Number.isFinite(n))
+      parts.push(label+' : '+fmt(n)+(unit?' '+unit:''));
+  };
+  if(['surface','thickness','grout'].includes(mode))add(d.area,'area','m²');
+  if(mode==='surface'){
+    const perCoat=lang==='ar'?'طبقة':lang==='en'?'coat':'couche';
+    add(d.rate,'rate',(v.unit==='L'?'L':'kg')+'/m²/'+perCoat);
+    add(d.coats,'coats');
+  }else if(mode==='thickness'){
+    add(d.thickness,'thickness','mm');add(d.rate,'rate','kg/m²/mm');
+  }else if(mode==='volume'){
+    add(d.volume,'bulkVolume','m³');add(d.yield,'volRate','kg/m³');
+  }else if(mode==='grout'){
+    if(v.tileLength!==undefined&&v.tileWidth!==undefined
+      &&Number.isFinite(Number(v.tileLength))&&Number.isFinite(Number(v.tileWidth)))
+      parts.push(d.tile+' : '+fmt(Number(v.tileLength))+' × '+fmt(Number(v.tileWidth))+' mm');
+    add(d.joint,'gap','mm');add(d.depth,'depth','mm');
+    add(d.density,'density','kg/L');
+  }else if(mode==='linear'){
+    add(d.length,'length','m');add(d.joint,'gap','mm');add(d.depth,'depth','mm');
+  }else if(mode==='admixture'){
+    add(d.concrete,'concrete','m³');add(d.binder,'binder','kg/m³');
+    add(d.dose,'dose','L/100 kg');
+  }
+  add(d.waste,'waste','%');
+  return parts.join(' · ');
+}
 export function normalizeProjectLine(line){
   if(!line||typeof line!=='object')throw Error('INVALID_LINE');
-  const {code,name,unit,quantity,base,packages,source,method,application,context}=line;
+  const {code,name,unit,quantity,base,packages,source,method,application,context,note}=line;
   if(!/^[A-Z0-9-]{3,48}$/.test(code)||typeof name!=='string'||name.length>160||
      !['kg','L','mL'].includes(unit)||!Number.isFinite(quantity)||quantity<=0||quantity>1e9||
      !Number.isFinite(base)||base<=0||base>quantity||
@@ -39,7 +90,8 @@ export function normalizeProjectLine(line){
     source:typeof source==='string'&&/^https:\/\//.test(source)?source:'',
     method:typeof method==='string'?method.slice(0,300):'',
     application:typeof application==='string'?application.slice(0,120):'',
-    context:typeof context==='string'?context.slice(0,200):''};
+    context:typeof context==='string'?context.slice(0,900):'',
+    note:typeof note==='string'?note.slice(0,220):''};
 }
 export function projectTotals(lines){
   if(!Array.isArray(lines)||lines.length>40)throw Error('PROJECT_LIMIT');
@@ -55,6 +107,8 @@ export function quoteText(lines,title='NextGen — estimation de chantier'){
     ...l.packages.map(x=>'   '+x.count+' × '+x.format),
     ...(l.application?['   '+l.application]:[]),
     ...(l.context?['   '+l.context]:[]),
+    ...(l.method?['   '+l.method]:[]),
+    ...(l.note?['   '+l.note]:[]),
     ...(l.source?['   '+l.source]:[])
   ]),'Estimation indicative — prix, disponibilité et livraison à confirmer par le vendeur.'].join('\n');
 }

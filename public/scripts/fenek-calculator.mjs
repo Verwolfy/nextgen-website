@@ -1,5 +1,6 @@
 import {comparableFor,comparableForApplication} from './fenek-comparables.mjs';
-import {createZonesField,readZones,setupCalculatorUi} from './fenek-calculator-ui.mjs';
+import {createZonesField,readZones,setupCalculatorUi} from './fenek-calculator-ui.mjs?v=20261214-traceability-v8';
+import {formatAssumptionContext} from './fenek-calculator-project.mjs?v=20261214-traceability-v8';
 /* NextGen / FENEK — browser-only, deterministic construction estimate.
  * Comparable-product benchmark rates may prefill the input, with an explicit
  * linked manufacturer source. These are NOT measured FENEK rates.
@@ -279,9 +280,7 @@ function setupCalculator(){
   // The editable rate may still be overwritten for the actual jobsite.
   const activeBenchmark=(p)=>comparableForApplication(p,one('#fenek-calc-application')?.value||'reference');
   const currentBenchmark=()=>activeBenchmark(products.find(p=>p.slug===select.value));
-  const shareText=()=>[root.dataset.title,select.selectedOptions[0]?.textContent,
-    summary.innerText,...(currentBenchmark()?[t.reference+': '+currentBenchmark().product,
-      currentBenchmark().method,currentBenchmark().source]:[]),t.help].filter(Boolean).join('\n');
+  const shareText=()=>ui.currentQuoteText();
   let products=[];
   const ui=setupCalculatorUi({root,lang,panel,select,products,packageOptions,modeForProduct,unitForProduct,comparableFor:activeBenchmark});
   let areaVariant='direct';
@@ -534,7 +533,8 @@ function setupCalculator(){
       one('#fenek-calc-optimal-note').hidden=packing.optimized;
       one('#fenek-calc-optimal-note').textContent=t.notOptimal;
       ui.resultChanged({product:p,calculation,packing,
-        context:(Number(data.area)>0?fmt(data.area)+' m²':'')+(Number(data.thickness)>0?' · '+fmt(data.thickness)+' mm':''),
+        context:formatAssumptionContext(effectiveMode,data,lang),
+        customized:wasComparableAdjusted(data,benchmark),
         application:one('#fenek-calc-application')?.selectedOptions?.[0]?.textContent||''});
       result.hidden=false;status.textContent=t.help;
     }catch{status.textContent=t.invalid;ui.computeInverse();}
@@ -567,7 +567,9 @@ function setupCalculator(){
   });
   panel.addEventListener('input',calculate);
   copyButton.addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(shareText());feedback.textContent=t.copied;}
+    const content=shareText();
+    if(!content){feedback.textContent=t.enter;return;}
+    try{await navigator.clipboard.writeText(content);feedback.textContent=t.copied;}
     catch{feedback.textContent=t.copyError;}
   });
   // PDF / print action is handled by the project report UI.

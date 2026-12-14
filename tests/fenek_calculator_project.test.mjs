@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {netAreaZones,inverseCoverage,normalizeProjectLine,projectTotals,quoteText}
+import {netAreaZones,inverseCoverage,normalizeProjectLine,projectTotals,quoteText,formatAssumptionContext}
   from '../public/scripts/fenek-calculator-project.mjs';
 import {calculateDemand,planPackages,packageOptions}
   from '../public/scripts/fenek-calculator.mjs';
@@ -115,4 +115,47 @@ test('The result card must never overlap the inverse controls at desktop widths'
  assert.ok(page.includes('fenek-calc-inverse'));
  assert.ok(page.includes('fenek-calc-result'));
  assert.ok(!page.includes('.fenek-calc-result{position:sticky'));
+});
+
+test('all six calculation modes preserve their actual inputs in project and distributor exports',()=>{
+  const cases=[
+    ['surface',{area:40,rate:3.5,coats:2,waste:5,unit:'kg'},['Surface','Consommation','Couches','Marge']],
+    ['thickness',{area:15,thickness:8,rate:1.85,waste:0},['Épaisseur','kg/m²/mm']],
+    ['volume',{bulkVolume:0.6,volRate:1850,waste:10},['Volume de mortier','kg/m³']],
+    ['grout',{area:20,tileLength:300,tileWidth:600,gap:3,depth:8,density:1.6,waste:5},['Carreau','Largeur joint','Coefficient joint']],
+    ['linear',{length:30,gap:6,depth:8,waste:0},['Longueur','Profondeur joint']],
+    ['admixture',{concrete:4,binder:350,dose:0.255,waste:2},['Volume béton','Liant','Dosage','0,255']]
+  ];
+  for(const [mode,values,labels] of cases){
+    const context=formatAssumptionContext(mode,values,'fr');
+    for(const label of labels)assert.ok(context.includes(label),mode+' missing '+label);
+    assert.ok(context.includes('Marge'),mode);
+  }
+  assert.ok(formatAssumptionContext('surface',{area:25,rate:0.5,coats:1,waste:0,unit:'L'},'en').includes('Consumption : 0.5 L/m²/coat'));
+  assert.ok(formatAssumptionContext('admixture',{concrete:2,binder:350,dose:0.5,waste:0},'ar').includes('الجرعة'));
+  const line=normalizeProjectLine({
+    code:'BOND-C1T',name:'FENEK-BOND C1T',unit:'kg',
+    base:120,quantity:125,packages:[{format:'Sac 25 kg',count:5}],
+    source:'https://example.com/source',method:'Fabricant comparable — peigne U6',
+    note:'Coefficient personnalisé — source comparative uniquement',
+    context:formatAssumptionContext('surface',{area:40,rate:3.125,coats:1,waste:0,unit:'kg'},'fr')
+  });
+  const exportText=quoteText([line],'Chantier test');
+  for(const expected of ['3,125','Coefficient personnalisé','Fabricant comparable','https://example.com/source'])
+    assert.ok(exportText.includes(expected),expected);
+  assert.equal(line.note,'Coefficient personnalisé — source comparative uniquement');
+});
+test('single copy and PDF/project exports preserve the same normalized line',()=>{
+  const calc=read('public/scripts/fenek-calculator.mjs');
+  const ui=read('public/scripts/fenek-calculator-ui.mjs');
+  for(const marker of [
+    'const shareText=()=>ui.currentQuoteText()',
+    'context:formatAssumptionContext(effectiveMode,data,lang)',
+    'customized:wasComparableAdjusted(data,benchmark)'
+  ])assert.ok(calc.includes(marker),marker);
+  for(const marker of [
+    'note:customized?words.customized',
+    'line.method,line.note,line.source',
+    'const currentQuoteText=()=>current?quoteText([current],root.dataset.title)'
+  ])assert.ok(ui.includes(marker),marker);
 });
