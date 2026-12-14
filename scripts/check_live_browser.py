@@ -96,6 +96,68 @@ def verify_live_calculator(browser, base: str, lang: str, width: int) -> None:
 
 
 
+def verify_all_fenek_calculator_defaults(browser, base: str, lang: str) -> None:
+    """Production DOM audit of all 50 defaults, with no business-side writes.
+
+    Source data are the current catalogue in this repository. This complements
+    the 43 mathematical full-pack simulations with a true browser rendering
+    check for all modes, units and manufacturer-source display.
+    """
+    import json
+    from pathlib import Path
+    catalogue = json.loads((Path(__file__).resolve().parents[1] /
+                            "src/data/catalogue-projets.json").read_text(encoding="utf8"))
+    assert len(catalogue) == 50
+    blocked = {"FLOW-CI", "PROOF-EP-ANC", "PROOF-EP-INJ",
+               "PROOF-EP-SB", "PROOF-EP-SR", "PROOF-PU-INJ"}
+    geometry = "PROOF-PU-SEAL"
+    p = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    errors = []
+    requests = []
+    try:
+        p.on("pageerror", lambda error: errors.append(str(error)))
+        p.on("request", lambda req: requests.append((req.method, req.url)))
+        res = p.goto(f"{base}/{lang}/calculateur/", wait_until="domcontentloaded", timeout=30000)
+        assert res is not None and res.status == 200, (lang, "calculator unavailable")
+        selector = p.locator("#fenek-calc-product")
+        p.wait_for_function("() => document.querySelector('#fenek-calc-product')?.options.length === 50",
+                            timeout=20000)
+        seen = set()
+        for item in catalogue:
+            code = item["code"]
+            selector.select_option(item["slug"])
+            assert selector.input_value() == item["slug"], (lang, code, "selection mismatch")
+            seen.add(code)
+            source = p.locator("#fenek-calc-source")
+            field = p.locator("#fenek-calc-fields")
+            if code in blocked:
+                assert p.locator("#fenek-calc-form").evaluate("(e)=>e.hidden"), (lang, code, "unsafe estimate enabled")
+                assert source.evaluate("(e)=>e.hidden"), (lang, code, "spurious manufacturer source")
+                continue
+            assert not p.locator("#fenek-calc-form").evaluate("(e)=>e.hidden"), (lang, code, "missing editable form")
+            if code == geometry:
+                assert field.locator('[data-field="length"]').count() == 1, (lang, code, "joint length")
+                assert field.locator('[data-field="gap"]').count() == 1, (lang, code, "joint width")
+                assert field.locator('[data-field="depth"]').count() == 1, (lang, code, "joint depth")
+                assert source.evaluate("(e)=>e.hidden"), (lang, code, "geometry needs no consumption source")
+            else:
+                assert not source.evaluate("(e)=>e.hidden"), (lang, code, "manufacturer comparable not shown")
+                href = p.locator("#fenek-calc-source-link").get_attribute("href")
+                assert href and href.startswith("https://"), (lang, code, "missing manufacturer link")
+                selector_input = "density" if code.startswith("BOND-CG") else (
+                    "dose" if code.startswith("FLOW-") and code not in ("FLOW-CURE", "FLOW-LAT") else "rate"
+                )
+                value = field.locator(f'[data-field="{selector_input}"]')
+                assert value.count() == 1, (lang, code, "consumption field mismatch", selector_input)
+                assert float(value.input_value()) > 0, (lang, code, "unfilled standard value")
+        assert len(seen) == 50, (lang, "missing reference", 50-len(seen))
+        assert not errors, (lang, "JavaScript errors", errors[:5])
+        assert not any("supabase.co" in url for _,url in requests), (lang, "unexpected database query")
+        print(f"PASS live 50-reference calculator matrix: {lang}, 43 documented comparables / 6 blocked / 1 geometric joint")
+    finally:
+        p.close()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--origin", default="https://nextgen-buildingsolutions.com")
@@ -152,6 +214,7 @@ def main() -> None:
                     finally:
                         page.close()
                     verify_live_calculator(browser, base, lang, width)
+                verify_all_fenek_calculator_defaults(browser, base, lang)
         finally:
             browser.close()
 
