@@ -120,7 +120,7 @@ def rebuild(code: str, slug: str, compression: Image.Image | None) -> str:
     sprite = Image.new("RGB", (1620, 720))
     for i, tile in enumerate(tiles):
         sprite.paste(tile, ((i % 3) * 540, (i // 3) * 360))
-    sprite.save(path, "WEBP", quality=91, method=6)
+    sprite.save(path, "WEBP", quality=80, method=6)
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def patch_hashes(changes: dict[str, str]) -> None:
