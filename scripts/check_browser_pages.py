@@ -935,6 +935,108 @@ def check_localized_skip_keyboard(browser, base: str) -> None:
             page.close()
 
 
+def check_fenek_admin_review_contrast(browser, base: str) -> None:
+    """Read-only visual QA on the real compiled admin styles, with mock DOM.
+
+    The protected ERP records are intentionally NOT fetched: this fixture only
+    tests the six-check UI's contrast, form readability and responsive grid.
+    """
+    def contrast(fg, bg):
+        import re
+        def luminance(color):
+            values = [int(v)/255 for v in re.findall(r"[\d.]+", color)[:3]]
+            assert len(values) == 3, color
+            linear = [v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4 for v in values]
+            return .2126*linear[0]+.7152*linear[1]+.0722*linear[2]
+        a,b=luminance(fg),luminance(bg)
+        return (max(a,b)+.05)/(min(a,b)+.05)
+
+    for lang in ("fr","ar","en"):
+        for width in (390,1280):
+            page=browser.new_page(viewport={"width":width,"height":850},reduced_motion="reduce")
+            try:
+                res=page.goto(f"{base}/{lang}/admin/reseau/",wait_until="domcontentloaded",timeout=20000)
+                assert res and res.status==200, (lang,width,"admin shell")
+                page.evaluate("""() => {
+                    // No privileged session, requests or database writes.
+                    document.querySelector('#ng-admin-panel').hidden=false;
+                    const review=document.querySelector('#ng-admin-fenek-review');
+                    review.hidden=false;
+                    const root=document.querySelector('#ng-admin-fenek-details');
+                    root.replaceChildren();
+                    const title=document.createElement('h4');
+                    title.className='ng-fenek-reference-title';
+                    title.textContent='FLOW-AC';root.append(title);
+                    const progress=document.createElement('div');
+                    progress.className='ng-fenek-progress';
+                    progress.innerHTML='Contrôles validés : 1 / 6 <progress value="1" max="6"></progress>';
+                    root.append(progress);
+                    const checks=document.createElement('div');
+                    checks.className='ng-fenek-checks';
+                    ['Produit réel confirmé','Publication ERP','Validation technique',
+                     'Validation commerciale','Fiche technique','FDS'].forEach((label,i)=>{
+                        const cell=document.createElement('div');
+                        cell.className='ng-fenek-check';
+                        cell.dataset.ok=String(i===0);
+                        cell.textContent=(i===0?'✓ ':'✕ ')+label;
+                        checks.append(cell);
+                    });root.append(checks);
+                    const erp=document.createElement('p');
+                    erp.className='ng-fenek-erp';erp.textContent='Données ERP : FLOW-AC';root.append(erp);
+                    const status=document.createElement('p');
+                    status.className='ng-fenek-readiness';status.dataset.ready='false';
+                    status.textContent='Contrôles incomplets : autorisation bloquée.';root.append(status);
+                    const help=document.createElement('p');
+                    help.className='ng-fenek-review-help';
+                    help.textContent='Vérifiez personnellement le document avant validation.';
+                    root.append(help);
+                    const form=document.createElement('details');
+                    form.className='ng-fenek-control-form';form.open=true;
+                    form.innerHTML='<summary>✕ Produit réel confirmé</summary>' +
+                      '<textarea placeholder="Justification de la décision (20 caractères minimum)"></textarea>' +
+                      '<div class="admin-actions"><button type="button" class="btn">Valider</button>' +
+                      '<button type="button" class="btn btn-outline" disabled>Retirer</button></div>';
+                    root.append(form);
+                }""")
+                for theme in ("light","dark"):
+                    page.evaluate("(mode)=>document.documentElement.dataset.theme=mode",theme)
+                    computed=page.evaluate("""() => {
+                        const css=(selector,pseudo='')=>{
+                            const el=document.querySelector(selector);
+                            const st=getComputedStyle(el,pseudo);
+                            return {color:st.color,bg:st.backgroundColor,width:el.getBoundingClientRect().width,
+                                    height:el.getBoundingClientRect().height};
+                        };
+                        const checks=[...document.querySelectorAll('.ng-fenek-check')];
+                        return {panel:css('.ng-fenek-review'),title:css('.ng-fenek-reference-title'),
+                                yes:css('.ng-fenek-check[data-ok="true"]'),
+                                no:css('.ng-fenek-check[data-ok="false"]'),
+                                status:css('.ng-fenek-readiness'),
+                                help:css('.ng-fenek-review-help'),
+                                textarea:css('.ng-fenek-control-form textarea'),
+                                placeholder:css('.ng-fenek-control-form textarea','::placeholder'),
+                                form:css('.ng-fenek-control-form'),
+                                disabled:css('.ng-fenek-control-form button:disabled'),
+                                columns:checks.filter(c=>Math.abs(c.getBoundingClientRect().top-checks[0].getBoundingClientRect().top)<=3).length,
+                                overflow:Math.ceil(document.documentElement.scrollWidth-innerWidth)};
+                    }""")
+                    for key in ("panel","title","yes","no","status","help","textarea","form","disabled"):
+                        entry=computed[key]
+                        value=contrast(entry["color"],entry["bg"])
+                        assert value>=4.5,(lang,width,theme,key,"contrast",round(value,2),entry)
+                    placeholder_ratio=contrast(computed["placeholder"]["color"],computed["textarea"]["bg"])
+                    assert placeholder_ratio>=4.5,(lang,width,theme,"placeholder",round(placeholder_ratio,2))
+                    assert computed["columns"]==(1 if width==390 else 3),(lang,width,theme,"responsive grid",computed["columns"])
+                    assert computed["overflow"]<=4,(lang,width,theme,"horizontal overflow",computed["overflow"])
+                    if lang=="fr" and theme=="dark":
+                        SHOTS.mkdir(parents=True,exist_ok=True)
+                        page.locator("#ng-admin-fenek-review").screenshot(
+                            path=str(SHOTS/f"admin-fenek-review-dark-{width}px.png"))
+                print(f"PASS FENEK admin contrast mock: {lang} {width}px, light/dark, 6 checks")
+            finally:
+                page.close()
+
+
 def check() -> None:
     assert (DIST / "fr" / "index.html").is_file(), "Site not built"
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -952,6 +1054,7 @@ def check() -> None:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
             check_header_preferences(browser, base)
+            check_fenek_admin_review_contrast(browser, base)
             check_lot123_animated_brand(browser, base)
             check_lot118_global_search(browser, base)
             check_v3_reduced_motion_and_data_saver(browser, base)
