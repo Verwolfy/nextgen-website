@@ -421,7 +421,7 @@ const ux={
   .fenek-calc-project-head strong{font-size:1.12rem;color:#153e4a}
   .fenek-calc-project-badge{padding:8px 11px;background:#e6f4eb;color:#0c7151;border-radius:40px;white-space:nowrap;font-size:.78rem;font-weight:740}
   .fenek-calc-project-body{padding:4px 25px 23px;border-top:1px solid #e1ece5}
-  @media(min-width:1050px){.fenek-calc-result{position:sticky;top:90px}}
+  /* Keep the result in normal document flow: sticky positioning covered the inverse-calculation trigger on desktop. */
   @media(max-width:1180px){.fenek-calc-families{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:900px){.fenek-calc-hero-inner{grid-template-columns:minmax(0,1fr) 220px;gap:15px}.fenek-calc-hero-product{min-height:245px}.fenek-calc-hero-product img{height:180px}.fenek-calc-layout{grid-template-columns:1fr}.fenek-calc-families{grid-template-columns:repeat(5,minmax(0,1fr))}}
   @media(max-width:720px){.fenek-calc-hero-inner{grid-template-columns:1fr}.fenek-calc-hero-product{display:none}.fenek-calc-families{display:none}.fenek-calc-native-range{display:flex!important}.fenek-calc-stepnav{gap:6px}.fenek-calc-stepnav a{padding:9px;gap:7px;font-size:.78rem}.fenek-calc-stepnav a b{height:28px;width:28px}}

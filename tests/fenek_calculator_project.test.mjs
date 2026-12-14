@@ -109,3 +109,10 @@ test('The essentials coat row uses a localized companion hint, not a blank grid 
   assert.ok(page.includes('grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'));
   assert.ok(page.includes('fenek-calc-coats-hint'));
 });
+
+test('The result card must never overlap the inverse controls at desktop widths',()=>{
+ const page=read('src/pages/[lang]/calculateur/index.astro');
+ assert.ok(page.includes('fenek-calc-inverse'));
+ assert.ok(page.includes('fenek-calc-result'));
+ assert.ok(!page.includes('.fenek-calc-result{position:sticky'));
+});
