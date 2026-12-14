@@ -14,7 +14,7 @@ CAT=ROOT/"src/data/catalogue-projets.json"
 COMPONENT=ROOT/"src/components/FenekApplicationGuide.astro"
 MANIFEST=ROOT/"src/data/fenek-v3-reviewed.ts"
 SPRITE=ROOT/"public/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp"
-SHA="d3d6c1d5ef31bca31108d9ddafa82e5bb1ffd0b16350345caee13c19b1fe0213"
+SHA="6b4968bbcb0b8929d520f2dbd2c3bddb01ca7259788cfef13736c70c41996d59"
 
 class V3_C1T_Quality(unittest.TestCase):
     def test_canonical_identity_and_guardrails(self):

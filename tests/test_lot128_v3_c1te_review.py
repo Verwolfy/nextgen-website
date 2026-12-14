@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CODE="BOND-C1TE"
 SLUG="fenek-bond-c1te"
-SHA="363e65cdf9d601a65037deca58b8e51667cbb5fdbd75fc1111ef7e142a7e521b"
+SHA="050b1814658cc7ac9f4cc612f74401d1e63d4bc55c17f44e7e95e96f31ff5008"
 
 class C1TE_VisualReview(unittest.TestCase):
     def test_correct_product(self):

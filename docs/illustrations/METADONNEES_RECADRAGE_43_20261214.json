@@ -1,0 +1,480 @@
+{
+  "version": "2026-12-14",
+  "status": "BROUILLON",
+  "description": "43 WebP de travail recadres; scenes semantiques conservees, titres corriges dans fenek-remaining-editorial.json",
+  "images": [
+    {
+      "reference": "BOND-C1T",
+      "before": "d3d6c1d5ef31bca31108d9ddafa82e5bb1ffd0b16350345caee13c19b1fe0213",
+      "after": "6b4968bbcb0b8929d520f2dbd2c3bddb01ca7259788cfef13736c70c41996d59",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-C1TE",
+      "before": "363e65cdf9d601a65037deca58b8e51667cbb5fdbd75fc1111ef7e142a7e521b",
+      "after": "050b1814658cc7ac9f4cc612f74401d1e63d4bc55c17f44e7e95e96f31ff5008",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-C2TE",
+      "before": "c6cabec486e5b982f1820ab9d8fbea05849b3774b76374d2ac0f870d1974b2f2",
+      "after": "365ae5d17427dbf7d4ac1d50e703633603509ce83eed3155fc74770515cd6ee1",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-CG1",
+      "before": "096b4f4ece74f4a9d93ea0fdf8472a8575404dab651ff31f8d181e5bfdfc6adb",
+      "after": "84abaed7717fe6304f78cdb0f017062f6782abcbbdc7f2683683c14db7841d51",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-CG2WA",
+      "before": "40596e386c0b984a90c9d17470194938b06ba15b9f18d13641572c9486643f12",
+      "after": "42e88de5b55438979be91c35a998c9a0705e6c6227dbab786ef1fbeb943ad4c3",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-CT-C25-F5",
+      "before": "b6e39a60d317c406defd65b7cc99884acbbf150ed9fc834ac706c233ceb39716",
+      "after": "e494d0df2a7e85f0579e810082850e16bbf52a7cd60c47b88603c6f900ae022d",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-R2",
+      "before": "19456517dfed7416f4efd6ea9e2813c335830d7d1cdbf3cd7dd8b65c04109519",
+      "after": "c48ec016bad0129e0910f7098e63a1fd173dfeb2c5ff009b37e9fd8e1e8c4ab1",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-R3",
+      "before": "d42332920fcb25bfc5582334694d6a0476d719b1eb168c29f13e13c2c8f30064",
+      "after": "1b1c4222a4a0e3242c143e538f191bb78e600360fa45d40fe80e5fb67160a420",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-R4",
+      "before": "9b0b471dedf930e3e1b6566629f76140819cdec539c5595f5911a96129c10ccd",
+      "after": "132e9d3d2b49ed8d7cbb4b95c43a6cdac0df155cd3c74538ae4196ddb3538af5",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-GR-HR",
+      "before": "082caee8d5ef0c5ae43109caab00bfa03f091acb3aed6097278c5037658fdbed",
+      "after": "504e588d256685e013f702012615517823d1bf9108048f72ddb7cb26e33b9c56",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-GP-CSII",
+      "before": "a86ea89048647f05397c574f0c195680558a888a307bcd4425f86140e6440de1",
+      "after": "800c4aabba27df8a11c1ee5ab2e0009661ae3bb7916bb5dccb24debb26f8b283",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-OC-CSIII",
+      "before": "4af7065e8234dbc32b8f5f7ac67219323c4ab96a818718927b0c4320692aa09d",
+      "after": "11611727938a23737c0ff32de7338ef1d47cffaa12570657b446d73ce49f0696",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-M5",
+      "before": "817967dba97ea8bbf24a79ceed03fe101abee5234a425c9a6cf502e4a3742fae",
+      "after": "b460900f2c46cb947a4db482e12f503a4e642687223954ac4aaecfc148bd02c0",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "BOND-M10",
+      "before": "0157e0f5f658f2d2698b6cc0d4c38f5ccc420bd0b3562f000f371bb9ec883394",
+      "after": "04c9ab356d644600fa7d44a92cc00b04fbf9fe177a81a617ab634f6396b7664d",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-CM-O1P",
+      "before": "8f8b35eed7e1c5a466d5eb98c8e75d3b89bbbe30ad1400761c26a23aa61558ef",
+      "after": "920a3596833256e0294534cb1f39d2bde22d9b6477988b2236c3afdf8c40e521",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-CM-O2P",
+      "before": "41cab12355624b4ab882826847cd2e4aed864884fadca21224045521cfab5e41",
+      "after": "6ecaf43a9b2022d1d7d7e1e0ea5e6d9028a4490a0d8afc1e9fa68616871fb29f",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-PU-1K",
+      "before": "dcede890a2357fb122a35ce90ce99eddfac578a17db02fe6285dc58825e325f0",
+      "after": "59994f2e6b4626bc3e4b0d9f8f77ae00816dd8b623fd1a21fef3e086b8dabd6d",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-ACR-RF",
+      "before": "2458eb9395b7956cefd5189d1956ebb83068fbcd17761a08decd3afc2988a9b3",
+      "after": "8f58a40d84c8259d377c5bf9a334cc1fd5f6d0a91f62c3b225928c5f3493520a",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-EP-SB",
+      "before": "7eb9dca7037e31bc43b5709052f20d52271a8c4fd5e649c2948c248488b7e42d",
+      "after": "ae163c31e38fdb24c6544312e5215e63a58c4debddd997d4f07e3db741911f42",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-EP-INJ",
+      "before": "83a20c70671eea2b959d525b757fda51811a869318497c5cf6d5918a39188994",
+      "after": "a73dd16540cc08fb0b7482ccc1954c203b6e7c21ca6ce052b50c04bae2dcf991",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-EP-ANC",
+      "before": "fd0b1e4eae2fbe88d12f4d4cdf2dae1b7a7af2214bb26df6f5b985168266a1d8",
+      "after": "242b13ead4a1da3b1ff5d66117eb87583c8cb96350c03bbe5d1a07155d3ace92",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-PU-INJ",
+      "before": "8a7a6f3cfe48f8c48cbbab2bc7628b80670bb121c6e20d615a7f5a33b506c391",
+      "after": "51abfb7cddf77ae126768450b684fd81164d7d7d5b0d935b431ba3675e8c600a",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PROOF-PU-SEAL",
+      "before": "a0322e5573bb0e3242caed978026ba13b7155a488db983704f22390053ad0c7e",
+      "after": "79aee6b52c1f656f31516023ca46b31118f10a06654470d17d5aed5c7f02be2f",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-WR-N",
+      "before": "d67e544631a33cac3be25fae7c6f6c7ea2f23ef12bc1f60cf1ad26bcc0d8922d",
+      "after": "70e0c973f2c9fff6cf845e3f72c91d186fdf4bb0cfdcd3f80432d7d6212adca7",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-SP-HR",
+      "before": "0b1d4ce205708c33071d90d69caef8a6afff24c5999646e51d236a4c35b16a86",
+      "after": "cd93d126496460d5428ceffffb90fe86591e2418e956e32e37476dc037b18b75",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-SP-RT",
+      "before": "7d9afed425ceafb6b621e6df5d077d39329aee8812691c89bcc36a6f692007a0",
+      "after": "a089ceda4146cfffdf63d0787a5694ed1f5532c2a78526a41a42c587f859dc7a",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-AE",
+      "before": "f56ab837588fa7dd02da83b712f14dd0056223a05a477c29d812a56c5d6c164e",
+      "after": "275d70af4c1f93328ec8eec8d3a3b351b942762cc58c4351e6352f578544e75e",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-WP",
+      "before": "5c23366dc5a117c79e7b957fd394c99bd1d0f23c6978db6ced96ee0ba9ea6165",
+      "after": "54c598bd408b9377625c7bc261efcef6d9571acb2fe0076fe32b0701e1d3d3b9",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-VMA",
+      "before": "f782fb7f2ee650f24daa4fd91a6627c34e5835a9b32c9fd8f5de4aa70e3515a7",
+      "after": "2cb77bca0fd80b3a06662965e6ca9897aa453fad439b42970e8396e143c59c02",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-CI",
+      "before": "5948a5e8505d32f352fcbda09a8c13c572c451eb1e2c05477d1d8a6215e0232c",
+      "after": "8237c7360bbab2ecacc243b1d0412d35781008d2adf019ec9739856dd1b659f0",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-CURE",
+      "before": "5d1bc74c850d5ef513b6ac40ab7d0c99e4e8a12c343dd8773c464b0cf4d81794",
+      "after": "f3e6c181202ff81a5c3d85286bc11fa39033a1025db44316602cb16ad647b954",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "FLOW-LAT",
+      "before": "ee71e7ac4573af9627d48a4f46e8b4296c1e067256fe373f7ddb3e6642f471c8",
+      "after": "f911d7fe0a60d789fe653735f56a63fd1a80dbc28e0813871570885a0c336ca1",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-INT-M",
+      "before": "f96e3be6a388769b293877cabf9482a4630dff1793762f14bacb750b8ae5893f",
+      "after": "8d849ee7f3e2597094109c1e15a7d24aae05bb8f837c26de0aa4ada8d1a7386d",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-INT-S",
+      "before": "8bfb52a222897621a3c6737f8bd2620cdf2ff854662e0382e9138b8c7eaea774",
+      "after": "6cd215ec3ed4bc08389a8a4c65336ca5bdd87428519ae6a6fd1b2d540cad653b",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-INT-WA",
+      "before": "18af787a876eae4adac1b8b74f0a8a40003d596bf3c47aa094e7583481d9afce",
+      "after": "73f815c0a1cc43f111a94304e5fd6572934dab477ba0c7dc1bb4850d149bea55",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-FAC-M",
+      "before": "36c432bc6ac6f074a94c1bb2ca4bdf567d23261733951646b0cdb132c762143f",
+      "after": "9d86a79a1b24ade9dac9f0c6a595c1ab1c4b5289c92784a526d4871cc6afa342",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-FAC-EL",
+      "before": "b67c5519b4232c5f37eab994b6d66b35bda1ace12f5bbc33948283f1c33b0d02",
+      "after": "ea809af169754e71a1f5d6da78bbfe22be7b4a539153f6d58e8df23eb122d9e8",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-FAC-SX",
+      "before": "aaa114ab09c50e924c203214debc22615b27e107ef61c6ad9b526e192e0825c8",
+      "after": "8627b8bc6d12265c84b4a34238902a76c4fc521da1718d7fdde5db3e5c1e58d7",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-PRIM-A",
+      "before": "74dd87437147e5a22cbc399bb2c772bab9feb214cce1ea5b9788a771477801a9",
+      "after": "600df07453fac431830d5715c7b972cbdec85378d48c48a3175c7780d8aad71f",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-PRIM-FX",
+      "before": "d4538089b84a415dd36d43e9f57b272aa748b2bac6880414ade65ae51bc23d94",
+      "after": "56dc58eff61d4eb47c405467f835016193279906c53b4cbec148fd5721110a17",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-TXT-F",
+      "before": "068001b6304552c7af0c3f11a3e6fd777bb5b211e5e6f8958c4789bc6d8f3c97",
+      "after": "895b690a02f5409e79ad4ad0c1976bbbf88e6d9878bd30712b07ea7f07fbd7db",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-SOL-A",
+      "before": "2c968d63ee19dc806bce393c6338b973e1ba13b6716987936f5a214f19b40f1b",
+      "after": "3de461e6e2ef23c732cf8e9546ef796facba97097655a2e9fdfced64d2438945",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    },
+    {
+      "reference": "PAINT-ENT-L",
+      "before": "aae0ba09332ecf66e4e9961a9e5d490c4abc02202dbaaa32f8b04f34262535fe",
+      "after": "6ef5ec5c8a7d64662f33e59b0b727a56eb04aa13995c4d7cebbda159170ea07c",
+      "scene_count": 6,
+      "size": [
+        1620,
+        720
+      ],
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+    }
+  ]
+}

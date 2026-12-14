@@ -24,7 +24,7 @@ const c1t:ReviewedV3Guide={
   code:'BOND-C1T',
   slug:'fenek-bond-c1t',
   sprite:'/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp',
-  sha256:'d3d6c1d5ef31bca31108d9ddafa82e5bb1ffd0b16350345caee13c19b1fe0213',
+  sha256:'6b4968bbcb0b8929d520f2dbd2c3bddb01ca7259788cfef13736c70c41996d59',
   status:'BROUILLON',
   steps:[
     {image:1,icon:'brush',
@@ -52,7 +52,7 @@ const c1te:ReviewedV3Guide={
   code:'BOND-C1TE',
   slug:'fenek-bond-c1te',
   sprite:'/images/illustrations/application-upgraded/fenek-bond-c1te-steps.webp',
-  sha256:'363e65cdf9d601a65037deca58b8e51667cbb5fdbd75fc1111ef7e142a7e521b',
+  sha256:'050b1814658cc7ac9f4cc612f74401d1e63d4bc55c17f44e7e95e96f31ff5008',
   status:'BROUILLON',
   steps:[
     {image:1,icon:'brush',
