@@ -24,7 +24,7 @@ const c1t:ReviewedV3Guide={
   code:'BOND-C1T',
   slug:'fenek-bond-c1t',
   sprite:'/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp',
-  sha256:'2719bccddbde432c45c4b12b609e4c1a12fa3421e5e0abf2a6238311922f7a19',
+  sha256:'dcb2ad187397ff0a8ae15b4ac316dfd2dc6b3596a06997b7ccfb4db060dc1fec',
   status:'BROUILLON',
   steps:[
     {image:1,icon:'brush',

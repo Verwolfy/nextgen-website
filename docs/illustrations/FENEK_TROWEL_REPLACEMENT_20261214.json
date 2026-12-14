@@ -8,11 +8,11 @@
       "code": "BOND-C1T",
       "step": 5,
       "file": "public/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp",
-      "sha256": "2719bccddbde432c45c4b12b609e4c1a12fa3421e5e0abf2a6238311922f7a19",
-      "bytes": 202162,
+      "sha256": "dcb2ad187397ff0a8ae15b4ac316dfd2dc6b3596a06997b7ccfb4db060dc1fec",
+      "bytes": 200978,
       "quality": 84,
       "technical": {
-        "source": "generated close-up subject to visual QA",
+        "source": "generated close-up with edge-contact manually inspected; C1T mirrored from C1TE source to eliminate previously ambiguous blade geometry",
         "notched_edge_visible": true,
         "straight_parallel_ridges": true,
         "subject": "notched mortar combing",
@@ -27,7 +27,7 @@
       "bytes": 215870,
       "quality": 84,
       "technical": {
-        "source": "generated close-up subject to visual QA",
+        "source": "generated close-up with edge-contact manually inspected; C1T mirrored from C1TE source to eliminate previously ambiguous blade geometry",
         "notched_edge_visible": true,
         "straight_parallel_ridges": true,
         "subject": "notched mortar combing",
@@ -42,7 +42,7 @@
       "bytes": 135828,
       "quality": 84,
       "technical": {
-        "source": "generated close-up subject to visual QA",
+        "source": "generated close-up with edge-contact manually inspected; C1T mirrored from C1TE source to eliminate previously ambiguous blade geometry",
         "notched_edge_visible": true,
         "straight_parallel_ridges": true,
         "subject": "notched mortar combing",
@@ -57,7 +57,7 @@
       "bytes": 220946,
       "quality": 84,
       "technical": {
-        "source": "generated close-up subject to visual QA",
+        "source": "generated close-up with edge-contact manually inspected; C1T mirrored from C1TE source to eliminate previously ambiguous blade geometry",
         "notched_edge_visible": true,
         "straight_parallel_ridges": true,
         "subject": "notched mortar combing",
@@ -72,7 +72,7 @@
       "bytes": 171080,
       "quality": 84,
       "technical": {
-        "source": "generated close-up subject to visual QA",
+        "source": "generated close-up with edge-contact manually inspected; C1T mirrored from C1TE source to eliminate previously ambiguous blade geometry",
         "notched_edge_visible": true,
         "straight_parallel_ridges": true,
         "subject": "notched mortar combing",

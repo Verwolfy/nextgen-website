@@ -10,73 +10,73 @@
   "products": [
     {
       "code": "BOND-C1T",
-      "size": 202162,
-      "sha256": "2719bccddbde432c45c4b12b609e4c1a12fa3421e5e0abf2a6238311922f7a19",
+      "size": 200978,
+      "sha256": "dcb2ad187397ff0a8ae15b4ac316dfd2dc6b3596a06997b7ccfb4db060dc1fec",
       "panels": [
         {
-          "unique_colors": 5767,
-          "luminance": 120.91,
-          "contrast": 61.49,
-          "edge": 45.94,
+          "unique_colors": 5827,
+          "luminance": 120.92,
+          "contrast": 61.48,
+          "edge": 45.99,
           "rgb_mean": [
-            127.15,
-            119.8,
+            127.17,
+            119.81,
             110.34
           ]
         },
         {
-          "unique_colors": 5621,
-          "luminance": 110.71,
+          "unique_colors": 5639,
+          "luminance": 110.73,
           "contrast": 71.46,
-          "edge": 43.52,
+          "edge": 43.59,
           "rgb_mean": [
-            109.64,
-            111.04,
-            111.83
+            109.67,
+            111.03,
+            111.85
           ]
         },
         {
-          "unique_colors": 5670,
-          "luminance": 103.88,
+          "unique_colors": 5667,
+          "luminance": 103.89,
           "contrast": 59.06,
-          "edge": 43.26,
+          "edge": 43.29,
           "rgb_mean": [
-            106.9,
+            106.93,
             103.15,
-            99.77
+            99.8
           ]
         },
         {
-          "unique_colors": 5162,
-          "luminance": 85.43,
-          "contrast": 53.95,
-          "edge": 34.36,
+          "unique_colors": 5247,
+          "luminance": 85.45,
+          "contrast": 53.94,
+          "edge": 34.41,
           "rgb_mean": [
-            85.76,
-            84.48,
-            89.51
+            85.8,
+            84.49,
+            89.54
           ]
         },
         {
-          "unique_colors": 5255,
-          "luminance": 111.43,
-          "contrast": 57.52,
-          "edge": 61.51,
+          "unique_colors": 4359,
+          "luminance": 103.39,
+          "contrast": 48.94,
+          "edge": 59.95,
           "rgb_mean": [
-            116.39,
-            109.83,
-            106.62
+            106.16,
+            102.85,
+            99.08
           ]
         },
         {
-          "unique_colors": 5426,
-          "luminance": 160.02,
-          "contrast": 53.45,
-          "edge": 45.17,
+          "unique_colors": 5446,
+          "luminance": 160.04,
+          "contrast": 53.46,
+          "edge": 45.22,
           "rgb_mean": [
-            170.21,
-            156.8,
-            149.91
+            170.24,
+            156.82,
+            149.95
           ]
         }
       ]
