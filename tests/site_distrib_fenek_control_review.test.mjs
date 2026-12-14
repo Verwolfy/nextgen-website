@@ -40,3 +40,10 @@ test('FENEK review dashboard stays legible in light and dark mode across viewpor
   assert.ok(js.includes("readiness.className='ng-fenek-readiness'"));
   assert.ok(js.includes("detailsTitle.className='ng-fenek-review-help'"));
 });
+
+test('dark header calculator icon is visible rather than pale-on-pale',()=>{
+  const layout=read('src/layouts/Layout.astro');
+  assert.match(layout,/html\[data-theme='dark'\] \.header \.nav a\.nav-calculator-icon/);
+  assert.match(layout,/background:#183e4d;border-color:#3c7785;color:#dbf5ee/);
+  assert.match(layout,/\.header \.nav a\.nav-calculator-icon svg\)\{display:block;flex:none;stroke:currentColor/);
+});
