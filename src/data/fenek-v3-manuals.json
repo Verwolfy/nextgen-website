@@ -3,7 +3,7 @@
     "code": "BOND-C1T",
     "slug": "fenek-bond-c1t",
     "sprite": "/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp",
-    "sha256": "6b4968bbcb0b8929d520f2dbd2c3bddb01ca7259788cfef13736c70c41996d59",
+    "sha256": "3c3736c8e9cc3688c6473d1e9bb9e2a3546841f9060b633f13b11c71206c035a",
     "status": "BROUILLON",
     "steps": [
       {
@@ -91,7 +91,7 @@
     "code": "BOND-C1TE",
     "slug": "fenek-bond-c1te",
     "sprite": "/images/illustrations/application-upgraded/fenek-bond-c1te-steps.webp",
-    "sha256": "050b1814658cc7ac9f4cc612f74401d1e63d4bc55c17f44e7e95e96f31ff5008",
+    "sha256": "e306e47fde984f437a37529c4ccccd5aa4458b7fef60d06e598de8d73f232525",
     "status": "BROUILLON",
     "steps": [
       {

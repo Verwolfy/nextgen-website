@@ -6,24 +6,26 @@
     {
       "reference": "BOND-C1T",
       "before": "d3d6c1d5ef31bca31108d9ddafa82e5bb1ffd0b16350345caee13c19b1fe0213",
-      "after": "6b4968bbcb0b8929d520f2dbd2c3bddb01ca7259788cfef13736c70c41996d59",
+      "after": "3c3736c8e9cc3688c6473d1e9bb9e2a3546841f9060b633f13b11c71206c035a",
       "scene_count": 6,
       "size": [
         1620,
         720
       ],
-      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu",
+      "follow_up": "pate-controle-photo"
     },
     {
       "reference": "BOND-C1TE",
       "before": "363e65cdf9d601a65037deca58b8e51667cbb5fdbd75fc1111ef7e142a7e521b",
-      "after": "050b1814658cc7ac9f4cc612f74401d1e63d4bc55c17f44e7e95e96f31ff5008",
+      "after": "e306e47fde984f437a37529c4ccccd5aa4458b7fef60d06e598de8d73f232525",
       "scene_count": 6,
       "size": [
         1620,
         720
       ],
-      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu"
+      "visual_correction": "recadrage leger, contraste, nettete sans ajout de contenu",
+      "follow_up": "pate-controle-photo"
     },
     {
       "reference": "BOND-C2TE",
