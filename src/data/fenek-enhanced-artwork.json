@@ -51,7 +51,7 @@
     "code": "BOND-C2TE-S1",
     "slug": "fenek-bond-c2te-s1",
     "sprite": "/images/illustrations/application-upgraded/fenek-bond-c2te-s1-steps.webp",
-    "sha256": "de3432f28c81280621047a5875d62216462887bb2907f3bb7bd54eaf2361a7f4",
+    "sha256": "b8d67ba17aca4d45ebfcaa93ac6aa829d1668eb4efaafac229e28b67809f4fed",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -123,7 +123,7 @@
     "code": "BOND-R4",
     "slug": "fenek-bond-r4",
     "sprite": "/images/illustrations/application-upgraded/fenek-bond-r4-steps.webp",
-    "sha256": "132e9d3d2b49ed8d7cbb4b95c43a6cdac0df155cd3c74538ae4196ddb3538af5",
+    "sha256": "04c543851253a6021a0c3160a00afcb8843707063bce1bdab51d0660cce76617",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -382,7 +382,7 @@
     "code": "FLOW-SP-PF",
     "slug": "fenek-flow-sp-pf",
     "sprite": "/images/illustrations/application-upgraded/fenek-flow-sp-pf-steps.webp",
-    "sha256": "abf6bb4a1ef4a698eeee878f5535194028c70ab608f0a3a965bf38cf4486b416",
+    "sha256": "15a141fd8593c2aaac63aa3ec1615d7af8fa498a0dd8947bc8f0127495ab34da",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -395,7 +395,7 @@
     "code": "FLOW-RT",
     "slug": "fenek-flow-rt",
     "sprite": "/images/illustrations/application-upgraded/fenek-flow-rt-steps.webp",
-    "sha256": "45f6f1f600fd05f86181e0cf142cf2aacd07af12bc27442a1c3662e59228a273",
+    "sha256": "c4ba25328dc3f6dd81519148c7c7336ffa2cfdff819c1685e67cf41b770e74e1",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
@@ -408,7 +408,7 @@
     "code": "FLOW-AC",
     "slug": "fenek-flow-ac",
     "sprite": "/images/illustrations/application-upgraded/fenek-flow-ac-steps.webp",
-    "sha256": "d7f982bd0f9c9412d826e09951fe309becfca0970197db4329b586153ee3b0fe",
+    "sha256": "71e365bfb83b321dcbf31a274587b2bcfd4612062d56c1875676b4a081ab892a",
     "status": "BROUILLON",
     "layout": "3x2",
     "artworkDimensions": [
