@@ -1,0 +1,48 @@
+name: FENEK C1T C1TE - controle de pate distinct
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/repair_fenek_bond_paste_closeup.py
+      - .github/workflows/fenek-bond-paste-fix.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fenek-bond-paste-main
+  cancel-in-progress: false
+jobs:
+  photo-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'Pillow>=11,<13'
+      - run: python scripts/repair_fenek_bond_paste_closeup.py
+      - name: Check exact image hashes in 50 manifests
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          m=json.loads(Path('src/data/fenek-v3-manuals.json').read_text())
+          e={x['code']:x for x in json.loads(Path('src/data/fenek-enhanced-artwork.json').read_text())}
+          for x in m:
+            f=Path('public')/x['sprite'].lstrip('/')
+            assert hashlib.sha256(f.read_bytes()).hexdigest()==x['sha256']==e[x['code']]['sha256'],x['code']
+          print('PASS all 50 source hashes')
+          PY
+      - name: Commit two final C1T/C1TE visual improvements
+        run: |
+          git config user.name 'nextgen-fenek-illustration-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/images/illustrations/application-upgraded/fenek-bond-c1t-steps.webp public/images/illustrations/application-upgraded/fenek-bond-c1te-steps.webp src/data/fenek-v3-manuals.json src/data/fenek-enhanced-artwork.json src/data/fenek-v3-reviewed.ts tests/test_lot127_v3_c1t_review.py tests/test_lot128_v3_c1te_review.py docs/illustrations/METADONNEES_RECADRAGE_43_20261214.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'fix(illustrations): corriger le geste de controle de pate C1T C1TE'
+            git push origin HEAD:main
+          fi
