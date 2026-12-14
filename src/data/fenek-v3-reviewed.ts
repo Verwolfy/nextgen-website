@@ -1,6 +1,7 @@
 import type { Lang } from './site';
 import manualEntries from './fenek-v3-manuals.json';
 import criticalEditorial from './fenek-critical-editorial.json';
+import remainingEditorial from './fenek-remaining-editorial.json';
 
 /**
  * Lot 127 — V3 product-by-product image QA, source: NEXTGEN_modes_emploi_V3.zip.
@@ -152,6 +153,27 @@ const reviewed:Readonly<Record<string,ReviewedV3Guide>>=Object.freeze((()=>{
         image:i+1,icon:original.steps[i].icon,title:step.title,description:step.description
       }))
     };
+  }
+  // The 43 remaining photographs retain their immutable source titles in the
+  // archive; only the public captions are corrected where a depicted action
+  // differed from the draft title. Each action has FR/AR/EN + a safety-aware note.
+  type EditorialAction={title:Localized;description:Localized};
+  const remainingActions=remainingEditorial.actions as Record<string,EditorialAction>;
+  const remainingMap=remainingEditorial.products as Record<string,Record<string,string>>;
+  if(Object.keys(remainingMap).length!==43)
+    throw Error('Expected exactly 43 remaining FENEK editorial mappings');
+  for(const [code,overrides] of Object.entries(remainingMap)){
+    const original=all[code];
+    if(!original||Object.keys(overrides).some(key=>!['1','2','3','4','5','6'].includes(key)))
+      throw Error('Unknown FENEK remaining storyboard '+code);
+    all[code]={...original,steps:original.steps.map((step,i)=>{
+      const actionId=overrides[String(i+1)];
+      if(!actionId)return step;
+      const action=remainingActions[actionId];
+      if(!action || ['fr','ar','en'].some(lang=>!action.title[lang as Lang] || !action.description[lang as Lang]))
+        throw Error('Incomplete FENEK action '+code+'/'+(i+1));
+      return {...step,title:action.title,description:action.description};
+    })};
   }
   if(seen.size!==50 || Object.keys(all).length!==50)
     throw Error('V3 source catalogue is incomplete; expected exactly 50 distinct references');
