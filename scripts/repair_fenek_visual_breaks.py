@@ -12,10 +12,10 @@ import hashlib
 import io
 import json
 import re
+import subprocess
 import urllib.request
 from pathlib import Path
 
-import cv2
 import numpy as np
 from PIL import Image, ImageEnhance, ImageOps
 
@@ -26,13 +26,14 @@ MANIFESTS = [
     ROOT / "src/data/fenek-enhanced-artwork.json",
 ]
 REPLACEMENTS = {
-    "FLOW-RT": ART / "replacements/fenek-flow-rt-lab-photo.webp",
-    "FLOW-AC": ART / "replacements/fenek-flow-ac-lab-photo.webp",
+    "FLOW-RT": ROOT / "scripts/assets/fenek-flow-rt-lab-photo.webp",
+    "FLOW-AC": ROOT / "scripts/assets/fenek-flow-ac-lab-photo.webp",
 }
 PUBLIC_DOMAIN_COMPRESSION_PHOTO = (
     "https://upload.wikimedia.org/wikipedia/commons/2/29/"
     "Concrete_Compression_Testing.jpg"
 )
+SOURCE_COMMIT = "a58ddf3302cc0f03fed374cd9dbe2eedb25a17c6"  # original, unaltered 50-photo state
 CODES = {
     "FLOW-RT": "fenek-flow-rt",
     "FLOW-AC": "fenek-flow-ac",
@@ -63,14 +64,10 @@ def compression_photo() -> Image.Image:
     return ImageEnhance.Color(picture).enhance(0.95)
 
 def remove_stage_numbers(tile: Image.Image, stage: int) -> Image.Image:
-    # The original R4 photos have large green 1-6 circles at x=42,y=41,
-    # whereas the Astro site already prints the step number in HTML.
-    arr = np.asarray(tile.convert("RGB")).copy()
-    mask = np.zeros((360, 540), dtype=np.uint8)
-    cv2.circle(mask, (43, 42), 39, 255, thickness=-1, lineType=cv2.LINE_AA)
-    # Shift the inpainted patch only in the photographic part of the frame.
-    replacement = cv2.inpaint(cv2.cvtColor(arr, cv2.COLOR_RGB2BGR), mask, 7, cv2.INPAINT_TELEA)
-    return Image.fromarray(cv2.cvtColor(replacement, cv2.COLOR_BGR2RGB), "RGB")
+    # The numbered disc occupies the top-left 82px of the SOURCE photographs.
+    # Crop it away; do not inpaint an artificial blurry/green halo.
+    # Horizontal scale is ~18%; the six images remain photographic.
+    return tile.crop((84, 0, 540, 360)).resize((540, 360), Image.Resampling.LANCZOS)
 
 def remove_horizontal_divider(tile: Image.Image, stage: int) -> Image.Image:
     # Original C2TE-S1 art contains a 20-25px navy line across y=355..385
@@ -93,7 +90,11 @@ def rebuild(code: str, slug: str, compression: Image.Image | None) -> str:
     path = ART / f"{slug}-steps.webp"
     if not path.exists():
         raise FileNotFoundError(path)
-    with Image.open(path) as original:
+    original_bytes = subprocess.check_output(
+        ["git", "show", f"{SOURCE_COMMIT}:{path.relative_to(ROOT).as_posix()}"],
+        cwd=ROOT,
+    )
+    with Image.open(io.BytesIO(original_bytes)) as original:
         if original.size != (1620, 720):
             raise RuntimeError(f"{code}: sprite must be 1620x720, got {original.size}")
         tiles = [
