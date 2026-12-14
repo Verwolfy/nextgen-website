@@ -173,14 +173,14 @@
     },
     "mixTwo": {
       "title": {
-        "fr": "Préparer les composants selon la fiche",
-        "ar": "تحضير المكونين وفق النشرة الفنية",
-        "en": "Prepare the components as specified"
+        "fr": "Préparer le système bicomposant",
+        "ar": "تحضير نظام العزل ذي المكونين",
+        "en": "Prepare the two-component system"
       },
       "description": {
-        "fr": "Respecter la préparation des composants et le rapport de mélange propre au système, sans valeur inventée.",
-        "ar": "تُنفّذ هذه العملية وفق النشرة الفنية للمنتج مع ارتداء وسائل الوقاية المناسبة.",
-        "en": "Perform this operation according to the product technical sheet, using suitable protective equipment."
+        "fr": "Réunir le composant liquide et le composant poudre dans un récipient propre. Respecter l’ordre d’incorporation, les proportions et le malaxage prescrits par la fiche technique.",
+        "ar": "جمع المكوّن السائل والمكوّن المسحوق في وعاء نظيف، مع الالتزام بترتيب الإضافة والنسب وطريقة الخلط المحددة في النشرة الفنية.",
+        "en": "Combine the liquid and powder components in a clean container, following the mixing sequence, proportions and procedure specified in the technical sheet."
       }
     },
     "coat": {
@@ -578,6 +578,18 @@
         "ar": "أزل منافذ الحقن عندما تسمح الطريقة بذلك، ثم أغلق الثقوب وأنهِ سطحها.",
         "en": "Remove injection packers when permitted by the method, then fill and finish injection points."
       }
+    },
+    "cleanCmO2p": {
+      "title": {
+        "fr": "Nettoyer et vérifier le support",
+        "ar": "تنظيف السطح والتحقق من حالته",
+        "en": "Clean and inspect the substrate"
+      },
+      "description": {
+        "fr": "Éliminer les poussières et les éléments non adhérents au balai et à l’aspirateur. Préparer ensuite le support selon les prescriptions du système d’étanchéité.",
+        "ar": "إزالة الغبار والأجزاء غير المتماسكة بالفرشاة والمكنسة الكهربائية، ثم تحضير السطح وفق تعليمات نظام العزل المائي.",
+        "en": "Remove dust and loose material using a brush and vacuum. Then prepare the substrate according to the waterproofing system instructions."
+      }
     }
   },
   "products": {
@@ -648,6 +660,7 @@
       "6": "tileAfter"
     },
     "PROOF-CM-O2P": {
+      "1": "cleanCmO2p",
       "2": "mixTwo",
       "3": "waterproofCoat",
       "6": "tileAfter"

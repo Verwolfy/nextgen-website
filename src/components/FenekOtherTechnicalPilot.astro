@@ -92,7 +92,7 @@ const comparisonMeaning=Object.fromEntries(related.map(item=>[
       <div class="other-technical-table-wrap"><table class="other-technical-table"><tbody>
         {reference.family.filter(x=>reference.family.slice(0,2).some(row=>row.key===x.key)).map(x=><tr><th scope="row">{x.label[lang]}</th><td dir="ltr">{x.value}</td></tr>)}
       </tbody></table></div>
-      <h3>{t.stepsTitle}</h3>
+      {/* The six-scene guide owns the only application-steps heading. */}
       <FenekApplicationGuide lang={lang} product={product} concise/>
       <h3>{t.safetyTitle}</h3>
       <ul>{t.safety.map(line=><li>{line}</li>)}</ul>

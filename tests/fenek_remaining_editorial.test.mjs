@@ -39,3 +39,23 @@ test('Photo archive and conditional content addresses remain separate from edito
   assert.ok(source.includes("Object.keys(remainingMap).length!==43"));
   assert.ok(source.includes("if(!actionId)return step"));
 });
+
+test('CM-O2P screenshot: one visible journey title and technically aligned first two captions',()=>{
+  const page=read('src/components/FenekOtherTechnicalPilot.astro');
+  const guide=read('src/components/FenekApplicationGuide.astro');
+  const row=content.products['PROOF-CM-O2P'];
+  assert.equal(row['1'],'cleanCmO2p');
+  assert.equal(row['2'],'mixTwo');
+  assert.doesNotMatch(page,/<h3>\{t\.stepsTitle\}<\/h3>/);
+  assert.ok(page.includes('FenekApplicationGuide lang={lang} product={product} concise'));
+  assert.ok(guide.includes('Parcours illustré de mise en œuvre'));
+  const clean=content.actions.cleanCmO2p;
+  const mixing=content.actions.mixTwo;
+  for(const lang of ['fr','ar','en']){
+    assert.ok(clean.title[lang] && clean.description[lang]);
+    assert.ok(mixing.title[lang] && mixing.description[lang]);
+    assert.ok(!clean.title[lang].includes('humidifier'));
+    assert.ok(!mixing.description[lang].includes('sans valeur inventée'));
+  }
+  assert.match(mixing.description.fr,/composant liquide et le composant poudre/);
+});
