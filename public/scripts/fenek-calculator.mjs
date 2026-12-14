@@ -279,7 +279,6 @@ function setupCalculator(){
   // The active reference follows the selected trowel / bonding method.
   // The editable rate may still be overwritten for the actual jobsite.
   const activeBenchmark=(p)=>comparableForApplication(p,one('#fenek-calc-application')?.value||'reference');
-  const currentBenchmark=()=>activeBenchmark(products.find(p=>p.slug===select.value));
   const shareText=()=>ui.currentQuoteText();
   let products=[];
   const ui=setupCalculatorUi({root,lang,panel,select,products,packageOptions,modeForProduct,unitForProduct,comparableFor:activeBenchmark});

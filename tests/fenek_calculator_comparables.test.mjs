@@ -85,7 +85,9 @@ test('FR/AR/EN source remains accessible via icon and included in copied or prin
   assert.match(js,/const benchmark=comparableFor\(p\)/);
   assert.match(js,/sourceLink\.href=benchmark\.source/);
   assert.match(js,/const sourceLabel=t\.openSource\+' — '\+benchmark\.product/);
-  assert.match(js,/currentBenchmark\(\)\.source/);
+  assert.match(js,/const shareText=\(\)=>ui\.currentQuoteText\(\)/);
+  const project=read('public/scripts/fenek-calculator-project.mjs');
+  assert.match(project,/\.\.\.\(l\.source\?\['   '\+l\.source\]:\[\]\)/);
   assert.match(page,/id="fenek-calc-source-link"/);
   assert.match(page,/id="fenek-calc-result-source"/);
   assert.match(page,/data-fenek-calculator/);
