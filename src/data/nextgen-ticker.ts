@@ -13,6 +13,21 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
+    id:'aps-mxnl5lng',category:'btph',published:'2026-12-14',expires:'2027-01-04',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxnl5lng-poursuite-de-la-dynamique-de-realisation-et-reception-de-nombreux-grands-projets-en-2027',
+    text:{fr:"Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027",en:"APS headline in French: Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027"},
+  },
+  {
+    id:'aps-mxnf7oqu',category:'btph',published:'2026-12-14',expires:'2027-01-04',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxnf7oqu-pres-de-60-000-visiteurs-au-salon-international-de-la-promotion-immobiliere-et-de-l-habitat-moderne',
+    text:{fr:"Près de 60.000 visiteurs au Salon international de la promotion immobilière et de l’habitat moderne",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Près de 60.000 visiteurs au Salon international de la promotion immobilière et de l’habitat moderne",en:"APS headline in French: Près de 60.000 visiteurs au Salon international de la promotion immobilière et de l’habitat moderne"},
+  },
+  {
+    id:'aps-mxne5bdr',category:'btph',published:'2026-12-14',expires:'2027-01-04',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxne5bdr-un-programme-d-extension-du-reseau-national-a-pres-de-10-000-km',
+    text:{fr:"Un programme d'extension du réseau national à près de 10.000 km",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Un programme d'extension du réseau national à près de 10.000 km",en:"APS headline in French: Un programme d'extension du réseau national à près de 10.000 km"},
+  },
+  {
     id:'aps-mxlz3pqq',category:'btph',published:'2026-12-13',expires:'2027-01-03',source:'APS',
     sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxlz3pqq-forte-affluence-au-14e-salon-international-de-la-promotion-immobiliere-des-logements-intelligents-et-de-la-decoration-elogia',
     text:{fr:"Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\"",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\"",en:"APS headline in French: Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\""},
@@ -23,29 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice",en:"APS headline in French: Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice"},
   },
   {
-    id:'aps-mxkr9ol2',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxkr9ol2-bouzegza-supervise-la-mise-en-service-du-systeme-de-traitement-tertiaire-de-la-step-de-guelma',
-    text:{fr:"Bouzegza supervise la mise en service du système de traitement tertiaire de la STEP de Guelma",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Bouzegza supervise la mise en service du système de traitement tertiaire de la STEP de Guelma",en:"APS headline in French: Bouzegza supervise la mise en service du système de traitement tertiaire de la STEP de Guelma"},
-  },
-  {
-    id:'aps-mxkn7zsa',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxkn7zsa-djellaoui-ordonne-d-intensifier-les-interventions-et-d-accelerer-les-travaux',
-    text:{fr:"Djellaoui ordonne d'intensifier les interventions et d'accélérer les travaux",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Djellaoui ordonne d'intensifier les interventions et d'accélérer les travaux",en:"APS headline in French: Djellaoui ordonne d'intensifier les interventions et d'accélérer les travaux"},
-  },
-  {
-    id:'aps-mxkm9ydo',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxkm9ydo-l-algerie-prend-part-aux-travaux-de-la-78e-session-du-clrt-a-n-djamena',
-    text:{fr:"L'Algérie prend part aux travaux de la 78e session du CLRT à N'Djamena",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: L'Algérie prend part aux travaux de la 78e session du CLRT à N'Djamena",en:"APS headline in French: L'Algérie prend part aux travaux de la 78e session du CLRT à N'Djamena"},
-  },
-  {
-    id:'eur-dzd',category:'economy',published:'2026-12-11',expires:'2026-12-18',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-14',expires:'2026-12-21',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,2002 DA, cotation officielle du 11/12',ar:'يورو/دينار: 150.2002 دج، السعر الرسمي 11/12',en:'EUR/DZD: 150.2002 DZD, official quotation 11 Dec'},
+    text:{fr:'EUR/DZD : 150,3379 DA, cotation officielle du 14/12',ar:'يورو/دينار: 150.3379 دج، السعر الرسمي 14/12',en:'EUR/DZD: 150.3379 DZD, official quotation 14 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-11',expires:'2026-12-18',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-14',expires:'2026-12-21',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 138,6954 DA, cotation officielle du 11/12',ar:'دولار/دينار: 138.6954 دج، السعر الرسمي 11/12',en:'USD/DZD: 138.6954 DZD, official quotation 11 Dec'},
+    text:{fr:'USD/DZD : 138,6114 DA, cotation officielle du 14/12',ar:'دولار/دينار: 138.6114 دج، السعر الرسمي 14/12',en:'USD/DZD: 138.6114 DZD, official quotation 14 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
