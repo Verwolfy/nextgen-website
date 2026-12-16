@@ -38,14 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Un programme d'extension du réseau national à près de 10.000 km",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Un programme d'extension du réseau national à près de 10.000 km",en:"APS headline in French: Un programme d'extension du réseau national à près de 10.000 km"},
   },
   {
-    id:'eur-dzd',category:'economy',published:'2026-12-15',expires:'2026-12-22',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-16',expires:'2026-12-23',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,0213 DA, cotation officielle du 15/12',ar:'يورو/دينار: 150.0213 دج، السعر الرسمي 15/12',en:'EUR/DZD: 150.0213 DZD, official quotation 15 Dec'},
+    text:{fr:'EUR/DZD : 150,1645 DA, cotation officielle du 16/12',ar:'يورو/دينار: 150.1645 دج، السعر الرسمي 16/12',en:'EUR/DZD: 150.1645 DZD, official quotation 16 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-15',expires:'2026-12-22',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-16',expires:'2026-12-23',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 139,3537 DA, cotation officielle du 15/12',ar:'دولار/دينار: 139.3537 دج، السعر الرسمي 15/12',en:'USD/DZD: 139.3537 DZD, official quotation 15 Dec'},
+    text:{fr:'USD/DZD : 139,6749 DA, cotation officielle du 16/12',ar:'دولار/دينار: 139.6749 دج، السعر الرسمي 16/12',en:'USD/DZD: 139.6749 DZD, official quotation 16 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
