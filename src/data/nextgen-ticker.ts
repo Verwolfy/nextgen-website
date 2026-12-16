@@ -13,6 +13,16 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
+    id:'aps-mxp1ur3w',category:'btph',published:'2026-12-15',expires:'2027-01-05',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxp1ur3w-sayoud-et-rabehi-examinent-les-projets-d-amenagement-de-la-baie-d-alger',
+    text:{fr:"Sayoud et Rabehi examinent les projets d'aménagement de la baie d'Alger",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Sayoud et Rabehi examinent les projets d'aménagement de la baie d'Alger",en:"APS headline in French: Sayoud et Rabehi examinent les projets d'aménagement de la baie d'Alger"},
+  },
+  {
+    id:'aps-mxp1in4k',category:'btph',published:'2026-12-15',expires:'2027-01-05',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxp1in4k-installation-d-un-comite-de-pilotage-pour-le-suivi-de-la-realisation-de-la-ligne-ferroviaire-laghouat-tamanrasset',
+    text:{fr:"Installation d'un comité de pilotage pour le suivi de la réalisation de la ligne ferroviaire Laghouat-Tamanrasset",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Installation d'un comité de pilotage pour le suivi de la réalisation de la ligne ferroviaire Laghouat-Tamanrasset",en:"APS headline in French: Installation d'un comité de pilotage pour le suivi de la réalisation de la ligne ferroviaire Laghouat-Tamanrasset"},
+  },
+  {
     id:'aps-mxnl5lng',category:'btph',published:'2026-12-14',expires:'2027-01-04',source:'APS',
     sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxnl5lng-poursuite-de-la-dynamique-de-realisation-et-reception-de-nombreux-grands-projets-en-2027',
     text:{fr:"Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027",en:"APS headline in French: Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027"},
@@ -28,24 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Un programme d'extension du réseau national à près de 10.000 km",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Un programme d'extension du réseau national à près de 10.000 km",en:"APS headline in French: Un programme d'extension du réseau national à près de 10.000 km"},
   },
   {
-    id:'aps-mxlz3pqq',category:'btph',published:'2026-12-13',expires:'2027-01-03',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxlz3pqq-forte-affluence-au-14e-salon-international-de-la-promotion-immobiliere-des-logements-intelligents-et-de-la-decoration-elogia',
-    text:{fr:"Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\"",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\"",en:"APS headline in French: Forte affluence au 14e Salon international de la promotion immobilière, des logements intelligents et de la décoration \"Elogia\""},
-  },
-  {
-    id:'aps-mxkrz3mm',category:'btph',published:'2026-12-12',expires:'2027-01-02',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxkrz3mm-boudjemaa-s-enquiert-de-l-etat-d-avancement-du-projet-de-la-cour-de-justice',
-    text:{fr:"Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice",en:"APS headline in French: Boudjemaa s’enquiert de l’état d'avancement du projet de la Cour de justice"},
-  },
-  {
-    id:'eur-dzd',category:'economy',published:'2026-12-14',expires:'2026-12-21',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-15',expires:'2026-12-22',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,3379 DA, cotation officielle du 14/12',ar:'يورو/دينار: 150.3379 دج، السعر الرسمي 14/12',en:'EUR/DZD: 150.3379 DZD, official quotation 14 Dec'},
+    text:{fr:'EUR/DZD : 150,0213 DA, cotation officielle du 15/12',ar:'يورو/دينار: 150.0213 دج، السعر الرسمي 15/12',en:'EUR/DZD: 150.0213 DZD, official quotation 15 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-14',expires:'2026-12-21',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-15',expires:'2026-12-22',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 138,6114 DA, cotation officielle du 14/12',ar:'دولار/دينار: 138.6114 دج، السعر الرسمي 14/12',en:'USD/DZD: 138.6114 DZD, official quotation 14 Dec'},
+    text:{fr:'USD/DZD : 139,3537 DA, cotation officielle du 15/12',ar:'دولار/دينار: 139.3537 دج، السعر الرسمي 15/12',en:'USD/DZD: 139.3537 DZD, official quotation 15 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
