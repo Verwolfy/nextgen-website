@@ -88,7 +88,7 @@ test('Chantier Pro visual controls are trilingual and keep the calculator engine
     'fenek-calc-result-highlight','fenek-calc-result-photo','fenek-calc-hypotheses',
     'fenek-calc-inverse','fenek-calc-project-count'])
     assert.ok(page.includes(marker),'Missing visual control: '+marker);
-  for(const lang of ['fr','ar','en'])assert.ok(page.includes(lang+':{local:'));
+  for(const lang of ['fr','ar','en'])assert.ok(page.includes(lang+':{product:'));
   assert.ok(page.includes(':global(.fenek-calc .fenek-calc-field select)'));
   assert.ok(js.includes("one('#fenek-calc-search')"));
   assert.ok(js.includes("chip.setAttribute('aria-pressed'"));
