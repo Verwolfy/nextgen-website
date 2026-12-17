@@ -13,6 +13,16 @@ type RecordEntry = {
 };
 const entries: RecordEntry[] = [
   {
+    id:'aps-mxri56ax',category:'btph',published:'2026-12-17',expires:'2027-01-07',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxri56ax-les-programmes-de-logement-au-centre-d-une-reunion-du-conseil-executif',
+    text:{fr:"Les programmes de logement au centre d'une réunion du Conseil exécutif",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Les programmes de logement au centre d'une réunion du Conseil exécutif",en:"APS headline in French: Les programmes de logement au centre d'une réunion du Conseil exécutif"},
+  },
+  {
+    id:'aps-mxqh1siu',category:'btph',published:'2026-12-16',expires:'2027-01-06',source:'APS',
+    sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxqh1siu-tourisme-a-aflou-d-importantes-potentialites-aux-perspectives-prometteuses',
+    text:{fr:"Tourisme à Aflou: d'importantes potentialités aux perspectives prometteuses",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Tourisme à Aflou: d'importantes potentialités aux perspectives prometteuses",en:"APS headline in French: Tourisme à Aflou: d'importantes potentialités aux perspectives prometteuses"},
+  },
+  {
     id:'aps-mxp1ur3w',category:'btph',published:'2026-12-15',expires:'2027-01-05',source:'APS',
     sourceUrl:'https://www.aps.dz/fr/algerie/developpement/mxp1ur3w-sayoud-et-rabehi-examinent-les-projets-d-amenagement-de-la-baie-d-alger',
     text:{fr:"Sayoud et Rabehi examinent les projets d'aménagement de la baie d'Alger",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Sayoud et Rabehi examinent les projets d'aménagement de la baie d'Alger",en:"APS headline in French: Sayoud et Rabehi examinent les projets d'aménagement de la baie d'Alger"},
@@ -28,24 +38,14 @@ const entries: RecordEntry[] = [
     text:{fr:"Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027",en:"APS headline in French: Poursuite de la dynamique de réalisation et réception de nombreux grands projets en 2027"},
   },
   {
-    id:'aps-mxnf7oqu',category:'btph',published:'2026-12-14',expires:'2027-01-04',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxnf7oqu-pres-de-60-000-visiteurs-au-salon-international-de-la-promotion-immobiliere-et-de-l-habitat-moderne',
-    text:{fr:"Près de 60.000 visiteurs au Salon international de la promotion immobilière et de l’habitat moderne",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Près de 60.000 visiteurs au Salon international de la promotion immobilière et de l’habitat moderne",en:"APS headline in French: Près de 60.000 visiteurs au Salon international de la promotion immobilière et de l’habitat moderne"},
-  },
-  {
-    id:'aps-mxne5bdr',category:'btph',published:'2026-12-14',expires:'2027-01-04',source:'APS',
-    sourceUrl:'https://www.aps.dz/fr/economie/habitat-et-infrastructure/mxne5bdr-un-programme-d-extension-du-reseau-national-a-pres-de-10-000-km',
-    text:{fr:"Un programme d'extension du réseau national à près de 10.000 km",ar:"عنوان وكالة الأنباء الجزائرية بالفرنسية: Un programme d'extension du réseau national à près de 10.000 km",en:"APS headline in French: Un programme d'extension du réseau national à près de 10.000 km"},
-  },
-  {
-    id:'eur-dzd',category:'economy',published:'2026-12-16',expires:'2026-12-23',source:'Banque d’Algérie',
+    id:'eur-dzd',category:'economy',published:'2026-12-17',expires:'2026-12-24',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'EUR/DZD : 150,1645 DA, cotation officielle du 16/12',ar:'يورو/دينار: 150.1645 دج، السعر الرسمي 16/12',en:'EUR/DZD: 150.1645 DZD, official quotation 16 Dec'},
+    text:{fr:'EUR/DZD : 150,0434 DA, cotation officielle du 17/12',ar:'يورو/دينار: 150.0434 دج، السعر الرسمي 17/12',en:'EUR/DZD: 150.0434 DZD, official quotation 17 Dec'},
   },
   {
-    id:'usd-dzd',category:'economy',published:'2026-12-16',expires:'2026-12-23',source:'Banque d’Algérie',
+    id:'usd-dzd',category:'economy',published:'2026-12-17',expires:'2026-12-24',source:'Banque d’Algérie',
     sourceUrl:'https://www.bank-of-algeria.dz/taux-de-change-journalier/',
-    text:{fr:'USD/DZD : 139,6749 DA, cotation officielle du 16/12',ar:'دولار/دينار: 139.6749 دج، السعر الرسمي 16/12',en:'USD/DZD: 139.6749 DZD, official quotation 16 Dec'},
+    text:{fr:'USD/DZD : 139,7833 DA, cotation officielle du 17/12',ar:'دولار/دينار: 139.7833 دج، السعر الرسمي 17/12',en:'USD/DZD: 139.7833 DZD, official quotation 17 Dec'},
   },
   {
     id:'sinaa-industry-innovation',category:'innovation',published:'2026-12-01',expires:'2026-12-22',source:'APS',
