@@ -9,7 +9,7 @@ PRODUCTS=ILLUSTRATIONS/"produits"
 
 class IllustrationLayoutTests(unittest.TestCase):
     def test_only_current_public_illustration_families(self):
-        expected={"produits":62,"application-upgraded":50,"approche":4}
+        expected={"produits":62,"application-upgraded":50,"approche":4,"calculateur":1}
         folders={p.name for p in ILLUSTRATIONS.iterdir() if p.is_dir()}
         self.assertEqual(folders,set(expected))
         for name,n in expected.items():
