@@ -102,14 +102,14 @@ const label = labels[lang];
   .industrial-intro{margin:0;max-width:66ch;color:#edf7fa;font-size:clamp(.95rem,1.3vw,1.04rem);line-height:1.66}
   .industrial-scene{
     display:flex;direction:ltr;position:relative;isolation:isolate;
-    width:100%;aspect-ratio:1350/306;min-height:190px;overflow:hidden;
+    width:100%;aspect-ratio:1350/306;min-height:0;overflow:hidden;
     border-radius:16px 16px 7px 7px;background:#0e3550;
     box-shadow:0 15px 32px #0005;contain:paint;
   }
   .industrial-scene__slice{
     flex:1 1 0;min-width:0;
     background-image:url('/images/illustrations/approche/industrial-nextgen-scenes.avif');
-    background-size:300% 100%;background-repeat:no-repeat;
+    background-size:300% auto;background-repeat:no-repeat;
   }
   .industrial-scene__slice--1{background-position:0 50%}
   .industrial-scene__slice--2{background-position:50% 50%}
@@ -191,9 +191,9 @@ const label = labels[lang];
     .industrial-steps{grid-template-columns:1fr;gap:18px;margin:0}
     .industrial-step{border-radius:17px}
     .industrial-step__image{
-      display:block;height:180px;
+      display:block;width:100%;height:auto;aspect-ratio:450/306;
       background-image:url('/images/illustrations/approche/industrial-nextgen-scenes.avif');
-      background-repeat:no-repeat;background-size:300% 100%;
+      background-repeat:no-repeat;background-size:300% auto;
       border-bottom:2px solid #38d9a1;
     }
     .industrial-step__image--1{background-position:0 50%}
@@ -208,7 +208,6 @@ const label = labels[lang];
     .industrial-note{margin-inline:4px}
   }
   @media(max-width:420px){
-    .industrial-step__image{height:145px}
     .industrial-step__body{padding:16px}
     .industrial-cta{padding:16px}
     .industrial-cta__icon{width:34px;height:34px}

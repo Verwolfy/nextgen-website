@@ -20,7 +20,12 @@ class ApprovedIndustrialApproach(unittest.TestCase):
         self.assertIn("industrial-scene__slice--2", source)
         self.assertIn("industrial-scene__slice--3", source)
         self.assertIn("industrial-step__image--", source)
-        self.assertIn("background-size:300% 100%", source)
+        self.assertIn("background-size:300% auto", source)
+        self.assertIn("aspect-ratio:450/306", source)
+        self.assertIn("aspect-ratio:1350/306;min-height:0", source)
+        self.assertNotIn("height:180px", source)
+        self.assertNotIn(".industrial-step__image{height:145px}", source)
+        self.assertNotIn("background-size:300% 100%", source)
         self.assertNotIn("journey-landscape__mascots", source)
         self.assertNotIn("industrial-mascot--", source)
 

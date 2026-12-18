@@ -1248,6 +1248,32 @@ def check() -> None:
                             assert page.locator(".industrial-scene__slice").count() == 3, path
                             assert page.locator(".industrial-scene__route").count() == 1, path
                             assert page.locator(".industrial-step__image").count() == 3, path
+                            # Preserve the source panorama's intrinsic proportions (1350 × 306).
+                            # Each mobile card shows one natural third (450 × 306); never stretch
+                            # backgrounds to a fixed 145/180 px height.
+                            if size == "mobile":
+                                assert page.locator(".industrial-scene").is_hidden(), path
+                                for n in range(3):
+                                    picture = page.locator(".industrial-step__image").nth(n)
+                                    assert picture.is_visible(), (path, n)
+                                    metrics = picture.evaluate("""el => {
+                                        const bounds=el.getBoundingClientRect();
+                                        const style=getComputedStyle(el);
+                                        return {ratio:bounds.width / bounds.height,
+                                            sizing:style.backgroundSize,
+                                            background:style.backgroundImage};
+                                    }""")
+                                    assert abs(metrics["ratio"] - 450 / 306) < .025, (path, n, metrics)
+                                    assert metrics["sizing"] == "300% auto", (path, n, metrics)
+                                    assert "industrial-nextgen-scenes.avif" in metrics["background"], (path, n)
+                            else:
+                                scene = page.locator(".industrial-scene")
+                                assert scene.is_visible(), path
+                                ratio = scene.evaluate("""el => {
+                                    const r=el.getBoundingClientRect();
+                                    return r.width / r.height;
+                                }""")
+                                assert abs(ratio - 1350 / 306) < .025, (path, ratio)
                             assert page.locator(".industrial-step__tags li").count() == 10, path
                             assert page.locator(".industrial-cta__button").get_attribute("href") == f"/{lang}/contact/", path
                             assert page.locator(".industrial-note").count() == 1, path
